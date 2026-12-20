@@ -1,0 +1,299 @@
+/*  The custom match's staged setup, built from the menus' kit: the title
+    at the top left, the bots' skill in the lower left, Leave and Start in
+    the lower right, a team heading over each half with Join on the other
+    side's, and the cars and the court as the picture. Every look value is the kit's; this file
+    places the parts, in the kit's unit (`--ss-k`, 1/1080 of the frame). */
+
+/*  The middle of the bar's line, from the frame's foot: Start's middle.
+    The skill and the actions both centre on it, so they stand level and
+    the pad's Left and Right move along one row, never down a pixel to
+    the far corner. */
+.ss-stage {
+    --ss-stage-bar-middle: calc(
+        var(--ss-k-margin) + 52 * var(--ss-k) + var(--ss-k-main-height) / 2
+    );
+}
+
+/*  The search strip sits at the top when one runs. */
+.ss-stage-strip .ss-strip {
+    top: calc(24 * var(--u));
+}
+
+/*  The page's title, plain words at the top left. */
+.ss-stage-title {
+    position: absolute;
+    top: max(var(--ss-k-margin), var(--ss-corner-bottom));
+    left: var(--ss-k-margin);
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--ss-k));
+}
+
+/*  Settings, quiet words at the top right. */
+.ss-stage-settings-button {
+    position: absolute;
+    top: calc(var(--ss-k-margin) - 6 * var(--ss-k));
+    right: var(--ss-k-margin);
+}
+
+/*  Reserve the second row for Join on both sides. The heading stays
+    centered over its cars when a player changes teams or a side fills. */
+.ss-stage-head {
+    position: absolute;
+    top: calc(262 * var(--ss-k));
+    display: grid;
+    grid-template-rows: auto var(--ss-k-quiet-compact-height);
+    justify-items: center;
+    row-gap: calc(10 * var(--ss-k));
+    transform: translateX(-50%);
+}
+
+.ss-stage-head-name {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--ss-k));
+    padding: calc(6 * var(--ss-k)) calc(16 * var(--ss-k)) calc(6 * var(--ss-k))
+        calc(12 * var(--ss-k));
+    font-size: var(--ss-k-title);
+    font-weight: var(--ss-k-strong-weight);
+    letter-spacing: var(--ss-k-ui-tracking);
+    text-transform: var(--ss-k-ui-case);
+    background: var(--ss-k-text-face);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--ss-k-cut)),
+        calc(100% - var(--ss-k-cut)) 100%,
+        0 100%
+    );
+}
+
+.ss-stage-head-name::before {
+    content: "";
+    align-self: center;
+    width: calc(12 * var(--ss-k));
+    height: calc(12 * var(--ss-k));
+    background: var(--ss-team);
+}
+
+.ss-stage-head.is-orange {
+    left: calc(50% - 360 * var(--ss-k));
+}
+
+.ss-stage-head.is-blue {
+    left: calc(50% + 360 * var(--ss-k));
+}
+
+/*  The bots' skill in the lower left, its label on the left and its
+    value between two arrows, the note over it. */
+.ss-stage-settings {
+    position: absolute;
+    left: var(--ss-k-margin);
+    /*  On the bar's line, clear of the engine's chat button below. */
+    bottom: var(--ss-stage-bar-middle);
+    transform: translateY(50%);
+}
+
+.ss-stage-settings .ss-k-segmented {
+    flex-direction: row;
+    align-items: center;
+    gap: calc(16 * var(--ss-k));
+}
+
+.ss-stage-settings .ss-k-segmented-label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-width: calc(130 * var(--ss-k));
+    max-width: calc(440 * var(--ss-k));
+    white-space: nowrap;
+    font-size: var(--ss-k-label);
+}
+
+.ss-stage-settings .ss-k-who {
+    text-overflow: ellipsis;
+    max-width: 100%;
+    overflow: hidden;
+    margin-left: 0;
+    font-size: var(--ss-k-caption);
+    color: var(--ss-k-ink-muted);
+}
+
+.ss-stage-settings .ss-k-track.is-stepper {
+    min-width: calc(150 * var(--ss-k));
+}
+
+/*  The pending press, the room's refusal or why a control is held, over
+    the settings, drawn only while it says something. */
+.ss-stage-note {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 6 * var(--ss-k));
+    white-space: nowrap;
+    font-size: var(--ss-k-caption);
+    color: var(--ss-k-ink);
+    text-shadow: 0 calc(1 * var(--ss-k)) calc(3 * var(--ss-k)) rgb(0 0 0 / 70%);
+}
+
+/*  Leave and Start in the lower right, Start the page's one main button
+    and Leave a quiet button beside it, as the results put their way out
+    beside Rematch. */
+.ss-stage-actions {
+    --ss-k-quiet-height: var(--ss-k-main-compact-height);
+    --ss-k-label: var(--ss-k-title);
+    position: absolute;
+    right: var(--ss-k-margin);
+    bottom: var(--ss-stage-bar-middle);
+    transform: translateY(50%);
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--ss-k));
+}
+
+/*  The hint row and Back under them, at the frame's lower right. */
+.ss-stage-hints {
+    position: absolute;
+    right: var(--ss-k-margin);
+    bottom: calc(var(--ss-k-margin) - 8 * var(--ss-k));
+}
+
+/*  A member's wait in Start's place, plain words. */
+.ss-stage-wait {
+    display: flex;
+    gap: 0.3em;
+    max-width: calc(520 * var(--ss-k));
+    margin: 0;
+    font-size: var(--ss-k-label);
+    font-weight: var(--ss-k-strong-weight);
+    color: var(--ss-k-ink-muted);
+    white-space: nowrap;
+    text-shadow: 0 calc(1 * var(--ss-k)) calc(3 * var(--ss-k)) rgb(0 0 0 / 70%);
+}
+
+/*  The leader's name gives way first, so "Waiting for" and "to start"
+    stay whole whatever the name's length. */
+.ss-stage-wait-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ss-k-ink);
+}
+
+/*  The pane is as wide as the words it draws, and a little more, so the
+    engine's keep apart, which measures the pane, keeps two names side by
+    side a clear gap apart, and stacks them rather than let a long name
+    run into the next. */
+.ss-plate-pane.is-stage {
+    padding-inline: max(3px, calc(4 * var(--u)));
+}
+
+/*  The plates over the seats in the setup: the name and the line, each
+    on the kit's quiet backing below, over a short stem down to the car's
+    roof, with no plate of their own around them. A long name ends in an
+    ellipsis at the cap, as the home's name tags do. */
+.ss-plate-pane.is-stage .ss-plate {
+    position: relative;
+    width: auto;
+    max-width: max(150px, calc(220 * var(--u)));
+    padding: 0 0 calc(16 * var(--u));
+    background: none;
+    box-shadow: none;
+    text-shadow:
+        0 calc(1 * var(--u)) calc(3 * var(--u)) rgb(0 0 0 / 75%),
+        0 0 calc(10 * var(--u)) rgb(0 0 0 / 45%);
+}
+
+.ss-plate-pane.is-stage .ss-plate::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: calc(2 * var(--u));
+    height: calc(12 * var(--u));
+    background: rgb(255 255 255 / 80%);
+    box-shadow: 0 0 calc(3 * var(--u)) rgb(0 0 0 / 50%);
+}
+
+/*  The home's box and edge for an Invite seat, the player's own and a
+    friend who just joined stay off here too: only the backings draw. */
+.ss-plate-pane.is-stage .ss-plate.is-invite,
+.ss-plate-pane.is-stage .ss-plate.is-you,
+.ss-plate-pane.is-stage .ss-plate.is-marked {
+    background: none;
+    box-shadow: none;
+}
+
+/*  The name on the kit's quiet backing, as the line under it, since it
+    stands on the court's orange and blue rim at every size. */
+.ss-plate-pane.is-stage .ss-plate-name {
+    margin-block: calc(-2 * var(--u));
+    padding: calc(2 * var(--u)) calc(10 * var(--u));
+    font-size: max(calc(17 * var(--u)), 14px);
+    background: var(--ss-k-text-face);
+    text-shadow: none;
+}
+
+/*  The player's own mark stays whole beside a name that gives way. */
+.ss-plate-pane.is-stage .ss-plate-you {
+    flex: none;
+}
+
+/*  A focused Invite seat: its name takes the kit's gold focus fill in
+    the backing's place, the one focus look of every menu. */
+.ss-plate-pane.is-stage
+    .ss-plate-button:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    )
+    .ss-plate.is-invite
+    .ss-plate-name {
+    color: var(--ss-k-focus-ink);
+    background: var(--ss-k-focus-fill);
+}
+
+/*  A friend's Remove takes the same fill when focused, since the plates'
+    buttons draw no focus of their own. */
+.ss-plate-pane.is-stage
+    .ss-plate-remove:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    ) {
+    color: var(--ss-k-focus-ink);
+    background: var(--ss-k-focus-fill);
+}
+
+/*  The line on the kit's quiet backing, at the kit's floor, since it
+    crosses the court's pale stripe at some sizes. */
+.ss-plate-pane.is-stage .ss-plate-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    padding: calc(1 * var(--u)) calc(8 * var(--u));
+    font-size: max(calc(13 * var(--u)), 14px);
+    color: rgb(243 245 249 / 88%);
+    background: var(--ss-k-text-face);
+}
+
+/*  The rank mark stands on the line's own row, centred on its words. */
+.ss-plate-pane.is-stage .ss-plate-line .ss-plate-emblem {
+    flex: none;
+    margin: 0;
+    vertical-align: baseline;
+}
+
+/*  A bot's plate: its seat waits for a bot. */
+.ss-plate.is-bot {
+    opacity: 0.85;
+}
+
+/*  A seat held for a reconnect: the plate dims, and its state reads. */
+.ss-plate.is-away {
+    opacity: 0.7;
+}
+
+.ss-plate.is-away .ss-plate-line {
+    color: var(--ss-gold);
+}

@@ -1,0 +1,35 @@
+{
+    "beach.webp": {
+        "name": "Home beach at arrival",
+        "category": "textures",
+        "tags": [
+            "hud",
+            "loading",
+            "beach"
+        ],
+        "licence": "platform",
+        "credit": "Home beach at arrival, free on Spawnite"
+    },
+    "beach-desktop.webp": {
+        "name": "Home beach at arrival in a wide browser window",
+        "category": "textures",
+        "tags": [
+            "hud",
+            "loading",
+            "beach"
+        ],
+        "licence": "platform",
+        "credit": "Home beach at arrival in a wide browser window, free on Spawnite"
+    },
+    "beach-wide.webp": {
+        "name": "Home beach at arrival on ultrawide screens",
+        "category": "textures",
+        "tags": [
+            "hud",
+            "loading",
+            "beach"
+        ],
+        "licence": "platform",
+        "credit": "Home beach at arrival on ultrawide screens, free on Spawnite"
+    }
+}

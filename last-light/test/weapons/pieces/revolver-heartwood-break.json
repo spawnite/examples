@@ -1,0 +1,14 @@
+[
+    {
+        "material": "revolver-shroud-iron",
+        "triangles": 532,
+        "min": [-0.0168, 0.0084, 0.01333],
+        "max": [0.0168, 0.05891, 0.15994]
+    },
+    {
+        "material": "revolver-vent-bore",
+        "triangles": 248,
+        "min": [-0.02218, 0.00773, -0.04166],
+        "max": [0.02218, 0.05239, 0.14986]
+    }
+]

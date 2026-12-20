@@ -1,0 +1,1516 @@
+/*  The menus' kit: the page frame, the type, the plate, the buttons, the
+    row and the tile, the segmented control, the bottom band and the hint
+    row, which every lobby page builds from. Every look value is a token in
+    the first block, so a restyle is that block; the rules below it hold
+    the parts' structure. The focus look is the second block. */
+
+:root {
+    /*  One unit: 1/1080 of the page frame's height, which is the screen's
+        height, or 9/16 of its width on a screen narrower than 16:9. */
+    --ss-k: min(calc(100vh / 1080), calc(100vw / 1920));
+
+    /*  Faces and weights. The display face is the wide one: a page's
+        title, the main button, the results' headline, the Rank division. */
+    --ss-k-face: var(--ss-face);
+    --ss-k-display-weight: 900;
+    --ss-k-display-stretch: 125%;
+    --ss-k-display-case: uppercase;
+    --ss-k-display-tracking: 0.01em;
+    --ss-k-title-weight: 500;
+    --ss-k-strong-weight: 600;
+    --ss-k-label-weight: 500;
+    --ss-k-line-weight: 400;
+    --ss-k-tag-weight: 800;
+    --ss-k-tag-stretch: 100%;
+    --ss-k-tag-tracking: 0.08em;
+    --ss-k-page-weight: var(--ss-k-display-weight);
+    --ss-k-page-stretch: var(--ss-k-display-stretch);
+    --ss-k-page-case: var(--ss-k-display-case);
+    --ss-k-page-tracking: var(--ss-k-display-tracking);
+    --ss-k-hero-weight: 700;
+    --ss-k-hero-stretch: 100%;
+    --ss-k-hero-case: none;
+    --ss-k-hero-tracking: 0;
+
+    /*  The UI face's case and spacing on a control's words and a field's
+        label: sentence or title case here, small capitals in a look. */
+    --ss-k-ui-case: none;
+    --ss-k-ui-tracking: 0;
+
+    /*  The type scale at 1080 rows. Nothing falls under 14 px. */
+    --ss-k-hero: max(calc(72 * var(--ss-k)), 40px);
+    --ss-k-page: max(calc(48 * var(--ss-k)), 28px);
+    --ss-k-division: max(calc(36 * var(--ss-k)), 24px);
+    --ss-k-main: max(calc(34 * var(--ss-k)), 22px);
+    --ss-k-main-compact: max(calc(24 * var(--ss-k)), 17px);
+    --ss-k-title: max(calc(20 * var(--ss-k)), 15px);
+    --ss-k-label: max(calc(17 * var(--ss-k)), 14px);
+    --ss-k-status: max(calc(16 * var(--ss-k)), 14px);
+    --ss-k-label-compact: max(calc(15 * var(--ss-k)), 14px);
+    --ss-k-line: max(calc(17 * var(--ss-k)), 14px);
+    --ss-k-hint: max(calc(15 * var(--ss-k)), 14px);
+    --ss-k-tag: max(calc(13 * var(--ss-k)), 14px);
+    --ss-k-cap: max(calc(15 * var(--ss-k)), 12px);
+    --ss-k-caption: max(calc(15 * var(--ss-k)), 14px);
+
+    /*  The controls' heights at 1080 rows. The main button keeps its own. */
+    --ss-k-row-pad: calc(8 * var(--ss-k));
+    /* The Invite tag scales its own gaps. Its key keeps the page's size. */
+    --ss-k-cap-height: max(calc(28 * var(--ss-k)), 20px);
+    --ss-k-cap-min-width: max(calc(30 * var(--ss-k)), 22px);
+    --ss-k-cap-padding: calc(7 * var(--ss-k));
+    --ss-k-row-height: calc(
+        2 * var(--ss-k-row-pad) + var(--ss-k-cap-height) + 3 * var(--ss-k) +
+            1.3 * var(--ss-k-line)
+    );
+    --ss-k-main-inset: max(62px, calc(90 * var(--ss-k)));
+    --ss-k-cap-offset: max(8px, calc(14 * var(--ss-k)));
+    --ss-k-tab-size: max(14px, calc(19 * var(--ss-k)));
+    --ss-k-mode-limit: max(14px, 19 * var(--ss-k));
+    --ss-k-swatch-label: max(14px, 19 * var(--ss-k));
+    --ss-k-rail-height: max(32px, 54 * var(--ss-k));
+    --ss-k-rail-padding: max(10px, 26 * var(--ss-k));
+    --ss-k-rail-size: max(15px, 32 * var(--ss-k));
+    --ss-k-rail-angle: -9deg;
+    --ss-k-rail-tracking: -0.02em;
+    --ss-k-bar-height: max(32px, calc(36 * var(--ss-k)));
+
+    /*  The main button's height at 1080 rows, full and compact. */
+    --ss-k-main-height: max(48px, calc(84 * var(--ss-k)));
+    --ss-k-main-compact-height: max(44px, calc(64 * var(--ss-k)));
+
+    /*  The other controls' heights at 1080 rows. */
+    --ss-k-quiet-height: max(36px, calc(44 * var(--ss-k)));
+    --ss-k-quiet-compact-height: max(28px, calc(32 * var(--ss-k)));
+    --ss-k-text-height: max(28px, calc(36 * var(--ss-k)));
+    --ss-k-segment-height: max(32px, calc(38 * var(--ss-k)));
+    --ss-k-segment-compact-height: max(28px, calc(32 * var(--ss-k)));
+
+    /*  Colours, from the HUD kit's tokens (../kit.css). */
+    --ss-k-ink: var(--ss-ink);
+    --ss-k-ink-muted: var(--ss-ink-muted);
+    --ss-k-ink-label: rgb(243 245 249 / 80%);
+    --ss-k-plate: rgb(10 14 28 / 94%);
+    --ss-k-plate-raised: var(--ss-plate-deep);
+    --ss-k-accent: var(--ss-gold);
+    --ss-k-accent-ink: var(--ss-gold-ink);
+    --ss-k-closed: rgb(40 48 72 / 94%);
+    --ss-k-closed-ink: rgb(242 244 248 / 72%);
+    --ss-k-main-closed: var(--ss-k-closed);
+    /*  A locked main button: a thin fill and faded words, so it never
+        weighs what an available one does. */
+    --ss-k-main-locked: var(--ss-k-closed);
+    --ss-k-main-locked-ink: rgb(242 244 248 / 58%);
+    /*  A muted main button: a neutral gray, apart from the navy plates. */
+    --ss-k-main-muted: rgb(74 77 85 / 94%);
+    --ss-k-main-muted-ink: rgb(242 244 248 / 62%);
+    --ss-k-chosen: var(--ss-ink);
+    --ss-k-chosen-ink: var(--ss-glyph-ink);
+    --ss-k-tag-fill: var(--ss-ink);
+    --ss-k-tag-ink: var(--ss-glyph-ink);
+    --ss-k-cap-fill: var(--ss-ink);
+    --ss-k-cap-ink: var(--ss-glyph-ink);
+    --ss-k-clock-fill: rgb(6 9 20 / 60%);
+    /*  Words on the scene keep the same navy as the other plates. */
+    --ss-k-backing: var(--ss-k-plate);
+    --ss-k-text-face: var(--ss-k-backing);
+    --ss-k-arrow-ink: var(--ss-ink);
+    --ss-k-arrow-shadow: drop-shadow(0 0 calc(2 * var(--ss-k)) rgb(0 0 0 / 75%))
+        drop-shadow(
+            0 calc(1 * var(--ss-k)) calc(1 * var(--ss-k)) rgb(0 0 0 / 60%)
+        );
+    --ss-k-swatch-edge: rgb(6 9 20 / 55%);
+    /*  A control's face at rest, a group's plate, the segmented track and
+        the hint row; a hairline round a group, and under a chosen value. */
+    --ss-k-face-fill: var(--ss-k-plate);
+    --ss-k-face-hover: #354464;
+    --ss-k-face-ink: var(--ss-k-ink);
+    --ss-k-group-fill: var(--ss-k-plate);
+    --ss-k-group-line: transparent;
+    --ss-k-track-fill: var(--ss-k-plate);
+    --ss-k-hints-fill: var(--ss-k-plate);
+    --ss-k-chosen-rule: transparent;
+    /*  The plate under each picture and the title on a poster. */
+    --ss-k-tile-fill: linear-gradient(
+        170deg,
+        rgb(26 32 56 / 92%),
+        rgb(10 14 28 / 90%) 80%
+    );
+    --ss-k-tile-title: max(calc(30 * var(--ss-k)), 18px);
+    --ss-k-tile-title-small: max(calc(23 * var(--ss-k)), 15px);
+    --ss-k-tile-title-weight: var(--ss-k-hero-weight);
+    --ss-k-poster-band: #0a0e1c;
+    --ss-k-poster-page: max(26px, 72 * var(--ss-k));
+    --ss-k-section: max(14px, 30 * var(--ss-k));
+    --ss-k-mode-name: max(16px, 38 * var(--ss-k));
+    --ss-k-drill-name: max(14px, 29 * var(--ss-k));
+    --ss-k-poster-caption: max(14px, 22 * var(--ss-k));
+    /*  The stepper: no track, its shown value on the quiet backing. */
+    --ss-k-stepper-track: transparent;
+    --ss-k-stepper-chosen: var(--ss-k-backing);
+    --ss-k-stepper-chosen-ink: var(--ss-k-ink);
+    /*  A read-only control's chosen value: a faint fill with light words,
+        well apart from the chosen white. */
+    --ss-k-read-only-chosen: rgb(243 245 249 / 22%);
+    --ss-k-read-only-chosen-ink: var(--ss-k-ink);
+    --ss-k-hairline: calc(1.5 * var(--ss-k));
+    /*  A shadow under words that stand on the scene with no plate. */
+    --ss-k-text-shadow: none;
+    --ss-k-ask-fill: var(--ss-k-ink-muted);
+    /*  A picture tile's band under its words, and its focus edge's width;
+        the focused band's colours and the edge's are in the focus block. */
+    --ss-k-art-band: rgb(6 9 20 / 84%);
+    --ss-k-art-edge: calc(4 * var(--ss-k));
+
+    /*  Shapes: the one chamfer at the lower right, the Rank page's, larger
+        on the main button; a radius for a look with round corners; the
+        rules that mark an ask, the current item and a closed focus. */
+    --ss-k-cut: calc(12 * var(--ss-k));
+    --ss-k-cut-main: calc(16 * var(--ss-k));
+    --ss-k-radius: 0;
+    --ss-k-cap-radius: calc(4 * var(--ss-k));
+    --ss-k-ask-rule: calc(3 * var(--ss-k));
+    --ss-k-current-rule: calc(4 * var(--ss-k));
+    /*  How far a dimmed, a locked and a read-only part fades. */
+    --ss-k-dimmed: 0.5;
+    --ss-k-locked: 0.6;
+    --ss-k-read-only: 0.75;
+    --ss-k-arrow-off: 0.5;
+
+    /*  The page's margin inside the frame. */
+    --ss-k-margin: calc(48 * var(--ss-k));
+}
+
+@media (max-width: 900px), (max-height: 460px) {
+    :root {
+        --ss-k-rail-padding: max(5px, 16 * var(--ss-k));
+        --ss-k-rail-size: 14px;
+    }
+}
+
+/* The highlighted control takes gold with dark ink. White marks the
+   chosen value. A main button yields its gold to the highlight. */
+:root {
+    --ss-k-focus-fill: var(--ss-k-accent);
+    --ss-k-focus-ink: var(--ss-k-accent-ink);
+    --ss-k-focus-line: var(--ss-k-accent-ink);
+    --ss-k-main-rest: var(--ss-k-plate);
+    --ss-k-main-rest-ink: var(--ss-k-ink);
+    --ss-k-main-focus-fill: var(--ss-k-focus-fill);
+    --ss-k-main-focus-ink: var(--ss-k-focus-ink);
+    --ss-k-cap-focus-fill: var(--ss-k-focus-ink);
+    --ss-k-cap-focus-ink: var(--ss-k-focus-fill);
+    --ss-k-art-focus-band: var(--ss-k-accent);
+    --ss-k-art-focus-band-ink: var(--ss-k-accent-ink);
+    --ss-k-art-focus-edge: var(--ss-k-accent);
+}
+
+/*  A poster carries its own shade. Keep the picture and the ink still
+    under the focus. Only the edge and confirm key take the gold. */
+.ss-k-tile.is-poster {
+    --ss-k-art-band: transparent;
+    --ss-k-art-focus-band: transparent;
+    --ss-k-art-focus-band-ink: var(--ss-k-ink);
+    --ss-k-focus-line: var(--ss-k-ink-muted);
+    --ss-k-cap-focus-fill: var(--ss-k-accent);
+    --ss-k-cap-focus-ink: var(--ss-k-accent-ink);
+}
+
+/* Practice keeps the same ink over every poster. The selected edge
+   and key stay visible against the opaque lower band. */
+.ss-train .ss-k-tile.is-poster {
+    --ss-k-art-band: var(--ss-k-poster-band);
+    --ss-k-art-focus-band: color-mix(
+        in srgb,
+        var(--ss-k-accent) 14%,
+        var(--ss-k-poster-band)
+    );
+    --ss-k-art-edge: max(2px, 6 * var(--ss-k));
+    --ss-k-focus-line: var(--ss-k-ink);
+    --ss-k-tile-title: var(--ss-k-mode-name);
+    --ss-k-tile-title-small: var(--ss-k-drill-name);
+    --ss-k-tile-title-weight: var(--ss-k-tag-weight);
+    --ss-k-line: var(--ss-k-poster-caption);
+    --ss-k-line-weight: var(--ss-k-strong-weight);
+}
+
+.ss-train .ss-k-tile-band .ss-k-title-words {
+    font-style: italic;
+    padding-right: 0.12em;
+}
+
+.ss-train .ss-k-tile-band .ss-k-line {
+    color: var(--ss-k-ink);
+}
+
+.ss-train .ss-train-head {
+    --ss-k-title: var(--ss-k-section);
+    --ss-k-title-weight: var(--ss-k-tag-weight);
+}
+
+.ss-train .ss-train-title {
+    --ss-k-page: var(--ss-k-poster-page);
+    font-style: italic;
+}
+
+@media (max-width: 840px), (max-height: 472px) {
+    .ss-train .ss-k-tile.is-small .ss-k-title-words {
+        font-stretch: 75%;
+        letter-spacing: -0.025em;
+    }
+}
+
+.ss-k-tile.is-poster:has(.ss-k-confirm.is-labeled) {
+    --ss-k-focus-line: var(--ss-k-ink);
+}
+
+/* A mouse on open sand leaves no highlighted control. Give the main
+   action the gold then, unless a dialog has taken the page. */
+:where(
+        :root[data-ss-pointer]:not([data-input="gamepad"]):not(
+                :has(.ss-k-hit:enabled:hover)
+            ),
+        :root:not([data-ss-pointer]):not(:has(:focus))
+    )
+    :is(.ss-k-main, .ss-mode-slot.is-primary .ss-k-row):enabled:where(
+        :not(.ss-shop *, .ss-garage *)
+    ):where(dialog[open] *, :root:not(:has(dialog[open])) *) {
+    --ss-k-main-rest: var(--ss-k-accent);
+    --ss-k-main-rest-ink: var(--ss-k-accent-ink);
+    --ss-k-face-fill: var(--ss-k-accent);
+    --ss-k-face-ink: var(--ss-k-accent-ink);
+
+    & .ss-k-row-line {
+        color: inherit;
+    }
+}
+
+/*  On Home and the Rank page the enabled main action keeps its gold
+    whatever the pointer or the focus is on, and the control under the
+    highlight takes the lighter plate and one gold ring, never a second
+    gold fill. The current rail tab keeps its white, and a tab takes a gold
+    rule under it rather than a ring round its slant, and the invite over a
+    free spot a gold edge round its plus. An open dialog and a
+    member's card keep the kit's own look, so their first action holds the
+    gold. */
+:root:not(:has(dialog[open]))
+    :is(.ss-home:has(.ss-modes, .ss-rank), .ss-plate-pane.ss-invite) {
+    & .ss-k-hit:not(dialog *, .ss-member-card *, .ss-shop *, .ss-garage *) {
+        --ss-k-focus-ring: max(2px, calc(3 * var(--ss-k))) solid
+            var(--ss-k-accent);
+        --ss-k-focus-ring-offset: max(1px, calc(2 * var(--ss-k)));
+
+        &:not(.ss-k-main, .ss-mode-slot.is-primary *) {
+            --ss-k-focus-fill: var(--ss-k-face-hover);
+            --ss-k-focus-ink: var(--ss-k-ink);
+            --ss-k-focus-line: var(--ss-k-ink-muted);
+            --ss-k-main-focus-fill: var(--ss-k-face-hover);
+            --ss-k-main-focus-ink: var(--ss-k-ink);
+            --ss-k-cap-focus-fill: var(--ss-k-ink);
+            --ss-k-cap-focus-ink: var(--ss-k-plate);
+        }
+    }
+
+    /*  An invite's ring would wrap its marker too, so its plus takes the
+        gold edge. */
+    &.ss-invite .ss-k-hit.ss-k-hit {
+        --ss-k-focus-ring: none;
+        --ss-k-focus-edge: var(--ss-k-accent);
+    }
+
+    /*  Doubled to outweigh the row rule above. */
+    & .ss-rail-tabs .ss-k-tab.ss-k-tab.ss-k-hit {
+        --ss-k-focus-ring: none;
+        --ss-k-focus-fill: rgb(255 255 255 / 15%);
+        --ss-k-focus-rule-ink: var(--ss-k-accent);
+
+        &.is-current {
+            --ss-k-focus-fill: var(--ss-k-chosen);
+            --ss-k-focus-ink: var(--ss-k-chosen-ink);
+        }
+    }
+
+    &
+        :is(.ss-k-main, .ss-mode-slot.is-primary .ss-k-row):enabled:not(
+            dialog *,
+            .ss-member-card *,
+            .ss-shop *,
+            .ss-garage *
+        ) {
+        --ss-k-main-rest: var(--ss-k-accent);
+        --ss-k-main-rest-ink: var(--ss-k-accent-ink);
+        --ss-k-face-fill: var(--ss-k-accent);
+        --ss-k-face-ink: var(--ss-k-accent-ink);
+
+        & .ss-k-row-line {
+            color: inherit;
+        }
+    }
+}
+
+/*  A part's words take the face's ink, at rest and under the focus, over
+    a page's own rule for every element's ink, such as the HUD's. A line
+    and a clock keep their own. */
+.ss-k-hit
+    .ss-k-face
+    :is(
+        .ss-k-words,
+        .ss-k-label,
+        .ss-k-main-label,
+        .ss-k-title,
+        .ss-k-title-words,
+        .ss-k-row-head
+    ) {
+    color: inherit;
+}
+
+/* Pointer hover and navigation focus share one highlight. The pad owns
+   the focus even when the hidden mouse still rests over another button. */
+:where(:root[data-ss-pointer]:not([data-input="gamepad"]))
+    :hover:where(:enabled):where(
+        :focus,
+        :not(.ss-k-click-focus, .ss-k-click-focus *, .ss-k-move-focus *)
+    ),
+:where(:is(.ss-k-click-focus, .ss-k-move-focus):has(.ss-k-hit:enabled:hover))
+    :focus,
+:where(:root:not([data-ss-pointer]), :root[data-input="gamepad"]) :focus,
+.is-focused {
+    &.ss-k-hit.ss-k-hit .ss-k-face {
+        background: var(--ss-k-focus-fill);
+        color: var(--ss-k-focus-ink);
+    }
+
+    &.ss-k-hit.ss-k-hit .ss-k-face :is(.ss-k-line, .ss-k-row-line) {
+        color: var(--ss-k-focus-line);
+    }
+
+    /*  The ring and the tab's rule a page sets beside the fill, over the
+        rules that draw no browser ring and no rule under the current tab. */
+    &.ss-k-hit.ss-k-hit.ss-k-hit {
+        outline: var(--ss-k-focus-ring, none);
+        outline-offset: var(--ss-k-focus-ring-offset, 0);
+    }
+
+    &.ss-k-tab.ss-k-hit.ss-k-hit.ss-k-hit:where(.ss-rail-tabs *) .ss-k-face {
+        box-shadow: inset 0 calc(-1 * var(--ss-k-current-rule)) 0
+            var(--ss-k-focus-rule-ink, transparent);
+    }
+
+    /*  The main button's own focused fill, which a look may set apart. */
+    &.ss-k-main.ss-k-hit.ss-k-hit .ss-k-face {
+        background: var(--ss-k-main-focus-fill);
+        color: var(--ss-k-main-focus-ink);
+    }
+
+    /* Make the active primary distinct from the same gold at rest,
+       even when a mouse hides the confirm cap. */
+    &.ss-k-hit:where(.ss-mode-slot.is-primary *):enabled .ss-k-face {
+        box-shadow:
+            inset 0 max(2px, 3 * var(--ss-k)) 0 var(--ss-gold-hot),
+            inset 0 min(-4px, -6 * var(--ss-k)) 0 var(--ss-gold-deep);
+    }
+
+    /*  On the gold face: the dark cap, its letters gold. */
+    &.ss-k-hit .ss-k-face kbd.ss-glyph.ss-k-cap {
+        /* The Backspace drawing takes its ink from this token. */
+        --ss-glyph-ink: var(--ss-k-cap-focus-ink);
+        color: var(--ss-k-cap-focus-ink);
+        background: var(--ss-k-cap-focus-fill);
+    }
+
+    &.ss-k-main.ss-k-hit .ss-k-face kbd.ss-glyph.ss-k-cap {
+        color: var(--ss-k-main-focus-fill);
+        background: var(--ss-k-main-focus-ink);
+    }
+
+    /*  Keep the plate behind the words while the picture loads. */
+    &.ss-k-tile.ss-k-hit .ss-k-face {
+        background: var(--ss-k-face-fill);
+    }
+
+    &.ss-k-tile.ss-k-hit .ss-k-tile-band {
+        background: var(--ss-k-art-focus-band);
+        color: var(--ss-k-art-focus-band-ink);
+    }
+
+    /* The face clips this triangle at the cut. Extend each leg by
+       sqrt(2) times the edge width to match the straight sides at 45°. */
+    &.ss-k-tile.ss-k-hit .ss-k-face::before {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: calc(var(--ss-k-cut) + var(--ss-k-art-edge) * sqrt(2));
+        aspect-ratio: 1;
+        clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        background: var(--ss-k-art-focus-edge);
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    &.ss-k-tile.ss-k-hit .ss-k-face::after {
+        box-shadow: inset 0 0 0 var(--ss-k-art-edge) var(--ss-k-art-focus-edge);
+    }
+
+    &.ss-k-tile.is-current.ss-k-hit .ss-k-face::after {
+        box-shadow:
+            inset 0 0 0 var(--ss-k-art-edge) var(--ss-k-art-focus-edge),
+            inset 0 var(--ss-k-current-rule) 0 var(--ss-k-ink);
+    }
+}
+
+/* Crossing a choice must not change the preview or imply that Enter will
+   act on that choice. Posters need a visible edge over the artwork. */
+:where(:root[data-ss-pointer]:not([data-input="gamepad"]))
+    .ss-k-hit:is(
+        .ss-k-click-focus,
+        .ss-k-click-focus *,
+        .ss-k-move-focus *
+    ):enabled:hover:not(:focus)
+    .ss-k-face {
+    background: var(--ss-k-face-hover);
+}
+
+:where(:root[data-ss-pointer]:not([data-input="gamepad"]))
+    .ss-k-click-focus
+    .ss-k-tile:enabled:hover:not(:focus)
+    .ss-k-face::after {
+    box-shadow: inset 0 0 0 2px var(--ss-k-ink-muted);
+}
+
+/* Give a closed row a quiet edge without dimming the reason or padlock. */
+:root[data-ss-pointer]:not([data-input="gamepad"])
+    .ss-k-hit:disabled:hover
+    .ss-k-face {
+    box-shadow: inset 0 0 0 1px var(--ss-k-ink-muted);
+}
+
+/*  The confirm glyph stands only in the focused button, in a place kept
+    for it, so no button changes width as the focus moves. A lock in the
+    same place always shows. */
+:where(:root[data-ss-pointer]:not([data-input="gamepad"]))
+    .ss-k-hit:where(
+        :not(.ss-k-click-focus:has(.ss-k-hit:enabled:hover:not(:focus)) *)
+    )
+    .ss-k-confirm:is(.is-labeled, :has(kbd)),
+.ss-k-hit:not(:focus, .is-focused) .ss-k-confirm.is-labeled,
+.ss-k-hit:not(:focus, .is-focused) .ss-k-confirm > kbd {
+    visibility: hidden;
+}
+
+/*  The focus is drawn by the fill, never by the browser's ring. */
+.ss-k-hit.ss-k-hit:is(:focus, :focus-visible) {
+    outline: none;
+    box-shadow: none;
+}
+
+/*  Every part's type and ink. */
+.ss-k,
+.ss-k * {
+    font-family: var(--ss-k-face);
+    text-shadow: var(--ss-k-text-shadow);
+    --text-outline: none;
+    --outlined-ink: currentColor;
+}
+
+/*  The engine's Text sets a size class of its own; the kit's type roles
+    set every size, so the class weighs nothing here. */
+:where(.ss-k)
+    :where(.text-xs, .text-sm, .text-base, .text-lg, .text-xl, .text-2xl) {
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+}
+
+.ss-k {
+    color: var(--ss-k-ink);
+}
+
+.ss-k button {
+    pointer-events: auto;
+}
+
+/*  The page frame: the scene stays full bleed, and every menu's chrome
+    keeps to one centred 16:9 frame, 2,560 px wide at 3440 by 1440. */
+.ss-k-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(100vw, calc(100vh * 16 / 9));
+    height: min(100vh, calc(100vw * 9 / 16));
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+/*  The type roles. The wide face in capitals for a page's title, the main
+    button, the results' headline and the Rank division; the UI face in
+    title case for an item's title and sentence case for its line. */
+.ss-k-hero,
+.ss-k-page,
+.ss-k-division {
+    margin: 0;
+    font-weight: var(--ss-k-hero-weight);
+    font-stretch: var(--ss-k-hero-stretch);
+    letter-spacing: var(--ss-k-hero-tracking);
+    line-height: 1;
+    text-transform: var(--ss-k-hero-case);
+}
+
+.ss-k-page {
+    font-weight: var(--ss-k-page-weight);
+    font-stretch: var(--ss-k-page-stretch);
+    letter-spacing: var(--ss-k-page-tracking);
+    text-transform: var(--ss-k-page-case);
+}
+
+.ss-k-title,
+.ss-k-label,
+.ss-k-segment,
+.ss-k-segmented-label,
+.ss-k-hint,
+.ss-k-bar-plate {
+    letter-spacing: var(--ss-k-ui-tracking);
+    text-transform: var(--ss-k-ui-case);
+}
+
+.ss-k-hero {
+    font-size: var(--ss-k-hero);
+}
+
+.ss-k-page {
+    font-size: var(--ss-k-page);
+}
+
+.ss-k-division {
+    font-size: var(--ss-k-division);
+}
+
+.ss-k-title {
+    font-size: var(--ss-k-title);
+    font-weight: var(--ss-k-title-weight);
+    line-height: 1.15;
+}
+
+.ss-k-line {
+    font-size: var(--ss-k-line);
+    font-weight: var(--ss-k-line-weight);
+    line-height: 1.3;
+    color: var(--ss-k-ink-muted);
+}
+
+.ss-k-digits {
+    font-variant-numeric: tabular-nums;
+}
+
+/*  The plate: navy, no outline, one chamfer at the lower right. A plate
+    that asks adds the gold rule along its top; one that informs is the
+    plain plate and never takes the focus. */
+.ss-k-plate {
+    box-sizing: border-box;
+    padding: calc(20 * var(--ss-k)) calc(24 * var(--ss-k));
+    background: var(--ss-k-group-fill);
+    box-shadow: inset 0 0 0 var(--ss-k-hairline) var(--ss-k-group-line);
+    border-radius: var(--ss-k-radius);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--ss-k-cut)),
+        calc(100% - var(--ss-k-cut)) 100%,
+        0 100%
+    );
+}
+
+.ss-k-plate.is-ask {
+    box-shadow:
+        inset 0 var(--ss-k-ask-rule) 0 var(--ss-k-ask-fill),
+        inset 0 0 0 var(--ss-k-hairline) var(--ss-k-group-line);
+}
+
+.ss-k-plate.is-inform {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--ss-k));
+    padding: calc(12 * var(--ss-k)) calc(20 * var(--ss-k));
+    font-size: var(--ss-k-line);
+    font-weight: var(--ss-k-label-weight);
+}
+
+/*  Every pressable part: the engine's plain button and its chamfered
+    face drawn inside it. */
+.ss-k-hit {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    color: inherit;
+    text-align: left;
+}
+
+.ss-k-hit:disabled {
+    opacity: 1 !important;
+}
+
+/*  The engine's button holds its children in a span of its own. */
+.ss-k-hit > span {
+    width: 100%;
+}
+
+.ss-k-face {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background: var(--ss-k-face-fill);
+    color: var(--ss-k-face-ink);
+    border-radius: var(--ss-k-radius);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--ss-k-cut)),
+        calc(100% - var(--ss-k-cut)) 100%,
+        0 100%
+    );
+    transition:
+        background-color 120ms ease-out,
+        color 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-k-face {
+        transition: none;
+    }
+}
+
+/*  The confirm glyph's place: as wide as Enter's cap or a pad's button,
+    where a lock stands while the part is locked. */
+.ss-k-confirm {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--ss-k-cap-height);
+}
+
+/*  The main button: the Rank page's Play Ranked. The wide face in
+    capitals, the glyph inside on its left. */
+.ss-k-main .ss-k-confirm {
+    position: absolute;
+    left: var(--ss-k-cap-offset);
+}
+
+.ss-k-main .ss-k-face {
+    position: relative;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    min-height: var(--ss-k-main-height);
+    padding: 0 var(--ss-k-main-inset);
+    font-size: var(--ss-k-main);
+    font-weight: var(--ss-k-display-weight);
+    font-stretch: var(--ss-k-display-stretch);
+    letter-spacing: var(--ss-k-display-tracking);
+    text-transform: var(--ss-k-display-case);
+    background: var(--ss-k-main-rest);
+    color: var(--ss-k-main-rest-ink);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--ss-k-cut-main)),
+        calc(100% - var(--ss-k-cut-main)) 100%,
+        0 100%
+    );
+}
+
+.ss-k-main.is-compact .ss-k-face {
+    min-height: var(--ss-k-main-compact-height);
+    font-size: var(--ss-k-main-compact);
+}
+
+/*  A main button's line, in the UI face under the wide label. */
+.ss-k-main .ss-k-line {
+    font-stretch: 100%;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.ss-k-main .ss-k-clock {
+    position: absolute;
+    right: var(--ss-k-cap-offset);
+    font-size: var(--ss-k-label);
+    padding: calc(4 * var(--ss-k)) calc(12 * var(--ss-k));
+    font-variant-numeric: tabular-nums;
+    font-stretch: 100%;
+    color: var(--ss-k-ink);
+    background: var(--ss-k-clock-fill);
+}
+
+/*  Locked or busy: a raised dark plate, its words muted, whatever the
+    focus, so a closed button never reads as the one to press. A lock
+    stands in the glyph's place, and the reason is an informing plate
+    above it. */
+.ss-k-hit.ss-k-hit:is(.is-locked, .is-busy) .ss-k-face,
+.ss-k-hit.ss-k-main.ss-k-hit.ss-k-hit:is(.is-locked, .is-busy) .ss-k-face {
+    background: var(--ss-k-main-closed);
+}
+
+.ss-k-hit:is(.is-locked, .is-busy):is(:focus, .is-focused) .ss-k-face {
+    background: var(--ss-k-closed);
+    color: var(--ss-k-closed-ink);
+}
+
+/*  A locked main button sits well under an available one, focused or
+    not; its reason stays in the informing plate above it. */
+.ss-k-hit.ss-k-main.ss-k-hit.ss-k-hit.is-locked .ss-k-face {
+    background: var(--ss-k-main-locked);
+    color: var(--ss-k-main-locked-ink);
+}
+
+/*  Muted: gray, focused or not, its words centred with no place kept for
+    a glyph. */
+.ss-k-hit.ss-k-main.ss-k-hit.ss-k-hit.is-muted .ss-k-face {
+    padding-inline: var(--ss-k-cap-offset);
+    background: var(--ss-k-main-muted);
+    color: var(--ss-k-main-muted-ink);
+}
+
+.ss-k-hit:is(.is-locked, .is-busy):is(:focus, .is-focused) .ss-k-face {
+    box-shadow: inset 0 calc(-1 * var(--ss-k-current-rule)) 0 var(--ss-k-accent);
+}
+
+.ss-k-stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(10 * var(--ss-k));
+}
+
+/*  The quiet button: the same borderless plate, its label in the UI face
+    and an optional line under it that says what the press does. */
+.ss-k-quiet .ss-k-face {
+    gap: calc(10 * var(--ss-k));
+    min-height: var(--ss-k-quiet-height);
+    padding: calc(8 * var(--ss-k)) calc(24 * var(--ss-k));
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.ss-k-words {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--ss-k));
+}
+
+.ss-k-quiet .ss-k-label {
+    font-size: var(--ss-k-label);
+    font-weight: var(--ss-k-strong-weight);
+    line-height: 1.15;
+}
+
+/*  The quiet button's small size, for a press that sits beside a heading
+    or a mark, such as a team's Join. */
+.ss-k-quiet.is-compact .ss-k-face {
+    gap: calc(4 * var(--ss-k));
+    min-height: var(--ss-k-quiet-compact-height);
+    padding: calc(4 * var(--ss-k)) calc(16 * var(--ss-k));
+}
+
+.ss-k-quiet.is-compact .ss-k-label {
+    font-size: var(--ss-k-label-compact);
+}
+
+/*  A question: the plate that asks, its two answers equal in width. */
+.ss-k-question {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--ss-k));
+    width: calc(560 * var(--ss-k));
+    max-width: 100%;
+}
+
+.ss-k-question .ss-k-title {
+    font-weight: var(--ss-k-strong-weight);
+}
+
+.ss-k-answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(12 * var(--ss-k));
+    margin-top: calc(14 * var(--ss-k));
+}
+
+.ss-k-answers .ss-k-hit {
+    width: 100%;
+}
+
+/*  The row: the home's mode card, a title and one line, a tag on its
+    right. */
+.ss-k-row {
+    width: 100%;
+}
+
+.ss-k-row .ss-k-face {
+    height: var(--ss-k-row-height);
+    justify-content: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: calc(3 * var(--ss-k));
+    padding: var(--ss-k-row-pad) calc(20 * var(--ss-k));
+}
+
+.ss-k-row-head {
+    min-height: var(--ss-k-cap-height);
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--ss-k));
+}
+
+.ss-k-row-line {
+    overflow: hidden;
+    font-size: var(--ss-k-line);
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--ss-k-ink-muted);
+}
+
+/*  The tag a row or a tile carries while it is the current one: the Rank
+    page's YOU, white with dark letters. */
+.ss-k-tag {
+    margin-left: auto;
+    padding: calc(3 * var(--ss-k)) calc(10 * var(--ss-k));
+    font-size: var(--ss-k-tag);
+    font-weight: var(--ss-k-tag-weight);
+    font-stretch: var(--ss-k-tag-stretch);
+    letter-spacing: var(--ss-k-tag-tracking);
+    line-height: 1.1;
+    color: var(--ss-k-tag-ink);
+    background: var(--ss-k-tag-fill);
+}
+
+/*  Current: the white rule along the top, beside its tag. */
+.ss-k-hit.is-current .ss-k-face {
+    box-shadow: inset 0 var(--ss-k-current-rule) 0 var(--ss-k-ink);
+}
+
+/*  Dimmed: there, but not this moment's choice. The title and the picture
+    fade; the line that says why stays readable over any scene. */
+.ss-k-hit.is-dimmed
+    .ss-k-face
+    > :not(.ss-k-line, .ss-k-row-line, .ss-k-tile-band),
+.ss-k-hit.is-dimmed .ss-k-tile-band > :not(.ss-k-line) {
+    opacity: var(--ss-k-dimmed);
+}
+
+.ss-k-hit.is-dimmed :is(.ss-k-line, .ss-k-row-line) {
+    color: var(--ss-k-ink-label);
+}
+
+/*  Dim the title but leave the reason at full strength. */
+.ss-k-hit.is-locked :is(.ss-k-title, .ss-k-label) {
+    opacity: var(--ss-k-locked);
+}
+
+.ss-k-hit.is-locked :is(.ss-k-row-line, .ss-k-line) {
+    color: var(--ss-k-ink);
+}
+
+/*  The picture fills the face. Its words stand at the foot. */
+.ss-k-tile {
+    --ss-k-face-fill: var(--ss-k-tile-fill);
+}
+
+.ss-k-tile .ss-k-face {
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    width: calc(400 * var(--ss-k));
+    height: calc(220 * var(--ss-k));
+    padding: 0;
+    overflow: hidden;
+}
+
+.ss-k-tile.is-small .ss-k-face {
+    width: calc(240 * var(--ss-k));
+    height: calc(160 * var(--ss-k));
+}
+
+.ss-k-tile .ss-k-tag {
+    position: absolute;
+    top: calc(14 * var(--ss-k));
+    right: calc(14 * var(--ss-k));
+}
+
+.ss-k-tile .ss-k-confirm {
+    position: absolute;
+    right: calc(16 * var(--ss-k));
+    bottom: calc(16 * var(--ss-k));
+    min-width: 0;
+}
+
+.ss-k-tile .ss-k-confirm.is-labeled {
+    top: calc(24 * var(--ss-k));
+    left: calc(28 * var(--ss-k));
+    right: auto;
+    bottom: auto;
+    gap: calc(10 * var(--ss-k));
+    padding: calc(8 * var(--ss-k)) calc(18 * var(--ss-k)) calc(8 * var(--ss-k))
+        calc(10 * var(--ss-k));
+    font-size: var(--ss-k-main-compact);
+    font-weight: var(--ss-k-tag-weight);
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 90% 100%, 0 100%);
+    background: var(--ss-k-focus-fill);
+    color: var(--ss-k-focus-ink);
+    --ss-k-cap: max(14px, calc(21 * var(--ss-k)));
+    --ss-k-cap-height: max(24px, calc(36 * var(--ss-k)));
+}
+
+.ss-k-tile .ss-k-line {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/*  The segmented control: its label above, then a navy track of
+    choices. The chosen one is white with navy words on every control; a
+    team's choice carries its colour as a swatch, never as a fill. */
+.ss-k-segmented {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--ss-k));
+}
+
+.ss-k-segmented-label {
+    width: fit-content;
+    max-width: 100%;
+    padding: calc(6 * var(--ss-k)) calc(16 * var(--ss-k));
+    background: var(--ss-k-plate);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--ss-k-cut)),
+        calc(100% - var(--ss-k-cut)) 100%,
+        0 100%
+    );
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--ss-k));
+    font-size: var(--ss-k-caption);
+    font-weight: var(--ss-k-label-weight);
+    color: var(--ss-k-ink-label);
+}
+
+.ss-k-track {
+    display: flex;
+    gap: calc(4 * var(--ss-k));
+    padding: calc(4 * var(--ss-k));
+    background: var(--ss-k-track-fill);
+    border-radius: var(--ss-k-radius);
+    clip-path: var(
+        --ss-k-track-clip,
+        polygon(
+            0 0,
+            100% 0,
+            100% calc(100% - var(--ss-k-cut)),
+            calc(100% - var(--ss-k-cut)) 100%,
+            0 100%
+        )
+    );
+}
+
+.ss-k-segment {
+    flex: 1 1 auto;
+}
+
+.ss-k-segment .ss-k-face {
+    justify-content: center;
+    gap: calc(10 * var(--ss-k));
+    min-height: var(--ss-k-segment-height);
+    padding: 0 calc(22 * var(--ss-k));
+    font-size: var(--ss-k-label);
+    font-weight: var(--ss-k-strong-weight);
+    color: var(--ss-k-ink-muted);
+    background: transparent;
+    clip-path: none;
+}
+
+.ss-k-segment:hover .ss-k-face {
+    color: var(--ss-k-ink);
+}
+
+.ss-k-segment.is-chosen .ss-k-face {
+    background: var(--ss-k-chosen);
+    color: var(--ss-k-chosen-ink);
+    box-shadow: inset 0 calc(-2 * var(--ss-k)) 0 var(--ss-k-chosen-rule);
+}
+
+.ss-k-swatch {
+    flex: none;
+    width: calc(14 * var(--ss-k));
+    height: calc(14 * var(--ss-k));
+    box-shadow: 0 0 0 calc(1.5 * var(--ss-k)) var(--ss-k-swatch-edge);
+}
+
+/*  Read-only, for a member: the track dimmed, the chosen value a faint
+    fill apart from the chosen white, a lock and who picks on the label's
+    line. */
+.ss-k-segmented.is-read-only .ss-k-track {
+    opacity: var(--ss-k-read-only);
+}
+
+.ss-k-who {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(6 * var(--ss-k));
+    margin-left: auto;
+    color: var(--ss-k-ink);
+}
+
+/*  A padlock, drawn in the current ink. */
+.ss-k-lock {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: calc(18 * var(--ss-k));
+    height: calc(14 * var(--ss-k));
+    margin-top: calc(8 * var(--ss-k));
+    border: calc(2.5 * var(--ss-k)) solid currentColor;
+    border-radius: calc(2 * var(--ss-k));
+}
+
+.ss-k-lock::before {
+    content: "";
+    position: absolute;
+    left: calc(1.5 * var(--ss-k));
+    bottom: 100%;
+    width: calc(10 * var(--ss-k));
+    height: calc(9 * var(--ss-k));
+    border: calc(2.5 * var(--ss-k)) solid currentColor;
+    border-bottom: none;
+    border-radius: calc(7 * var(--ss-k)) calc(7 * var(--ss-k)) 0 0;
+}
+
+.ss-k-main .ss-k-lock {
+    width: calc(24 * var(--ss-k));
+    height: calc(19 * var(--ss-k));
+    margin-top: calc(12 * var(--ss-k));
+    border-width: calc(3 * var(--ss-k));
+}
+
+.ss-k-main .ss-k-lock::before {
+    width: calc(13 * var(--ss-k));
+    height: calc(12 * var(--ss-k));
+    border-width: calc(3 * var(--ss-k));
+}
+
+/*  The hint row: the Rank page's quiet strip, a glyph and its verb in
+    pairs, listing only what the focused control does not print. */
+.ss-k-hints {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(24 * var(--ss-k));
+    padding: calc(8 * var(--ss-k)) calc(16 * var(--ss-k));
+    font-size: var(--ss-k-hint);
+    font-weight: var(--ss-k-label-weight);
+    background: var(--ss-k-hints-fill);
+    border-radius: var(--ss-k-radius);
+}
+
+.ss-k-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(8 * var(--ss-k));
+}
+
+/*  One keycap geometry for every glyph of the menus: a flat white cap
+    with dark letters, and a dark cap with gold letters on a gold face. */
+[data-engine-menu] kbd:not([data-gamepad-glyph]),
+.ss-hud.ss-chat-hint kbd.ss-glyph,
+.ss-k kbd.ss-glyph.ss-k-cap.is-wide,
+.ss-k kbd.ss-glyph.ss-k-cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: var(--ss-k-cap-min-width);
+    height: var(--ss-k-cap-height);
+    min-height: 0;
+    margin: 0;
+    padding: 0 var(--ss-k-cap-padding);
+    border: none;
+    border-radius: var(--ss-k-cap-radius);
+    font-family: var(--ss-k-face);
+    font-size: var(--ss-k-cap);
+    font-weight: var(--ss-k-tag-weight);
+    font-stretch: 100%;
+    letter-spacing: 0;
+    line-height: 1;
+    text-transform: none;
+    color: var(--ss-k-cap-ink);
+    background: var(--ss-k-cap-fill);
+    box-shadow: none;
+    opacity: 1;
+}
+
+/*  The HUD gives glyph paths dark ink. Menu caps change ink on focus,
+    so their symbols must follow the cap as its letters do. */
+.ss-k kbd.ss-glyph.ss-k-cap * {
+    color: inherit;
+}
+
+.ss-k kbd.ss-glyph.ss-k-cap > svg {
+    width: 1.25em;
+    height: 1em;
+}
+
+.ss-k kbd.ss-glyph.ss-k-cap.ss-glyph-pad.is-face {
+    min-width: var(--ss-k-cap-height);
+    padding: 0;
+    border-radius: 999px;
+}
+
+.ss-k kbd.ss-glyph.ss-k-cap.ss-glyph-pad.is-bumper {
+    border-radius: calc(4 * var(--ss-k)) calc(4 * var(--ss-k))
+        calc(10 * var(--ss-k)) calc(10 * var(--ss-k));
+}
+
+.ss-k kbd.ss-glyph.ss-k-cap.ss-glyph-pad.is-system > svg {
+    width: 1em;
+}
+
+/* Rail shortcuts stay quieter than the actions. On a gold face the
+   outline follows the dark label so the cap remains legible. */
+.ss-rail.ss-k :is(.ss-rail-key, .ss-k-face) kbd.ss-glyph.ss-k-cap {
+    min-width: max(18px, 22 * var(--ss-k));
+    height: max(16px, 22 * var(--ss-k));
+    padding-inline: calc(4 * var(--ss-k));
+    border: max(1px, 1.25 * var(--ss-k)) solid currentcolor;
+    border-radius: calc(4 * var(--ss-k));
+    background: transparent;
+    font-size: max(11px, 14 * var(--ss-k));
+    font-weight: 700;
+    color: inherit;
+    opacity: 0.92;
+}
+
+.ss-rail.ss-k .ss-rail-key kbd.ss-glyph.ss-k-cap {
+    min-width: max(24px, 30 * var(--ss-k));
+}
+
+.ss-rail.ss-k .ss-k-face kbd.ss-glyph.ss-k-cap.is-system {
+    font-size: max(14px, 19 * var(--ss-k));
+    height: max(19px, 25 * var(--ss-k));
+}
+
+.ss-rail-key:first-child kbd.ss-glyph.ss-k-cap {
+    margin-right: calc(4 * var(--ss-k));
+}
+
+.ss-rail-key:last-child kbd.ss-glyph.ss-k-cap {
+    margin-left: calc(4 * var(--ss-k));
+}
+
+/*  The top bar's Settings and fullscreen: borderless plates. */
+.ss-k-bar-plate .ss-k-face {
+    gap: calc(10 * var(--ss-k));
+    min-height: var(--ss-k-bar-height);
+    padding: 0 calc(18 * var(--ss-k));
+    font-size: var(--ss-k-status);
+    font-weight: var(--ss-k-strong-weight);
+}
+
+.ss-k-bar-plate.is-icon .ss-k-face {
+    justify-content: center;
+    width: var(--ss-k-bar-height);
+    padding: 0;
+}
+
+/* Only the lobby rail fills the current tab. Garage keeps a rule. */
+.ss-k-tab {
+    height: 100%;
+}
+
+.ss-k-tab .ss-k-face {
+    justify-content: center;
+    height: 100%;
+    padding-inline: calc(14 * var(--ss-k));
+    font-size: var(--ss-k-tab-size);
+    font-weight: var(--ss-k-strong-weight);
+    background: transparent;
+    clip-path: none;
+}
+
+.ss-k-tab.ss-k-hit.is-current .ss-k-face {
+    box-shadow: inset 0 calc(-1 * var(--ss-k-current-rule)) 0 var(--ss-k-chosen);
+}
+
+.ss-rail-tabs .ss-k-tab .ss-k-face {
+    height: var(--ss-k-rail-height);
+    padding-inline: var(--ss-k-rail-padding);
+    clip-path: polygon(
+        var(--ss-k-cut) 0,
+        100% 0,
+        calc(100% - var(--ss-k-cut)) 100%,
+        0 100%
+    );
+    transform: skewX(var(--ss-k-rail-angle));
+    font-size: var(--ss-k-rail-size);
+    font-weight: var(--ss-k-display-weight);
+    line-height: 1;
+    letter-spacing: var(--ss-k-rail-tracking);
+    text-transform: var(--ss-k-display-case);
+}
+
+.ss-rail-tabs .ss-k-tab {
+    --ss-k-face-ink: var(--ss-k-ink-label);
+}
+
+.ss-rail-tabs .ss-k-tab:where(.is-current) .ss-k-face {
+    background: var(--ss-k-chosen);
+    color: var(--ss-k-chosen-ink);
+}
+
+.ss-rail-tabs .ss-k-tab.ss-k-hit.is-current .ss-k-face {
+    box-shadow: none;
+}
+
+.ss-k-quiet.is-text .ss-k-face {
+    min-height: var(--ss-k-text-height);
+    padding: calc(4 * var(--ss-k)) calc(16 * var(--ss-k));
+    background: var(--ss-k-text-face);
+}
+
+/*  The segmented control's small size. */
+.ss-k-segmented.is-compact .ss-k-segment .ss-k-face {
+    min-height: var(--ss-k-segment-compact-height);
+    padding: 0 calc(14 * var(--ss-k));
+    font-size: var(--ss-k-label-compact);
+}
+
+/*  The stepper: the chosen value between two small arrows. Every choice
+    stands in the one cell, as wide as the widest, so the arrows keep
+    their places; the unchosen ones are there for the pad's stepping and
+    unseen. */
+.ss-k-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(6 * var(--ss-k));
+}
+
+.ss-k-track.is-stepper {
+    display: grid;
+    background: var(--ss-k-stepper-track);
+}
+
+/*  Under the focus rule's weight, so a focused value still takes it. */
+:where(.ss-k-track.is-stepper) .ss-k-segment.is-chosen .ss-k-face {
+    background: var(--ss-k-stepper-chosen);
+    color: var(--ss-k-stepper-chosen-ink);
+}
+
+/*  A read-only track's chosen value, under the focus rule's weight too.
+    A read-only stepper keeps its backing and fades with its track. */
+:where(.ss-k-segmented.is-read-only .ss-k-track:not(.is-stepper))
+    .ss-k-segment.is-chosen
+    .ss-k-face {
+    background: var(--ss-k-read-only-chosen);
+    color: var(--ss-k-read-only-chosen-ink);
+}
+
+.ss-k-track.is-stepper .ss-k-segment {
+    grid-area: 1 / 1;
+}
+
+.ss-k-track.is-stepper .ss-k-segment:not(.is-chosen) {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+.ss-k-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: max(28px, calc(36 * var(--ss-k)));
+    height: var(--ss-k-text-height);
+    padding: 0;
+    color: var(--ss-k-arrow-ink);
+    background: none;
+}
+
+.ss-k-arrow:disabled {
+    opacity: var(--ss-k-arrow-off) !important;
+}
+
+.ss-k-arrow-mark {
+    width: calc(12 * var(--ss-k));
+    height: calc(20 * var(--ss-k));
+    filter: var(--ss-k-arrow-shadow);
+}
+
+/*  A row's confirm glyph at the head's far end. */
+.ss-k-row .ss-k-confirm {
+    min-width: 0;
+    margin-left: auto;
+}
+
+.ss-k-row .ss-k-tag + .ss-k-confirm {
+    margin-left: 0;
+}
+
+.ss-k-tile-art {
+    position: absolute;
+    inset: 0;
+}
+
+.ss-k-tile-art > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ss-k-tile-band {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--ss-k));
+    width: 100%;
+    padding: calc(10 * var(--ss-k)) calc(64 * var(--ss-k))
+        calc(12 * var(--ss-k)) calc(18 * var(--ss-k));
+    background: var(--ss-k-art-band);
+}
+
+.ss-k-tile.is-small .ss-k-tile-band {
+    padding: calc(8 * var(--ss-k)) calc(48 * var(--ss-k)) calc(10 * var(--ss-k))
+        calc(14 * var(--ss-k));
+}
+
+/*  Poster titles sit on the shaded lower left. A small tile keeps the
+    key beside the count, leaving the whole width for a long title. */
+.ss-k-tile.is-poster .ss-k-tile-band {
+    --ss-k-title: var(--ss-k-tile-title);
+    --ss-k-title-weight: var(--ss-k-tile-title-weight);
+    padding: 0 calc(76 * var(--ss-k)) calc(32 * var(--ss-k))
+        calc(22 * var(--ss-k));
+}
+
+.ss-k-tile.is-poster.is-small .ss-k-tile-band {
+    --ss-k-title: var(--ss-k-tile-title-small);
+    padding: 0 calc(18 * var(--ss-k)) calc(10 * var(--ss-k));
+}
+
+.ss-k-tile.is-poster.is-small .ss-k-line {
+    line-height: var(--ss-k-cap-height);
+}
+
+.ss-k-tile-band .ss-k-title {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--ss-k));
+}
+
+/*  The band keeps one line each for the title and the line, cut short with
+    an ellipsis, so the 14 px floor on a small screen, such as 1280x600,
+    never stacks a long title over the picture. */
+.ss-k-tile-band .ss-k-title {
+    min-width: 0;
+}
+
+.ss-k-tile-band :is(.ss-k-title-words, .ss-k-line) {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ss-k-tile .ss-k-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.ss-k-tile.is-current .ss-k-face::after {
+    box-shadow: inset 0 var(--ss-k-current-rule) 0 var(--ss-k-ink);
+}
+
+.ss-k-tile.is-poster.is-small .ss-k-confirm {
+    bottom: calc(10 * var(--ss-k));
+}
+
+/*  The picture dims with the title and lock. The reason stays at full strength. */
+.ss-k-tile.is-locked .ss-k-tile-art {
+    opacity: var(--ss-k-locked);
+}
+
+.ss-k-tile .ss-k-tag,
+.ss-k-tile .ss-k-confirm {
+    z-index: 2;
+}
+
+/* Keep the range's keyboard, touch and pad behavior. The kit supplies
+   the same slanted grip on both tracks, gold only at the focus. */
+.ss-k input.ss-k-slider {
+    --thumb: max(18px, calc(24 * var(--ss-k)));
+    --grip: var(--ss-k-ink);
+    --slider-track: linear-gradient(
+        to right,
+        var(--grip) var(--fill),
+        var(--ss-k-closed-ink) var(--fill)
+    );
+    appearance: none;
+    background: transparent;
+    pointer-events: auto;
+}
+
+.ss-k
+    input.ss-k-slider:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    ) {
+    --grip: var(--ss-k-accent);
+    outline: 2px solid var(--grip);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.ss-k-slider::-webkit-slider-runnable-track {
+    border-radius: 0;
+    height: 6px;
+    background: var(--slider-track);
+}
+
+.ss-k-slider::-moz-range-track {
+    border-radius: 0;
+    height: 6px;
+    background: var(--slider-track);
+}
+
+.ss-k-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((6px - var(--thumb)) / 2);
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%);
+    background: var(--grip);
+}
+
+.ss-k-slider::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%);
+    background: var(--grip);
+}

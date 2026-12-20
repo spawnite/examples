@@ -1,0 +1,173 @@
+{
+    "home": [
+        { "piece": "homeFloor", "cell": [76, 9, 74], "quarterTurns": 0 },
+        { "piece": "homeFloor", "cell": [78, 9, 74], "quarterTurns": 0 },
+        { "piece": "homeDoor", "cell": [77, 9, 74], "quarterTurns": 3 },
+        { "piece": "homeWindow", "cell": [79, 9, 74], "quarterTurns": 3 },
+        { "piece": "homeWall", "cell": [77, 9, 76], "quarterTurns": 3 },
+        { "piece": "homeWall", "cell": [79, 9, 76], "quarterTurns": 3 },
+        { "piece": "homeWall", "cell": [76, 9, 74], "quarterTurns": 0 },
+        { "piece": "homeWall", "cell": [80, 9, 74], "quarterTurns": 0 },
+        { "piece": "homeFloor", "cell": [78, 15, 74], "quarterTurns": 0 },
+        { "piece": "homeRamp", "cell": [76, 9, 75], "quarterTurns": 1 },
+        { "piece": "homeWindow", "cell": [77, 15, 74], "quarterTurns": 3 },
+        { "piece": "homeWindow", "cell": [79, 15, 74], "quarterTurns": 3 },
+        { "piece": "homeWall", "cell": [77, 15, 76], "quarterTurns": 3 },
+        { "piece": "homeWindow", "cell": [79, 15, 76], "quarterTurns": 3 },
+        { "piece": "homeWindow", "cell": [76, 15, 74], "quarterTurns": 0 },
+        { "piece": "homeWall", "cell": [80, 15, 74], "quarterTurns": 0 },
+        { "piece": "homeGableRoof", "cell": [76, 21, 74], "quarterTurns": 0 },
+        { "piece": "homeGableRoof", "cell": [78, 21, 74], "quarterTurns": 0 },
+        { "piece": "homeGableEnd", "cell": [76, 21, 74], "quarterTurns": 0 },
+        { "piece": "homeGableEnd", "cell": [80, 21, 74], "quarterTurns": 0 },
+        { "piece": "homeFloor", "cell": [80, 9, 74], "quarterTurns": 0 },
+        { "piece": "homeDoorway", "cell": [81, 9, 74], "quarterTurns": 3 },
+        { "piece": "homeWall", "cell": [81, 9, 76], "quarterTurns": 3 },
+        { "piece": "homeWall", "cell": [82, 9, 74], "quarterTurns": 0 },
+        { "piece": "homeRoof", "cell": [81, 15, 74], "quarterTurns": 3 },
+        { "piece": "homeTorch", "cell": [80, 15, 74], "quarterTurns": 0 },
+        { "piece": "homeFloor", "cell": [76, 9, 76], "quarterTurns": 0 },
+        { "piece": "homeLowWall", "cell": [76, 9, 76], "quarterTurns": 0 },
+        { "piece": "homeLowWall", "cell": [77, 9, 78], "quarterTurns": 3 },
+        { "piece": "homeLowWall", "cell": [78, 9, 76], "quarterTurns": 0 },
+        { "piece": "homeGableRoof", "cell": [76, 12, 76], "quarterTurns": 0 },
+        { "piece": "homeChest", "cell": [79, 9, 75], "quarterTurns": 0 },
+        { "piece": "homeKiln", "cell": [78, 9, 74], "quarterTurns": 0 },
+        { "piece": "homeTorch", "cell": [80, 10, 72], "quarterTurns": 0 },
+        { "piece": "homeChest", "cell": [74, 9, 76], "quarterTurns": 0 }
+    ],
+    "costs": {
+        "homeFloor": { "timber": 4 },
+        "homeWall": { "timber": 3 },
+        "homeLowWall": { "timber": 2 },
+        "homeDoorway": { "timber": 3 },
+        "homeWindow": { "timber": 3 },
+        "homeDoor": { "timber": 4 },
+        "homeRoof": { "timber": 4 },
+        "homeGableRoof": { "timber": 6 },
+        "homeGableEnd": { "timber": 2 },
+        "homeRamp": { "timber": 4 },
+        "homeFence": { "timber": 2 },
+        "homeGate": { "timber": 3 },
+        "homeTorch": { "timber": 1 },
+        "homeChest": { "timber": 6 },
+        "homeKiln": { "timber": 10 },
+        "homeLargeKiln": { "timber": 40, "iron": 10 }
+    },
+    "record": {
+        "engine": {
+            "levels": { "version": 1, "state": { "finished": {} } },
+            "loot": {
+                "version": 2,
+                "state": { "movedTo": "kits.inventory.loot" }
+            }
+        },
+        "kits": {
+            "inventory.loot": { "version": 1, "state": { "left": {} } },
+            "inventory.storage": { "version": 1, "state": { "stacks": {} } },
+            "gathering.day": {
+                "version": 1,
+                "state": { "wasDawn": false, "dawnEndsAtSeconds": 0 }
+            },
+            "gathering.chunks": { "version": 1, "state": { "chunks": [] } },
+            "gathering.nodes": { "version": 7, "state": { "nodes": [] } },
+            "night.ledger": {
+                "version": 9,
+                "state": { "owed": {}, "drops": {}, "nights": [] }
+            },
+            "night.owedNightHelp": { "version": 1, "state": { "accounts": {} } }
+        },
+        "each": {
+            "versions": {
+                "game.lanterns": 6,
+                "game.pieces": 1,
+                "game.buildAreas": 1,
+                "game.lanternPieces": 1,
+                "game.homeDoors": 1,
+                "game.homeChests": 1,
+                "game.homeKilns": 2
+            },
+            "next": 37,
+            "encoding": 2,
+            "layouts": [
+                {
+                    "id": "ea808e278dab50c8",
+                    "key": "game.lanterns",
+                    "version": 6,
+                    "fields": [
+                        ["emptyAtSeconds", "float64"],
+                        ["group", "entity"],
+                        ["pausedAtSeconds", "float64"],
+                        ["planter", "string"]
+                    ]
+                },
+                {
+                    "id": "3597e7c1fdb8849c",
+                    "key": "game.pieces",
+                    "version": 1,
+                    "fields": [
+                        ["isStored", "boolean"],
+                        ["piece", "string"],
+                        ["placedBy", "string"],
+                        ["quarterTurns", "uint8"],
+                        ["storedBy", "string"],
+                        ["variant", "string"],
+                        ["x", "int32"],
+                        ["y", "int32"],
+                        ["z", "int32"]
+                    ]
+                },
+                {
+                    "id": "23d96ab611803891",
+                    "key": "game.buildAreas",
+                    "version": 1,
+                    "fields": [
+                        ["access", "string"],
+                        ["guests", "value"],
+                        ["owner", "value"],
+                        ["shape", "value"]
+                    ]
+                },
+                {
+                    "id": "e720bee5957c5396",
+                    "key": "game.lanternPieces",
+                    "version": 1,
+                    "fields": [["lantern", "entity"]]
+                },
+                {
+                    "id": "d74d13b5ec542c8a",
+                    "key": "game.homeDoors",
+                    "version": 1,
+                    "fields": [
+                        ["isOpen", "boolean"],
+                        ["leaf", "uint8"]
+                    ]
+                },
+                {
+                    "id": "e52e68119265120d",
+                    "key": "game.homeChests",
+                    "version": 1,
+                    "fields": [["stacks", "value"]]
+                },
+                {
+                    "id": "d3f5b9231df70065",
+                    "key": "game.homeKilns",
+                    "version": 2,
+                    "fields": [
+                        ["heldAtSeconds", "float64"],
+                        ["laneOffsetsSeconds", "value"],
+                        ["queue", "value"],
+                        ["stacks", "value"],
+                        ["startedAtSeconds", "float64"]
+                    ]
+                }
+            ],
+            "pages": [
+                {
+                    "id": 1,
+                    "bytes": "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"
+                }
+            ]
+        }
+    }
+}

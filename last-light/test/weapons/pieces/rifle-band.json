@@ -1,0 +1,20 @@
+[
+    {
+        "material": "blackwood-rifle-brass",
+        "triangles": 452,
+        "min": [-0.02714, 0.00686, 0.1165],
+        "max": [0.02714, 0.0635, 0.489]
+    },
+    {
+        "material": "blackwood-rifle-steel",
+        "triangles": 20,
+        "min": [-0.0156, 0.03187, 0.47287],
+        "max": [-0.0148, 0.03613, 0.47713]
+    },
+    {
+        "material": "blackwood-rifle-vent-bore",
+        "triangles": 20,
+        "min": [-0.0158, 0.03304, 0.47404],
+        "max": [-0.0156, 0.03496, 0.47596]
+    }
+]

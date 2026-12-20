@@ -1,0 +1,159 @@
+{
+    "metadata": {
+        "version": 4.6,
+        "type": "Object",
+        "generator": "spawnite spent-case"
+    },
+    "geometries": [
+        {
+            "uuid": "eff2b01b-a752-43f8-b978-843ec4f705e9",
+            "type": "CylinderGeometry",
+            "radiusTop": 0.13,
+            "radiusBottom": 0.14,
+            "height": 1,
+            "radialSegments": 8,
+            "heightSegments": 1,
+            "openEnded": false,
+            "thetaStart": 0,
+            "thetaLength": 6.283185307179586
+        }
+    ],
+    "materials": [
+        {
+            "uuid": "c3a3b241-e913-42bf-bb1e-e5fb620ea5a9",
+            "type": "MeshStandardMaterial",
+            "color": 13081157,
+            "roughness": 0.35,
+            "metalness": 0.55,
+            "emissive": 0,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "side": 0,
+            "blending": 1,
+            "fog": true,
+            "toneMapped": true,
+            "name": "spent-case"
+        }
+    ],
+    "textures": [],
+    "images": [],
+    "object": {
+        "uuid": "fb9cc70d-9083-49c3-89a7-35ca1524c657",
+        "type": "ParticleEmitter",
+        "name": "spent-case",
+        "matrix": [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1],
+        "up": [0, 1, 0],
+        "ps": {
+            "version": "3.0",
+            "autoDestroy": true,
+            "looping": false,
+            "prewarm": false,
+            "duration": 0.9,
+            "shape": {
+                "type": "cone",
+                "radius": 0.001,
+                "arc": 6.283185307179586,
+                "thickness": 1,
+                "angle": 0.12,
+                "mode": 0,
+                "spread": 0,
+                "speed": {
+                    "type": "ConstantValue",
+                    "value": 1
+                }
+            },
+            "startLife": {
+                "type": "IntervalValue",
+                "a": 0.75,
+                "b": 0.9
+            },
+            "startSpeed": {
+                "type": "IntervalValue",
+                "a": 2.0,
+                "b": 2.5
+            },
+            "startRotation": {
+                "type": "RandomQuat"
+            },
+            "startSize": {
+                "type": "ConstantValue",
+                "value": 0.052
+            },
+            "startColor": {
+                "type": "ConstantColor",
+                "color": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 1
+                }
+            },
+            "emissionOverTime": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "emissionOverDistance": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "emissionBursts": [
+                {
+                    "time": 0,
+                    "count": {
+                        "type": "ConstantValue",
+                        "value": 1
+                    },
+                    "probability": 1,
+                    "interval": 0.01,
+                    "cycle": 1
+                }
+            ],
+            "onlyUsedByOther": false,
+            "instancingGeometry": "eff2b01b-a752-43f8-b978-843ec4f705e9",
+            "renderOrder": 0,
+            "renderMode": 2,
+            "rendererEmitterSettings": {},
+            "material": "c3a3b241-e913-42bf-bb1e-e5fb620ea5a9",
+            "layers": 3,
+            "startTileIndex": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "uTileCount": 1,
+            "vTileCount": 1,
+            "blendTiles": false,
+            "softParticles": false,
+            "softFarFade": 0,
+            "softNearFade": 0,
+            "behaviors": [
+                {
+                    "type": "ApplyForce",
+                    "direction": [0, -1, 0],
+                    "magnitude": {
+                        "type": "ConstantValue",
+                        "value": 9.8
+                    }
+                },
+                {
+                    "type": "Rotation3DOverLife",
+                    "angularVelocity": {
+                        "type": "AxisAngle",
+                        "axis": {
+                            "x": 0.9275,
+                            "y": 0.3246,
+                            "z": 0.1855
+                        },
+                        "angle": {
+                            "type": "IntervalValue",
+                            "a": 14,
+                            "b": 22
+                        }
+                    }
+                }
+            ],
+            "worldSpace": true
+        },
+        "children": []
+    }
+}

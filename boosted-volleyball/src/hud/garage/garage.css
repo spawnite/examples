@@ -1,0 +1,384 @@
+/* The editor and the preview controls share the rail's 16:9 frame.
+   Keep the middle open so the player can drag the car. */
+.ss-garage {
+    --u: var(--ss-k);
+    --swatch-height: max(42px, calc(72 * var(--u)));
+    --row-gap: calc(6 * var(--u));
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ss-garage .ss-carshop-column {
+    top: calc(250 * var(--u));
+    width: max(298px, calc(490 * var(--u)));
+    gap: calc(10 * var(--u));
+}
+
+.ss-garage-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ss-garage .ss-garage-tabs {
+    display: flex;
+    align-items: center;
+    padding: calc(6 * var(--u));
+    background: var(--ss-k-plate);
+}
+
+/* The kit gives each choice its own face, so an unpressed toggle keeps
+   full contrast over the engine's default dimming. */
+.ss-garage-tabs .ss-k-tab,
+.ss-garage-cards .ss-card {
+    opacity: 1 !important;
+}
+
+.ss-garage-tabs .ss-k-tab {
+    flex: 1;
+}
+
+.ss-garage-tabs .ss-k-face {
+    justify-content: center;
+    min-height: var(--ss-k-quiet-height);
+    padding-inline: calc(7 * var(--u));
+    white-space: normal;
+    text-align: center;
+}
+
+.ss-garage-cards {
+    display: grid;
+    gap: var(--row-gap);
+}
+
+.ss-garage-cards.is-swatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* A short pointer marks a draft. Only the focused control takes gold. */
+.ss-garage .ss-card.is-preview .ss-k-face::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: calc(12 * var(--u));
+    width: max(8px, calc(11 * var(--u)));
+    height: max(12px, calc(16 * var(--u)));
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.ss-garage .ss-k-row .ss-k-face {
+    padding-right: max(24px, calc(32 * var(--u)));
+}
+
+.ss-swatch-face {
+    gap: calc(12 * var(--u));
+    padding: calc(10 * var(--u));
+    height: var(--swatch-height);
+}
+
+/* Where a car comes from stands under its name. */
+.ss-swatch-words {
+    display: grid;
+    gap: calc(2 * var(--u));
+    min-width: 0;
+}
+
+.ss-swatch-words .ss-k-line {
+    font-size: max(12px, calc(17 * var(--u)));
+    line-height: 1.15;
+}
+
+.ss-swatch {
+    width: calc(62 * var(--u));
+    height: 100%;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 40%);
+    transform: skewX(-9deg);
+    margin-inline: calc(5 * var(--u));
+}
+
+.ss-saved-paint {
+    margin-left: auto;
+    color: inherit;
+    font-size: var(--ss-k-label);
+    font-weight: 800;
+}
+
+.ss-garage .ss-garage-note {
+    grid-column: 1 / -1;
+    padding: calc(10 * var(--u)) calc(16 * var(--u));
+    background: var(--ss-k-plate);
+    font-size: var(--ss-k-line);
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+/* Keep the slider in place whether the line wraps or not. */
+.ss-garage-cards .ss-garage-note {
+    min-height: calc(2lh + 20 * var(--u));
+}
+
+/* The stock stripe, Night Tide's wave and Predator's claw marks. */
+.ss-body-mark {
+    width: max(38px, calc(58 * var(--u)));
+    height: max(22px, calc(34 * var(--u)));
+    background: currentColor;
+    clip-path: polygon(0 62%, 100% 16%, 100% 38%, 0 84%);
+}
+
+.ss-card-id-nightTide .ss-body-mark {
+    clip-path: none;
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 34'><path d='M0 30C13 27 18 3 35 3C46 3 52 11 50 20C46 12 36 12 34 18C32 26 45 28 58 22C50 32 33 34 26 27C21 22 23 15 29 11C18 15 15 30 0 30Z'/></svg>")
+        center / contain no-repeat;
+}
+
+.ss-card-id-predator .ss-body-mark {
+    clip-path: polygon(
+        0 100%,
+        27% 10%,
+        42% 4%,
+        0 100%,
+        26% 100%,
+        55% 10%,
+        70% 4%,
+        26% 100%,
+        54% 100%,
+        83% 10%,
+        98% 4%,
+        54% 100%
+    );
+}
+
+/* Only the chosen side gets a white face, even during a boost. */
+.ss-garage .ss-showroom-button.is-playing .ss-showroom-face {
+    background: var(--ss-k-face-hover);
+    color: var(--ss-k-ink);
+}
+
+.ss-garage .ss-showroom-bar button:focus {
+    outline: none;
+}
+
+.ss-garage
+    .ss-showroom-bar
+    button:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    )
+    :is(.ss-showroom-face, .ss-showroom-scheme) {
+    background: var(--ss-k-focus-fill);
+    color: var(--ss-k-focus-ink);
+}
+
+.ss-garage
+    .ss-showroom-bar
+    button:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    )
+    .ss-shop-glyph {
+    background: var(--ss-k-cap-focus-fill);
+    color: var(--ss-k-cap-focus-ink);
+}
+
+/* The instructions and the number picker together take the same space
+   as the four rows of paint swatches, so Equip stays in place. */
+.ss-garage-cards:has(.ss-number-panel) {
+    grid-template-rows: auto 1fr;
+    min-height: calc(4 * var(--swatch-height) + 3 * var(--row-gap));
+}
+
+.ss-garage .ss-number-panel {
+    display: grid;
+    padding-block: var(--row-gap);
+    text-align: center;
+}
+
+.ss-number-steps {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--row-gap) calc(18 * var(--u));
+    grid-template-rows: 1fr auto;
+}
+
+.ss-number-steps .ss-number-readout {
+    /* Reserve the saved line even when the draft matches it. */
+    grid-template-rows: auto calc(1.3 * var(--ss-k-line));
+    align-self: stretch;
+    display: grid;
+    place-content: center;
+    gap: calc(8 * var(--u));
+    background: var(--ss-k-closed);
+    padding: 0;
+}
+
+.ss-number-figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: max(52px, calc(96 * var(--u)));
+    font-weight: var(--ss-k-display-weight);
+    font-stretch: var(--ss-k-display-stretch);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.ss-number-steps .ss-number-slider {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-inline: 6px;
+    height: var(--ss-k-quiet-height);
+}
+
+/* Keep the full 2px ring inside the plate when the gap shrinks. */
+.ss-garage .ss-number-steps .ss-number-slider:focus {
+    outline-offset: min(2px, calc(var(--row-gap) - 2px));
+}
+
+.ss-garage .ss-number-step {
+    justify-content: center;
+    width: max(50px, calc(82 * var(--u)));
+    height: max(50px, calc(82 * var(--u)));
+    font-size: max(32px, calc(48 * var(--u)));
+    font-weight: 800;
+    background: var(--ss-k-closed);
+}
+
+/* Two cuts of the same bar give plus and minus equal weight, even
+   when the display font would hand the minus to another face. */
+.ss-step-sign {
+    display: grid;
+    place-items: center;
+    width: 0.7em;
+}
+
+.ss-step-sign::before,
+.ss-step-sign.is-plus::after {
+    content: "";
+    grid-area: 1 / 1;
+    height: 0.13em;
+    width: 100%;
+    background: currentColor;
+}
+
+.ss-step-sign.is-plus::after {
+    transform: rotate(90deg);
+}
+
+.ss-number-step.is-at-end {
+    color: var(--ss-k-ink-muted);
+}
+
+.ss-swatch-face .ss-k-label {
+    font-size: var(--ss-k-label);
+    font-weight: var(--ss-k-strong-weight);
+}
+
+.ss-garage-cards.is-swatches .ss-k-label {
+    font-size: var(--ss-k-swatch-label);
+    font-weight: var(--ss-k-hero-weight);
+}
+
+.ss-garage .ss-k-page {
+    text-shadow:
+        0 2px 4px rgb(10 14 28 / 85%),
+        0 2px 16px rgb(10 14 28 / 75%);
+}
+
+/* Equip is the page's one action, so it keeps the gold main plate while a
+   card or the number slider has the focus. Its own focus takes the hot
+   gold and a dark line at its foot, so the player sees the focus land. */
+.ss-garage .ss-detail-button {
+    --ss-k-main-rest: var(--ss-k-accent);
+    --ss-k-main-rest-ink: var(--ss-k-accent-ink);
+    --ss-k-main-focus-fill: var(--ss-gold-hot);
+    --ss-k-main-closed: var(--ss-k-plate);
+}
+
+/* The line follows the hot gold: under keys or a pad on the focus, under
+   a mouse on the hover, as the kit's focus fill does. */
+:where(:root:not([data-ss-pointer]), :root[data-input="gamepad"])
+    .ss-garage
+    .ss-detail-button:enabled:focus
+    .ss-k-face,
+:where(:root[data-ss-pointer]:not([data-input="gamepad"]))
+    .ss-garage
+    .ss-detail-button:enabled:hover
+    .ss-k-face,
+.ss-garage .ss-detail-button.is-focused:enabled .ss-k-face {
+    box-shadow: inset 0 calc(-4 * var(--ss-k)) 0 var(--ss-k-accent-ink);
+}
+
+/* Enter on a card or on the number slider equips, so the Enter cap shows
+   at rest while one of them has the focus, as on a focused main button.
+   A row draws its own cap. The number's steps sit inside its panel, not
+   among the cards, and Enter there steps the number. */
+:where(:root:not([data-ss-pointer]), :root[data-input="gamepad"])
+    .ss-garage:has(
+        .ss-garage-cards > :focus:not(.ss-k-row),
+        input[type="range"]:focus
+    )
+    .ss-detail-button:enabled
+    .ss-k-confirm
+    > kbd.ss-k-cap {
+    visibility: visible;
+    color: var(--ss-k-accent);
+    background: var(--ss-k-accent-ink);
+}
+
+/* ponytail: until Button can drop hover growth and keep the press,
+   hold the hit area still and press only the face inside it. */
+.ss-garage :is(.ss-card, .ss-detail-button) {
+    transform: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .ss-garage :is(.ss-card, .ss-detail-button):enabled:active .ss-k-face {
+        scale: 0.95;
+    }
+}
+
+.ss-garage .ss-detail-button .ss-k-face {
+    text-transform: var(--ss-k-ui-case);
+}
+
+/* At the kit's minimum type size, give the Enter cap room beside Save. */
+@media (max-width: 1360px), (max-height: 765px) {
+    .ss-garage .ss-detail-button .ss-k-face {
+        font-stretch: 100%;
+    }
+}
+
+.ss-garage .ss-detail-button:disabled .ss-k-face {
+    color: var(--ss-k-main-locked-ink);
+}
+
+.ss-garage .ss-detail-button.is-equipped {
+    display: grid;
+    place-content: center;
+    min-height: var(--ss-k-main-compact-height);
+    background: var(--ss-k-plate);
+    color: var(--ss-mint);
+    font-size: var(--ss-k-main-compact);
+    font-weight: var(--ss-k-strong-weight);
+}
+
+/* At 4:3 the rail stays at the top of the window while the menu frame
+   moves down. Use the spare height above and below that frame. */
+@media (aspect-ratio < 16/9) {
+    .ss-home:has(.ss-garage) .ss-strip {
+        top: calc(84 * var(--u) - (50vh - 50vw * 9 / 16));
+        width: min(96vw, max(480px, 640 * var(--u)));
+    }
+
+    /* The bar and hints share the last two rows of the Garage grid. */
+    .ss-garage {
+        bottom: calc(50vw * 9 / 16 - 50vh);
+    }
+}

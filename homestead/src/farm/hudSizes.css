@@ -1,0 +1,26 @@
+/*  The HUD's buttons and chips take their size from the screen's shorter
+    side in px, never from rem, so a player's large text grows a label and
+    never the box round it. A thumb tile is 64 px from a 640 px short side
+    up, as on a desktop, and shrinks with a smaller screen to 44 px, the
+    least touch target Apple and Android ask for. prompt.ts imports this,
+    so every part that takes its tile classes, a story's among them, has
+    the sizes. */
+:root {
+    --farm-button: clamp(44px, 10vmin, 64px);
+    /*  The top corner's tiles, 48 px on a desktop: Stardew Valley's and
+        Hay Day's top corners stand smaller than their thumb buttons. */
+    --farm-corner-button: max(44px, calc(var(--farm-button) * 0.75));
+    /*  A smaller button, 56 px on a desktop, such as the ride's round
+        button and a trade's slot. */
+    --farm-small-button: max(44px, calc(var(--farm-button) * 0.875));
+    /*  A less important button, the book's and the outfits': 48 px on a
+        desktop and 33 on a phone, where its reach stays 44 px. */
+    --farm-minor-button: calc(var(--farm-button) * 0.75);
+    /*  The day dial, which is no button: 56 px on a desktop, 38.5 on a
+        phone. */
+    --farm-dial: calc(var(--farm-button) * 0.875);
+    /*  A chip's picture, 28 px on a desktop, and a worded button's padding
+        at each side, 16 px. */
+    --farm-chip-icon: calc(var(--farm-button) * 0.4375);
+    --farm-button-padding: calc(var(--farm-button) * 0.25);
+}

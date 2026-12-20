@@ -1,0 +1,51 @@
+{
+    "worlds": [
+        { "id": "public", "name": "Public Island" },
+        { "id": "yours", "name": "Your Island", "owner": "You" },
+        { "id": "second", "name": "Second Cove", "owner": "You" },
+        { "id": "sams", "name": "Sam's Island", "owner": "Page 2" },
+        {
+            "id": "crew",
+            "name": "Lee's Island",
+            "owner": "Lee",
+            "members": ["You"]
+        },
+        {
+            "id": "adas",
+            "name": "Ada's Isle",
+            "owner": "Ada",
+            "members": ["You"]
+        },
+        {
+            "id": "milos",
+            "name": "Milo's Grove",
+            "owner": "Milo",
+            "members": ["You"]
+        },
+        {
+            "id": "sunnys",
+            "name": "Sunny Cove",
+            "owner": "Sunny",
+            "members": ["You"]
+        },
+        {
+            "id": "limes",
+            "name": "Lime Bay",
+            "owner": "Lime",
+            "members": ["You"]
+        },
+        {
+            "id": "corals",
+            "name": "Coral Key",
+            "owner": "Coral",
+            "members": ["You"]
+        },
+        {
+            "id": "mangos",
+            "name": "Mango Point",
+            "owner": "Mango",
+            "members": ["You"]
+        }
+    ],
+    "friends": [["You", "Page 2"]]
+}

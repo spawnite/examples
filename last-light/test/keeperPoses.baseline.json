@@ -1,0 +1,247 @@
+{
+    "issues": {
+        "^clip crouch-walk-back-right": "the crouch walk back right holds the neck past its range",
+        "^clip crouch-walk": "crouch walks: the heel lift and the feet past their range",
+        "^clip (walk|jog|run|strafe|backpedal|walk-strafe|walk-backpedal|crouch-walk|crouch-idle|jump|run-jump|land|turn|idle)": "gait, jump, land and idle clips",
+        "blackwood-rifle-(draw|stow|reload|top-up|rechamber)": "rifle actions",
+        "revolver-(draw|stow|reload)": "revolver actions",
+        "chop|pick|axe-(stow|equip)": "chop, pick and the axe's stow and equip",
+        "downed|get-up|hit-react": "downed, get-up and hit reactions",
+        "^clip held-": "engine held clips",
+        "^revolver (lowered|raised|sprinting|crouched|shot)|keeper-revolver|^blackwood-rifle (lowered|raised|sprinting|shot)|keeper-blackwood-rifle": "trunk pitch at a steep aim, and the hands stage's limits: the grasp's little finger, which the hand fit corrects, and the revolver's free left arm, which is its held clip's"
+    },
+    "excess": {
+        "clip walk": {
+            "rightFoot.upRadians": 10,
+            "leftFoot.upRadians": 8
+        },
+        "clip jog": {
+            "leftFoot.upRadians": 8,
+            "rightFoot.upRadians": 7
+        },
+        "clip run": {
+            "rightFoot.upRadians": 6
+        },
+        "clip turn-left": {
+            "rightFoot.twistOutRadians": 4
+        },
+        "clip turn-right": {},
+        "clip jump": {
+            "rightFoot.upRadians": 3,
+            "rightFoot.side": 12,
+            "leftLowerLeg.bendRadians": 7,
+            "leftFoot.twistOutRadians": 4,
+            "leftFoot.side": 7,
+            "rightFoot.twistOutRadians": 5
+        },
+        "clip run-jump": {
+            "rightFoot.upRadians": 3,
+            "rightFoot.side": 12,
+            "leftLowerLeg.bendRadians": 7,
+            "leftFoot.twistOutRadians": 4,
+            "leftFoot.side": 7,
+            "rightFoot.twistOutRadians": 5
+        },
+        "clip land": {
+            "leftFoot.twistOutRadians": 13,
+            "leftFoot.upRadians": 13,
+            "rightFoot.upRadians": 22,
+            "rightFoot.twistOutRadians": 8
+        },
+        "clip crouch-walk": {
+            "rightFoot.upRadians": 21,
+            "leftFoot.upRadians": 35
+        },
+        "clip strafe-left": {
+            "rightFoot.twistOutRadians": 5,
+            "rightFoot.upRadians": 5,
+            "leftFoot.upRadians": 16,
+            "leftFoot.side": 8
+        },
+        "clip strafe-right": {
+            "rightFoot.side": 9,
+            "rightFoot.upRadians": 18,
+            "leftFoot.upRadians": 3,
+            "leftFoot.twistOutRadians": 4
+        },
+        "clip backpedal": {
+            "leftFoot.upRadians": 14,
+            "rightFoot.upRadians": 15
+        },
+        "clip walk-strafe-left": {
+            "leftFoot.upRadians": 19
+        },
+        "clip walk-strafe-right": {
+            "rightFoot.upRadians": 21
+        },
+        "clip walk-backpedal": {
+            "leftFoot.upRadians": 13,
+            "rightFoot.upRadians": 15
+        },
+        "clip axe-equip": {
+            "rightHand.forwardRadians": 104,
+            "rightHand.twist": 76,
+            "rightHand.downRadians": 30
+        },
+        "clip axe-stow": {
+            "rightHand.forwardRadians": 104,
+            "rightHand.twist": 76,
+            "rightHand.downRadians": 30
+        },
+        "clip keeper-revolver-lowered": {},
+        "clip keeper-blackwood-rifle-lowered": {
+            "rightHand.forwardRadians": 24,
+            "leftHand.forwardRadians": 8
+        },
+        "clip keeper-revolver-sprinting": {},
+        "clip keeper-blackwood-rifle-sprinting": {
+            "leftHand.twist": 151
+        },
+        "clip keeper-blackwood-rifle-raised": {
+            "rightHand.forwardRadians": 13
+        },
+        "clip keeper-revolver-crouched": {},
+        "clip revolver-draw": {},
+        "clip revolver-stow": {},
+        "clip revolver-reload": {
+            "rightHand.forwardRadians": 19
+        },
+        "clip blackwood-rifle-draw": {
+            "rightHand.forwardRadians": 24,
+            "leftHand.forwardRadians": 8
+        },
+        "clip blackwood-rifle-stow": {
+            "rightHand.forwardRadians": 24,
+            "leftHand.forwardRadians": 8
+        },
+        "clip blackwood-rifle-reload": {
+            "rightHand.forwardRadians": 19
+        },
+        "clip blackwood-rifle-top-up": {},
+        "clip blackwood-rifle-rechamber": {
+            "rightHand.forwardRadians": 9
+        },
+        "clip chop": {
+            "rightShoulder.forwardRadians": 7
+        },
+        "clip chop-last": {
+            "rightShoulder.forwardRadians": 7
+        },
+        "clip pick": {
+            "rightFoot.upRadians": 11
+        },
+        "clip pick-last": {
+            "rightFoot.upRadians": 11
+        },
+        "clip crouch-walk-forward-right": {
+            "rightFoot.upRadians": 22,
+            "leftFoot.upRadians": 24
+        },
+        "clip crouch-walk-left": {
+            "leftFoot.side": 10,
+            "rightFoot.twistOutRadians": 3,
+            "rightFoot.upRadians": 10,
+            "rightToes.twist": 3,
+            "rightToes.side": 3,
+            "leftToes.twist": 14,
+            "leftFoot.twistOutRadians": 10
+        },
+        "clip crouch-walk-right": {
+            "rightFoot.upRadians": 8,
+            "leftFoot.side": 15,
+            "rightToes.twist": 3,
+            "rightToes.side": 3,
+            "rightFoot.twistOutRadians": 13,
+            "leftFoot.upRadians": 6
+        },
+        "clip crouch-walk-back-right": {
+            "neck.forwardRadians": 6,
+            "rightFoot.upRadians": 23,
+            "leftFoot.upRadians": 25
+        },
+        "clip crouch-walk-back": {
+            "rightFoot.upRadians": 21,
+            "leftFoot.upRadians": 35
+        },
+        "clip downed": {
+            "rightFoot.upRadians": 10,
+            "leftFoot.upRadians": 6,
+            "leftUpperArm.twistOutRadians": 24
+        },
+        "clip get-up": {
+            "leftUpperArm.twistOutRadians": 22,
+            "rightFoot.upRadians": 19,
+            "leftFoot.upRadians": 14,
+            "rightLowerArm.twistOutRadians": 25,
+            "leftLowerArm.twistOutRadians": 19,
+            "leftHand.downRadians": 12,
+            "rightLowerArm.side": 10,
+            "leftHand.twist": 3,
+            "rightHand.twist": 13
+        },
+        "clip heal-bandage": {},
+        "clip hit-react-front": {},
+        "clip hit-react-front-2": {},
+        "clip hit-react-back": {},
+        "clip hit-react-back-2": {},
+        "clip hit-react-left": {},
+        "clip hit-react-left-2": {},
+        "clip hit-react-right": {},
+        "clip hit-react-right-2": {},
+        "clip turn-left-180": {},
+        "clip turn-right-180": {},
+        "clip held-lantern-lowered": {
+            "leftThumbDistal.side": 65,
+            "leftThumbProximal.side": 7
+        },
+        "clip held-lantern-raised": {
+            "leftThumbDistal.side": 65,
+            "leftThumbProximal.side": 7
+        },
+        "clip held-tool-lowered": {
+            "leftThumbDistal.side": 65,
+            "leftThumbProximal.side": 7
+        },
+        "clip held-tool-raised": {
+            "leftThumbDistal.side": 65,
+            "leftThumbProximal.side": 7
+        },
+        "clip held-pistol-lowered": {},
+        "clip held-pistol-raised": {},
+        "clip held-bow-lowered": {
+            "rightThumbDistal.side": 65,
+            "rightThumbProximal.side": 7
+        },
+        "clip held-bow-raised": {
+            "rightFoot.upRadians": 4
+        },
+        "clip held-rifle-lowered": {},
+        "revolver lowered": {},
+        "revolver raised aim -60": {},
+        "revolver raised aim 0": {},
+        "revolver raised aim 60": {
+            "trunk.forwardRadians": 30
+        },
+        "revolver sprinting": {},
+        "revolver crouched": {},
+        "revolver revolver-draw": {},
+        "revolver revolver-stow": {},
+        "revolver revolver-reload": {},
+        "revolver shot": {},
+        "blackwood-rifle lowered": {},
+        "blackwood-rifle raised aim -60": {},
+        "blackwood-rifle raised aim 0": {},
+        "blackwood-rifle raised aim 60": {
+            "trunk.forwardRadians": 18
+        },
+        "blackwood-rifle sprinting": {},
+        "blackwood-rifle crouched": {},
+        "blackwood-rifle blackwood-rifle-draw": {},
+        "blackwood-rifle blackwood-rifle-stow": {},
+        "blackwood-rifle blackwood-rifle-reload": {
+            "rightHand.forwardRadians": 3
+        },
+        "blackwood-rifle blackwood-rifle-rechamber": {},
+        "blackwood-rifle shot": {}
+    }
+}

@@ -1,0 +1,3348 @@
+{
+    "kenney/crate.glb": {
+        "name": "Crate",
+        "category": "props",
+        "tags": [
+            "crate",
+            "box",
+            "cargo"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/pirate-kit",
+        "credit": "Crate by Kenney, CC0"
+    },
+    "kenney/crate-bottles.glb": {
+        "name": "Crate of bottles",
+        "category": "props",
+        "tags": [
+            "crate",
+            "bottles",
+            "cargo"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/pirate-kit",
+        "credit": "Crate of bottles by Kenney, CC0"
+    },
+    "kenney/barrel.glb": {
+        "name": "Barrel",
+        "category": "props",
+        "tags": [
+            "barrel",
+            "cargo"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/pirate-kit",
+        "credit": "Barrel by Kenney, CC0"
+    },
+    "kenney/Textures/colormap.png": {
+        "name": "Pirate Kit colour map",
+        "category": "textures",
+        "tags": [
+            "palette",
+            "colormap"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/pirate-kit",
+        "credit": "Pirate Kit colour map by Kenney, CC0"
+    },
+    "flat.png": {
+        "name": "Flat white",
+        "category": "textures",
+        "tags": [
+            "flat",
+            "white",
+            "ground"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Flat white by Spawnite, free on Spawnite"
+    },
+    "ground/grass-1.png": {
+        "name": "Grass tile 1",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "grass",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Grass tile 1 by Spawnite, free on Spawnite"
+    },
+    "ground/grass-2.png": {
+        "name": "Grass tile 2",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "grass",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Grass tile 2 by Spawnite, free on Spawnite"
+    },
+    "ground/grass-3.png": {
+        "name": "Grass tile 3",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "grass",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Grass tile 3 by Spawnite, free on Spawnite"
+    },
+    "ground/grass-4.png": {
+        "name": "Grass tile 4",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "grass",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Grass tile 4 by Spawnite, free on Spawnite"
+    },
+    "ground/sand-1.png": {
+        "name": "Sand tile 1",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "sand",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Sand tile 1 by Spawnite, free on Spawnite"
+    },
+    "ground/sand-2.png": {
+        "name": "Sand tile 2",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "sand",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Sand tile 2 by Spawnite, free on Spawnite"
+    },
+    "ground/sand-3.png": {
+        "name": "Sand tile 3",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "sand",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Sand tile 3 by Spawnite, free on Spawnite"
+    },
+    "ground/sand-4.png": {
+        "name": "Sand tile 4",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "sand",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Sand tile 4 by Spawnite, free on Spawnite"
+    },
+    "ground/sand-5.png": {
+        "name": "Sand tile 5",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "sand",
+            "seamless",
+            "tile"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Sand tile 5 by Spawnite, free on Spawnite"
+    },
+    "ground/soil.png": {
+        "name": "Soil tile",
+        "category": "textures",
+        "tags": [
+            "ground",
+            "soil",
+            "dirt",
+            "earth",
+            "seamless",
+            "tile"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Soil tile by Spawnite, free on Spawnite"
+    },
+    "kenney/fantasy-town/wheel.glb": {
+        "name": "Wheel",
+        "category": "props",
+        "tags": [
+            "wheel",
+            "cart",
+            "handle"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/fantasy-town-kit",
+        "credit": "Wheel by Kenney, CC0"
+    },
+    "kenney/fantasy-town/poles-horizontal.glb": {
+        "name": "Post frame",
+        "category": "props",
+        "tags": [
+            "poles",
+            "frame",
+            "wood"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/fantasy-town-kit",
+        "credit": "Post frame by Kenney, CC0"
+    },
+    "kenney/fantasy-town/pillar-wood.glb": {
+        "name": "Wooden pillar",
+        "category": "props",
+        "tags": [
+            "pillar",
+            "post",
+            "wood",
+            "pile"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/fantasy-town-kit",
+        "credit": "Wooden pillar by Kenney, CC0"
+    },
+    "kenney/fantasy-town/Textures/colormap.png": {
+        "name": "Fantasy Town palette",
+        "category": "textures",
+        "tags": [
+            "palette",
+            "colormap"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/fantasy-town-kit",
+        "credit": "Fantasy Town palette by Kenney, CC0"
+    },
+    "kenney/fountain/Textures/colormap.png": {
+        "name": "Fountain palette",
+        "category": "textures",
+        "tags": [
+            "palette",
+            "colormap"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/fantasy-town-kit",
+        "credit": "Fountain palette by Kenney, CC0"
+    },
+    "palm.glb": {
+        "name": "Palm",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "palm",
+            "tropical",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Palm by Spawnite, free on Spawnite"
+    },
+    "palm-piece.glb": {
+        "name": "Palm, turned for the building kit",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "palm",
+            "tropical",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Palm, turned for the building kit by Spawnite, free on Spawnite"
+    },
+    "palm-far.glb": {
+        "name": "Palm, far",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "palm",
+            "tropical",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Palm, far by Spawnite, free on Spawnite"
+    },
+    "leafy-shrub.glb": {
+        "name": "Broad-leaf shrub",
+        "category": "nature",
+        "tags": [
+            "shrub",
+            "bush",
+            "tropical",
+            "hedge"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Broad-leaf shrub by Spawnite, free on Spawnite"
+    },
+    "leafy-shrub-far.glb": {
+        "name": "Leafy shrub, far",
+        "category": "nature",
+        "tags": [
+            "shrub",
+            "bush",
+            "tropical",
+            "hedge"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Leafy shrub, far by Spawnite, free on Spawnite"
+    },
+    "flower-bush.glb": {
+        "name": "Flowering bush",
+        "category": "nature",
+        "tags": [
+            "bush",
+            "flower",
+            "tropical",
+            "hedge"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Flowering bush by Spawnite, free on Spawnite"
+    },
+    "flower-bush-far.glb": {
+        "name": "Flower bush, far",
+        "category": "nature",
+        "tags": [
+            "bush",
+            "flower",
+            "tropical",
+            "hedge"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Flower bush, far by Spawnite, free on Spawnite"
+    },
+    "berry-bush.glb": {
+        "name": "Berry bush",
+        "category": "nature",
+        "tags": [
+            "bush",
+            "berry",
+            "fruit",
+            "hedge"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Berry bush by Spawnite, free on Spawnite"
+    },
+    "kenney/fantasy-town/stall-bench.glb": {
+        "name": "Market bench",
+        "category": "props",
+        "tags": [
+            "bench",
+            "counter",
+            "wood"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/fantasy-town-kit",
+        "credit": "Market bench by Kenney, CC0"
+    },
+    "kenney/fantasy-town/stall-green.glb": {
+        "name": "Market stall",
+        "category": "props",
+        "tags": [
+            "stall",
+            "counter",
+            "canopy",
+            "market"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/fantasy-town-kit",
+        "credit": "Market stall by Kenney, CC0"
+    },
+    "kenney/fantasy-town/stall-stool.glb": {
+        "name": "Market stool",
+        "category": "props",
+        "tags": [
+            "stool",
+            "stand",
+            "wood"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/fantasy-town-kit",
+        "credit": "Market stool by Kenney, CC0"
+    },
+    "kenney/holiday/lantern-hanging.glb": {
+        "name": "Hanging lantern",
+        "category": "props",
+        "tags": [
+            "lantern",
+            "lamp",
+            "light"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/holiday-kit",
+        "credit": "Hanging lantern by Kenney, CC0"
+    },
+    "kenney/holiday/Textures/colormap.png": {
+        "name": "Holiday palette",
+        "category": "textures",
+        "tags": [
+            "palette",
+            "colormap"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/holiday-kit",
+        "credit": "Holiday palette by Kenney, CC0"
+    },
+    "kenney/holiday/Textures/lantern-glow.png": {
+        "name": "Hanging lantern glow",
+        "category": "textures",
+        "tags": [
+            "emissive",
+            "lantern",
+            "glow"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/holiday-kit",
+        "credit": "Hanging lantern glow by Kenney, CC0"
+    },
+    "kenney/flag/flag-high.glb": {
+        "name": "Flag on a tall pole",
+        "category": "props",
+        "tags": [
+            "flag",
+            "pole",
+            "banner"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/pirate-kit",
+        "credit": "Flag on a tall pole by Kenney, CC0"
+    },
+    "kenney/flag/Textures/colormap.png": {
+        "name": "Pirate palette, yellow flag",
+        "category": "textures",
+        "tags": [
+            "palette",
+            "colormap"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/pirate-kit",
+        "credit": "Pirate palette, yellow flag by Kenney, CC0"
+    },
+    "kenney/holiday/bench.glb": {
+        "name": "Bench",
+        "category": "props",
+        "tags": [
+            "bench",
+            "seat",
+            "wood"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/holiday-kit",
+        "credit": "Bench by Kenney, CC0"
+    },
+    "boulder-a.glb": {
+        "name": "Boulder A",
+        "category": "nature",
+        "tags": [
+            "rock",
+            "boulder",
+            "stone",
+            "shore"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Boulder A, free on Spawnite"
+    },
+    "boulder-b.glb": {
+        "name": "Boulder B",
+        "category": "nature",
+        "tags": [
+            "rock",
+            "boulder",
+            "stone",
+            "shore"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Boulder B, free on Spawnite"
+    },
+    "boulder-e.glb": {
+        "name": "Boulder E",
+        "category": "nature",
+        "tags": [
+            "rock",
+            "boulder",
+            "stone",
+            "shore"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Boulder E, free on Spawnite"
+    },
+    "fruit-basket.glb": {
+        "name": "Fruit basket",
+        "category": "props",
+        "tags": [
+            "basket",
+            "fruit",
+            "woven",
+            "carry"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Fruit basket, free on Spawnite"
+    },
+    "juice-bottle-lime.glb": {
+        "name": "Bottle of lime juice",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, free on Spawnite"
+    },
+    "juice-bottle-lime-labelled.glb": {
+        "name": "Bottle of lime juice, labelled",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "label"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, labelled, free on Spawnite"
+    },
+    "juice-bottle-lime-premium.glb": {
+        "name": "Bottle of lime juice, premium",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, premium, free on Spawnite"
+    },
+    "juice-bottle-lime-premium-labelled.glb": {
+        "name": "Bottle of lime juice, premium and labelled",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "label",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, premium and labelled, free on Spawnite"
+    },
+    "juice-bottle-orange.glb": {
+        "name": "Bottle of orange juice",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, free on Spawnite"
+    },
+    "juice-bottle-orange-labelled.glb": {
+        "name": "Bottle of orange juice, labelled",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "label"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, labelled, free on Spawnite"
+    },
+    "juice-bottle-orange-premium.glb": {
+        "name": "Bottle of orange juice, premium",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, premium, free on Spawnite"
+    },
+    "juice-bottle-orange-premium-labelled.glb": {
+        "name": "Bottle of orange juice, premium and labelled",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "label",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, premium and labelled, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist.glb": {
+        "name": "Bottle of Citrus Twist",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist-premium.glb": {
+        "name": "Bottle of Citrus Twist, premium",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, premium, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch.glb": {
+        "name": "Bottle of Sunrise Punch",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch-premium.glb": {
+        "name": "Bottle of Sunrise Punch, premium",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, premium, free on Spawnite"
+    },
+    "hopper-sign-lime.glb": {
+        "name": "Hopper sign, lime",
+        "category": "props",
+        "tags": [
+            "sign",
+            "post",
+            "wood",
+            "fruit",
+            "lime",
+            "juice"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Hopper sign, lime, free on Spawnite"
+    },
+    "hopper-sign-orange.glb": {
+        "name": "Hopper sign, orange",
+        "category": "props",
+        "tags": [
+            "sign",
+            "post",
+            "wood",
+            "fruit",
+            "orange",
+            "juice"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Hopper sign, orange, free on Spawnite"
+    },
+    "hopper-sign-mango.glb": {
+        "name": "Hopper sign, mango",
+        "category": "props",
+        "tags": [
+            "sign",
+            "post",
+            "wood",
+            "fruit",
+            "mango",
+            "juice"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Hopper sign, mango, free on Spawnite"
+    },
+    "bottle-shelf.glb": {
+        "name": "Bottle book shelf",
+        "category": "props",
+        "tags": [
+            "shelf",
+            "stand",
+            "stall",
+            "awning",
+            "steps",
+            "wood",
+            "display"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle book shelf, free on Spawnite"
+    },
+    "bottle-book-sign.glb": {
+        "name": "Bottle book sign",
+        "category": "props",
+        "tags": [
+            "sign",
+            "board",
+            "post",
+            "wood",
+            "fruit",
+            "lime",
+            "orange"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle book sign, free on Spawnite"
+    },
+    "bottle-book-cup.glb": {
+        "name": "Bottle book cup",
+        "category": "props",
+        "tags": [
+            "cup",
+            "trophy",
+            "brass",
+            "award",
+            "wood"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle book cup, free on Spawnite"
+    },
+    "pebble.glb": {
+        "name": "Pebble",
+        "category": "nature",
+        "tags": [
+            "rock",
+            "pebble",
+            "stone"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Pebble, free on Spawnite"
+    },
+    "farmer.glb": {
+        "name": "Island farmer",
+        "category": "characters",
+        "tags": [
+            "farmer",
+            "villager",
+            "npc",
+            "human",
+            "straw hat"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/7pn3R6hPvE",
+        "credit": "Island farmer by Quaternius, CC0"
+    },
+    "barkeeper.glb": {
+        "name": "Barkeeper",
+        "category": "characters",
+        "tags": [
+            "woman",
+            "bar",
+            "villager",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/qJ2gsTUBHL",
+        "credit": "Barkeeper by Quaternius, CC0"
+    },
+    "dock-hand.glb": {
+        "name": "Dock hand",
+        "category": "characters",
+        "tags": [
+            "woman",
+            "dock",
+            "villager",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/qJ2gsTUBHL",
+        "credit": "Dock hand by Quaternius, CC0"
+    },
+    "deckhand.glb": {
+        "name": "Deckhand",
+        "category": "characters",
+        "tags": [
+            "man",
+            "sailor",
+            "villager",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/kZ3DmIoGip",
+        "credit": "Deckhand by Quaternius, CC0"
+    },
+    "player.glb": {
+        "name": "Island character",
+        "category": "characters",
+        "tags": [
+            "man",
+            "villager",
+            "player",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/kZ3DmIoGip",
+        "credit": "Island character by Quaternius, CC0"
+    },
+    "worker.glb": {
+        "name": "Island worker",
+        "category": "characters",
+        "tags": [
+            "man",
+            "villager",
+            "worker",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/kZ3DmIoGip",
+        "credit": "Island worker by Quaternius, CC0"
+    },
+    "picker.glb": {
+        "name": "Island picker",
+        "category": "characters",
+        "tags": [
+            "picker",
+            "farmer",
+            "villager",
+            "npc",
+            "human",
+            "straw hat"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/7pn3R6hPvE",
+        "credit": "Island picker by Quaternius, CC0"
+    },
+    "presser.glb": {
+        "name": "Island presser",
+        "category": "characters",
+        "tags": [
+            "presser",
+            "worker",
+            "villager",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/kZ3DmIoGip",
+        "credit": "Island presser by Quaternius, CC0"
+    },
+    "bottler.glb": {
+        "name": "Island bottler",
+        "category": "characters",
+        "tags": [
+            "bottler",
+            "woman",
+            "villager",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/qJ2gsTUBHL",
+        "credit": "Island bottler by Quaternius, CC0"
+    },
+    "ui/bench.webp": {
+        "name": "Bench icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Bench icon, free on Spawnite"
+    },
+    "ui/boat.webp": {
+        "name": "Cargo boat icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Cargo boat icon, free on Spawnite"
+    },
+    "ui/faster-press.webp": {
+        "name": "Fruit press icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Fruit press icon, free on Spawnite"
+    },
+    "ui/flag.webp": {
+        "name": "Flag icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Flag icon, free on Spawnite"
+    },
+    "ui/hammock.webp": {
+        "name": "Hammock icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Hammock icon, free on Spawnite"
+    },
+    "ui/juice-bottle.webp": {
+        "name": "Orange juice bottle icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Orange juice bottle icon, free on Spawnite"
+    },
+    "ui/lantern.webp": {
+        "name": "Lantern icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Lantern icon, free on Spawnite"
+    },
+    "ui/lighthouse.webp": {
+        "name": "Lighthouse icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Lighthouse icon, free on Spawnite"
+    },
+    "ui/lime-labels.webp": {
+        "name": "Labelled lime juice icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Labelled lime juice icon, free on Spawnite"
+    },
+    "ui/lime-tree.webp": {
+        "name": "Lime tree icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Lime tree icon, free on Spawnite"
+    },
+    "ui/mango-tree.webp": {
+        "name": "Mango tree icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Mango tree icon, free on Spawnite"
+    },
+    "ui/members-only.webp": {
+        "name": "Padlock icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Padlock icon, free on Spawnite"
+    },
+    "ui/orange-labels.webp": {
+        "name": "Labelled orange juice icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Labelled orange juice icon, free on Spawnite"
+    },
+    "ui/orange-tree.webp": {
+        "name": "Orange tree icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Orange tree icon, free on Spawnite"
+    },
+    "ui/palm.webp": {
+        "name": "Palm icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Palm icon, free on Spawnite"
+    },
+    "ui/planter.webp": {
+        "name": "Planter icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Planter icon, free on Spawnite"
+    },
+    "ui/plot-for-sale.webp": {
+        "name": "Plot for sale icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Plot for sale icon, free on Spawnite"
+    },
+    "ui/second-cove.webp": {
+        "name": "Cove icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Cove icon, free on Spawnite"
+    },
+    "ui/shop-crate.webp": {
+        "name": "Fruit crate icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Fruit crate icon, free on Spawnite"
+    },
+    "ui/better-gearing.webp": {
+        "name": "Gears icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Gears icon, free on Spawnite"
+    },
+    "ui/island-worker.webp": {
+        "name": "Island worker icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Island worker icon, free on Spawnite"
+    },
+    "ui/picker.webp": {
+        "name": "Fruit picker icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Fruit picker icon, free on Spawnite"
+    },
+    "ui/presser.webp": {
+        "name": "Presser icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Presser icon, free on Spawnite"
+    },
+    "ui/bottler.webp": {
+        "name": "Bottler icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Bottler icon, free on Spawnite"
+    },
+    "ui/third-press.webp": {
+        "name": "Thatched fruit press icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Thatched fruit press icon, free on Spawnite"
+    },
+    "ui/mango-labels.webp": {
+        "name": "Labelled mango juice icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Labelled mango juice icon, free on Spawnite"
+    },
+    "ui/mango-golden.webp": {
+        "name": "Golden mango juice icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Golden mango juice icon, free on Spawnite"
+    },
+    "ui/dock-awning.webp": {
+        "name": "Dock awning icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Dock awning icon, free on Spawnite"
+    },
+    "ui/pineapple-tree.webp": {
+        "name": "Pineapple plant icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Pineapple plant icon, free on Spawnite"
+    },
+    "ui/coconut-palm.webp": {
+        "name": "Coconut palm icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Coconut palm icon, free on Spawnite"
+    },
+    "ui/premium-bottles.webp": {
+        "name": "Premium juice bottle icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Premium juice bottle icon, free on Spawnite"
+    },
+    "tree-fern.glb": {
+        "name": "Tree fern",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "fern",
+            "tropical",
+            "hill"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Tree fern by Spawnite, free on Spawnite"
+    },
+    "tree-fern-far.glb": {
+        "name": "Tree fern, far",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "fern",
+            "tropical",
+            "hill"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Tree fern, far by Spawnite, free on Spawnite"
+    },
+    "ledge-a.glb": {
+        "name": "Ledge A",
+        "category": "nature",
+        "tags": [
+            "rock",
+            "ledge",
+            "moss",
+            "hill"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Ledge A by Spawnite, free on Spawnite"
+    },
+    "ledge-terrace.glb": {
+        "name": "Ledge terrace",
+        "category": "nature",
+        "tags": [
+            "rock",
+            "ledge",
+            "terrace",
+            "moss",
+            "hill"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Ledge terrace by Spawnite, free on Spawnite"
+    },
+    "lime.glb": {
+        "name": "Lime",
+        "category": "props",
+        "tags": [
+            "lime",
+            "fruit"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Lime, free on Spawnite"
+    },
+    "lime-tree.glb": {
+        "name": "Lime tree",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "fruit",
+            "orchard",
+            "lime"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "terms": "https://www.tripo3d.ai/terms",
+        "credit": "Lime tree, free on Spawnite"
+    },
+    "orange.glb": {
+        "name": "Orange",
+        "category": "props",
+        "tags": [
+            "orange",
+            "fruit"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Orange, free on Spawnite"
+    },
+    "orange-tree.glb": {
+        "name": "Orange tree",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "fruit",
+            "orchard",
+            "orange"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "terms": "https://www.tripo3d.ai/terms",
+        "credit": "Orange tree, free on Spawnite"
+    },
+    "mango.glb": {
+        "name": "Mango",
+        "category": "props",
+        "tags": [
+            "mango",
+            "fruit"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Mango, free on Spawnite"
+    },
+    "mango-heaped.glb": {
+        "name": "Mango, heaped",
+        "category": "props",
+        "tags": [
+            "mango",
+            "fruit"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Mango, heaped, free on Spawnite"
+    },
+    "mango-golden.glb": {
+        "name": "Mango, golden",
+        "category": "props",
+        "tags": [
+            "mango",
+            "fruit",
+            "golden",
+            "gold"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Mango, golden, free on Spawnite"
+    },
+    "mango-golden-heaped.glb": {
+        "name": "Mango, golden, heaped",
+        "category": "props",
+        "tags": [
+            "mango",
+            "fruit",
+            "golden",
+            "gold"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Mango, golden, heaped, free on Spawnite"
+    },
+    "mango-tree.glb": {
+        "name": "Mango tree",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "fruit",
+            "orchard",
+            "mango"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "terms": "https://www.tripo3d.ai/terms",
+        "credit": "Mango tree, free on Spawnite"
+    },
+    "lime-heaped.glb": {
+        "name": "Lime, heaped",
+        "category": "props",
+        "tags": [
+            "lime",
+            "fruit"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Lime, heaped, free on Spawnite"
+    },
+    "orange-heaped.glb": {
+        "name": "Orange, heaped",
+        "category": "props",
+        "tags": [
+            "orange",
+            "fruit"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Orange, heaped, free on Spawnite"
+    },
+    "ui/citrus-twist.webp": {
+        "name": "Citrus Twist icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop",
+            "blend"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Citrus Twist icon, free on Spawnite"
+    },
+    "ui/mango-tango.webp": {
+        "name": "Mango Tango icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop",
+            "blend"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Mango Tango icon, free on Spawnite"
+    },
+    "ui/sunrise-punch.webp": {
+        "name": "Sunrise Punch icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop",
+            "blend"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Sunrise Punch icon, free on Spawnite"
+    },
+    "ui/pavilion-cleared.webp": {
+        "name": "Beach pavilion site cleared icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "pavilion"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Beach pavilion site cleared icon, free on Spawnite"
+    },
+    "ui/pavilion-deck.webp": {
+        "name": "Beach pavilion deck icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "pavilion"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Beach pavilion deck icon, free on Spawnite"
+    },
+    "ui/pavilion-roof.webp": {
+        "name": "Beach pavilion roof icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "pavilion"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Beach pavilion roof icon, free on Spawnite"
+    },
+    "ui/pavilion-bar.webp": {
+        "name": "Beach pavilion juice bar icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "pavilion"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Beach pavilion juice bar icon, free on Spawnite"
+    },
+    "lime-golden-heaped.glb": {
+        "name": "Lime, golden, heaped",
+        "category": "props",
+        "tags": [
+            "lime",
+            "fruit",
+            "golden",
+            "gold"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Lime, golden, heaped, free on Spawnite"
+    },
+    "orange-golden-heaped.glb": {
+        "name": "Orange, golden, heaped",
+        "category": "props",
+        "tags": [
+            "orange",
+            "fruit",
+            "golden",
+            "gold"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Orange, golden, heaped, free on Spawnite"
+    },
+    "lime-golden.glb": {
+        "name": "Lime, golden",
+        "category": "props",
+        "tags": [
+            "lime",
+            "fruit",
+            "golden",
+            "gold"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Lime, golden, free on Spawnite"
+    },
+    "orange-golden.glb": {
+        "name": "Orange, golden",
+        "category": "props",
+        "tags": [
+            "orange",
+            "fruit",
+            "golden",
+            "gold"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Orange, golden, free on Spawnite"
+    },
+    "juice-bottle-lime-golden.glb": {
+        "name": "Bottle of Lime juice, golden",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "golden",
+            "gold"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Lime juice, golden, free on Spawnite"
+    },
+    "juice-bottle-orange-golden.glb": {
+        "name": "Bottle of Orange juice, golden",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "golden",
+            "gold"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Orange juice, golden, free on Spawnite"
+    },
+    "juice-bottle-mango-golden.glb": {
+        "name": "Bottle of mango juice, golden",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "golden",
+            "gold"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, golden, free on Spawnite"
+    },
+    "juice-bottle-mango-labelled-coral.glb": {
+        "name": "Bottle of mango juice, labelled, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "label",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, labelled, Coral label, free on Spawnite"
+    },
+    "juice-bottle-mango-labelled-hibiscus.glb": {
+        "name": "Bottle of mango juice, labelled, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "label",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, labelled, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-mango-labelled-lagoon.glb": {
+        "name": "Bottle of mango juice, labelled, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "label",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, labelled, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-mango-labelled.glb": {
+        "name": "Bottle of mango juice, labelled",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "label"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, labelled, free on Spawnite"
+    },
+    "juice-bottle-mango-premium-labelled-coral.glb": {
+        "name": "Bottle of mango juice, premium, labelled, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "label",
+            "premium",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, premium, labelled, Coral label, free on Spawnite"
+    },
+    "juice-bottle-mango-premium-labelled-hibiscus.glb": {
+        "name": "Bottle of mango juice, premium, labelled, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "label",
+            "premium",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, premium, labelled, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-mango-premium-labelled-lagoon.glb": {
+        "name": "Bottle of mango juice, premium, labelled, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "label",
+            "premium",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, premium, labelled, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-mango-premium-labelled.glb": {
+        "name": "Bottle of mango juice, premium, labelled",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "label",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, premium, labelled, free on Spawnite"
+    },
+    "juice-bottle-mango-premium.glb": {
+        "name": "Bottle of mango juice, premium",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, premium, free on Spawnite"
+    },
+    "juice-bottle-mango-tango-coral.glb": {
+        "name": "Bottle of Mango Tango, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange",
+            "label",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, Coral label, free on Spawnite"
+    },
+    "juice-bottle-mango-tango-golden.glb": {
+        "name": "Bottle of Mango Tango, golden",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange",
+            "golden",
+            "gold"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, golden, free on Spawnite"
+    },
+    "juice-bottle-mango-tango-hibiscus.glb": {
+        "name": "Bottle of Mango Tango, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange",
+            "label",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-mango-tango-lagoon.glb": {
+        "name": "Bottle of Mango Tango, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange",
+            "label",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-mango-tango-premium-coral.glb": {
+        "name": "Bottle of Mango Tango, premium, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, premium, Coral label, free on Spawnite"
+    },
+    "juice-bottle-mango-tango-premium-hibiscus.glb": {
+        "name": "Bottle of Mango Tango, premium, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, premium, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-mango-tango-premium-lagoon.glb": {
+        "name": "Bottle of Mango Tango, premium, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, premium, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-mango-tango-premium.glb": {
+        "name": "Bottle of Mango Tango, premium",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange",
+            "premium"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, premium, free on Spawnite"
+    },
+    "juice-bottle-mango-tango.glb": {
+        "name": "Bottle of Mango Tango",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "mango",
+            "orange"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mango Tango, free on Spawnite"
+    },
+    "juice-bottle-mango.glb": {
+        "name": "Bottle of mango juice",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "mango"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of mango juice, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist-golden.glb": {
+        "name": "Bottle of Citrus Twist, golden",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "golden",
+            "gold"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, golden, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch-golden.glb": {
+        "name": "Bottle of Sunrise Punch, golden",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "golden",
+            "gold"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, golden, free on Spawnite"
+    },
+    "bottle-book-bowl.glb": {
+        "name": "Bottle book gilded fruit bowl",
+        "category": "props",
+        "tags": [
+            "bowl",
+            "trophy",
+            "gold",
+            "award",
+            "fruit",
+            "wood"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle book gilded fruit bowl, free on Spawnite"
+    },
+    "ui/lime-golden.webp": {
+        "name": "Golden lime juice icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "book",
+            "golden"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Golden lime juice icon, free on Spawnite"
+    },
+    "ui/orange-golden.webp": {
+        "name": "Golden orange juice icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "book",
+            "golden"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Golden orange juice icon, free on Spawnite"
+    },
+    "ui/weather-rain.webp": {
+        "name": "Rain cloud icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "weather",
+            "rain"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Rain cloud icon, free on Spawnite"
+    },
+    "ui/weather-heat.webp": {
+        "name": "Hot sun icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "weather",
+            "sun",
+            "heat"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Hot sun icon, free on Spawnite"
+    },
+    "ui/dock-lights.webp": {
+        "name": "Dock lights icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "track",
+            "lights"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Dock lights icon, free on Spawnite"
+    },
+    "ui/welcome-arch.webp": {
+        "name": "Welcome arch icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "track",
+            "arch"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Welcome arch icon, free on Spawnite"
+    },
+    "ui/picker-big-basket.webp": {
+        "name": "Big basket picker icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop",
+            "training"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Big basket picker icon, free on Spawnite"
+    },
+    "ui/picker-quick-feet.webp": {
+        "name": "Quick feet picker icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop",
+            "training"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Quick feet picker icon, free on Spawnite"
+    },
+    "ui/bottler-pack-frame.webp": {
+        "name": "Pack frame bottler icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop",
+            "training"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Pack frame bottler icon, free on Spawnite"
+    },
+    "ui/bottler-quick-feet.webp": {
+        "name": "Quick feet bottler icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop",
+            "training"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Quick feet bottler icon, free on Spawnite"
+    },
+    "ui/presser-batch-prep.webp": {
+        "name": "Batch prep presser icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop",
+            "training"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Batch prep presser icon, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist-coral.glb": {
+        "name": "Bottle of Citrus Twist, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, Coral label, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist-hibiscus.glb": {
+        "name": "Bottle of Citrus Twist, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist-lagoon.glb": {
+        "name": "Bottle of Citrus Twist, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist-premium-coral.glb": {
+        "name": "Bottle of Citrus Twist, premium, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, premium, Coral label, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist-premium-hibiscus.glb": {
+        "name": "Bottle of Citrus Twist, premium, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, premium, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-citrus-twist-premium-lagoon.glb": {
+        "name": "Bottle of Citrus Twist, premium, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Citrus Twist, premium, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-lime-labelled-coral.glb": {
+        "name": "Bottle of lime juice, labelled, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "label",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, labelled, Coral label, free on Spawnite"
+    },
+    "juice-bottle-lime-labelled-hibiscus.glb": {
+        "name": "Bottle of lime juice, labelled, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "label",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, labelled, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-lime-labelled-lagoon.glb": {
+        "name": "Bottle of lime juice, labelled, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "label",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, labelled, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-lime-premium-labelled-coral.glb": {
+        "name": "Bottle of lime juice, premium and labelled, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "label",
+            "premium",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, premium and labelled, Coral label, free on Spawnite"
+    },
+    "juice-bottle-lime-premium-labelled-hibiscus.glb": {
+        "name": "Bottle of lime juice, premium and labelled, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "label",
+            "premium",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, premium and labelled, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-lime-premium-labelled-lagoon.glb": {
+        "name": "Bottle of lime juice, premium and labelled, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "lime",
+            "label",
+            "premium",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of lime juice, premium and labelled, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-orange-labelled-coral.glb": {
+        "name": "Bottle of orange juice, labelled, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "label",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, labelled, Coral label, free on Spawnite"
+    },
+    "juice-bottle-orange-labelled-hibiscus.glb": {
+        "name": "Bottle of orange juice, labelled, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "label",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, labelled, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-orange-labelled-lagoon.glb": {
+        "name": "Bottle of orange juice, labelled, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "label",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, labelled, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-orange-premium-labelled-coral.glb": {
+        "name": "Bottle of orange juice, premium and labelled, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, premium and labelled, Coral label, free on Spawnite"
+    },
+    "juice-bottle-orange-premium-labelled-hibiscus.glb": {
+        "name": "Bottle of orange juice, premium and labelled, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, premium and labelled, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-orange-premium-labelled-lagoon.glb": {
+        "name": "Bottle of orange juice, premium and labelled, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of orange juice, premium and labelled, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch-coral.glb": {
+        "name": "Bottle of Sunrise Punch, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, Coral label, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch-hibiscus.glb": {
+        "name": "Bottle of Sunrise Punch, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch-lagoon.glb": {
+        "name": "Bottle of Sunrise Punch, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch-premium-coral.glb": {
+        "name": "Bottle of Sunrise Punch, premium, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, premium, Coral label, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch-premium-hibiscus.glb": {
+        "name": "Bottle of Sunrise Punch, premium, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, premium, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-sunrise-punch-premium-lagoon.glb": {
+        "name": "Bottle of Sunrise Punch, premium, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Sunrise Punch, premium, Lagoon label, free on Spawnite"
+    },
+    "rowboat.glb": {
+        "name": "Rowboat",
+        "category": "props",
+        "tags": [
+            "boat",
+            "rowboat",
+            "beach",
+            "prop"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rowboat by Spawnite, free on Spawnite"
+    },
+    "sailboat.glb": {
+        "name": "Sailboat",
+        "category": "props",
+        "tags": [
+            "boat",
+            "sailboat",
+            "sail",
+            "lobby",
+            "prop"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Sailboat by Spawnite, free on Spawnite"
+    },
+    "sailboat-empty.glb": {
+        "name": "Sailboat, empty deck",
+        "category": "props",
+        "tags": [
+            "boat",
+            "sailboat",
+            "sail",
+            "prop"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Sailboat, empty deck by Spawnite, free on Spawnite"
+    },
+    "heron.glb": {
+        "name": "Heron",
+        "category": "animals",
+        "tags": [
+            "bird",
+            "heron",
+            "animal",
+            "water"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Heron by Spawnite, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler.glb": {
+        "name": "Bottle of Mangrove Cooler",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler-premium.glb": {
+        "name": "Bottle of Mangrove Cooler in premium glass",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler in premium glass, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler-golden.glb": {
+        "name": "Bottle of Mangrove Cooler, golden",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler, golden, free on Spawnite"
+    },
+    "cutting-lime.glb": {
+        "name": "Lime cutting",
+        "category": "props",
+        "tags": [
+            "plant",
+            "cutting",
+            "sapling",
+            "lime",
+            "find"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Lime cutting, free on Spawnite"
+    },
+    "cutting-orange.glb": {
+        "name": "Orange cutting",
+        "category": "props",
+        "tags": [
+            "plant",
+            "cutting",
+            "sapling",
+            "orange",
+            "find"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Orange cutting, free on Spawnite"
+    },
+    "recipe-page.glb": {
+        "name": "Recipe page",
+        "category": "props",
+        "tags": [
+            "paper",
+            "scroll",
+            "recipe",
+            "find"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Recipe page, free on Spawnite"
+    },
+    "pinned-page.glb": {
+        "name": "Pinned recipe page",
+        "category": "props",
+        "tags": [
+            "paper",
+            "recipe",
+            "board",
+            "trail"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Pinned recipe page, free on Spawnite"
+    },
+    "pressed-leaf-lime.glb": {
+        "name": "Pressed lime leaf",
+        "category": "props",
+        "tags": [
+            "leaf",
+            "specimen",
+            "board",
+            "trail"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Pressed lime leaf, free on Spawnite"
+    },
+    "pressed-leaf-orange.glb": {
+        "name": "Pressed orange leaf",
+        "category": "props",
+        "tags": [
+            "leaf",
+            "specimen",
+            "board",
+            "trail"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Pressed orange leaf, free on Spawnite"
+    },
+    "crab-pot.glb": {
+        "name": "Crab pot",
+        "category": "props",
+        "tags": [
+            "crab pot",
+            "trap",
+            "net",
+            "float",
+            "trail"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Crab pot, free on Spawnite"
+    },
+    "crate-lid.glb": {
+        "name": "Crate lid",
+        "category": "props",
+        "tags": [
+            "crate",
+            "lid",
+            "board"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney"
+        },
+        "page": "https://kenney.nl/assets/pirate-kit",
+        "credit": "Crate lid by Kenney, CC0"
+    },
+    "ui/mangrove-cooler.webp": {
+        "name": "Mangrove Cooler icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "trail"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Mangrove Cooler icon, free on Spawnite"
+    },
+    "ui/lime-cutting.webp": {
+        "name": "Lime cutting icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "trail"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Lime cutting icon, free on Spawnite"
+    },
+    "ui/orange-cutting.webp": {
+        "name": "Orange cutting icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "trail"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Orange cutting icon, free on Spawnite"
+    },
+    "ui/recipe-page.webp": {
+        "name": "Recipe page icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "trail"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Recipe page icon, free on Spawnite"
+    },
+    "ui/mangrove-trail.webp": {
+        "name": "Mangrove trail icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "trail"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Mangrove trail icon, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler-coral.glb": {
+        "name": "Bottle of Mangrove Cooler, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler, Coral label, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler-premium-coral.glb": {
+        "name": "Bottle of Mangrove Cooler, premium, Coral label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "coral"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler, premium, Coral label, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler-hibiscus.glb": {
+        "name": "Bottle of Mangrove Cooler, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler-premium-hibiscus.glb": {
+        "name": "Bottle of Mangrove Cooler, premium, Hibiscus label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "hibiscus"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler, premium, Hibiscus label, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler-lagoon.glb": {
+        "name": "Bottle of Mangrove Cooler, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler, Lagoon label, free on Spawnite"
+    },
+    "juice-bottle-mangrove-cooler-premium-lagoon.glb": {
+        "name": "Bottle of Mangrove Cooler, premium, Lagoon label",
+        "category": "props",
+        "tags": [
+            "bottle",
+            "juice",
+            "drink",
+            "blend",
+            "lime",
+            "orange",
+            "label",
+            "premium",
+            "brand",
+            "lagoon"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Bottle of Mangrove Cooler, premium, Lagoon label, free on Spawnite"
+    },
+    "beachgoer-a.glb": {
+        "name": "Beachgoer A",
+        "category": "characters",
+        "tags": [
+            "woman",
+            "beach",
+            "customer",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/qJ2gsTUBHL",
+        "credit": "Beachgoer A by Quaternius, CC0"
+    },
+    "beachgoer-b.glb": {
+        "name": "Beachgoer B",
+        "category": "characters",
+        "tags": [
+            "man",
+            "beach",
+            "customer",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/kZ3DmIoGip",
+        "credit": "Beachgoer B by Quaternius, CC0"
+    },
+    "beachgoer-c.glb": {
+        "name": "Beachgoer C",
+        "category": "characters",
+        "tags": [
+            "woman",
+            "beach",
+            "customer",
+            "npc",
+            "human"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/qJ2gsTUBHL",
+        "credit": "Beachgoer C by Quaternius, CC0"
+    },
+    "ui/fair-label.webp": {
+        "name": "Fair label icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "festival",
+            "label"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Fair label icon, free on Spawnite"
+    },
+    "ui/fair-pennant.webp": {
+        "name": "Fair pennant icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "festival",
+            "pennant"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Fair pennant icon, free on Spawnite"
+    },
+    "ui/fair-plaque.webp": {
+        "name": "Fair plaque icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "festival",
+            "plaque"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Fair plaque icon, free on Spawnite"
+    },
+    "ui/island-brand.webp": {
+        "name": "Island brand icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "brand",
+            "sign"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "credit": "Island brand icon, free on Spawnite"
+    },
+    "player-hibiscus.glb": {
+        "name": "Island character, Hibiscus outfit",
+        "category": "characters",
+        "tags": [
+            "man",
+            "villager",
+            "player",
+            "human",
+            "outfit"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/kZ3DmIoGip",
+        "credit": "Island character, Hibiscus outfit by Quaternius, CC0"
+    },
+    "player-orchid.glb": {
+        "name": "Island character, Royal Orchid outfit",
+        "category": "characters",
+        "tags": [
+            "man",
+            "villager",
+            "player",
+            "human",
+            "outfit"
+        ],
+        "style": "low-poly",
+        "licence": "cc0",
+        "author": {
+            "name": "Quaternius"
+        },
+        "page": "https://poly.pizza/m/kZ3DmIoGip",
+        "credit": "Island character, Royal Orchid outfit by Quaternius, CC0"
+    },
+    "sunset-skiff.glb": {
+        "name": "Sunset Skiff",
+        "category": "props",
+        "tags": [
+            "boat",
+            "sailboat",
+            "sail",
+            "prop"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Sunset Skiff by Spawnite, free on Spawnite"
+    },
+    "shop/hibiscus-outfit.png": {
+        "name": "Hibiscus outfit icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Hibiscus outfit icon, free on Spawnite"
+    },
+    "shop/orchid-outfit.png": {
+        "name": "Royal Orchid outfit icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Royal Orchid outfit icon, free on Spawnite"
+    },
+    "shop/sunset-skiff.png": {
+        "name": "Sunset Skiff icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "ui",
+            "shop"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "credit": "Sunset Skiff icon, free on Spawnite"
+    }
+}

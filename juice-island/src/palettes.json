@@ -1,0 +1,24 @@
+{
+    "classic": { "name": "Classic", "rim": "#cb3a2a", "paper": "#f6efd9" },
+    "lagoon": {
+        "name": "Lagoon",
+        "rim": "#0e8c8f",
+        "paper": "#a3ded2",
+        "pennant": "#13979a",
+        "emblem": "#a6d63a"
+    },
+    "coral": {
+        "name": "Coral",
+        "rim": "#e2583f",
+        "paper": "#f9bd9c",
+        "pennant": "#ec6a50",
+        "emblem": "#ffcd3c"
+    },
+    "hibiscus": {
+        "name": "Hibiscus",
+        "rim": "#cf3577",
+        "paper": "#f4adc9",
+        "pennant": "#d9468a",
+        "emblem": "#fff0a0"
+    }
+}

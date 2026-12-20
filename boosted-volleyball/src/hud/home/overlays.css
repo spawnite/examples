@@ -1,0 +1,286 @@
+/* The built-in panes share the menu kit's plates, type and accent. */
+:root {
+    --font-menu: var(--ss-face);
+    --font-display: var(--ss-face);
+    --menu-heading-case: uppercase;
+    --menu-item-case: uppercase;
+    --color-menu-surface: var(--ss-plate-deep);
+    --color-menu-raised: rgb(203 222 255 / 10%);
+    --color-menu-edge: var(--ss-hairline);
+    --color-menu-ink: var(--ss-ink);
+    --color-menu-muted: var(--ss-ink-muted);
+    --color-menu-accent: var(--ss-k-accent);
+    --color-menu-accent-ink: var(--ss-k-accent-ink);
+    --radius-menu: 0px;
+    --radius-menu-control: 0px;
+    --radius-corner-button: var(--ss-k-radius);
+    --radius-field: 0px;
+}
+
+dialog[data-engine-menu] > :is([role="dialog"], div:has(> .menu-item)) {
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 16px),
+        calc(100% - 16px) 100%,
+        0 100%
+    );
+}
+
+[data-engine-menu] :is(.menu-heading, .menu-item) {
+    font-stretch: 112%;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+/* ponytail: The engine theme has no row size or note color yet.
+   Until it does, limit the overrides to the pause menu rows and hint. */
+[data-engine-menu] [data-menu-row] {
+    font-size: clamp(1.0625rem, 1.85vh, 1.25rem);
+    font-stretch: 105%;
+    letter-spacing: 0.01em;
+}
+
+[data-engine-menu] .menu-scroll:has(> [data-menu-row]) > p {
+    color: var(--ss-ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* ponytail: The white focus shadow has no theme token, and the pad
+   outline shares the text colour. Keep one accent edge until the
+   engine offers a separate focus style. */
+[data-engine-menu] :is(button, input, select, [tabindex]):focus-visible,
+[data-input="gamepad"]
+    [data-engine-menu]
+    :is(button, input, select, [tabindex]):focus {
+    outline: 3px solid var(--color-menu-accent);
+    outline-offset: -3px;
+    box-shadow: none;
+}
+
+/* Back and other primary actions outside the pause list are gold
+   even at rest. Leave a gap between that fill and the focus ring. */
+[data-engine-menu] button[data-menu-first]:not([data-menu-row]):focus {
+    outline-offset: 2px;
+}
+
+/* These sliders already mark the whole control. Keep the thumb’s
+   accent without a second focus ring around it. */
+:is(.ss-home, [data-engine-menu])
+    input.menu-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: none;
+}
+
+:is(.ss-home, [data-engine-menu])
+    input.menu-slider:focus-visible::-moz-range-thumb {
+    box-shadow: none;
+}
+
+.ss-chat-pane {
+    --radius-pane: 0px;
+    color: var(--ss-ink);
+    font-weight: 550;
+    font-stretch: 110%;
+}
+
+.ss-chat-line,
+.ss-chat-line > * {
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    text-shadow: inherit;
+    overflow-wrap: anywhere;
+}
+
+.ss-chat-line strong {
+    color: var(--ss-team, var(--ss-ice));
+    font-weight: 800;
+}
+
+/* The desktop chat stops short of the car. Leave the phone's window
+   and the menus for muting and reporting a sender their full room. */
+@media (pointer: fine) {
+    .ss-chat-pane {
+        max-width: min(34vw, 26rem);
+    }
+
+    .ss-chat-pane:has(input[type="text"]:focus),
+    .ss-chat-pane:has(li:not([inert]) .ss-chat-line):not(:has([role="menu"])) {
+        background: var(--ss-plate-deep);
+        box-shadow: inset 4px 0 var(--ss-gold);
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% calc(100% - 10px),
+            calc(100% - 10px) 100%,
+            0 100%
+        );
+    }
+
+    /* Type above the log. When a click blurs the field, the message
+       under the pointer must stay put until the click reaches it. */
+    .ss-chat-pane:has(input[type="text"]:focus) {
+        padding: 6px 12px;
+
+        & [role="log"] {
+            order: 1;
+        }
+    }
+
+    .ss-chat-pane [role="log"] button {
+        width: fit-content;
+    }
+
+    /* Keep the field clickable over the last line between rallies without
+       reserving a blank row. A sender's actions take the click first. */
+    .ss-chat-pane:has(li:not([inert]) .ss-chat-line):not(
+            :has(
+                input[type="text"]:focus,
+                [role="menu"],
+                [role="alert"],
+                [role="tablist"]
+            )
+        ) {
+        width: fit-content;
+        padding: 6px 12px 2px;
+
+        & input[type="text"]:placeholder-shown {
+            position: absolute;
+            bottom: 0;
+            opacity: 0;
+        }
+
+        & li:has(button) {
+            z-index: 1;
+        }
+
+        & .ss-chat-hint {
+            display: none;
+        }
+    }
+}
+
+.ss-chat-pane input[type="text"]:focus {
+    outline: none;
+    box-shadow: none;
+    font-weight: 600;
+}
+
+.ss-chat-keys {
+    display: none;
+    margin-left: var(--ss-frame-inset);
+    padding: 5px 10px;
+    background: var(--ss-plate-deep);
+    pointer-events: none;
+}
+
+:root:has(.ss-chat-pane input[type="text"]:focus) .ss-chat-keys {
+    display: flex;
+    flex-direction: row;
+    gap: 14px;
+}
+
+.ss-chat-keys .ss-k-hint {
+    color: var(--ss-ink);
+    font: 650 var(--ss-k-cap) / 1 var(--ss-face);
+    text-shadow: none;
+}
+
+/* Only Settings has a detail column.
+   ponytail: The engine hard-codes the chosen fill, pane and row wash.
+   Menu tokens for those colours would let us drop the overrides. */
+[data-engine-menu] [role="dialog"]:has([data-setting-detail]) {
+    & [role="radiogroup"] {
+        background: rgb(0 0 0 / 32%);
+    }
+
+    & [role="radio"] {
+        padding-inline: 7px;
+        font-stretch: 88%;
+        font-weight: 700;
+        color: var(--ss-ink-muted);
+    }
+
+    & [role="radio"][aria-checked="true"] {
+        background: var(--ss-ink);
+        color: var(--ss-glyph-ink);
+    }
+
+    /* Keep a transparent outline on the gold fill so forced colours
+       can still draw focus. */
+    & [role="radio"][aria-checked="true"]:focus-visible,
+    [data-input="gamepad"] & [role="radio"][aria-checked="true"]:focus {
+        background: var(--color-menu-accent);
+        color: var(--ss-glyph-ink);
+        outline-color: transparent;
+    }
+
+    /* Without fills, the underline distinguishes the saved choice. */
+    @media (forced-colors: active) {
+        & [role="radio"][aria-checked="true"] {
+            text-decoration: underline 2px;
+            text-underline-offset: 3px;
+        }
+    }
+
+    /* Leave a gap so the ring shows against a switch that is on. */
+    & [role="switch"]:focus-visible,
+    [data-input="gamepad"] & [role="switch"]:focus {
+        outline-offset: 2px;
+    }
+
+    & [data-setting-row]:has([role="switch"]:focus-visible),
+    [data-input="gamepad"] & [data-setting-row]:has([role="switch"]:focus) {
+        background: rgb(248 201 74 / 16%);
+    }
+
+    & [role="tab"][aria-selected="true"] [aria-hidden] {
+        background: var(--ss-ink);
+    }
+
+    /* Give longer groups the full row to keep the presets together. */
+    & [data-setting-row] :has(> [role="radiogroup"] > :nth-child(5)) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Touch screens keep the taller targets. */
+    @media (pointer: fine) {
+        & [data-setting-row] {
+            padding-block: 2px;
+        }
+
+        & [role="radio"] {
+            height: var(--ss-k-segment-compact-height);
+        }
+    }
+
+    &:has(:focus-visible) button[data-menu-first]:not([data-menu-row], :focus),
+    [data-input="gamepad"]
+        &:has(:focus)
+        button[data-menu-first]:not([data-menu-row], :focus) {
+        background: transparent;
+        color: var(--ss-ink);
+        box-shadow: inset 0 0 0 2px var(--ss-ink-muted);
+    }
+}
+
+/* Remove stays a separate press beside the disabled row. */
+.ss-mode-slot:has(.ss-modes-remove) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: calc(6 * var(--ss-k));
+}
+
+.ss-modes .ss-modes-remove {
+    max-width: max(72px, 180 * var(--ss-k));
+    padding: calc(6 * var(--ss-k)) calc(14 * var(--ss-k));
+    font: inherit;
+    font-size: var(--ss-k-line);
+    font-weight: 700;
+    color: var(--ss-ink);
+    background: var(--ss-plate-deep);
+    box-shadow: inset 0 0 0 var(--ss-k-hairline) var(--ss-hairline);
+    overflow-wrap: anywhere;
+    white-space: normal;
+}

@@ -1,0 +1,1835 @@
+/*  The house look. The engine re-exports the primitives, but a bundler drops
+    a stylesheet imported by a module it treats as side-effect-free, so the
+    game names it. */
+@import "@spawnite/ui/styles.css";
+@import "@spawnite/ui/brand-face.css";
+@import "./hud/kit/kit.css";
+@import "./hud/home/overlays.css";
+
+/*  Game fills its parent, so the page's root takes the whole screen. */
+#root {
+    height: 100dvh;
+}
+
+/* Disabled kit controls supply a cursor of their own over the page cursor. */
+:root[data-game-page] :disabled:not([data-browser-defaults] *) {
+    cursor: inherit;
+}
+
+/*  Each team's colour, its hot shade and the dark ink set on its fill,
+    which the end cards and the results read through the team's class. */
+.ss-team-orange {
+    --ss-team: var(--ss-orange);
+    --ss-team-hot: var(--ss-orange-hot);
+    --ss-team-ink: var(--ss-orange-ink);
+}
+
+.ss-team-blue {
+    --ss-team: var(--ss-blue);
+    --ss-team-hot: var(--ss-blue-hot);
+    --ss-team-ink: var(--ss-blue-ink);
+}
+
+/*  The match's end, Rocket League's: one layer over the screen, its shade
+    under its words, which lets the pointer through but for its buttons.
+    Its HUD unit stops at 0.82 px so the small type stays near 12 px
+    on a 768-line display. */
+.ss-end {
+    --ss-unit: max(0.82px, calc(100vh / 1080));
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ss-shade {
+    position: absolute;
+    inset: 0;
+}
+
+/* Keep the court in view. Only the sky behind the title needs shade. */
+.ss-end.is-verdict {
+    animation: ss-shade-in 300ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    background: url("./hud/paint/verdict.webp") center -34vh /
+        calc(1360 * var(--ss-unit)) 84% no-repeat;
+}
+
+/* Shade the sky behind the score and the sand behind the rail.
+   The winners keep the light of the court between them. */
+.ss-shade.is-board {
+    background: url("./hud/paint/board.webp") 0 0 / 100% 100%;
+    animation: ss-shade-in 400ms ease-out both;
+}
+
+.ss-hud .ss-verdict-note {
+    padding: calc(4 * var(--ss-unit)) calc(16 * var(--ss-unit))
+        calc(9 * var(--ss-unit));
+    font-size: calc(18 * var(--ss-unit));
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    color: var(--ss-ink-muted);
+}
+
+/*  The scoreboard in the upper part of the screen's centre, as Rocket
+    League's covers the upper two-thirds, so the winners stay in view
+    below it: a block a team, each a header and a row a player. */
+.ss-board {
+    position: absolute;
+    left: 50%;
+    top: calc(64 * var(--ss-unit));
+    display: flex;
+    flex-direction: column;
+    gap: calc(16 * var(--ss-unit));
+    width: calc(920 * var(--ss-unit));
+    max-width: calc(100vw - 32px);
+    transform: translateX(-50%);
+    animation: ss-shade-in 300ms ease-out both;
+}
+
+.ss-board-team {
+    display: flex;
+    flex-direction: column;
+    gap: calc(3 * var(--ss-unit));
+}
+
+.ss-board-row {
+    display: grid;
+    grid-template-columns: calc(60 * var(--ss-unit)) 1fr repeat(
+            5,
+            calc(92 * var(--ss-unit))
+        );
+    align-items: center;
+    padding-right: calc(12 * var(--ss-unit));
+    font-variant-numeric: tabular-nums;
+}
+
+/*  The team's header, dark under its column heads so they read over the
+    net and the stands. */
+.ss-board-head {
+    padding-bottom: calc(4 * var(--ss-unit));
+    background: url("./hud/paint/heading.webp") 0 0 / 100% 100%;
+}
+
+/*  The team's score in a cut badge of its colour. */
+.ss-hud .ss-board-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(52 * var(--ss-unit));
+    height: calc(52 * var(--ss-unit));
+    font-size: calc(28 * var(--ss-unit));
+    font-weight: 600;
+    color: var(--ss-ink);
+    background: color-mix(in srgb, var(--ss-team) 85%, black);
+    clip-path: polygon(
+        25% 0,
+        75% 0,
+        100% 25%,
+        100% 75%,
+        75% 100%,
+        25% 100%,
+        0 75%,
+        0 25%
+    );
+}
+
+.ss-board-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.ss-hud .ss-board-winner {
+    font-size: calc(14 * var(--ss-unit));
+    font-weight: 600;
+    letter-spacing: 0.34em;
+    color: var(--ss-ink);
+}
+
+.ss-hud .ss-board-side {
+    font-size: calc(40 * var(--ss-unit));
+    line-height: 1;
+    font-weight: 250;
+    letter-spacing: 0.14em;
+    color: var(--ss-team-hot);
+}
+
+.ss-hud .ss-board-heading {
+    align-self: end;
+    font-size: calc(13 * var(--ss-unit));
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-align: center;
+    color: var(--ss-ink-muted);
+}
+
+/*  A player's row: a tight, translucent plate of the team's tint. */
+.ss-board-player {
+    min-height: calc(40 * var(--ss-unit));
+    background: color-mix(in srgb, var(--ss-team) 24%, rgb(6 9 19 / 86%));
+    animation: ss-board-row-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/*  The local player's own row: a thin white edge at its left, and no
+    other mark, as Rocket League outlines only the player's own avatar. */
+.ss-board-player.is-you {
+    box-shadow: inset calc(3 * var(--ss-unit)) 0 0 var(--ss-ink);
+}
+
+.ss-board-mark {
+    display: flex;
+    justify-content: center;
+}
+
+.ss-board-star {
+    width: calc(22 * var(--ss-unit));
+    height: calc(22 * var(--ss-unit));
+    fill: var(--ss-gold);
+}
+
+.ss-hud .ss-board-name {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--ss-unit));
+    min-width: 0;
+    font-size: calc(20 * var(--ss-unit));
+    font-weight: 500;
+}
+
+.ss-hud .ss-board-count {
+    font-size: calc(20 * var(--ss-unit));
+    font-weight: 500;
+    text-align: center;
+}
+
+.ss-hud .ss-board-player.is-gone .ss-board-name,
+.ss-hud .ss-board-player.is-gone .ss-board-count {
+    color: var(--ss-ink-faint);
+}
+
+.ss-hud .ss-board-tag {
+    font-size: calc(12 * var(--ss-unit));
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--ss-ink-muted);
+}
+
+.ss-hud .ss-board-rating {
+    font-size: calc(18 * var(--ss-unit));
+    text-align: center;
+    color: var(--ss-ink-muted);
+}
+
+/*  The way out, a column at the lower left inside the 16:9 frame, as
+    Rocket League's menu sits, clear of the board at every width: the
+    time left in gold over dark slanted plates. */
+.ss-actions {
+    position: absolute;
+    left: calc(var(--ss-frame-inset) + 48 * var(--ss-unit));
+    bottom: 22%;
+    padding: calc(56 * var(--ss-unit)) calc(72 * var(--ss-unit));
+    margin: calc(-56 * var(--ss-unit)) calc(-72 * var(--ss-unit));
+    background: url("./hud/paint/actions.webp") 0 0 / 100% 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: calc(8 * var(--ss-unit));
+    box-sizing: content-box;
+    width: calc(300 * var(--ss-unit));
+    animation: ss-actions-in 360ms cubic-bezier(0.2, 0.9, 0.3, 1) 200ms both;
+}
+
+.ss-leaving {
+    display: flex;
+    align-items: baseline;
+    gap: calc(12 * var(--ss-unit));
+    margin-bottom: calc(4 * var(--ss-unit));
+}
+
+.ss-hud .ss-leaving-label {
+    font-size: calc(16 * var(--ss-unit));
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    color: var(--ss-gold);
+}
+
+.ss-hud .ss-leaving-seconds {
+    font-size: calc(40 * var(--ss-unit));
+    line-height: 1;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-gold);
+}
+
+/* The projected point sits at the panel's center. Start the stack there
+   and keep its width tied to the gap between the two cars. */
+.ss-tab-stack {
+    --ss-unit: max(0.68px, min(100vh / 1080, 100vw / 1500));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(4 * var(--ss-unit));
+    white-space: nowrap;
+    transform: translateY(50%);
+    animation: ss-shade-in 240ms ease-out both;
+}
+
+/*  The MVP's gold tag and the name tab side by side, in one cut. */
+.ss-tab-row {
+    display: flex;
+    align-items: stretch;
+    max-width: min(20vw, calc(340 * var(--ss-unit)));
+    margin-bottom: calc(4 * var(--ss-unit));
+}
+
+/* The team stripe separates the dark name from the sand. */
+.ss-tab,
+.ss-hud .ss-mvp {
+    --ss-slant: calc(12 * var(--ss-unit));
+    clip-path: polygon(
+        var(--ss-slant) 0,
+        100% 0,
+        calc(100% - var(--ss-slant)) 100%,
+        0 100%
+    );
+}
+
+.ss-tab {
+    min-width: 0;
+    padding: calc(7 * var(--ss-unit)) calc(25 * var(--ss-unit));
+    border-top: calc(4 * var(--ss-unit)) solid var(--ss-team);
+    background: var(--ss-plate-deep);
+}
+
+.ss-hud .ss-tab-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: calc(28 * var(--ss-unit));
+    font-weight: 850;
+    line-height: 1;
+    color: var(--ss-ink);
+}
+
+/*  The MVP's tag: gold, in the tab's cut, just ahead of it. */
+.ss-hud .ss-mvp {
+    display: flex;
+    align-items: center;
+    margin-right: calc(-6 * var(--ss-unit));
+    padding: 0 calc(18 * var(--ss-unit));
+    font-size: calc(17 * var(--ss-unit));
+    font-weight: 800;
+    font-stretch: 75%;
+    letter-spacing: 0.1em;
+    color: rgb(40 26 4);
+    background: var(--ss-gold);
+}
+
+/*  Under the tab, a dark card of the car's accolades, each title in gold
+    beside its count, so they read over the sand and the wall. */
+.ss-accolades {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2 * var(--ss-unit));
+    min-width: calc(150 * var(--ss-unit));
+    padding: calc(5 * var(--ss-unit)) calc(18 * var(--ss-unit));
+    background: rgb(6 9 19 / 80%);
+    clip-path: polygon(
+        calc(8 * var(--ss-unit)) 0,
+        100% 0,
+        calc(100% - 8 * var(--ss-unit)) 100%,
+        0 100%
+    );
+}
+
+.ss-accolade {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(16 * var(--ss-unit));
+}
+
+.ss-hud .ss-accolade-title {
+    font-size: max(12px, 18 * var(--ss-unit));
+    line-height: 1.2;
+    font-weight: 700;
+    font-stretch: 80%;
+    letter-spacing: 0.09em;
+    color: var(--ss-gold);
+}
+
+.ss-hud .ss-accolade-count {
+    font-size: max(12px, 18 * var(--ss-unit));
+    line-height: 1.2;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-ink);
+}
+
+@keyframes ss-shade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes ss-board-row-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(-12 * var(--ss-unit)));
+    }
+}
+
+@keyframes ss-actions-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(-16 * var(--ss-unit)));
+    }
+}
+
+/* The same quiet hint in the lobby and between points. */
+.ss-chat-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(8 * var(--ss-k));
+    padding: calc(3 * var(--ss-unit)) calc(10 * var(--ss-unit));
+    background: var(--ss-k-hints-fill);
+    font-size: var(--ss-k-hint);
+    font-weight: 600;
+    letter-spacing: normal;
+    text-shadow: none;
+}
+
+.ss-hud.ss-chat-hint {
+    color: var(--ss-ink-muted);
+}
+
+/*  The player's reduced motion: no entrance, landing or count animation;
+    every value and colour still shows. */
+.ss-still,
+.ss-still * {
+    animation: none !important;
+}
+
+/*  The lobby menu: one pane of one width, opaque over the floodlit court,
+    so the menu reads the same whatever the court behind it shows. */
+.ss-lobby {
+    width: min(24rem, calc(100vw - 2rem));
+    /* A short landscape screen scrolls the menu, so Invite stays reachable:
+       the screen's height less the HUD's 1rem gutters, its slot column's two
+       0.5rem gaps and the app's insets. The HUD lets pointers through, so the
+       pane takes them back for a swipe on its empty area to scroll it. */
+    max-height: calc(
+        100dvh - 3rem - var(--game-inset-top, env(safe-area-inset-top, 0px)) -
+            var(--game-inset-bottom, env(safe-area-inset-bottom, 0px))
+    );
+    overflow-y: auto;
+    pointer-events: auto;
+    background-color: rgb(6 9 19);
+    background-image: linear-gradient(
+        var(--color-menu-surface),
+        var(--color-menu-surface)
+    );
+}
+
+/*  The lobby's home: the match screen's plate language, sharp bevels and
+    team edge lights, over the staged court. Every menu keeps to the
+    centered 16:9 frame and scales with the screen's height, so 1366 by 768
+    draws the 1920 by 1080 layout at 0.71 and an ultrawide screen gives its
+    extra width to the scene. Gold marks the one primary action. */
+.ss-home {
+    /*  1/1080 of the height, or 1/1920 of the width where the screen is
+        narrower than 16:9, so the frame never runs off the sides. */
+    --u: min(calc(100vh / 1080), calc(100vw / 1920));
+    /* Drop below the app's controls if they leave less than 400 design
+       units (at least 280 px) free on the left half of the screen. */
+    --ss-rail-under: max(
+        0,
+        sign(
+            var(--ss-corner-width) - max(0px, 50vw - max(280px, 400 * var(--u)))
+        )
+    );
+    --ss-rail-top: calc(var(--ss-rail-under) * var(--ss-corner-bottom));
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    font-family: var(--ss-face);
+    color: var(--ss-ink);
+    text-shadow: none;
+}
+
+.ss-home * {
+    font-family: var(--ss-face);
+}
+
+/* Without sign() the rail can't compare the space beside the chip.
+   Use its full height whenever the app reports one. */
+@supports not (top: calc(sign(1px) * 1px)) {
+    .ss-home {
+        --ss-rail-under: 1;
+    }
+}
+
+/*  The engine's Text and Heading draw an outline and a size of their own:
+    the home's text is plain, in the size its own class sets. */
+.ss-home,
+.ss-dialog,
+.ss-plate-pane {
+    --text-outline: none;
+    --outlined-ink: currentColor;
+}
+
+:where(.ss-home, .ss-dialog, .ss-plate-pane)
+    :is(
+        .text-xs,
+        .text-sm,
+        .text-base,
+        .text-lg,
+        .text-xl,
+        .text-2xl,
+        .text-3xl,
+        .text-4xl
+    ) {
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+}
+
+.ss-home button,
+.ss-home output {
+    pointer-events: auto;
+}
+
+/* Each destination's page lays itself out in the frame. The one the player
+   leaves keeps its picture and takes no press. */
+.ss-rail-page {
+    display: contents;
+}
+
+.ss-rail-page.is-leaving * {
+    pointer-events: none !important;
+}
+
+/* The title and Settings bracket the same frame as the modes. */
+.ss-rail {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--ss-rail-top);
+    height: max(36px, calc(72 * var(--u)));
+    --ss-k-status: max(14px, 19 * var(--u));
+    --ss-k-bar-height: max(30px, 42 * var(--u));
+    background: rgb(7 13 28 / 89%);
+    box-shadow: inset 0 calc(-1 * var(--u)) 0 var(--ss-hairline);
+}
+
+.ss-rail-inner {
+    box-sizing: border-box;
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--ss-frame-inset);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: calc(38 * var(--u));
+    padding-inline: calc(48 * var(--u));
+}
+
+/* ponytail: Without a live inset for the engine's top-left row and
+   frame counter, reserve 64px for the 44px controls and their 16px
+   top gap. A live inset would let the bar and search strip follow them. */
+@media (pointer: coarse) {
+    .ss-rail {
+        min-height: 64px;
+    }
+
+    .ss-home:has(.ss-rail) .ss-frame > .ss-strip {
+        top: max(64px, calc(84 * var(--u)));
+    }
+}
+
+/* The name aligns with the modes inside the centred frame, clear of the
+   engine row and the app. The rail already has the frame's 48-unit gutter. */
+.ss-rail-brand {
+    container: ss-rail-brand / inline-size;
+    position: relative;
+    width: max(120px, 226 * var(--u));
+    /* Allow for the wordmark's slant beyond its box. */
+    margin-left: max(
+        0px,
+        max(
+                var(--ss-corner-end, 0px),
+                var(--ss-corner-width) * (1 - var(--ss-rail-under))
+            ) +
+            14px - var(--ss-frame-inset) - 48 * var(--u)
+    );
+    font-size: max(13px, 26 * var(--u));
+}
+
+.ss-rail-brand::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 2px;
+    background: rgb(255 255 255 / 28%);
+    transform: skewX(-11deg);
+}
+
+/* One wordmark on the rail and in the Escape menu. */
+.ss-menu-title,
+.ss-rail-title {
+    display: block;
+    width: min-content;
+    overflow-wrap: normal;
+    margin: 0;
+    color: var(--ss-ink);
+    font: 900 min(2.4rem, 8vw, 6vh) / 0.92 var(--ss-face);
+    font-stretch: 116%;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: -0.035em;
+    transform: skewX(-10deg);
+    text-shadow: 0 0.05em 0 #0a1026;
+}
+
+.ss-rail-title {
+    font-size: 1em;
+}
+
+.ss-rail-tabs {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: calc(4 * var(--u));
+    height: 100%;
+}
+
+/* Give the controls priority when the title no longer fits. */
+@media (max-width: 900px), (max-height: 460px) {
+    .ss-rail-inner {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        column-gap: calc(20 * var(--u));
+    }
+    .ss-rail-brand {
+        width: auto;
+    }
+}
+
+@container ss-rail-brand (max-width: 110px) {
+    .ss-rail-title {
+        display: none;
+    }
+}
+
+/*  Fullscreen stands close beside Settings. */
+.ss-rail-controls {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    --ss-k-strong-weight: 730;
+    --ss-k-face-fill: transparent;
+}
+
+/*  Fullscreen's face: four corners in the ink, square beside Settings. */
+.ss-fill-icon {
+    display: block;
+    flex: none;
+    --corner: max(5px, 8 * var(--u));
+    --stroke: max(1.5px, 3 * var(--u));
+    width: max(16px, 24 * var(--u));
+    height: max(14px, 21 * var(--u));
+    background:
+        linear-gradient(currentcolor, currentcolor) left top / var(--corner)
+            var(--stroke),
+        linear-gradient(currentcolor, currentcolor) left top / var(--stroke)
+            var(--corner),
+        linear-gradient(currentcolor, currentcolor) right top / var(--corner)
+            var(--stroke),
+        linear-gradient(currentcolor, currentcolor) right top / var(--stroke)
+            var(--corner),
+        linear-gradient(currentcolor, currentcolor) left bottom / var(--corner)
+            var(--stroke),
+        linear-gradient(currentcolor, currentcolor) left bottom / var(--stroke)
+            var(--corner),
+        linear-gradient(currentcolor, currentcolor) right bottom / var(--corner)
+            var(--stroke),
+        linear-gradient(currentcolor, currentcolor) right bottom / var(--stroke)
+            var(--corner);
+    background-repeat: no-repeat;
+}
+
+/*  Filled, the corners stand smaller, pointing in. */
+.ss-fill-icon.is-filled {
+    --corner: calc(6 * var(--u));
+    transform: scale(0.8);
+}
+
+.ss-rail-key {
+    display: contents;
+}
+
+/*  A key cap or a pad's button, in the hint bar, the strip and the
+    buttons. */
+.ss-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(26 * var(--u));
+    height: calc(24 * var(--u));
+    padding-inline: calc(6 * var(--u));
+    margin-right: calc(8 * var(--u));
+    border: calc(1.5 * var(--u)) solid currentcolor;
+    border-radius: calc(5 * var(--u));
+    font-size: calc(13 * var(--u));
+    font-weight: 700;
+    line-height: 1;
+    opacity: 0.9;
+}
+
+.ss-glyph.is-round {
+    border-radius: 999px;
+    min-width: calc(24 * var(--u));
+    padding-inline: 0;
+}
+
+/* The kit paints the focus on the face inside the button. */
+.ss-home button:focus,
+.ss-dialog button:focus,
+.ss-plate-pane button:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+/*  The UI kit's ring for a pad's focus outranks the rule above, so the
+    home's own focus states its place again for the pad. */
+[data-input="gamepad"] :is(.ss-home, .ss-dialog, .ss-plate-pane) button:focus {
+    outline: none;
+}
+
+.ss-plate-pane
+    .ss-plate-button:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    )
+    .ss-plate {
+    background: var(--ss-plate-deep);
+    box-shadow: inset calc(5 * var(--u)) 0 0 var(--ss-gold);
+}
+
+/*  The modes in the lower left, inside the left third, over the water the
+    stage's shot leaves empty there. */
+.ss-modes {
+    position: absolute;
+    left: calc(48 * var(--u));
+    bottom: calc(112 * var(--u));
+    width: calc(500 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+}
+
+/* The secondaries take a lighter cut of the wide face. Give two lines
+   to a reason only where there is one, with every confirm at the right. */
+.ss-modes .ss-k-row {
+    --ss-k-title-weight: 600;
+    --ss-k-row-pad: calc(6 * var(--ss-k));
+}
+
+.ss-modes .ss-k-row .ss-k-title {
+    font-stretch: 112%;
+}
+
+/* Keep Start here at the edge, with the confirm key just inside it. */
+.ss-modes .ss-k-row .ss-k-tag {
+    order: 1;
+    margin-left: 0;
+}
+
+.ss-modes .ss-k-row .ss-k-tag + .ss-k-confirm {
+    margin-left: auto;
+}
+
+/* The engine's button fades a renamed face out over the new one. A row
+   here changes its name with the lobby, as Learn to play does when a
+   search starts, so it cuts: the last face is the live one. */
+.ss-modes .ss-k-row > span:not(:last-child) {
+    visibility: hidden;
+}
+
+.ss-modes .ss-k-row > span:last-child {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+.ss-modes .ss-k-row:not(:has(.ss-k-row-line)) .ss-k-face {
+    height: max(40px, calc(58 * var(--ss-k)));
+}
+
+:is(.ss-modes, .ss-first-run, .ss-rank-play) .ss-k-main .ss-k-confirm {
+    left: auto;
+    right: var(--ss-k-cap-offset);
+}
+
+.ss-rank-play .ss-k-main .ss-k-clock {
+    right: auto;
+    left: var(--ss-k-cap-offset);
+}
+
+.ss-modes .ss-k-main .ss-k-confirm {
+    right: calc(20 * var(--ss-k));
+}
+
+/* At the type floor, centre the words in the space left by the cap. */
+@media (max-width: 1240px), (max-height: 700px) {
+    .ss-modes .ss-k-main .ss-k-face {
+        padding-left: 12px;
+        font-size: max(17px, calc(34 * var(--ss-k)));
+    }
+
+    .ss-modes .ss-k-row .ss-k-tag {
+        font-size: 12px;
+    }
+}
+
+/* Chat stops shrinking before the gap under the mode list does. */
+@media (max-height: 620px) {
+    .ss-modes {
+        bottom: max(64px, 112 * var(--u));
+    }
+}
+
+/* The keycap stops shrinking before the column does. Keep its space
+   without pushing the first letter through the left edge. */
+@media (max-width: 800px), (max-height: 450px) {
+    .ss-modes .ss-k-main .ss-k-face {
+        padding-inline: 6px 50px;
+        font-size: 16px;
+        font-stretch: 100%;
+    }
+
+    .ss-modes .ss-k-row .ss-k-title {
+        font-size: 14px;
+        font-stretch: 100%;
+    }
+
+    .ss-modes .ss-k-row.is-locked :is(.ss-k-title, .ss-k-tag, .ss-k-row-line) {
+        font-stretch: 80%;
+        line-height: 1.15;
+    }
+
+    .ss-modes .ss-k-row:not(:has(.ss-k-row-line)) .ss-k-face {
+        height: 36px;
+    }
+}
+
+.ss-modes .ss-k-row.is-locked {
+    --ss-k-tag: var(--ss-k-mode-limit);
+    --ss-k-tag-fill: transparent;
+    --ss-k-tag-ink: var(--ss-k-ink-label);
+    --ss-k-tag-tracking: normal;
+}
+
+.ss-modes .ss-k-row.is-locked .ss-k-tag {
+    margin-left: auto;
+    padding: 0;
+    white-space: nowrap;
+}
+
+.ss-modes .ss-k-row.is-locked .ss-k-row-line {
+    color: var(--ss-k-ink-muted);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.ss-modes .ss-k-row.is-locked:has(.ss-k-row-line) .ss-k-face {
+    height: auto;
+    min-height: var(--ss-k-row-height);
+}
+
+/* The notice stands above the column, outside its flow, so the slots keep
+   their places as it comes and goes: on a lost link, and when a member
+   becomes the leader. The kit's informing plate draws it. */
+.ss-modes-notice {
+    position: absolute;
+    bottom: calc(100% + 10 * var(--u));
+    left: 0;
+    right: 0;
+}
+
+/* The outer edges stay in place as the party changes. */
+.ss-mode-slot,
+.ss-mode-slot :is(.ss-k-stack, .ss-k-main) {
+    width: 100%;
+}
+
+/* The strip and the panels anchored under the rail follow it down. */
+.ss-home:has(.ss-rail)
+    :is(
+        .ss-strip,
+        .ss-wall,
+        .ss-rank-hero,
+        .ss-train-body,
+        .ss-shelf,
+        .ss-carshop-column
+    ) {
+    margin-top: var(--ss-rail-top);
+}
+
+/*  The search strip and the lost link, at the top centre under the rail. */
+.ss-strip {
+    --u: var(--ss-k);
+    font-family: var(--ss-k-face);
+    color: var(--ss-k-ink);
+    position: absolute;
+    left: 50%;
+    top: calc(84 * var(--u));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    /* One box for every state, two lines of text tall, so Cancel and Retry
+       keep their place whatever the strip says. */
+    box-sizing: border-box;
+    width: calc(640 * var(--u));
+    min-height: calc(64 * var(--u));
+    padding: calc(8 * var(--u)) calc(8 * var(--u)) calc(8 * var(--u))
+        calc(18 * var(--u));
+    background: var(--ss-plate-deep);
+    box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ss-hairline);
+    animation: ss-strip-in 180ms ease-out;
+}
+
+/* Found fills the strip gold and pulses twice, so it reads from the corner
+   of the eye on Home and inside a practice activity alike. */
+.ss-strip.is-found {
+    background: var(--ss-gold);
+    color: #1a1406;
+    box-shadow: none;
+    animation: ss-strip-found 520ms ease-out 2;
+}
+
+@keyframes ss-strip-found {
+    40% {
+        transform: translateX(-50%) scale(1.08);
+    }
+}
+
+@keyframes ss-strip-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-8 * var(--u)));
+    }
+}
+
+.ss-strip-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(2 * var(--u));
+    min-width: 0;
+}
+
+/* Center Cancel next to the queue, including when the detail wraps. */
+.ss-strip-button {
+    flex: none;
+    align-self: center;
+}
+
+.ss-strip > .ss-spinner {
+    align-self: center;
+    min-width: 14px;
+    min-height: 14px;
+    border-width: max(2px, calc(2.5 * var(--u)));
+    border-color: var(--ss-k-ink);
+    border-right-color: transparent;
+}
+
+/*  The queue and elapsed time stay together on one line. */
+.ss-strip-head {
+    display: flex;
+    align-items: baseline;
+    gap: calc(12 * var(--u));
+}
+
+.ss-strip-title {
+    font-size: max(calc(18 * var(--u)), 14px);
+    font-weight: 700;
+}
+
+.ss-strip-clock {
+    font-size: max(calc(18 * var(--u)), 14px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-k-ink);
+}
+
+.ss-strip-line {
+    font-size: max(calc(15 * var(--u)), 12px);
+    color: rgb(243 245 249 / 86%);
+}
+
+/* The HUD sets ink on each word, including the found title. */
+.ss-strip.is-found :is(.ss-strip-head, .ss-strip-title, .ss-strip-clock) {
+    color: #1a1406;
+}
+
+.ss-strip.is-found .ss-strip-line {
+    color: rgb(26 20 6 / 80%);
+}
+
+.ss-spinner {
+    flex: none;
+    width: calc(18 * var(--u));
+    height: calc(18 * var(--u));
+    border: calc(2.5 * var(--u)) solid var(--ss-ink-faint);
+    border-top-color: var(--ss-ink);
+    border-radius: 50%;
+    animation: ss-spin 900ms linear infinite;
+}
+
+@keyframes ss-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/*  The home's kit hint row at the bottom right, hidden while a prompt or
+    the controls sheet takes the keys. */
+.ss-home .ss-k-hints {
+    position: absolute;
+    right: calc(48 * var(--u));
+    bottom: calc(32 * var(--u));
+}
+
+/*  A member's tag on the home opens their card: the tag's pane stands
+    over its neighbours while the card is open. The engine's panel orders
+    its panes by distance with an inline z-index on the wrapper around
+    each, so the raise goes on that wrapper and must outrank the inline
+    order. */
+:has(> .ss-plate-pane.is-open) {
+    z-index: 2147483000 !important;
+}
+
+/*  A member who speaks: three bars that rise and fall after the name,
+    as voice apps mark a speaker, and a mint edge on the tag below. */
+.ss-speaking {
+    flex: none;
+    width: 1em;
+    height: 1em;
+    color: var(--ss-mint);
+}
+
+.ss-speaking-bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ss-speaking 0.9s ease-in-out infinite alternate;
+}
+
+.ss-speaking-bar:nth-child(2) {
+    animation-delay: -0.3s;
+}
+
+.ss-speaking-bar:nth-child(3) {
+    animation-delay: -0.6s;
+}
+
+@keyframes ss-speaking {
+    from {
+        transform: scaleY(0.45);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-speaking-bar {
+        animation: none;
+    }
+}
+
+/*  The party strip at the bottom right of the home's frame: one slim
+    row, the count and a mark for each member in a party, and Friends.
+    On a window taller than 16:9 it drops by the gap under the frame, so
+    it keeps to the screen's bottom as Chat's corner does. */
+.ss-party-strip {
+    position: absolute;
+    right: calc(48 * var(--u));
+    bottom: calc(44 * var(--u) - (100vh - min(100vh, 100vw * 9 / 16)) / 2);
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    padding: calc(14 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u))
+        calc(14 * var(--u));
+    background: rgb(9 13 26 / 72%);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--ss-k-cut)),
+        calc(100% - var(--ss-k-cut)) 100%,
+        0 100%
+    );
+    pointer-events: auto;
+}
+
+/*  The party key's cap: the top bar's quiet outline, not a filled cap. */
+.ss-party-strip.ss-k kbd.ss-glyph.ss-k-cap {
+    min-width: max(14px, 18 * var(--ss-k));
+    height: max(14px, 18 * var(--ss-k));
+    padding-inline: calc(4 * var(--ss-k));
+    border: max(1px, 1.25 * var(--ss-k)) solid currentcolor;
+    border-radius: calc(4 * var(--ss-k));
+    background: transparent;
+    font-size: max(10px, 11 * var(--ss-k));
+    font-weight: 700;
+    color: inherit;
+    opacity: 0.7;
+}
+
+.ss-party-count {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    font-size: max(14px, calc(16 * var(--u)));
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ss-party-marks {
+    display: flex;
+    gap: calc(6 * var(--u));
+}
+
+.ss-party-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: max(28px, calc(34 * var(--u)));
+    height: max(28px, calc(34 * var(--u)));
+    padding: 0;
+    border-radius: 50%;
+    background: var(--ss-plate-deep);
+    box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ss-hairline);
+    pointer-events: auto;
+}
+
+.ss-party-mark.is-you {
+    box-shadow: inset 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 80%);
+}
+
+.ss-party-mark.is-speaking {
+    box-shadow: 0 0 0 calc(2.5 * var(--u)) var(--ss-mint);
+}
+
+.ss-party-mark.is-away {
+    opacity: 0.5;
+}
+
+/*  The home's own buttons beside the kit's take its highlight: the
+    lighter plate and one gold ring, over the home's rules that clear a
+    button's focus outline. Keyboard focus counts only off the pointer, as
+    the kit's does. */
+.ss-home
+    button:is(.ss-party-mark, .ss-modes-remove):enabled:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"])) :hover
+    ) {
+    background: var(--ss-k-face-hover);
+    outline: calc(2.5 * var(--u)) solid var(--ss-gold);
+    outline-offset: calc(2 * var(--u));
+}
+
+/*  A teammate's name under the car, where it opens the card, as Home's
+    other controls. */
+:root:not(:has(dialog[open])):has(.ss-home .ss-modes)
+    .ss-plate-pane.is-tag
+    .ss-plate-button:enabled:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"])) :hover
+    )
+    .ss-plate {
+    background: var(--ss-k-face-hover);
+    box-shadow: inset 0 0 0 max(2px, calc(2.5 * var(--u))) var(--ss-gold);
+}
+
+.ss-party-initial {
+    font-size: max(14px, calc(16 * var(--u)));
+    font-weight: 700;
+}
+
+.ss-party-mark .ss-crown {
+    position: absolute;
+    top: calc(-11 * var(--u));
+    left: 50%;
+    translate: -50% 0;
+    width: max(12px, calc(14 * var(--u)));
+    color: var(--ss-gold);
+}
+
+/*  A party member's card, standing over the member's tag: the kit's
+    plate, the name and one line, then short kit rows. */
+.ss-member-card {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 12 * var(--u));
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--u));
+    width: max(240px, calc(290 * var(--u)));
+    padding: calc(14 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u));
+    background: var(--ss-plate-deep);
+    text-align: left;
+    white-space: normal;
+    pointer-events: auto;
+    animation: ss-member-card-in 120ms ease-out;
+}
+
+@keyframes ss-member-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(6 * var(--u)));
+    }
+}
+
+.ss-member-card-name {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    min-width: 0;
+    padding-inline: calc(10 * var(--u));
+    font-size: max(17px, calc(20 * var(--u)));
+    font-weight: 700;
+}
+
+.ss-member-card .ss-crown {
+    width: 1.15em;
+    color: var(--ss-gold);
+}
+
+.ss-member-card-line {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: calc(10 * var(--u));
+    font-size: max(13px, calc(15 * var(--u)));
+    color: var(--ss-ink-muted);
+}
+
+.ss-member-card-line .ss-plate-emblem {
+    height: 1.3em;
+    width: auto;
+    margin-right: 0.35em;
+}
+
+.ss-member-card-notice {
+    margin: calc(4 * var(--u)) 0 0;
+    padding-inline: calc(10 * var(--u));
+    font-size: max(13px, calc(14 * var(--u)));
+}
+
+.ss-member-card-rows {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--u));
+    margin-top: calc(8 * var(--u));
+}
+
+/*  The card's rows are short: one line each, but a muted player's. */
+.ss-member-card .ss-k-row .ss-k-face {
+    height: auto;
+    min-height: max(36px, calc(44 * var(--u)));
+    padding: calc(6 * var(--u)) calc(14 * var(--u));
+    white-space: nowrap;
+}
+
+/*  Remove and Leave party read as a way out, in the fault's ink at rest. */
+.ss-member-card-fault:not(:focus, :hover) .ss-k-face {
+    color: var(--ss-fault);
+}
+
+.ss-member-card-close:not(:focus, :hover) .ss-k-face {
+    color: var(--ss-ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-member-card {
+        animation: none;
+    }
+}
+
+:root:has(.ss-dialog[open]) .ss-home .ss-k-hints {
+    visibility: hidden;
+}
+
+/*  Toasts at the top right under the rail. */
+.ss-toasts {
+    position: absolute;
+    right: calc(48 * var(--u));
+    top: calc(88 * var(--u));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: calc(8 * var(--u));
+}
+
+/*  The lead notice's own stack at the top left, under the rail, clear of
+    a screen's toasts at the top right, the search strip and the results'
+    headline at the top centre. */
+.ss-toasts.is-lead {
+    right: auto;
+    left: calc(48 * var(--u));
+    align-items: flex-start;
+}
+
+.ss-toast {
+    margin: 0;
+    padding: calc(10 * var(--u)) calc(16 * var(--u));
+    font-size: max(13px, calc(16 * var(--u)));
+    background: var(--ss-plate-deep);
+    box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ss-hairline);
+    animation: ss-strip-in 180ms ease-out;
+}
+
+.ss-first-dialog {
+    translate: 0 calc(-200 * var(--ss-k));
+}
+
+.ss-first-dialog.ss-dialog::backdrop {
+    background: rgb(2 4 10 / 46%);
+}
+
+/*  The first-run prompt and the controls sheet, over the dimmed home. */
+.ss-dialog {
+    --u: min(calc(100vh / 1080), calc(100vw / 1920));
+    --ss-bevel: calc(14 * var(--u));
+    font-family: var(--ss-face);
+    color: var(--ss-ink);
+}
+
+.ss-dialog::backdrop {
+    background: rgb(2 4 10 / 62%);
+}
+
+.ss-prompt,
+.ss-sheet {
+    clip-path: polygon(
+        var(--ss-bevel) 0,
+        100% 0,
+        100% calc(100% - var(--ss-bevel)),
+        calc(100% - var(--ss-bevel)) 100%,
+        0 100%,
+        0 var(--ss-bevel)
+    );
+    animation: ss-prompt-in 200ms ease-out;
+}
+
+.ss-sheet {
+    width: calc(780 * var(--u));
+    padding: calc(34 * var(--u)) calc(38 * var(--u));
+    background: rgb(9 13 26 / 96%);
+    box-shadow: inset 0 calc(3 * var(--u)) 0 var(--ss-gold);
+}
+
+/* The leave question needs room for the whole Backspace cap on Stay,
+   and a solid plate so the setup behind it never reads as an answer. */
+.ss-prompt.is-ask {
+    width: min(90vw, max(400px, calc(620 * var(--u))));
+    padding: max(20px, calc(32 * var(--u)));
+    background: var(--color-control-surface);
+    box-shadow: inset 0 0 0 1px var(--ss-hairline);
+}
+
+.ss-prompt.is-ask .ss-prompt-title {
+    font-size: max(22px, calc(34 * var(--u)));
+}
+
+.ss-prompt.is-ask .ss-prompt-line {
+    font-size: max(14px, calc(18 * var(--u)));
+}
+
+.ss-prompt.is-ask .ss-k-answers {
+    margin-top: max(18px, calc(24 * var(--u)));
+}
+
+.ss-prompt.is-ask .ss-k-face {
+    min-height: max(44px, calc(52 * var(--u)));
+    padding-inline: calc(10 * var(--u));
+    white-space: normal;
+}
+
+.ss-prompt.is-ask .ss-k-hit:not(:focus) .ss-k-face {
+    box-shadow: inset 0 0 0 2px rgb(243 245 249 / 52%);
+}
+
+@keyframes ss-prompt-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(10 * var(--u)));
+    }
+}
+
+.ss-prompt-title {
+    margin: 0 0 calc(10 * var(--u));
+    font-size: calc(34 * var(--u));
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.1;
+}
+
+.ss-prompt-line {
+    margin: 0;
+    font-size: calc(18 * var(--u));
+    line-height: 1.45;
+    color: var(--ss-ink-muted);
+}
+
+.ss-prompt-actions {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    margin-top: calc(26 * var(--u));
+}
+
+.ss-prompt-aside {
+    font-size: calc(15 * var(--u));
+    color: var(--ss-ink-muted);
+}
+
+.ss-first-run {
+    width: fit-content;
+    min-width: calc(480 * var(--u));
+    animation: ss-prompt-in 200ms ease-out;
+}
+
+.ss-first-run-title {
+    margin: 0 0 calc(8 * var(--u));
+    font-size: max(calc(30 * var(--u)), 20px);
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.1;
+}
+
+.ss-first-run-line {
+    margin: 0;
+    font-size: var(--ss-k-line);
+    line-height: 1.4;
+    color: var(--ss-ink-muted);
+}
+
+.ss-first-run-actions {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    margin-top: calc(22 * var(--u));
+}
+
+/* A game frame can show the welcome card before the browser grants focus.
+   Keep one choice lit until the normal keyboard or pointer focus takes over. */
+:root:not([data-ss-pointer])
+    .ss-first-run-actions:not(:focus-within):not(:has(.ss-k-quiet:hover))
+    .ss-k-main
+    .ss-k-face,
+.ss-first-run-actions:not(:focus-within) .ss-k-quiet:hover .ss-k-face {
+    background-color: var(--ss-k-focus-fill);
+    color: var(--ss-k-focus-ink);
+}
+
+.ss-first-run-actions:not(:focus-within) .ss-k-quiet:hover kbd.ss-k-cap {
+    --ss-glyph-ink: var(--ss-k-cap-focus-ink);
+    color: var(--ss-k-cap-focus-ink);
+    background: var(--ss-k-cap-focus-fill);
+}
+
+/* Both dialogs name Backspace. Remapped keys and the pad keep their caps. */
+.ss-dialog kbd[aria-label="Backspace"] > svg {
+    display: none;
+}
+
+.ss-dialog kbd[aria-label="Backspace"]::after {
+    content: attr(aria-label);
+}
+
+.ss-sheet-table {
+    width: 100%;
+    margin-top: calc(18 * var(--u));
+    border-collapse: collapse;
+    font-size: calc(16 * var(--u));
+}
+
+.ss-sheet-table th,
+.ss-sheet-table td {
+    padding: calc(7 * var(--u)) calc(8 * var(--u));
+    text-align: left;
+    border-bottom: calc(1 * var(--u)) solid var(--ss-hairline);
+}
+
+.ss-sheet-table thead th {
+    font-size: calc(13 * var(--u));
+    font-weight: 600;
+    color: var(--ss-ink-muted);
+}
+
+.ss-sheet-table tbody th {
+    font-weight: 500;
+}
+
+.ss-sheet-live {
+    font-weight: 700;
+}
+
+/*  The engine draws a mouse button as the mouse alone, which reads in a
+    hint. In the sheet's table, where the cap has room, it names the
+    button too, read from the cap's own live key code. */
+.ss-sheet-live
+    kbd:is([data-key-code="MouseLeft"], [data-key-code="MouseRight"]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    width: auto;
+    padding-inline: 0.35em;
+}
+.ss-sheet-live kbd[data-key-code="MouseLeft"]::after {
+    content: "Left click";
+}
+.ss-sheet-live kbd[data-key-code="MouseRight"]::after {
+    content: "Right click";
+}
+
+.ss-sheet-table td:last-child {
+    color: var(--ss-ink-muted);
+}
+
+/*  A car's plate on the court: a slim plate with the name and one line,
+    the player's own edged in white and a friend who just joined in gold.
+    Kept inside its pane, since the HUD kit's plates share the class. */
+.ss-plate-pane {
+    --u: min(calc(100vh / 1080), calc(100vw / 1920));
+    font-family: var(--ss-face);
+    color: var(--ss-ink);
+    /* Centred across its point with its foot there, just over the roof.
+       This replaces the anchor's own -50% -50%, as one translate does
+       not add to another. */
+    translate: -50% -100%;
+}
+
+.ss-plate-pane .ss-plate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(2 * var(--u));
+    /* One width for every plate, so "(you)", a crown or a long line never
+       widens one beside the others. */
+    box-sizing: border-box;
+    width: calc(184 * var(--u));
+    padding: calc(7 * var(--u)) calc(12 * var(--u));
+    background: var(--ss-plate);
+    box-shadow: inset 0 0 0 calc(1.5 * var(--u)) var(--ss-hairline);
+    white-space: nowrap;
+}
+
+/*  The nearest tags hang below the cars, with the top
+    on the anchor. */
+.ss-plate-pane.is-tag {
+    translate: -50% 0;
+}
+
+.ss-plate-pane.is-tag.is-rear {
+    translate: -50% -100%;
+}
+
+.ss-plate-pane.is-tag.is-rear.is-practicing {
+    translate: -50% calc(-100% - 23 * var(--u));
+}
+
+.ss-plate-pane.is-rear.is-practicing::before {
+    bottom: auto;
+    top: calc(100% + 6 * var(--u));
+}
+
+.ss-plate-pane.is-tag .ss-plate {
+    width: auto;
+    max-width: calc(220 * var(--u));
+    padding: calc(4 * var(--u)) calc(10 * var(--u));
+    background: rgb(9 13 26 / 62%);
+    box-shadow: none;
+}
+
+/* The local car has the foreground to itself, including room for "(you)". */
+.ss-plate-pane.is-tag .ss-plate.is-you {
+    max-width: max(120px, calc(220 * var(--u)));
+}
+
+/* The rear tag stands alone above the lineup and grows upward toward the
+   top bar. At the type floor, keep the emblem, the rank and a short state
+   such as Joined on one line. */
+.ss-plate-pane.is-tag.is-rear .ss-plate {
+    max-width: max(min(180px, 36vw), calc(220 * var(--u)));
+}
+
+.ss-plate-pane.is-tag.is-rear .ss-plate-line {
+    flex-wrap: nowrap;
+}
+
+.ss-plate-pane.is-tag .ss-plate-name {
+    font-size: max(14px, calc(15 * var(--u)));
+}
+
+.ss-plate-pane.is-tag .ss-plate-line {
+    font-size: max(12px, calc(13 * var(--u)));
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+}
+
+.ss-plate-pane.is-practicing .ss-plate-line {
+    color: var(--ss-ice-deep);
+    font-weight: 600;
+}
+
+/*  The plus and its label share one button, so pressing either one
+    invites. Its centre follows the next car's position on the sand. */
+.ss-plate-pane.ss-invite {
+    --ss-k: calc(0.62 * var(--u));
+    --marker: max(26px, calc(38 * var(--u)));
+    translate: -50% calc(-0.5 * var(--marker));
+}
+
+.ss-invite .ss-k-quiet {
+    pointer-events: auto;
+    padding-top: calc(var(--marker) + 26 * var(--u));
+}
+
+.ss-invite .ss-k-quiet::after {
+    content: "+" / "";
+    position: absolute;
+    left: 50%;
+    top: calc(0.5 * var(--marker));
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: max(2px, calc(2 * var(--u))) solid var(--ss-k-ink);
+    box-shadow: 0 2px 0 #22120aaa;
+    width: var(--marker);
+    height: var(--marker);
+    font: 600 calc(0.92 * var(--marker)) / 0.84 var(--ss-face);
+    text-align: center;
+    color: var(--ss-k-ink);
+    background: var(--ss-k-plate);
+}
+
+/* Anchor the vacant spot to its label so the sand cannot cover it. */
+.ss-plate-pane.is-practicing::before {
+    width: calc(150 * var(--u));
+    height: calc(34 * var(--u));
+    border-style: dashed;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 25%);
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6 * var(--u));
+    translate: -50% 0;
+    border-radius: 50%;
+    border-width: max(2px, calc(2 * var(--u)));
+    border-color: var(--ss-ice-deep);
+    background: rgb(16 51 88 / 55%);
+    pointer-events: none;
+}
+
+.ss-invite
+    .ss-k-quiet:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    )::after {
+    color: var(--ss-k-focus-ink);
+    background-color: var(--ss-k-focus-fill);
+    border-color: var(--ss-k-focus-edge, var(--ss-k-focus-fill));
+}
+
+/* The third slot stands at the right edge of the beach. */
+.ss-plate-pane.ss-invite:not(.is-first, .is-last) {
+    margin-left: min(0px, calc(180 * var(--u) - 72px));
+}
+
+/*  The free spots after the next: the plus alone, as Fortnite's empty
+    pads show it, still pressable and named Invite for a screen reader. */
+.ss-plate-pane.ss-invite.is-more .ss-k-quiet {
+    padding-top: var(--marker);
+}
+
+.ss-plate-pane.ss-invite.is-more .ss-k-face {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* Keep the label above the plus so it clears the tires at every deck. */
+.ss-plate-pane.ss-invite:not(.is-more) {
+    translate: -50% calc(0.5 * var(--marker) - 100%);
+}
+
+.ss-plate-pane.ss-invite:not(.is-more) .ss-k-quiet {
+    padding-block: 0 calc(var(--marker) + 16 * var(--u));
+}
+
+.ss-plate-pane.ss-invite:not(.is-more) .ss-k-quiet::after {
+    top: calc(100% - 0.5 * var(--marker));
+}
+
+.ss-invite .ss-k-quiet .ss-k-face {
+    padding-inline: clamp(
+        4px,
+        calc(26 * var(--u) - 10px),
+        calc(24 * var(--ss-k))
+    );
+}
+
+.ss-plate-pane .ss-plate.is-you {
+    box-shadow: inset 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 80%);
+}
+
+.ss-plate-pane .ss-plate.is-marked {
+    box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--ss-gold);
+}
+
+.ss-plate-pane.is-tag .ss-plate.is-you {
+    box-shadow: inset 0 calc(-2 * var(--u)) 0 rgb(255 255 255 / 80%);
+}
+
+.ss-plate-pane.is-tag .ss-plate.is-marked {
+    box-shadow: inset 0 calc(-2 * var(--u)) 0 var(--ss-gold);
+}
+
+/*  After the own and marked edges, so a speaker's ring shows over them. */
+.ss-plate-pane.is-tag .ss-plate.is-speaking {
+    box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--ss-mint);
+}
+
+.ss-plate-pane .ss-plate.is-invite {
+    background: rgb(9 13 26 / 58%);
+    box-shadow: inset 0 0 0 calc(1.5 * var(--u)) rgb(255 255 255 / 45%);
+}
+
+.ss-plate-button {
+    padding: 0;
+    pointer-events: auto;
+}
+
+.ss-plate-name {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(6 * var(--u));
+    max-width: 100%;
+    font-size: calc(17 * var(--u));
+    font-weight: 700;
+}
+
+/*  The name gives way with an ellipsis; the crown beside it never does. */
+.ss-plate-name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ss-crown {
+    flex: none;
+    color: var(--ss-ink);
+}
+
+.ss-plate-pane.is-tag .ss-crown {
+    width: 1.15em;
+    color: var(--ss-gold);
+}
+
+.ss-plate-line {
+    font-size: calc(13 * var(--u));
+    color: var(--ss-ink-muted);
+}
+
+/*  The tier's small emblem leads the line at its cap height. */
+.ss-plate-line .ss-plate-emblem {
+    height: 1.3em;
+    width: auto;
+    margin-right: 0.35em;
+    vertical-align: -0.3em;
+}
+
+.ss-segments {
+    display: inline-flex;
+}
+
+.ss-segment {
+    padding: 0;
+}
+
+.ss-segment-face {
+    display: inline-flex;
+    align-items: center;
+    height: calc(40 * var(--u));
+    padding-inline: calc(16 * var(--u));
+    font-size: calc(16 * var(--u));
+    font-weight: 600;
+    background: var(--ss-plate);
+    box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--ss-hairline);
+}
+
+.ss-segment-face.is-on {
+    background: var(--ss-ink);
+    color: #0b1020;
+}
+
+/*  Reduced motion: no entrance and no spin; every state still shows. */
+@media (prefers-reduced-motion: reduce) {
+    .ss-strip,
+    .ss-strip.is-found,
+    .ss-toast,
+    .ss-prompt,
+    .ss-first-run,
+    .ss-sheet {
+        animation: none;
+    }
+
+    .ss-spinner {
+        animation-duration: 3s;
+    }
+}
+
+/*  The practice panel stands in the centred 16:9 area, as the home's
+    menus do, so an ultrawide screen does not push it to the edge. */
+.ss-practice-panel {
+    --u: min(calc(100vh / 1080), calc(100vw / 1920));
+    margin-left: calc((100vw - 1920 * var(--u)) / 2);
+}
+
+/*  The leader's Remove under a member's plate: a small plain button in
+    the plate's type, which the plate's focus ring marks. */
+.ss-plate-pane .ss-plate-remove {
+    padding: max(4px, calc(4 * var(--u, 1px))) calc(12 * var(--u, 1px));
+    font-size: max(13px, calc(14 * var(--u, 1px)));
+    font-weight: 600;
+    color: var(--ss-ink);
+    background: var(--ss-plate-deep);
+    box-shadow: inset 0 0 0 calc(1 * var(--u, 1px)) var(--ss-hairline);
+}
+
+/* A party's status reads separately from the actions a member can take. */
+.ss-modes .ss-k-plate.ss-member-party {
+    display: grid;
+    gap: max(3px, calc(5 * var(--u)));
+    padding: max(12px, calc(18 * var(--u))) calc(20 * var(--u));
+    background: var(--ss-plate-deep);
+    box-shadow: inset 3px 0 0 var(--ss-ice);
+    color: var(--ss-ink-muted);
+    font-size: max(16px, calc(19 * var(--u)));
+    overflow-wrap: anywhere;
+}
+
+.ss-member-party .ss-member-name {
+    color: var(--ss-ink);
+    font-size: max(20px, calc(30 * var(--u)));
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.1;
+}

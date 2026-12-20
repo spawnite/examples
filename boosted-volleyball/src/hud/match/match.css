@@ -1,0 +1,1286 @@
+/*  The match HUD: the score with its pips at the top centre,
+    the point beside it, the serve below it, the set key's tag and the two
+    bars' strips at the bottom right, inside the 16:9 frame; and in the
+    scene's own pixels, the crossed ball at the ball, the teammate's pill
+    and the edge arrow. Sizes in --ss-unit, one pixel of a 1080-row
+    screen. */
+
+.ss-match-frame,
+.ss-match-world {
+    --ss-name-plate: #0a0e1c;
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    color: var(--ss-ink);
+}
+
+.ss-match-frame {
+    inset-inline: var(--ss-frame-inset);
+    /* Leave room for the score's painted edge. Move the serve with it. */
+    --score-left: max(0px, 50vw - 180 * var(--ss-unit));
+    --score-drop: calc(
+        max(0, sign(var(--ss-corner-width) - var(--score-left))) *
+            max(0px, var(--ss-corner-bottom) - var(--ss-top))
+    );
+}
+
+/*  ===== The score: digits only, symmetric, top centre ================ */
+
+/*  The three plates at fixed widths: the centre tile's words are
+    TO and two digits, or a clock's seconds, so no state widens it and
+    the score's plates never move. */
+.ss-score-block {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--ss-top) + var(--score-drop));
+    display: grid;
+    grid-template-columns:
+        calc(116 * var(--ss-unit)) calc(58 * var(--ss-unit))
+        calc(116 * var(--ss-unit));
+    gap: calc(4 * var(--ss-unit));
+    transform: translateX(-50%);
+}
+
+.ss-score-block::before {
+    --reach: round(28 * var(--ss-unit), 1px);
+    content: "";
+    position: absolute;
+    grid-row: 1 / 3;
+    inset: 0;
+    z-index: -1;
+    border-image: url("../paint/edge-plate.webp") 45% fill / var(--reach) /
+        var(--reach);
+    translate: 0 calc(6 * var(--ss-unit));
+}
+
+.ss-score-side {
+    --ss-team: var(--ss-orange);
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: calc(74 * var(--ss-unit));
+    background: var(--ss-plate);
+}
+
+.ss-score-side.is-blue {
+    --ss-team: var(--ss-blue);
+}
+
+/*  The team's stripe along the plate's foot. */
+.ss-score-side::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(5 * var(--ss-unit));
+    background: var(--ss-team);
+    content: "";
+}
+
+.ss-score-side.is-orange {
+    clip-path: polygon(
+        calc(18 * var(--ss-unit)) 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 calc(18 * var(--ss-unit))
+    );
+}
+
+.ss-score-side.is-blue {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 18 * var(--ss-unit)) 0,
+        100% calc(18 * var(--ss-unit)),
+        100% 100%,
+        0 100%
+    );
+}
+
+.ss-score-digit {
+    padding-bottom: calc(4 * var(--ss-unit));
+    font-size: var(--ss-text-digit);
+    font-weight: 900;
+    font-stretch: 125%;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--ss-ink);
+    isolation: isolate;
+    transition: color 0.3s ease-out;
+}
+
+/* Each tabular digit carries its own shadow as it lands. */
+.ss-hud .ss-score-digit > * {
+    position: relative;
+    display: inline-block;
+    font: inherit;
+    color: inherit;
+}
+
+/* Fade the team colour through the digit mask. Fading the image's
+   opacity separately needs another shader when the first point clears. */
+.ss-score-digit > *::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    width: calc(112 * var(--ss-unit));
+    height: calc(112 * var(--ss-unit));
+    mask: url("../paint/score.webp?inline") no-repeat 0 0 / 1000% 100%;
+    mask-position: calc(var(--column) * 100% / 9) 0;
+    transition: background-color 0.3s ease-out;
+}
+
+.ss-score-side.is-scoring .ss-score-digit > *::before {
+    background-color: var(--ss-team);
+}
+
+/*  The scoring side's digit takes its team's colour for the point's beat,
+    and eases back to ink when the beat ends. */
+.ss-score-side.is-scoring .ss-score-digit {
+    color: var(--ss-team);
+}
+
+.ss-score-side.is-scoring {
+    animation: ss-score-flash 280ms ease-out;
+}
+
+@keyframes ss-score-flash {
+    from {
+        background-color: color-mix(
+            in srgb,
+            var(--ss-team) 30%,
+            var(--ss-plate)
+        );
+    }
+}
+
+/* Paint the digit and glow together for the landing.
+   Animating the transform directly made the compositor compile another
+   image shader to rescale the layer at the first point. */
+@property --ss-land {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+.ss-score-digit.is-new {
+    animation: ss-digit-land 150ms ease-out;
+    /* Centre the oversized digit between the top and the team stripe. */
+    transform: translateY(calc(3 * var(--ss-unit) * var(--ss-land)))
+        scale(calc(1 + 0.3 * var(--ss-land)));
+}
+
+@keyframes ss-digit-land {
+    from {
+        --ss-land: 1;
+    }
+}
+
+/*  The serve: a solid white triangle on the serving plate's outer edge,
+    pointing at the net. Another family than the crossed ball, so nothing
+    on the board reads as a lockout. */
+.ss-serve-tri {
+    position: absolute;
+    top: 50%;
+    width: calc(12 * var(--ss-unit));
+    height: calc(16 * var(--ss-unit));
+    margin-top: calc(-10 * var(--ss-unit));
+    background: #fff;
+}
+
+.ss-score-side.is-orange .ss-serve-tri {
+    left: calc(14 * var(--ss-unit));
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.ss-score-side.is-blue .ss-serve-tri {
+    right: calc(14 * var(--ss-unit));
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+.ss-score-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: calc(74 * var(--ss-unit));
+    background: var(--ss-plate-deep);
+    line-height: 1;
+}
+
+.ss-score-mid-label {
+    font-size: var(--ss-text-label);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--ss-ink-muted);
+    white-space: nowrap;
+}
+
+.ss-score-mid-value {
+    margin-top: calc(3 * var(--ss-unit));
+    font-size: calc(26 * var(--ss-unit));
+    font-weight: 900;
+    font-stretch: 120%;
+    font-variant-numeric: tabular-nums;
+}
+
+/*  A side clock's seconds stand alone after a colon, as ":07", a form no
+    score has, sized so two digits fit the 58u tile. */
+.ss-score-mid-value.is-clock {
+    margin-top: 0;
+    font-size: calc(30 * var(--ss-unit));
+}
+
+.ss-score-mid.is-serve .ss-score-mid-label {
+    font-size: calc(13 * var(--ss-unit));
+    letter-spacing: 0.04em;
+    font-stretch: 90%;
+}
+
+/*  The serve clock in gold, the colour of the one thing to act on, so it
+    reads as the server's time and not as the match's. */
+.ss-score-mid.is-serve .ss-score-mid-value {
+    font-stretch: 100%;
+    color: var(--ss-gold);
+}
+
+.ss-score-mid .ss-score-mid-value.is-urgent {
+    color: var(--ss-fault);
+}
+
+.ss-score-mid.is-match-point :is(.ss-score-mid-label, .ss-score-mid-value) {
+    color: var(--ss-gold);
+}
+
+/*  Touches used by the side holding the ball: none lit as the side takes
+    it, one more with each touch. No icon beside them. The other side's
+    three stay drawn, empty and quiet, so the eye goes to the side in
+    play and the row never appears or vanishes as the ball crosses. */
+.ss-pips {
+    --ss-team: var(--ss-orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(9 * var(--ss-unit));
+    height: calc(30 * var(--ss-unit));
+    background: var(--ss-plate);
+}
+
+.ss-pips.is-blue {
+    --ss-team: var(--ss-blue);
+}
+
+.ss-pips.is-hidden {
+    visibility: hidden;
+}
+
+.ss-pips.is-idle .ss-pip {
+    opacity: 0.45;
+}
+
+/*  At least 11 px tall, so a 1366 by 768 screen reads each pip. Three
+    pips and their gaps take 96 of the plate's 116 units, so the row keeps
+    a margin inside the plate on either side. */
+.ss-pip {
+    position: relative;
+    width: calc(26 * var(--ss-unit));
+    height: max(calc(12 * var(--ss-unit)), 11px);
+    background: rgb(255 255 255 / 30%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+    transform: skewX(-18deg);
+}
+
+/*  Paint the face and its glow together. Fading this layer in
+    leaves the empty pip visible underneath on the first frame. */
+.ss-pip.is-on {
+    box-shadow: none;
+}
+
+.ss-pip.is-on::before,
+.ss-pip.is-last::before {
+    --reach: round(8 * var(--ss-unit), 1px);
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-image: url("../paint/edge-orange.webp") 45% / var(--reach) /
+        var(--reach);
+}
+
+.ss-pip.is-on::before {
+    background: var(--ss-team);
+}
+
+.ss-pips.is-blue .ss-pip.is-on::before {
+    border-image-source: url("../paint/edge-blue.webp");
+}
+
+.ss-pip.is-new::before {
+    animation: ss-pip-light 120ms ease-out;
+}
+
+@keyframes ss-pip-light {
+    from {
+        opacity: 0;
+    }
+}
+
+/*  Two used and the third the side's last. The glow stays outside the
+    gold outline so the dark center never reads as a filled pip. */
+.ss-pip.is-last {
+    --ring: max(calc(2.5 * var(--ss-unit)), 2px);
+    background: var(--ss-plate-deep);
+    box-shadow: inset 0 0 0 var(--ring) var(--ss-gold);
+}
+
+.ss-pip.is-last::before {
+    --reach: round(12 * var(--ss-unit), 1px);
+    border-image-source: url("../paint/edge-gold.webp");
+    box-shadow: inset 0 0 0 var(--ring) var(--ss-gold-hot);
+    opacity: 0;
+    animation: ss-pip-last 250ms ease-out;
+}
+
+@keyframes ss-pip-last {
+    50% {
+        opacity: 1;
+    }
+}
+
+/*  The lockout tag, under the score of the local player's side while
+    they touched last and the teammate must play next: a small crossed
+    ball in the fault colour and white words at the HUD's label size, on
+    a dark casing with a thin fault-coloured left bar, centred under the
+    score's column and the same under either colour. */
+.ss-hud .ss-lockout {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(4 * var(--ss-unit));
+    padding: calc(2 * var(--ss-unit)) calc(7 * var(--ss-unit))
+        calc(2 * var(--ss-unit)) calc(8 * var(--ss-unit));
+    background: rgb(7 10 20 / 88%);
+    box-shadow:
+        inset max(calc(3 * var(--ss-unit)), 2px) 0 0 var(--ss-fault),
+        inset 0 0 0 1px rgb(255 255 255 / 12%);
+    color: #fff;
+    font-size: var(--ss-text-label);
+    font-weight: 800;
+    font-stretch: 100%;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    white-space: nowrap;
+    width: max-content;
+    animation: ss-lockout-in 160ms ease-out;
+}
+
+.ss-lockout::before {
+    --reach: calc(12 * var(--ss-unit));
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-image: url("../paint/edge-fault.webp") 45% / var(--reach) /
+        var(--reach);
+    opacity: 0;
+    animation: ss-fade-glow 200ms ease-out;
+}
+
+@keyframes ss-fade-glow {
+    from {
+        opacity: 1;
+    }
+}
+
+.ss-lockout.is-orange {
+    grid-column: 1;
+    justify-self: center;
+}
+
+.ss-lockout.is-blue {
+    grid-column: 3;
+    justify-self: center;
+}
+
+.ss-hud .ss-lockout > * {
+    color: inherit;
+}
+
+.ss-lockout .ss-lockout-glyph {
+    flex: none;
+    width: 0.9em;
+    height: 0.9em;
+}
+
+/*  On the glyph's own shapes: the HUD's ink rule colours each element. */
+.ss-lockout .ss-lockout-glyph,
+.ss-lockout .ss-lockout-glyph * {
+    color: var(--ss-fault);
+}
+
+.ss-lockout-glyph svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/*  The tag pops in whole on its first frame, a little larger on a hot
+    casing, then settles. A colour step, not a filter, so its first
+    showing compiles no filter mid-rally. */
+@keyframes ss-lockout-in {
+    from {
+        scale: 1.06;
+        background-color: rgb(70 76 96 / 92%);
+    }
+}
+
+/*  Every touch used: white pips with the team's edge, after the row's
+    outlines flash once. Not red: three touches is a normal rally. */
+.ss-pips.is-full .ss-pip.is-on::before {
+    --reach: round(10 * var(--ss-unit), 1px);
+    background: #fff;
+    box-shadow: inset 0 0 0 calc(2 * var(--ss-unit)) var(--ss-team);
+}
+
+/*  The flash belongs to a final touch's cue, never to a full row read
+    from state, such as the one a page that joins mid-rally draws. */
+.ss-pips.is-flash .ss-pip.is-on::before {
+    animation: none;
+}
+
+.ss-pips.is-flash .ss-pip.is-on::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    box-shadow: 0 0 0 calc(2.5 * var(--ss-unit)) #fff;
+    opacity: 0;
+    animation: ss-pips-flash 180ms ease-out;
+}
+
+@keyframes ss-pips-flash {
+    0%,
+    60% {
+        opacity: 1;
+    }
+}
+
+/*  ===== The point and the serve line ================================ */
+
+.ss-moment {
+    position: absolute;
+    left: 50%;
+    top: calc(148 * var(--ss-unit) + var(--score-drop));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+    animation: ss-moment-in 160ms ease-out;
+}
+
+@keyframes ss-moment-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-12 * var(--ss-unit)));
+    }
+}
+
+/*  Keep the landing burst clear below the score. POINT and MATCH
+    stand beside the scoring team's digits, within the score and pips'
+    height together with the caption. */
+.ss-moment:has(.ss-slab) {
+    top: calc(var(--ss-top) + var(--score-drop));
+    left: calc(50% - 346 * var(--ss-unit));
+}
+
+.ss-moment:has(.ss-slab.is-orange) {
+    --point-left: max(0px, 50vw - 500 * var(--ss-unit));
+    top: max(
+        var(--ss-top),
+        sign(var(--ss-corner-width) - var(--point-left)) *
+            var(--ss-corner-bottom)
+    );
+}
+
+.ss-moment:has(.ss-slab.is-blue) {
+    left: calc(50% + 346 * var(--ss-unit));
+}
+
+@supports not (top: calc(sign(1px) * 1px)) {
+    .ss-match-frame {
+        --score-drop: max(0px, var(--ss-corner-bottom) - var(--ss-top));
+    }
+
+    .ss-moment:has(.ss-slab.is-orange) {
+        top: calc(var(--ss-top) + var(--score-drop));
+    }
+}
+
+/* A narrow window has no room beside the digits for a whole point slab. */
+@media (aspect-ratio < 1) {
+    .ss-moment:has(.ss-slab:is(.is-orange, .is-blue)) {
+        left: 50%;
+        top: calc(148 * var(--ss-unit) + var(--score-drop));
+    }
+}
+
+.ss-moment .ss-slab {
+    font-size: calc(48 * var(--ss-unit));
+    padding-inline: calc(28 * var(--ss-unit));
+}
+
+.ss-caption {
+    margin-top: calc(6 * var(--ss-unit));
+    padding: calc(5 * var(--ss-unit)) calc(18 * var(--ss-unit));
+    background: var(--ss-plate);
+    font-size: max(calc(22 * var(--ss-unit)), 15px);
+    font-weight: 750;
+    white-space: nowrap;
+    transform: skewX(-8deg);
+}
+
+.ss-caption > * {
+    display: inline-block;
+    font-size: inherit;
+    transform: skewX(8deg);
+}
+
+.ss-caption.is-orange {
+    --ss-team-hot: var(--ss-orange-hot);
+}
+
+.ss-caption.is-blue {
+    --ss-team-hot: var(--ss-blue-hot);
+}
+
+.ss-caption-name {
+    display: inline-block;
+    /* Leave the glyphs clear of the clip so short names use ordinary
+       text paint. Keep the same measure and ellipsis for long names. */
+    box-sizing: content-box;
+    max-width: calc(224 * var(--ss-unit));
+    padding-inline: 4px;
+    margin-inline: -4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+    font-size: inherit;
+    color: var(--ss-team-hot, var(--ss-orange-hot));
+    font-weight: 900;
+}
+
+/*  The serve's call, said to every player once at its score: MATCH
+    POINT in gold, WIN BY 2 in white. */
+.ss-call {
+    margin-bottom: calc(10 * var(--ss-unit));
+    padding: calc(8 * var(--ss-unit)) calc(22 * var(--ss-unit));
+    background: var(--ss-plate);
+    font-size: max(calc(22 * var(--ss-unit)), 15px);
+    font-weight: 900;
+    font-stretch: 120%;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    transform: skewX(-8deg);
+}
+
+.ss-call > * {
+    display: inline-block;
+    font-size: inherit;
+    transform: skewX(8deg);
+}
+
+/*  On the inner text, which the kit's text colours itself. */
+.ss-call.is-gold > * {
+    color: var(--ss-gold);
+}
+
+.ss-serve-line {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--ss-unit));
+    padding: calc(10 * var(--ss-unit)) calc(14 * var(--ss-unit))
+        calc(10 * var(--ss-unit)) calc(20 * var(--ss-unit));
+    background: var(--ss-plate);
+    box-shadow: inset calc(5 * var(--ss-unit)) 0 0 var(--ss-gold);
+    transform: skewX(-8deg);
+}
+
+.ss-serve-line > * {
+    transform: skewX(8deg);
+}
+
+.ss-serve-word {
+    font-size: max(calc(26 * var(--ss-unit)), 18px);
+    font-weight: 900;
+    font-stretch: 120%;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.ss-serve-count {
+    display: grid;
+    place-items: center;
+    width: calc(38 * var(--ss-unit));
+    height: calc(38 * var(--ss-unit));
+    /* One step below opaque keeps this digit on the same text shader
+       as the rest of the HUD instead of switching to LCD text. */
+    background: rgb(from var(--ss-gold) r g b / 99.6%);
+    color: var(--ss-gold-ink);
+    font-size: calc(24 * var(--ss-unit));
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+/*  The count before the match's first serve: the largest type on the
+    screen for its second, in the score's digits with a dark keyline,
+    between the score and the ball. From the server's own camera the
+    held ball's top stands at about 24% of the screen's height whatever
+    its size, so the count scales with the height, not with the HUD's
+    unit, whose floor makes the HUD larger against the scene below 810
+    rows. The serve line stands beside the digit, so the block is the
+    digit's height alone. Each beat lands with a white flash and holds
+    until the next replaces it, and GO! launches a step larger, in gold. */
+.ss-count {
+    --ss-count-unit: calc(100vh / 1080);
+    position: absolute;
+    left: 50%;
+    top: max(18.4vh, calc(12vh + 65 * var(--ss-unit)));
+}
+
+/*  The beat's centre stands on the anchor, so it keeps its place when the
+    serve line leaves with GO!. */
+.ss-count-beat {
+    position: absolute;
+    translate: -50% -50%;
+    white-space: nowrap;
+    /* At peak size, fit between the pips and the held ball even at the HUD floor. */
+    font-size: clamp(
+        28px,
+        calc(24vh - 130 * var(--ss-unit) - 10px),
+        calc(106 * var(--ss-count-unit))
+    );
+    font-weight: 900;
+    font-stretch: 100%;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.8;
+    color: var(--ss-ink);
+    -webkit-text-stroke: max(calc(8 * var(--ss-count-unit)), 5px) #070a14;
+    paint-order: stroke fill;
+    text-shadow: 0 calc(5 * var(--ss-count-unit)) 0 rgb(0 0 0 / 55%);
+    animation: ss-count-beat 150ms ease-out both;
+}
+
+.ss-count-beat.is-go {
+    font-size: calc(142 * var(--ss-count-unit));
+    font-stretch: 112%;
+    color: var(--ss-gold);
+    /* A warm brown keyline in place of the digits' blue-black one, so the
+       face reads gold against the flash behind the letters. */
+    -webkit-text-stroke-color: #3b321e;
+    animation-name: ss-count-go;
+    animation-duration: 320ms;
+}
+
+/* Each column holds its steady shade above its entry flash. GO! spans
+   two columns. The live text keeps the keyline sharp at any scale. */
+.ss-count-beat::before,
+.ss-count-beat::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: calc(224 * var(--ss-count-unit));
+    height: calc(304 * var(--ss-count-unit));
+    background: url("../paint/count.webp?inline") no-repeat 0 0 / 700% 200%;
+    background-position-x: calc(var(--column) * 100% / 6);
+}
+
+.ss-count-beat.is-go::before,
+.ss-count-beat.is-go::after {
+    width: calc(448 * var(--ss-count-unit));
+    background-size: 350% 200%;
+    background-position-x: 100%;
+}
+
+.ss-count-beat::after {
+    z-index: -2;
+    background-position-y: 100%;
+    opacity: 0;
+    animation: ss-fade-glow 260ms ease-out;
+}
+
+.ss-count-beat.is-go::after {
+    animation-duration: 320ms;
+}
+
+/*  On the server's page GO! waits hidden until the page reads the held
+    ball clear of it, so it never draws over the ball. */
+.ss-count-beat.is-server-page {
+    visibility: hidden;
+}
+
+@keyframes ss-count-beat {
+    from {
+        scale: 1.3;
+    }
+}
+
+/*  GO! hits white-gold past its width and settles to gold. */
+@keyframes ss-count-go {
+    from {
+        scale: 1.16 1.02;
+        color: #ffff7e;
+        -webkit-text-stroke-color: #645533;
+    }
+    51% {
+        color: #ffff64;
+    }
+}
+
+/*  Beside the digit, centred on its height: half a digit's width and a
+    gap right of the anchor. A near-solid backing and a crisp edge keep
+    the net's tape and mesh from cutting through the words. */
+.ss-count-serve {
+    position: absolute;
+    left: calc(74 * var(--ss-count-unit));
+    padding: calc(4 * var(--ss-unit)) calc(14 * var(--ss-unit))
+        calc(5 * var(--ss-unit)) calc(16 * var(--ss-unit));
+    background: rgb(10 14 28 / 92%);
+    white-space: nowrap;
+    transform: translateY(-50%) skewX(-8deg);
+}
+
+/*  On the text itself: the HUD's own ink rule sets each element's
+    colour. */
+.ss-count-serve > * {
+    display: block;
+    font-size: max(calc(22 * var(--ss-unit)), 15px);
+    font-weight: 900;
+    font-stretch: 120%;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    transform: skewX(8deg);
+}
+
+.ss-count-serve.is-orange {
+    box-shadow:
+        inset calc(5 * var(--ss-unit)) 0 0 var(--ss-orange),
+        inset 0 0 0 1px rgb(255 138 42 / 55%);
+}
+
+.ss-count-serve.is-orange > * {
+    color: var(--ss-orange-hot);
+}
+
+.ss-count-serve.is-blue {
+    box-shadow:
+        inset calc(5 * var(--ss-unit)) 0 0 var(--ss-blue),
+        inset 0 0 0 1px rgb(58 168 255 / 55%);
+}
+
+.ss-count-serve.is-blue > * {
+    color: var(--ss-blue-hot);
+}
+
+/*  ===== Bottom right: the set key, lift and boost ==================== */
+
+/*  Two slim strips leaning on one slash, lift over boost, and the set key
+    on a smaller tag beside them. Every slanted edge has the same angle,
+    and lift stands right of boost by that angle's run over one strip and
+    the gap, so the two ends read as one line. */
+.ss-meters {
+    --ss-slash: 16deg;
+    /*  The label's floor wins to 1080 rows. Past it the words keep their
+        share of the strip. */
+    --ss-meter-text: max(calc(16 * var(--ss-unit)), var(--ss-text-floor));
+    /*  Lift's ice, deep enough to part from white at play size. */
+    --ss-lift: #8be4ff;
+    --ss-strip: calc(39 * var(--ss-unit));
+    --ss-strip-gap: calc(4 * var(--ss-unit));
+    --ss-strip-step: calc(
+        (var(--ss-strip) + var(--ss-strip-gap)) * tan(var(--ss-slash))
+    );
+    position: absolute;
+    /*  The leaning tip of lift's strip ends on the gutter. */
+    right: calc(var(--ss-gutter) + var(--ss-strip) * tan(var(--ss-slash)) / 2);
+    bottom: calc(40 * var(--ss-unit));
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--ss-unit));
+}
+
+.ss-bars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ss-strip-gap);
+    margin-right: var(--ss-strip-step);
+}
+
+/*  A strip or the tag: what it holds stands straight on a leaning plate. */
+.ss-meter,
+.ss-setkey {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+}
+
+.ss-meter::before,
+.ss-setkey::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: rgb(13 22 48 / 92%);
+    transform: skewX(calc(-1 * var(--ss-slash)));
+}
+
+.ss-meter {
+    height: var(--ss-strip);
+    padding: 0 calc(15 * var(--ss-unit)) 0 calc(14 * var(--ss-unit));
+}
+
+.ss-meter-lift {
+    translate: var(--ss-strip-step) 0;
+}
+
+.ss-meter-mark {
+    flex: none;
+    width: calc(20 * var(--ss-unit));
+    height: calc(20 * var(--ss-unit));
+}
+
+.ss-meter-lift .ss-meter-mark {
+    stroke: var(--ss-lift);
+}
+
+.ss-meter-boost .ss-meter-mark {
+    stroke: var(--ss-gold);
+}
+
+/*  One width for both words, so the tracks start on one line. */
+.ss-meter .ss-label {
+    flex: none;
+    width: 4.7em;
+    margin-left: calc(8 * var(--ss-unit));
+}
+
+/*  The face's capitals sit a little high in their line. */
+.ss-meters .ss-label {
+    color: var(--ss-ink);
+    font-size: var(--ss-meter-text);
+    font-weight: 850;
+    font-stretch: 100%;
+    letter-spacing: 0.02em;
+    transform: translateY(0.04em) skewX(-10deg);
+}
+
+.ss-track {
+    display: flex;
+    align-items: stretch;
+    gap: max(2px, round(calc(2 * var(--ss-unit)), 1px));
+    width: calc(186 * var(--ss-unit));
+    height: calc(15 * var(--ss-unit));
+    padding: calc(2 * var(--ss-unit));
+    background: rgb(255 255 255 / 10%);
+    box-shadow: inset 0 0 0 max(1px, calc(1 * var(--ss-unit)))
+        rgb(255 255 255 / 26%);
+    transform: skewX(calc(-1 * var(--ss-slash)));
+}
+
+/*  Lit along its top and shaded along its foot by hard shadows, as boost's
+    picture is: a blend over a picture is a paint of its own, which the
+    browser may compile as the match starts. */
+.ss-lift-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--ss-lift);
+    box-shadow:
+        inset 0 calc(3 * var(--ss-unit)) 0 rgb(255 255 255 / 34%),
+        inset 0 calc(-3 * var(--ss-unit)) 0 rgb(10 110 160 / 20%);
+    transform-origin: left;
+}
+
+/*  A segment's fill is its --fill, written each frame the bar moves. It
+    is shown though empty, past the stack primitive's empty:hidden. */
+.ss-boost-seg {
+    --fill: 0%;
+    display: block;
+    flex: 1;
+    background: rgb(255 255 255 / 9%);
+}
+
+.ss-boost-seg::before {
+    content: "";
+    display: block;
+    width: var(--fill);
+    height: 100%;
+    background: url("../paint/boost.webp") 0 0 / 100% 100%;
+}
+
+.ss-meters.is-empty-boost .ss-track-boost {
+    box-shadow: inset 0 0 0 max(1px, calc(1.5 * var(--ss-unit)))
+        rgb(255 90 78 / 80%);
+}
+
+/*  The set key: its binding in a thin outline, with SET beside it. It
+    never lights for the ball's range. */
+.ss-setkey {
+    gap: calc(12 * var(--ss-unit));
+    height: calc(44 * var(--ss-unit));
+    padding: 0 calc(15 * var(--ss-unit));
+}
+
+.ss-setkey-cap {
+    position: relative;
+    display: flex;
+    font-size: max(calc(20 * var(--ss-unit)), 16.5px);
+    line-height: 1;
+}
+
+/*  The kit's key is a light cap. This one is an outline, so the tag stays
+    quieter than the gauges. A d-pad keeps its own cross. */
+.ss-setkey .ss-glyph-run::before {
+    content: none;
+}
+
+.ss-meters
+    .ss-setkey-cap
+    :is(kbd.ss-glyph, .ss-glyph > kbd):not([data-gamepad-glyph^="dpad-"]) {
+    padding-bottom: 0;
+    background: none;
+    box-shadow: inset 0 0 0 max(1.5px, calc(1.75 * var(--ss-unit)))
+        rgb(243 245 249 / 80%);
+}
+
+/*  The kit inks a pad badge's letters on their own. */
+.ss-meters
+    .ss-setkey-cap
+    :is(kbd.ss-glyph, .ss-glyph > kbd):not(
+        [data-gamepad-glyph^="dpad-"],
+        [data-key-code^="Mouse"]
+    ),
+.ss-meters
+    .ss-setkey-cap
+    :is(kbd.ss-glyph, .ss-glyph > kbd):not([data-gamepad-glyph^="dpad-"])
+    * {
+    color: var(--ss-ink);
+}
+
+/*  A key named by a word takes the kit's smaller type for one. */
+.ss-meters
+    .ss-setkey-cap
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-key-code^="Shift"],
+        [data-key-code^="Control"],
+        [data-key-code^="Alt"],
+        [data-key-code^="Meta"],
+        [data-key-code^="Numpad"],
+        [data-key-code^="Wheel"],
+        [data-key-code^="Page"],
+        [data-key-code="Space"],
+        [data-key-code="Enter"],
+        [data-key-code="Tab"],
+        [data-key-code="CapsLock"],
+        [data-key-code="Backspace"],
+        [data-key-code="Insert"],
+        [data-key-code="Delete"],
+        [data-key-code="Home"],
+        [data-key-code="End"]
+    ) {
+    height: 2.04em;
+    padding-inline: 0.7em;
+    font-size: 0.66em;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+}
+
+/*  A mouse in the same outline, its bound button filled. */
+.ss-meters
+    .ss-setkey-cap
+    :is(kbd.ss-glyph, .ss-glyph > kbd)[data-key-code^="Mouse"] {
+    border-radius: 0.69em;
+}
+
+.ss-setkey-cap [data-key-code^="Mouse"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 46%;
+    background: rgb(243 245 249 / 92%);
+}
+
+.ss-setkey-cap [data-key-code="MouseRight"]::before {
+    left: 50%;
+}
+
+.ss-setkey-cap [data-key-code="MouseMiddle"]::before {
+    top: 16%;
+    left: 36%;
+    width: 28%;
+    height: 34%;
+    border-radius: 0.2em;
+}
+
+.ss-setkey-cap
+    :is([data-key-code="MouseBack"], [data-key-code="MouseForward"])::before {
+    top: 34%;
+    width: 30%;
+    height: 18%;
+}
+
+.ss-setkey-cap [data-key-code="MouseBack"]::before {
+    top: 56%;
+}
+
+/*  The cross is drawn in thirds, so it steps by three whole pixels an arm. */
+.ss-meters
+    .ss-setkey-cap
+    :is(kbd.ss-glyph, .ss-glyph > kbd)[data-gamepad-glyph^="dpad-"] {
+    width: round(2em, 6px);
+    min-width: round(2em, 6px);
+    height: round(2em, 6px);
+}
+
+/*  Cooldown: the letter dims, and the outline fills clockwise from the top
+    as the key comes back. */
+.ss-setkey.is-cooling .ss-glyph-run {
+    opacity: 0.7;
+}
+
+.ss-meters
+    .ss-setkey:is(.is-cooling, .has-rim)
+    :is(kbd.ss-glyph, .ss-glyph > kbd):not([data-gamepad-glyph^="dpad-"]) {
+    box-shadow: none;
+}
+
+/*  Its stroke runs inside the key's edge, where the outline was, and grows
+    with it. */
+.ss-setkey-rim {
+    --ss-rim: max(2px, calc(1.75 * var(--ss-unit)));
+    position: absolute;
+    top: calc(var(--ss-rim) / 2);
+    left: calc(var(--ss-rim) / 2);
+    width: calc(100% - var(--ss-rim));
+    height: calc(100% - var(--ss-rim));
+    overflow: visible;
+    stroke-width: var(--ss-rim);
+}
+
+.ss-setkey.is-cooling .ss-label,
+.ss-setkey.is-locked .ss-label {
+    color: var(--ss-ink-muted);
+}
+
+.ss-setkey.is-locked .ss-glyph-run {
+    opacity: 0.4;
+}
+
+.ss-badge svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/*  ===== In the scene, in its pixels ================================== */
+
+/*  A mark's place on the screen is its `translate`, which composes
+    outside its `scale`, so a pulse or an entrance grows the mark about its
+    own middle. Each mark's anchor on that place is its `transform`. */
+.ss-world-mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    will-change: translate;
+}
+
+/*  The crossed ball: a dark disc with a white ring, then a dark outer
+    ring so it shows over the ball's white panels. */
+.ss-badge {
+    width: max(calc(28 * var(--ss-unit)), 22px);
+    height: max(calc(28 * var(--ss-unit)), 22px);
+    margin: calc(max(calc(28 * var(--ss-unit)), 22px) / -2) 0 0
+        calc(max(calc(28 * var(--ss-unit)), 22px) / -2);
+    padding: max(calc(4 * var(--ss-unit)), 3px);
+    border-radius: 50%;
+    background: rgb(12 17 34 / 88%);
+    box-shadow:
+        0 0 0 1.8px rgb(255 255 255 / 90%),
+        0 0 0 3.4px rgb(5 8 18 / 72%);
+    color: #fff;
+    animation: ss-badge-in 120ms ease-out;
+}
+
+@keyframes ss-badge-in {
+    from {
+        opacity: 0;
+        scale: 0.8;
+    }
+}
+
+/*  The escalation's peak: a red slash and a thin red ring. */
+.ss-badge.is-alert {
+    box-shadow:
+        0 0 0 1.8px #fff,
+        0 0 0 3.4px rgb(5 8 18 / 72%),
+        0 0 0 5.4px var(--ss-fault);
+}
+
+.ss-badge.is-alert .ss-slash {
+    stroke: var(--ss-fault);
+}
+
+/*  The teammate's pill over its car, and the chevron while it must play. */
+.ss-mate {
+    --ss-team: var(--ss-orange);
+    --ss-team-ink: var(--ss-orange-ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transform: translate(-50%, -100%);
+    transition: opacity 150ms ease-out;
+}
+
+.ss-mate.is-blue,
+.ss-edge.is-blue {
+    --ss-team: var(--ss-blue);
+    --ss-team-ink: var(--ss-blue-ink);
+}
+
+.ss-hud .ss-mate-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 9px 2px;
+    border: 1px solid rgb(from var(--ss-name-plate) r g b / 70%);
+    background: rgb(from var(--ss-team) r g b / 88%);
+    color: var(--ss-team-ink);
+    font-size: max(calc(16 * var(--ss-unit)), var(--ss-text-floor));
+    font-weight: 750;
+    font-stretch: 105%;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    clip-path: polygon(
+        6px 0,
+        100% 0,
+        100% calc(100% - 6px),
+        calc(100% - 6px) 100%,
+        0 100%,
+        0 6px
+    );
+}
+
+.ss-mate.is-dim .ss-mate-pill {
+    background: var(--ss-name-plate);
+    color: var(--ss-ink-muted);
+    font-weight: 800;
+}
+
+/*  The teammate keeps the team fill. The opponents' names keep a team
+    stripe on navy, quieter than the teammate's, so they still read
+    against their own boards. */
+.ss-hud .ss-foe .ss-mate-pill {
+    padding: 1px 8px 2px 6px;
+    border: 0;
+    border-left: 3px solid var(--ss-team);
+    background: rgb(from var(--ss-name-plate) r g b / 78%);
+    color: rgb(from var(--ss-ink) r g b / 90%);
+    font-size: max(calc(15 * var(--ss-unit)), var(--ss-text-floor));
+    font-weight: 650;
+}
+
+/*  The teammate's name, or its arrow at the edge, draws over every
+    opponent's. */
+.ss-mate:not(.ss-foe),
+.ss-edge {
+    z-index: 100;
+}
+
+/*  A name over the ball, its ring, the crossed ball or the landing guide
+    keeps its place and steps back, so the play under it shows. */
+.ss-mate.is-faint {
+    opacity: 0.35;
+}
+
+.ss-mate-pill svg {
+    width: 15px;
+    height: 15px;
+}
+
+.ss-chevron {
+    width: 26px;
+    height: 17px;
+    animation: ss-chevron-drop 160ms ease-out;
+}
+
+@keyframes ss-chevron-drop {
+    from {
+        opacity: 0;
+        translate: 0 -6px;
+    }
+}
+
+.ss-chevron path,
+.ss-hud .ss-edge-arrow path {
+    fill: var(--ss-team);
+    stroke: var(--ss-team-ink);
+    stroke-linejoin: round;
+}
+
+/*  The teammate who must play, off the screen: an arrow and the pill at
+    the frame's edge. */
+.ss-edge {
+    --ss-team: var(--ss-orange);
+    --ss-team-ink: var(--ss-orange-ink);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    transform: translateY(-50%);
+}
+
+.ss-edge.is-right {
+    flex-direction: row-reverse;
+    transform: translate(-100%, -50%);
+}
+
+/*  Cut to the triangle, so its base meets the pill. */
+.ss-edge-arrow {
+    width: calc(21.5 * var(--ss-unit));
+    height: calc(34 * var(--ss-unit));
+}
+
+.ss-edge.is-right .ss-edge-arrow {
+    scale: -1 1;
+}
+
+/*  Reduced motion: every change instant, nothing pulses. */
+.ss-still
+    :is(
+        .ss-score-side,
+        .ss-score-digit,
+        .ss-pip,
+        .ss-moment,
+        .ss-count-beat,
+        .ss-lockout,
+        .ss-badge,
+        .ss-chevron,
+        .ss-mate
+    ) {
+    animation: none;
+    transition: none;
+}
+
+.ss-still .ss-score-digit > *::before,
+.ss-still .ss-lockout::before,
+.ss-still .ss-count-beat::after,
+.ss-still .ss-pips .ss-pip::before,
+.ss-still .ss-pips.is-flash .ss-pip.is-on::after {
+    animation: none;
+    transition: none;
+}

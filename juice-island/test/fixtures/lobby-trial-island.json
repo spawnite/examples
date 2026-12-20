@@ -1,0 +1,11 @@
+{
+    "worlds": [
+        { "id": "public", "name": "Public Island" },
+        {
+            "id": "trial",
+            "name": "Ada's Island",
+            "owner": "page",
+            "expiresAt": 1797292800000
+        }
+    ]
+}

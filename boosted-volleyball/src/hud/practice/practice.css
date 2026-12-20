@@ -1,0 +1,620 @@
+/*  Practice's screens in open play, inside the centred 16:9 frame: the
+    pack's plate with its deck and its callout at the top centre, the keys
+    and notices in the left column level with it, and the pack's end plate
+    as a card over the court. The kit gives the
+    plates, the slab, the hint rows and the glyphs. Nothing here blurs or animates layout: the fade
+    and the callout's entry animate opacity and transform alone. */
+
+.ss-practice-frame {
+    position: fixed;
+    inset: 0;
+    inset-inline: var(--ss-frame-inset);
+    pointer-events: none;
+    color: var(--ss-ink);
+}
+
+.ss-practice-frame button {
+    pointer-events: auto;
+}
+
+.ss-practice-top {
+    position: absolute;
+    left: 50%;
+    /* The pack extends half its width to the left of centre. */
+    --pack-left: max(0px, 50vw - max(280 * var(--ss-unit), 210px));
+    top: max(
+        var(--ss-top),
+        sign(var(--ss-corner-width) - var(--pack-left)) *
+            var(--ss-corner-bottom)
+    );
+    transform: translateX(-50%);
+    filter: drop-shadow(
+        0 calc(6 * var(--ss-unit)) calc(14 * var(--ss-unit)) rgb(0 0 0 / 28%)
+    );
+}
+
+@supports not (top: calc(sign(1px) * 1px)) {
+    .ss-practice-top {
+        top: max(var(--ss-top), var(--ss-corner-bottom));
+    }
+}
+
+/*  ===== The pack's plate ============================================== */
+
+/*  One width for every pack and every state: the name takes its own
+    width, on one line, the pips share what is left but never less than
+    their floor, and the count is set in tabular figures. Hanging ball,
+    the longest name, leaves the pips 169 units at 1920 by 1080 and 135 px
+    at 1366 by 768. */
+.ss-pack-plate {
+    display: grid;
+    grid-template-columns:
+        minmax(0, max-content) minmax(
+            max(calc(150 * var(--ss-unit)), 100px),
+            1fr
+        )
+        auto;
+    align-items: center;
+    gap: calc(18 * var(--ss-unit));
+    box-sizing: border-box;
+    width: max(calc(560 * var(--ss-unit)), 420px);
+    padding: calc(10 * var(--ss-unit)) calc(22 * var(--ss-unit))
+        calc(11 * var(--ss-unit));
+    white-space: nowrap;
+}
+
+.ss-hud .ss-pack-name {
+    overflow: hidden;
+    font-size: max(calc(22 * var(--ss-unit)), 16px);
+    font-weight: 900;
+    font-stretch: 110%;
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+}
+
+.ss-pack-pips {
+    display: flex;
+    gap: calc(5 * var(--ss-unit));
+}
+
+/*  The pips share the plate's middle, as one bar cut a segment a shot,
+    each at least 11 px tall, so a 1366 by 768 screen reads it. */
+.ss-pack-pip {
+    flex: 1 1 0;
+    height: max(calc(11 * var(--ss-unit)), 11px);
+    transform: skewX(-18deg);
+    background: rgb(255 255 255 / 26%);
+}
+
+.ss-pack-pip.is-made {
+    background: var(--ss-mint);
+}
+
+/*  A shot missed before its first make, made since or not: the Missed
+    callout's coral, quiet, apart from an unplayed shot's grey, so the
+    first-try count on the end plate reads off the row. A miss on a shot
+    replayed after its make keeps its mint. Dark hatching marks it too, so
+    it reads without its colour. */
+.ss-pack-pip.is-missed {
+    --ss-pip-miss: color-mix(in srgb, var(--ss-fault) 72%, rgb(10 14 28));
+    background: repeating-linear-gradient(
+        90deg,
+        var(--ss-pip-miss) 0 max(calc(5 * var(--ss-unit)), 4px),
+        rgb(10 14 28 / 70%) 0 max(calc(8 * var(--ss-unit)), 6px)
+    );
+}
+
+/*  The shot under way: a gold ring outside the pip, so its fill, made,
+    missed or unplayed, shows whole inside it. */
+.ss-pack-pip.is-now {
+    outline: max(calc(2 * var(--ss-unit)), 2px) solid var(--ss-gold);
+    outline-offset: max(calc(1.5 * var(--ss-unit)), 1.5px);
+}
+
+.ss-hud .ss-pack-count {
+    min-width: 5.4em;
+    font-size: var(--ss-text-row);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--ss-ink-muted);
+}
+
+/*  "Shot", so the count never reads as a score beside the pips. */
+.ss-hud .ss-pack-count .ss-pack-count-word {
+    margin-right: 0.15em;
+    font-size: var(--ss-text-label);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ss-hud .ss-pack-count .ss-pack-now {
+    font-size: 1.15em;
+    font-weight: 900;
+    color: var(--ss-ink);
+}
+
+/*  The callout hangs under the plate, out of the flow, so it moves
+    nothing as it comes and goes. */
+.ss-practice-callout {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-top: calc(10 * var(--ss-unit));
+    transform: translateX(-50%);
+    animation: ss-callout-in 160ms ease-out;
+}
+
+/*  The deck under the plate while the ball waits: the launch cue over
+    the make rule, on a plate of the plate's own width and notch, solid
+    so the sky and the stands never show through, out of the flow, so it
+    moves nothing as it comes and goes. */
+.ss-pack-deck {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(2 * var(--ss-unit));
+    margin-top: calc(6 * var(--ss-unit));
+    padding: calc(7 * var(--ss-unit)) calc(18 * var(--ss-unit))
+        calc(9 * var(--ss-unit));
+    background: rgb(10 14 28);
+    text-align: center;
+}
+
+.ss-pack-deck.is-hidden {
+    visibility: hidden;
+}
+
+.ss-hud :is(.ss-pack-goal, .ss-pack-cue) {
+    font-size: max(calc(22 * var(--ss-unit)), 16px);
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+/*  The cue asks for a move, so it reads in the focus's gold. */
+.ss-hud .ss-pack-cue {
+    font-weight: 800;
+    color: var(--ss-gold-hot);
+}
+
+/*  Made and missed share one width, the wider word's. */
+.ss-practice-callout .ss-slab {
+    box-sizing: border-box;
+    min-width: calc(310 * var(--ss-unit));
+    padding: calc(4 * var(--ss-unit)) calc(26 * var(--ss-unit))
+        calc(6 * var(--ss-unit));
+    text-align: center;
+    font-size: calc(38 * var(--ss-unit));
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ss-practice-callout .ss-slab::before {
+    content: none;
+}
+
+/*  A miss is the made slab's twin in the fault's red, so the two read
+    alike at a glance and share one size. */
+.ss-hud .ss-slab.is-miss,
+.ss-hud .ss-slab.is-miss * {
+    background: var(--ss-fault);
+    color: #2b0805;
+}
+
+.ss-result-tick {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.24em;
+    vertical-align: -0.04em;
+}
+
+@keyframes ss-callout-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-8 * var(--ss-unit)));
+    }
+}
+
+/*  ===== The left column =============================================== */
+
+.ss-practice-left {
+    position: absolute;
+    left: calc(
+        var(--ss-gutter) +
+            var(--game-inset-left, env(safe-area-inset-left, 0px))
+    );
+    top: max(
+        var(--ss-corner-bottom),
+        var(--ss-top) + var(--game-inset-top, env(safe-area-inset-top, 0px))
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(8 * var(--ss-unit));
+    max-width: calc(100% - 2 * var(--ss-gutter));
+}
+
+/*  In a pack, up to the plate, half its width off the centre, less a
+    gap, so the keys never run under it. */
+.ss-practice-left.is-pack {
+    max-width: calc(
+        50% - max(calc(280 * var(--ss-unit)), 210px) - var(--ss-gutter) - 12 *
+            var(--ss-unit)
+    );
+}
+
+/*  The keys: one row, the reset and the menu's key, quiet in a pack,
+    and the shot's step on a row of its own under it. A step hidden keeps
+    its space, so the notices under it never move. A window too narrow
+    for the row beside the plate, such as 1024 by 768, wraps the menu's
+    key under the reset rather than clip it. */
+.ss-practice-keys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: calc(8 * var(--ss-unit));
+    column-gap: calc(22 * var(--ss-unit));
+    padding: calc(8 * var(--ss-unit)) calc(18 * var(--ss-unit))
+        calc(8 * var(--ss-unit)) calc(12 * var(--ss-unit));
+    opacity: 0.84;
+}
+
+/*  The keys' caps, quieter than the kit's: a dimmer fill with no top
+    light and no drop shadow, so the row never outweighs the court. They
+    keep their size. */
+.ss-hud .ss-practice-keys :is(kbd.ss-glyph, .ss-glyph > kbd)[data-key-code] {
+    background: linear-gradient(180deg, rgb(196 202 216), rgb(172 179 196));
+    box-shadow:
+        inset 0 -0.13em 0 rgb(136 145 165),
+        0 0 0 0.045em rgb(6 9 20 / 55%);
+}
+
+.ss-practice-left .ss-hint {
+    font-size: max(calc(21 * var(--ss-unit)), 16px);
+    white-space: nowrap;
+}
+
+.ss-practice-left .ss-hint .ss-glyph-run {
+    font-size: max(calc(24 * var(--ss-unit)), 17px);
+}
+
+.ss-practice-step.is-hidden {
+    visibility: hidden;
+}
+
+/*  Free play's row fades a few seconds after it shows, and takes no
+    clicks once gone. */
+.ss-practice-keys.is-fading {
+    animation: ss-hints-fade 600ms ease-in 5s forwards;
+}
+
+@keyframes ss-hints-fade {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+.ss-practice-notices {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--ss-unit));
+    padding: calc(10 * var(--ss-unit)) calc(16 * var(--ss-unit));
+}
+
+.ss-hud .ss-practice-notice {
+    font-size: var(--ss-text-body);
+    font-weight: 650;
+    color: var(--ss-gold-hot);
+}
+
+.ss-hud .ss-practice-press {
+    justify-content: flex-start;
+    padding: 0;
+    border-radius: 0;
+    text-align: left;
+    opacity: 1;
+}
+
+/*  A word takes its row's size, past the text primitive's own. */
+.ss-hud .ss-practice-word {
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+/*  The button wraps its content in a row of its own. */
+.ss-practice-press > span {
+    align-items: center;
+    gap: calc(12 * var(--ss-unit));
+}
+
+/*  ===== The card: the end plate ======================================= */
+
+.ss-practice-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    transform: translate(-50%, -50%);
+    /*  Solid: the ball behind a card at the centre would show through
+        the plate's usual 86%. */
+    background: rgb(10 14 28);
+    pointer-events: auto;
+}
+
+/*  Under a card the court dims, so the card is the one thing to read. */
+.ss-practice-scrim {
+    position: fixed;
+    inset: 0;
+    background: rgb(4 6 14 / 40%);
+    pointer-events: none;
+}
+
+/*  Every press on a card is one row of the kit: a deep plate with the
+    clipped corner, the gold left edge when focused. */
+.ss-hud .ss-practice-row {
+    --ss-notch: calc(10 * var(--ss-unit));
+    justify-content: flex-start;
+    width: 100%;
+    padding: calc(10 * var(--ss-unit)) calc(16 * var(--ss-unit));
+    border-radius: 0;
+    background: var(--ss-plate-deep);
+    box-shadow: inset 0 0 0 1px var(--ss-hairline);
+    font-size: var(--ss-text-row);
+    font-weight: 800;
+    text-align: left;
+}
+
+.ss-hud
+    :is(.ss-practice-row, .ss-practice-press):is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    ) {
+    outline: none;
+    background: rgb(34 44 78);
+    box-shadow:
+        inset calc(5 * var(--ss-unit)) 0 0 var(--ss-gold),
+        inset 0 0 0 max(calc(2 * var(--ss-unit)), 1.5px) rgb(255 200 70 / 55%);
+}
+
+/*  The end plate's body over its one-line foot: the part a short screen
+    scrolls, so the foot that says how to move and pick stays in view. */
+.ss-practice-card > .ss-card-scroll {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: inherit;
+    min-height: 0;
+    /*  Down only: a row's notch reaching the edge never scrolls it
+        sideways. */
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.ss-card-scroll > * {
+    flex-shrink: 0;
+}
+
+/*  How to move and pick, at a card's foot: the keys' caps on a run of the
+    keys row's size, and their words, muted. One size on both cards. */
+.ss-hud .ss-card-pick {
+    font-size: max(calc(21 * var(--ss-unit)), 16px);
+}
+
+.ss-hud .ss-card-pick .ss-glyph-run {
+    font-size: max(calc(24 * var(--ss-unit)), 17px);
+}
+
+.ss-hud .ss-card-pick .ss-practice-word {
+    color: var(--ss-ink-muted);
+}
+
+/*  The move's words end a pair, so the pick's cap stands apart. */
+.ss-hud .ss-card-pick .ss-glyph-run + .ss-practice-word:not(:last-child) {
+    margin-right: calc(10 * var(--ss-unit));
+}
+
+/*  The pack's end plate: the pack's name over Pack done, how it went
+    over its pips, the rows and the foot. Its foot sits at 71% of the
+    screen's height over the car's roof, and it grows upward. */
+.ss-pack-end {
+    --ss-notch: calc(18 * var(--ss-unit));
+    top: auto;
+    bottom: 29%;
+    transform: translateX(-50%);
+    gap: calc(10 * var(--ss-unit));
+    width: max(calc(420 * var(--ss-unit)), 320px);
+    padding: calc(22 * var(--ss-unit)) calc(26 * var(--ss-unit))
+        calc(24 * var(--ss-unit));
+    /*  A short screen scrolls the plate's body under its anchor rather
+        than push its head off the top. */
+    max-height: calc(71% - var(--ss-top));
+    animation: ss-callout-in-card 180ms ease-out;
+}
+
+.ss-pack-end > * {
+    flex-shrink: 0;
+}
+
+/*  The pack's name leads. Hanging ball, the longest, is about 9.2 em wide
+    at this stretch: 350 units on the plate's 368. */
+.ss-hud .ss-pack-end-title {
+    margin: 0;
+    font-size: calc(38 * var(--ss-unit));
+    font-weight: 900;
+    font-stretch: 110%;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+/*  Pack done, under the name, in the made pip's mint. */
+.ss-hud .ss-pack-end-done {
+    margin-top: calc(-4 * var(--ss-unit));
+    font-size: max(calc(18 * var(--ss-unit)), 13px);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ss-mint);
+}
+
+.ss-pack-end-score {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: calc(10 * var(--ss-unit)) 0 calc(6 * var(--ss-unit));
+    border-top: 1px solid var(--ss-hairline);
+}
+
+.ss-hud .ss-pack-end-label {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--ss-unit));
+}
+
+.ss-pack-end-label > .ss-pack-pip {
+    flex: none;
+    width: calc(26 * var(--ss-unit));
+}
+
+.ss-hud .ss-pack-end-digits {
+    font-size: calc(44 * var(--ss-unit));
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+}
+
+.ss-hud .ss-pack-end-of {
+    font-size: var(--ss-text-row);
+    font-weight: 800;
+    color: var(--ss-ink-muted);
+}
+
+/*  One line with room round it, the same height empty or full. */
+/*  A member's line: the leader picks what comes next. */
+.ss-hud .ss-pack-end-leader {
+    font-size: var(--ss-text-label);
+    font-weight: 700;
+    color: var(--ss-ink-muted);
+}
+
+.ss-hud .ss-pack-end-status {
+    min-height: 1.3em;
+    margin-top: calc(4 * var(--ss-unit));
+    padding: calc(8 * var(--ss-unit)) calc(12 * var(--ss-unit));
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/*  A notice, not a press: no plate and no gold edge, which mark the press
+    in hand, but a round mark in the notice's gold before the words. */
+.ss-hud .ss-pack-end-status:not(:empty)::before {
+    content: "!";
+    display: inline-grid;
+    place-items: center;
+    width: 1.3em;
+    height: 1.3em;
+    margin-right: 0.5em;
+    border-radius: 50%;
+    vertical-align: -0.25em;
+    background: var(--ss-gold-hot);
+    color: rgb(10 14 28);
+    font-size: 0.9em;
+    font-weight: 900;
+}
+
+/*  The pack's pips, larger than the strip's, under the first-try count. */
+.ss-pack-end-pips {
+    display: flex;
+    gap: calc(8 * var(--ss-unit));
+    margin-bottom: calc(6 * var(--ss-unit));
+}
+
+.ss-pack-end-pips > .ss-pack-pip {
+    height: max(calc(18 * var(--ss-unit)), 14px);
+}
+
+.ss-pack-end-rows {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--ss-unit));
+}
+
+/*  A press scrolled into view on a short screen brings the status line
+    under the last one with it. The scroll stops at the body's end. */
+.ss-pack-end-row:last-child {
+    scroll-margin-bottom: calc(64 * var(--ss-unit) + 2em);
+}
+
+.ss-pack-end > .ss-card-pick {
+    align-self: flex-end;
+}
+
+@keyframes ss-callout-in-card {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(-10 * var(--ss-unit)));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-practice-callout,
+    .ss-pack-end {
+        animation: none;
+    }
+}
+
+/*  The chat's idle hint, a size up in open practice, where it is the one
+    word at the bottom left: 16 px at 1366 by 768 and 1920 by 1080, 20 px
+    at 3440 by 1440. */
+body:has(.ss-practice-frame) .ss-chat-hint {
+    font-size: max(calc(15 * var(--ss-unit)), 16px);
+}
+
+/*  The lobby's search strip stands at the top right in open practice,
+    across from the hints: the pack's plate holds the top centre. */
+body:has(.ss-practice-frame) .ss-home.is-overlay .ss-strip {
+    left: auto;
+    right: calc(48 * var(--u));
+    top: calc(22 * var(--u));
+    transform: none;
+    transform-origin: right center;
+    animation-name: ss-practice-strip-in;
+}
+
+/*  Match found keeps its two pulses, anchored at the right edge. */
+body:has(.ss-practice-frame) .ss-home.is-overlay .ss-strip.is-found {
+    animation-name: ss-practice-strip-found;
+}
+
+@keyframes ss-practice-strip-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(-8 * var(--u)));
+    }
+}
+
+@keyframes ss-practice-strip-found {
+    40% {
+        transform: scale(1.08);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:has(.ss-practice-frame) .ss-home.is-overlay .ss-strip,
+    body:has(.ss-practice-frame) .ss-home.is-overlay .ss-strip.is-found {
+        animation: none;
+    }
+}

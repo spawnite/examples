@@ -1,0 +1,32 @@
+[
+    {
+        "material": "blackwood-rifle-canvas",
+        "triangles": 44,
+        "min": [-0.02689, -0.08208, -0.288],
+        "max": [-0.02289, -0.01403, -0.218]
+    },
+    {
+        "material": "blackwood-rifle-case",
+        "triangles": 1488,
+        "min": [-0.03583, -0.05403, -0.28344],
+        "max": [-0.02106, 0.04955, 0.19864]
+    },
+    {
+        "material": "blackwood-rifle-vent-bore",
+        "triangles": 336,
+        "min": [-0.03269, -0.01003, -0.2803],
+        "max": [-0.0242, 0.0468, 0.1955]
+    },
+    {
+        "material": "blackwood-rifle-strap",
+        "triangles": 264,
+        "min": [-0.03669, -0.04003, -0.29],
+        "max": [-0.018, 0.0495, 0.202]
+    },
+    {
+        "material": "blackwood-rifle-brass",
+        "triangles": 204,
+        "min": [-0.0082, 0.0487, -0.025],
+        "max": [0.0082, 0.0757, -0.021]
+    }
+]

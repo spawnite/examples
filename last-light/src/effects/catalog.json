@@ -1,0 +1,182 @@
+{
+    "ash-flake.png": {
+        "name": "Ash flake",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "ash",
+            "flake"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Ash flake by Spawnite, free on Spawnite"
+    },
+    "muzzle-core.png": {
+        "name": "Muzzle core",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "muzzle",
+            "flash",
+            "glow"
+        ],
+        "style": "realistic",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney",
+            "url": "https://kenney.nl"
+        },
+        "page": "https://kenney.nl/assets/particle-pack",
+        "credit": "Muzzle core by Kenney, CC0"
+    },
+    "spark.png": {
+        "name": "Spark",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "spark"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Spark by Spawnite, free on Spawnite"
+    },
+    "shadow-wisps.png": {
+        "name": "Shadow wisps",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "smoke",
+            "shadow",
+            "wisp"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Shadow wisps by Spawnite, free on Spawnite"
+    },
+    "brand-core.json": {
+        "name": "Brand core",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Brand core by Spawnite, free on Spawnite"
+    },
+    "brand-smoke.json": {
+        "name": "Brand smoke",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Brand smoke by Spawnite, free on Spawnite"
+    },
+    "brand-wake.json": {
+        "name": "Brand wake",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Brand wake by Spawnite, free on Spawnite"
+    },
+    "coal-pop.json": {
+        "name": "Coal pop",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Coal pop by Spawnite, free on Spawnite"
+    },
+    "coal-sparks.json": {
+        "name": "Coal sparks",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Coal sparks by Spawnite, free on Spawnite"
+    },
+    "footstep-flecks.json": {
+        "name": "Footstep flecks",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Footstep flecks by Spawnite, free on Spawnite"
+    },
+    "lantern-moths.json": {
+        "name": "Lantern moths",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Lantern moths by Spawnite, free on Spawnite"
+    },
+    "shade-death-ash.json": {
+        "name": "Shade death ash",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Shade death ash by Spawnite, free on Spawnite"
+    },
+    "shade-death-embers.json": {
+        "name": "Shade death embers",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Shade death embers by Spawnite, free on Spawnite"
+    },
+    "shade-hit-embers.json": {
+        "name": "Shade hit embers",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Shade hit embers by Spawnite, free on Spawnite"
+    },
+    "shade-hit-flash.json": {
+        "name": "Shade hit flash",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Shade hit flash by Spawnite, free on Spawnite"
+    },
+    "shade-wound-embers.json": {
+        "name": "Shade wound embers",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Shade wound embers by Spawnite, free on Spawnite"
+    },
+    "warden-embers.json": {
+        "name": "Warden rising embers",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Warden rising embers by Spawnite, free on Spawnite"
+    }
+}

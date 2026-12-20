@@ -1,0 +1,62 @@
+[
+    {
+        "material": "blackwood-rifle-iron",
+        "triangles": 1688,
+        "min": [-0.025, -0.06907, -0.08106],
+        "max": [0.025, 0.059, 0.72]
+    },
+    {
+        "material": "blackwood-rifle-vent-bore",
+        "triangles": 328,
+        "min": [-0.0271, 0.0232, -0.026],
+        "max": [0.02, 0.04104, 0.7146]
+    },
+    {
+        "material": "blackwood-rifle-steel",
+        "triangles": 432,
+        "min": [-0.0269, -0.07157, -0.306],
+        "max": [0.0198, 0.04194, 0.37213]
+    },
+    {
+        "material": "blackwood-rifle-brass",
+        "triangles": 516,
+        "min": [-0.0261, 0.0089, 0.361],
+        "max": [0.0251, 0.0591, 0.405]
+    },
+    {
+        "material": "blackwood-rifle-bore",
+        "triangles": 36,
+        "min": [-0.00514, 0.02886, 0.7201],
+        "max": [0.00514, 0.03914, 0.7206]
+    },
+    {
+        "material": "blackwood-rifle-stock",
+        "triangles": 2392,
+        "min": [-0.0212, -0.14229, -0.376],
+        "max": [0.0212, 0.024, 0.374]
+    },
+    {
+        "material": "blackwood-rifle-canvas",
+        "triangles": 1380,
+        "min": [-0.0232, -0.1362, -0.348],
+        "max": [0.02305, 0.019, 0.35]
+    },
+    {
+        "material": "blackwood-rifle-rubber",
+        "triangles": 236,
+        "min": [-0.02188, -0.14628, -0.4035],
+        "max": [0.02188, -0.00557, -0.3752]
+    },
+    {
+        "material": "blackwood-rifle-strap",
+        "triangles": 376,
+        "min": [-0.02349, -0.13068, -0.311],
+        "max": [0.02349, 0.01461, -0.194]
+    },
+    {
+        "material": "blackwood-rifle-resin",
+        "triangles": 96,
+        "min": [-0.02001, -0.04787, -0.1821],
+        "max": [0.02001, -0.02793, -0.06185]
+    }
+]

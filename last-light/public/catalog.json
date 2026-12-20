@@ -1,0 +1,168 @@
+{
+    "favicon.ico": {
+        "name": "Spawnite gem favicon",
+        "category": "textures",
+        "tags": [
+            "favicon",
+            "icon",
+            "brand",
+            "gem"
+        ],
+        "licence": "platform",
+        "credit": "Spawnite gem favicon, free on Spawnite"
+    },
+    "products/bone-front.webp": {
+        "name": "Bone still, front",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "gun finish",
+            "rifle",
+            "still"
+        ],
+        "licence": "platform",
+        "credit": "Bone still, front, free on Spawnite"
+    },
+    "products/bone-in-play.webp": {
+        "name": "Bone still, in play",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "gun finish",
+            "revolver",
+            "rifle",
+            "still"
+        ],
+        "licence": "platform",
+        "credit": "Bone still, in play, free on Spawnite"
+    },
+    "products/bone.webp": {
+        "name": "Bone store picture",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "gun finish",
+            "revolver"
+        ],
+        "licence": "platform",
+        "credit": "Bone store picture, free on Spawnite"
+    },
+    "products/ember-line-front.webp": {
+        "name": "Ember Line still, front",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "gun finish",
+            "rifle",
+            "still"
+        ],
+        "licence": "platform",
+        "credit": "Ember Line still, front, free on Spawnite"
+    },
+    "products/ember-line-in-play.webp": {
+        "name": "Ember Line still, in play",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "gun finish",
+            "revolver",
+            "rifle",
+            "still"
+        ],
+        "licence": "platform",
+        "credit": "Ember Line still, in play, free on Spawnite"
+    },
+    "products/ember-line.webp": {
+        "name": "Ember Line store picture",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "gun finish",
+            "revolver"
+        ],
+        "licence": "platform",
+        "credit": "Ember Line store picture, free on Spawnite"
+    },
+    "products/pine-warden-front.webp": {
+        "name": "Pine Warden still, front",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "outfit",
+            "keeper",
+            "still"
+        ],
+        "licence": "platform",
+        "credit": "Pine Warden still, front, free on Spawnite"
+    },
+    "products/pine-warden-in-play.webp": {
+        "name": "Pine Warden still, in play",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "outfit",
+            "keeper",
+            "still"
+        ],
+        "licence": "platform",
+        "credit": "Pine Warden still, in play, free on Spawnite"
+    },
+    "products/pine-warden.webp": {
+        "name": "Pine Warden store picture",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "outfit",
+            "keeper"
+        ],
+        "licence": "platform",
+        "credit": "Pine Warden store picture, free on Spawnite"
+    },
+    "products/trapper-front.webp": {
+        "name": "Trapper still, front",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "outfit",
+            "keeper",
+            "still"
+        ],
+        "licence": "platform",
+        "credit": "Trapper still, front, free on Spawnite"
+    },
+    "products/trapper-in-play.webp": {
+        "name": "Trapper still, in play",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "outfit",
+            "keeper",
+            "still"
+        ],
+        "licence": "platform",
+        "credit": "Trapper still, in play, free on Spawnite"
+    },
+    "products/trapper.webp": {
+        "name": "Trapper store picture",
+        "category": "textures",
+        "tags": [
+            "product",
+            "store",
+            "outfit",
+            "keeper"
+        ],
+        "licence": "platform",
+        "credit": "Trapper store picture, free on Spawnite"
+    }
+}

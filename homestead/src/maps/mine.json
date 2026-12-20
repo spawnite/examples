@@ -1,0 +1,624 @@
+{
+    "blockSet": "village",
+    "seed": 1,
+    "cells": [
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrrS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSrrrS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSdddddddSSrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSdddddddSrrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSdddddddSrrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSdddddddSrrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSdddddddSrrrSS",
+        "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSddSSSSSrrrSS",
+        "SSSSSSSSSdddSdddddddddddddSSdd^^ddSSrrrrSS",
+        "SSSSSSSSSddddddddddddddddddddd^^ddSrrrrrSS",
+        "SSSSSSSSSddddddddddddddddddddd^^ddSrrrrrSS",
+        "SSSSSSSSSddddddddddddddddddddd^^ddSrrrrrSS",
+        "SSSdddddddddddddddddddddddddddddSSrrrSSSSS",
+        "SSSdddddddddddddddddddcccddddddSSSSrrSSSSS",
+        "SSSdddddddddddddddddddcccddddddSSSSrrSSSSS",
+        "SSSSSSddddddddddddddddcccddddddSSSSrrrrSSS",
+        "SSdddddddSSSSSSSSSSSSScccSSSSSSSSSSSSrrrrS",
+        "SSdddddddSSSSSSSSSSSSScccSSSSSSSSSSSSSSrrS",
+        "SSSSSSSSSSSggggggggggg^^^ggggggggggggSSrrS",
+        "SSSSSSSSSSSggggggggggg^^^ggggggggggggSSrrS",
+        "SSSSSSSSSSSggggccccccccccggggggggggggSSrrS",
+        "SSSSSSSSSSSggggccccccccccggggggggggggSSrrS",
+        "SSSSSSSSSSSggggccccccccccggggggggggggSSrrS",
+        "SSSSSSSSSSSggggcccgggggggggggggggggggSSrrS",
+        "SSSSSSSSSSSggggcccdddddddddddddddddggSSrrS",
+        "SSSSSSSSSSSggggcccdddddddddddddddddgbSSrrS",
+        "SSSSSSSSSSSgggg^^^gggggSSSSSSSSSSSSSSrrrrS",
+        "SSSSSSSSSSSgggg^^^ggggbSSSrSSSSSSSrrrrrrrS",
+        "SSSSSSSSSSSggggcccbbbbbrrrrrrrrrrrrrrrrrrS",
+        "SSSSSSSSSSSggbbcccrrrrrrrrrrrrrrrrrrrrrrrS",
+        "SSSSSSSSSSSbbbrrrrrrrrrrrrSSSrrrrrrrrrrrSS",
+        "SSSSSSSSSSSbrrrrrrrrrbbSSSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSSrrrrrccbbbbgSSSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSrrrrbcccgggggSSSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSSrrrbbcccgggggSSSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSrrrbbgcccgggggSSSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSrrrbggcccgggggSSSSSSSSSSSSSSSSSSS",
+        "SSSSSSSSSrrrbggcccgggggSSSSSSSSSSSSSSSSSSS"
+    ],
+    "heights": [
+        "jkkjjjjkkkikjkkkjkjjkijkkjkjjjjjjkikjihhhj",
+        "jikjjjjkjjkjjkjkkkjijkjjkjkjjjjjjjijjkhhhj",
+        "kkijkkjjjkjkkjjkjjkkjjjkjkkkjjjkjkjkkkhhkj",
+        "jjjjkkkjkkjjkjkkkkjjkkkjjkjkkjjkkkjkjjhhjj",
+        "jjkkjjjkkijjjjkjkkkijjkkjjkjkjjkjkjjjkhhjj",
+        "gjgjgjjjjjjjjjjjjgggjjggjjjjgjgjjggjgjhhjj",
+        "gjgjggjjjgjjgjjggggggjggjggjgjgggggggccccj",
+        "gggggggggggggggggggggggggggggggggggggcccgg",
+        "gggggggggggggggggggggggggggggggggggggcccgg",
+        "gggggggggggggggggggggggggggggggggggggcccgg",
+        "gggggggggggggggggggggggggggggggggggggcccgg",
+        "gggggggggdggggggdggdggggggdgdgggggggggccgg",
+        "gddgddddddddgddddgddgggddddgdgggggggeeccce",
+        "dddddddddddddddddddddddddddddgggggggeeccce",
+        "dddddddddddddddddddddddddddddaaaaaaaeeccee",
+        "dddddddddddddddddddddddddddddaaaaaaaecccee",
+        "dddddddddddddddddddddddddddddaaaaaaaecccee",
+        "dddddddddddddddddddddddddddddaaaaaaaecccee",
+        "dddddddddddddddddddddddddddddaaaaaaaecccee",
+        "dddddddddddddddddddddddddddddaaaaaaaecccee",
+        "aa6666666666c6666666666666cc66996699333399",
+        "aa6666666666666666666666666666886693333399",
+        "aa8666666666666666666666666666776693333399",
+        "aa8666666666666666666666666666666693333399",
+        "aa8777666666666666666666666666668833388888",
+        "aa8777666666666666666666666666668883388888",
+        "aa8777666666666666666666666666668883388888",
+        "aa8777666666666666666666666666668883333888",
+        "aa6666666666666666666666666666668888833338",
+        "aa6666666666666666666666666666668888888338",
+        "aaaaaaaaaaa4444444444455544444444444488338",
+        "aaaa77755554444444444444444444444444488338",
+        "aaaa77755554444444444444444444444444488338",
+        "aaaa77755554444444444444444444444444488338",
+        "aaaa77755554444444444444444444444444488338",
+        "aaaa77755554444444444444444444444444488338",
+        "aaaa77755554444444444444444444444444488338",
+        "aaaa77755554444444444444444444444444488338",
+        "aaaa77755552222333222224444444444444411114",
+        "aaaa77755552222222222224441444444411111114",
+        "aaaa77755552222222222221111111111111111114",
+        "aaaa77755552222222111111111111111111111114",
+        "aaaa77755552221111111111114441111111111144",
+        "aaaa77755552111111111224444444444444444444",
+        "aaaa77755551111122222224446666666666666666",
+        "aaaa77755511112222222224446666666666666666",
+        "aaaa77755511122222222224446666666666666666",
+        "aaaa77755111222222222224446666666666666666",
+        "aaaa77755111222222222224446666666666666666",
+        "aaaa77755111222222222224446666666666666666"
+    ],
+    "legend": {
+        "g": "grass",
+        "y": "stony",
+        "d": "dirt",
+        "c": "cobblestone",
+        "S": "stone",
+        "t": "tree",
+        "s": "stairs",
+        "^": {
+            "block": "stairs",
+            "facing": "north"
+        },
+        "r": "riverbed",
+        "b": "bank"
+    },
+    "props": {
+        "mouth-west": {
+            "kind": "mine-entrance",
+            "position": [-6, -5],
+            "seed": 401
+        },
+        "mouth-main": {
+            "kind": "mine-entrance",
+            "position": [2.5, -5],
+            "seed": 402,
+            "fields": {
+                "width": 2.6,
+                "height": 2.6
+            }
+        },
+        "mouth-ledge": {
+            "kind": "mine-entrance",
+            "position": [11.5, -11],
+            "seed": 403
+        },
+        "ore-crates": {
+            "kind": "crate",
+            "position": [6.5, -2.5],
+            "seed": 431,
+            "fields": {
+                "count": 3
+            }
+        },
+        "miners-hut": {
+            "kind": "house",
+            "position": [13, 9],
+            "seed": 441,
+            "fields": {
+                "width": 5,
+                "depth": 4,
+                "stories": 1,
+                "wall": "stone-wall",
+                "roof": "slate",
+                "chimney": true
+            }
+        },
+        "stream-bridge": {
+            "kind": "bridge",
+            "position": [-4.5, 21.2],
+            "end": [-4.5, 14.8],
+            "seed": 451,
+            "fields": {
+                "width": 3,
+                "arch": 0.25
+            }
+        },
+        "fall-top": {
+            "kind": "waterfall",
+            "position": [18, -19],
+            "seed": 461,
+            "fields": {
+                "width": 2
+            }
+        },
+        "fall-yard": {
+            "kind": "waterfall",
+            "position": [17.5, -5],
+            "seed": 462,
+            "fields": {
+                "width": 2
+            }
+        },
+        "fall-meadow": {
+            "kind": "waterfall",
+            "position": [19, 13],
+            "seed": 463,
+            "fields": {
+                "width": 2
+            }
+        },
+        "stream-rock-1": {
+            "kind": "rock",
+            "position": [18.2, -2.2],
+            "seed": 471,
+            "fields": {
+                "size": 0.8
+            }
+        },
+        "stream-rock-2": {
+            "kind": "rock",
+            "position": [15.6, 16.4],
+            "seed": 472,
+            "fields": {
+                "size": 0.9
+            }
+        },
+        "stream-rock-3": {
+            "kind": "rock",
+            "position": [6.5, 15.6],
+            "seed": 473,
+            "fields": {
+                "size": 0.6
+            }
+        },
+        "stream-rock-4": {
+            "kind": "rock",
+            "position": [-10.2, 22.8],
+            "seed": 474,
+            "fields": {
+                "size": 0.7
+            }
+        },
+        "stream-rock-5": {
+            "kind": "rock",
+            "position": [17.2, -15.6],
+            "seed": 475,
+            "fields": {
+                "size": 0.6
+            }
+        },
+        "bend-signpost": {
+            "kind": "signpost",
+            "position": [-6.7, 8.4],
+            "seed": 601
+        },
+        "road-sign": {
+            "kind": "signpost",
+            "position": [-6.6, 20.3],
+            "yaw": 200,
+            "seed": 607,
+            "fields": {
+                "boards": 1
+            }
+        },
+        "stair-lamp": {
+            "kind": "lamppost",
+            "position": [-2.3, 14.3],
+            "seed": 612
+        },
+        "bend-lamp": {
+            "kind": "lamppost",
+            "position": [4.6, 7.6],
+            "seed": 613
+        },
+        "torch-main-west": {
+            "kind": "wall-torch",
+            "position": [0.4, -5],
+            "seed": 621
+        },
+        "torch-main-east": {
+            "kind": "wall-torch",
+            "position": [4.6, -5],
+            "seed": 622
+        },
+        "torch-west": {
+            "kind": "wall-torch",
+            "position": [-4.3, -5],
+            "seed": 623
+        },
+        "torch-ledge": {
+            "kind": "wall-torch",
+            "position": [9.6, -11],
+            "seed": 624
+        },
+        "ore-barrels": {
+            "kind": "barrel",
+            "position": [8.6, -3.2],
+            "seed": 631
+        },
+        "summit-pine-1": {
+            "kind": "tree",
+            "position": [-18.7, -22.9],
+            "seed": 500,
+            "fields": {
+                "species": "pine",
+                "height": 5.2
+            }
+        },
+        "summit-pine-3": {
+            "kind": "tree",
+            "position": [-16.8, -22.2],
+            "seed": 502,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "summit-pine-4": {
+            "kind": "tree",
+            "position": [-13.5, -21.5],
+            "seed": 503,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "summit-pine-5": {
+            "kind": "tree",
+            "position": [-10.3, -22.6],
+            "seed": 504,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "summit-pine-6": {
+            "kind": "tree",
+            "position": [-5.4, -21.5],
+            "seed": 505,
+            "fields": {
+                "species": "pine",
+                "height": 5.4
+            }
+        },
+        "summit-pine-9": {
+            "kind": "tree",
+            "position": [-1.3, -23.1],
+            "seed": 508,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "summit-pine-10": {
+            "kind": "tree",
+            "position": [1.8, -21.3],
+            "seed": 509,
+            "fields": {
+                "species": "pine",
+                "height": 5.1
+            }
+        },
+        "summit-pine-11": {
+            "kind": "tree",
+            "position": [5.3, -22.5],
+            "seed": 510,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "summit-pine-12": {
+            "kind": "tree",
+            "position": [8.2, -23.5],
+            "seed": 511,
+            "fields": {
+                "species": "pine",
+                "height": 5
+            }
+        },
+        "summit-pine-14": {
+            "kind": "tree",
+            "position": [12, -22],
+            "seed": 513,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "summit-pine-15": {
+            "kind": "tree",
+            "position": [15.6, -21.1],
+            "seed": 514,
+            "fields": {
+                "species": "pine",
+                "height": 5.7
+            }
+        },
+        "step-pine-17": {
+            "kind": "tree",
+            "position": [-15, -15.8],
+            "seed": 516,
+            "fields": {
+                "species": "pine",
+                "height": 5.2
+            }
+        },
+        "step-pine-18": {
+            "kind": "tree",
+            "position": [-7, -16.6],
+            "seed": 517,
+            "fields": {
+                "species": "pine",
+                "height": 5.3
+            }
+        },
+        "step-pine-20": {
+            "kind": "tree",
+            "position": [3, -16.4],
+            "seed": 519,
+            "fields": {
+                "species": "pine",
+                "height": 4.7
+            }
+        },
+        "step-pine-21": {
+            "kind": "tree",
+            "position": [9, -16.8],
+            "seed": 520,
+            "fields": {
+                "species": "pine",
+                "height": 5.3
+            }
+        },
+        "step-pine-22": {
+            "kind": "tree",
+            "position": [14.5, -15.6],
+            "seed": 521,
+            "fields": {
+                "species": "pine",
+                "height": 4.8
+            }
+        },
+        "west-pine-23": {
+            "kind": "tree",
+            "position": [-18.9, 20.3],
+            "seed": 522,
+            "fields": {
+                "species": "pine",
+                "height": 5.2
+            }
+        },
+        "west-pine-24": {
+            "kind": "tree",
+            "position": [-18.9, 23.6],
+            "seed": 523,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "west-pine-31": {
+            "kind": "tree",
+            "position": [-16, 20.2],
+            "seed": 530,
+            "fields": {
+                "species": "pine",
+                "height": 5.7
+            }
+        },
+        "west-pine-32": {
+            "kind": "tree",
+            "position": [-15.4, 24.2],
+            "seed": 531,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "east-pine-33": {
+            "kind": "tree",
+            "position": [9, 23.5],
+            "seed": 532,
+            "fields": {
+                "species": "pine",
+                "height": 3.6
+            }
+        },
+        "east-pine-34": {
+            "kind": "tree",
+            "position": [13.5, 22.2],
+            "seed": 533,
+            "fields": {
+                "species": "pine",
+                "height": 3.6
+            }
+        },
+        "east-pine-35": {
+            "kind": "tree",
+            "position": [18, 23.8],
+            "seed": 534,
+            "fields": {
+                "species": "pine",
+                "height": 3.6
+            }
+        },
+        "boulder-3": {
+            "kind": "rock",
+            "position": [-18.5, 12.8],
+            "seed": 537,
+            "fields": {
+                "size": 1.4
+            }
+        },
+        "boulder-4": {
+            "kind": "rock",
+            "position": [-16, 7.2],
+            "seed": 538,
+            "fields": {
+                "size": 1.1
+            }
+        },
+        "boulder-5": {
+            "kind": "rock",
+            "position": [-13, 14.4],
+            "seed": 539,
+            "fields": {
+                "size": 0.9
+            }
+        },
+        "boulder-6": {
+            "kind": "rock",
+            "position": [-12.6, 20.4],
+            "seed": 540,
+            "fields": {
+                "size": 1
+            }
+        },
+        "boulder-8": {
+            "kind": "rock",
+            "position": [8.8, 18.4],
+            "seed": 542,
+            "fields": {
+                "size": 1
+            }
+        },
+        "boulder-9": {
+            "kind": "rock",
+            "position": [12.5, 14.4],
+            "seed": 543,
+            "fields": {
+                "size": 0.9
+            }
+        },
+        "boulder-10": {
+            "kind": "rock",
+            "position": [4.4, 20.8],
+            "seed": 544,
+            "fields": {
+                "size": 1.4
+            }
+        },
+        "boulder-11": {
+            "kind": "rock",
+            "position": [6, 22.6],
+            "seed": 545,
+            "fields": {
+                "size": 1.3
+            }
+        },
+        "boulder-12": {
+            "kind": "rock",
+            "position": [-8.5, 3.8],
+            "seed": 546,
+            "fields": {
+                "size": 0.9
+            }
+        },
+        "boulder-14": {
+            "kind": "rock",
+            "position": [-1.4, 3.6],
+            "seed": 548,
+            "fields": {
+                "size": 1
+            }
+        },
+        "boulder-15": {
+            "kind": "rock",
+            "position": [7.8, 4.2],
+            "seed": 549,
+            "fields": {
+                "size": 0.9
+            }
+        },
+        "boulder-18": {
+            "kind": "rock",
+            "position": [19.6, 8],
+            "seed": 552,
+            "fields": {
+                "size": 1
+            }
+        },
+        "boulder-19": {
+            "kind": "rock",
+            "position": [12.8, 2.5],
+            "seed": 553,
+            "fields": {
+                "size": 1.2
+            }
+        },
+        "boulder-20": {
+            "kind": "rock",
+            "position": [14.3, -1.6],
+            "seed": 554,
+            "fields": {
+                "size": 0.9
+            }
+        },
+        "quarry-lamp": {
+            "kind": "lamppost",
+            "position": [-12.4, 3.3],
+            "seed": 614
+        }
+    },
+    "diorama": {
+        "hour": 17.2,
+        "weather": "clear",
+        "camera": {
+            "fov": 28,
+            "pitch": 32,
+            "minZoom": 0.71,
+            "maxZoom": 1.67
+        },
+        "interior": false
+    },
+    "revision": 23
+}

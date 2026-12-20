@@ -1,0 +1,277 @@
+/* The lobby supplies a centred menu frame, including on an ultrawide. */
+.ss-shop {
+    --u: var(--ss-k);
+    --edge: calc(36 * var(--u));
+    --top: calc(118 * var(--u));
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--ss-k-ink);
+}
+.ss-frame:has(> .ss-strip) .ss-shop {
+    --top: max(105px, calc(174 * var(--u)));
+}
+.ss-shelf {
+    position: absolute;
+    inset: max(var(--top), var(--ss-corner-bottom)) var(--edge)
+        max(52px, calc(90 * var(--u)));
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--u));
+}
+.ss-posters {
+    --gap: calc(8 * var(--u));
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    gap: var(--gap);
+    grid-template-columns: 52fr 48fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    background: var(--ss-k-plate);
+    pointer-events: auto;
+    isolation: isolate;
+}
+.ss-posters .ss-card:first-child {
+    grid-row: span 2;
+    --ss-k-tile-title: var(--ss-k-hero);
+    --ss-k-line: var(--ss-k-division);
+}
+.ss-posters .ss-card {
+    --ss-k-tile-title: var(--ss-k-division);
+    --ss-k-tile-title-weight: var(--ss-k-display-weight);
+    --ss-k-line: max(14px, calc(28 * var(--u)));
+    --ss-k-art-edge: max(3px, calc(6 * var(--u)));
+    --ss-k-cut: calc(34 * var(--u));
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+.ss-posters .ss-card > span {
+    height: 100%;
+}
+.ss-posters .ss-card .ss-k-face {
+    width: 100%;
+    height: 100%;
+    color: var(--ss-k-ink);
+}
+.ss-posters .ss-k-tile-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        ellipse 72% 54% at left bottom,
+        var(--ss-k-plate) 0%,
+        rgb(10 14 28 / 86%) 42%,
+        transparent 100%
+    );
+}
+/* A picture that lands after the board opened eases in over its plate. */
+.ss-posters .ss-k-tile-art > .is-late {
+    animation: ss-poster-in 180ms ease-out both;
+}
+@keyframes ss-poster-in {
+    from {
+        opacity: 0;
+    }
+}
+.ss-posters .ss-k-tile.is-poster .ss-k-tile-band {
+    padding: 0 calc(32 * var(--u)) calc(24 * var(--u));
+    font-stretch: var(--ss-k-display-stretch);
+    text-shadow: 0 2px 5px var(--ss-k-plate);
+}
+.ss-posters .ss-k-tile-band .ss-k-title {
+    line-height: 1.06;
+}
+.ss-posters .ss-k-tile .ss-k-tile-band .ss-k-line {
+    white-space: pre-line;
+    font-stretch: 112%;
+    font-weight: var(--ss-k-hero-weight);
+    font-size: var(--ss-k-line);
+    line-height: 1.12;
+    color: var(--ss-k-ink);
+}
+.ss-posters.has-more {
+    overflow-y: auto;
+    scrollbar-color: var(--ss-k-ink-muted) var(--ss-k-plate);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 44%);
+    grid-auto-rows: 40%;
+}
+.ss-posters.has-more .ss-card {
+    grid-column: span 2;
+}
+.ss-posters.has-more .ss-card:nth-child(-n + 3) {
+    grid-column: span 3;
+}
+.ss-posters.is-opening {
+    overflow: hidden;
+    pointer-events: none;
+}
+.ss-posters.is-opening:not(.is-still) .is-chosen {
+    position: relative;
+    z-index: 1;
+    animation: ss-inspect-print 180ms ease-in both;
+}
+@keyframes ss-inspect-print {
+    to {
+        transform: scale(1.16);
+    }
+}
+.ss-shop-back {
+    pointer-events: auto;
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(22 * var(--u));
+    --ss-k-label-compact: var(--ss-k-title);
+}
+.ss-inspect {
+    position: relative;
+    width: 34%;
+    margin-block: auto;
+    align-self: flex-end;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(14 * var(--u));
+    max-height: 100%;
+    overflow: auto;
+    pointer-events: auto;
+    --ss-k-label: max(14px, calc(23 * var(--u)));
+    --ss-k-quiet-height: max(36px, calc(58 * var(--u)));
+}
+.ss-shop-closed {
+    margin: auto;
+    pointer-events: auto;
+}
+.ss-offer.ss-k-plate,
+.ss-shop-closed.ss-k-plate {
+    display: grid;
+    gap: max(5px, calc(10 * var(--u)));
+    padding: max(12px, calc(28 * var(--u)));
+    font-size: max(14px, calc(23 * var(--u)));
+    line-height: 1.26;
+}
+.ss-offer .ss-k-hero {
+    font-weight: var(--ss-k-display-weight);
+    font-stretch: var(--ss-k-display-stretch);
+    line-height: 1.05;
+}
+.ss-offer p,
+.ss-shop-closed p {
+    margin: 0;
+}
+.ss-shop-closed-line {
+    display: block;
+}
+.ss-offer-kind {
+    font-size: var(--ss-k-division);
+    font-weight: var(--ss-k-hero-weight);
+}
+.ss-detail-line:not(:empty) {
+    display: block;
+    padding-block: calc(8 * var(--u));
+    font-weight: var(--ss-k-strong-weight);
+}
+.ss-detail-line:empty {
+    display: none;
+}
+.ss-shop .ss-detail-button {
+    width: 100%;
+    margin-top: calc(10 * var(--u));
+    --ss-k-main: max(16px, calc(29 * var(--u)));
+    --ss-k-main-height: max(48px, calc(94 * var(--u)));
+    --ss-k-cap-height: max(24px, calc(42 * var(--u)));
+    --ss-k-cap: max(14px, calc(23 * var(--u)));
+}
+.ss-shop .ss-detail-button .ss-k-face {
+    white-space: normal;
+    gap: calc(14 * var(--u));
+    padding-inline: calc(10 * var(--u));
+}
+/* Equip fits beside the kit’s anchored cap. Keep the cap in the line
+   for a price or a longer purchase label so the two cannot overlap. */
+.ss-shop .ss-detail-button:not(.is-equip) .ss-k-confirm {
+    position: static;
+}
+/* The kit reserves the keycap outside the label. In this offer the cap
+   sits in the line, so its hidden width would push Equip to the right. */
+:where(:root[data-ss-pointer]:not([data-input="gamepad"]))
+    .ss-shop
+    .ss-detail-button
+    .ss-k-confirm:has(kbd),
+.ss-shop .ss-detail-button:not(:focus, .is-focused) .ss-k-confirm:has(kbd) {
+    display: none;
+}
+.ss-inspect .ss-showroom-bar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding: max(10px, calc(20 * var(--u)));
+    gap: max(7px, calc(14 * var(--u)));
+}
+.ss-inspect-sides {
+    display: flex;
+    align-items: center;
+    grid-column: 1 / -1;
+    gap: calc(12 * var(--u));
+}
+.ss-inspect-sides .ss-k-segmented {
+    flex: 1;
+}
+.ss-inspect-sides .ss-k-segmented-label {
+    display: none;
+}
+.ss-inspect .ss-showroom-face {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: max(14px, calc(21 * var(--u)));
+}
+.ss-inspect .ss-showroom-button:has(+ .ss-showroom-turn) {
+    grid-column: 1;
+    justify-self: end;
+}
+.ss-inspect .ss-showroom-turn {
+    grid-column: 2;
+    justify-self: start;
+    align-self: center;
+}
+.ss-inspect .ss-showroom-button:last-child {
+    grid-column: 1 / -1;
+}
+.ss-shelf .ss-carshop-notice {
+    font-size: var(--ss-k-title);
+    background: var(--ss-k-plate);
+    border-left: none;
+}
+@media (max-width: 1200px), (max-height: 690px) {
+    .ss-inspect {
+        width: max(35%, 310px);
+    }
+    .ss-posters .ss-card:first-child {
+        --ss-k-line: max(16px, calc(34 * var(--u)));
+    }
+}
+@media (max-width: 800px) {
+    .ss-posters {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        grid-auto-rows: 75%;
+        overflow: auto;
+    }
+    .ss-posters .ss-card:first-child {
+        grid-row: span 1;
+    }
+}
+
+/* The focused action stays gold. At rest it needs a face of its own
+   against the offer plate, even with the preview controls focused. */
+.ss-inspect .ss-detail-button {
+    --ss-k-main-rest: #eee7ff;
+    --ss-k-main-rest-ink: #13172e;
+}
+.ss-shop .ss-shop-back {
+    --ss-k-face-fill: #141b33;
+    --ss-k-face-ink: #fff;
+    --ss-k-quiet-compact-height: max(35px, calc(40 * var(--u)));
+}
+.ss-shop-back:not(:focus, .is-focused) .ss-k-face {
+    box-shadow: inset 0 0 0 1px rgb(218 228 255 / 60%);
+}

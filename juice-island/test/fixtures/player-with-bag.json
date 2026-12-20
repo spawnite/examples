@@ -1,0 +1,51 @@
+{
+    "engine": {
+        "wallet": {
+            "version": 1,
+            "state": {
+                "coins": 25
+            }
+        }
+    },
+    "entities": {
+        "main": {
+            "engine": {
+                "inventory": {
+                    "version": 2,
+                    "state": {
+                        "movedTo": "kits.inventory.bag"
+                    }
+                }
+            },
+            "kits": {
+                "inventory.bag": {
+                    "version": 2,
+                    "state": {
+                        "slots": [
+                            {
+                                "item": "flower",
+                                "count": 1
+                            },
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                        ],
+                        "equipment": {}
+                    }
+                }
+            }
+        }
+    }
+}

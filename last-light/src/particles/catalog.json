@@ -1,0 +1,177 @@
+{
+    "muzzle-flash.json": {
+        "name": "Muzzle flash",
+        "category": "effects",
+        "tags": [
+            "muzzle",
+            "flash",
+            "gun",
+            "shot",
+            "fire",
+            "burst"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Muzzle flash by Spawnite, free on Spawnite"
+    },
+    "revolver-flash.json": {
+        "name": "Revolver flash",
+        "category": "effects",
+        "tags": [
+            "muzzle",
+            "flash",
+            "gun",
+            "revolver",
+            "shot",
+            "fire",
+            "burst"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Revolver flash by Spawnite, free on Spawnite"
+    },
+    "gun-smoke.json": {
+        "name": "Gun smoke",
+        "category": "effects",
+        "tags": [
+            "smoke",
+            "gun",
+            "shot",
+            "muzzle",
+            "burst"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Gun smoke by Spawnite, free on Spawnite"
+    },
+    "revolver-smoke.json": {
+        "name": "Revolver smoke",
+        "category": "effects",
+        "tags": [
+            "smoke",
+            "gun",
+            "revolver",
+            "shot",
+            "muzzle",
+            "burst"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Revolver smoke by Spawnite, free on Spawnite"
+    },
+    "spent-case.json": {
+        "name": "Spent case",
+        "category": "effects",
+        "tags": [
+            "case",
+            "brass",
+            "shell",
+            "eject",
+            "gun",
+            "bolt"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Spent case by Spawnite, free on Spawnite"
+    },
+    "spark.png": {
+        "name": "Spark",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "spark"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Spark by Spawnite, free on Spawnite"
+    },
+    "muzzle-core.png": {
+        "name": "Muzzle core",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "muzzle",
+            "flash",
+            "glow"
+        ],
+        "style": "realistic",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney",
+            "url": "https://kenney.nl"
+        },
+        "page": "https://kenney.nl/assets/particle-pack",
+        "credit": "Muzzle core by Kenney, CC0"
+    },
+    "muzzle-flame.png": {
+        "name": "Muzzle flame",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "muzzle",
+            "flash",
+            "flame"
+        ],
+        "style": "realistic",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney",
+            "url": "https://kenney.nl"
+        },
+        "page": "https://kenney.nl/assets/particle-pack",
+        "credit": "Muzzle flame by Kenney, CC0"
+    },
+    "smoke-puffs.png": {
+        "name": "Smoke puffs",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "smoke",
+            "dust",
+            "puff"
+        ],
+        "style": "realistic",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney",
+            "url": "https://kenney.nl"
+        },
+        "page": "https://kenney.nl/assets/particle-pack",
+        "credit": "Smoke puffs by Kenney, CC0"
+    },
+    "camp-smoke.json": {
+        "name": "Camp smoke",
+        "category": "effects",
+        "tags": [
+            "smoke",
+            "fire",
+            "camp",
+            "column",
+            "plume"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Camp smoke by Spawnite, free on Spawnite"
+    }
+}

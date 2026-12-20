@@ -1,0 +1,287 @@
+{
+    "name": "boosted-volleyball",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "spawnite model bake && vite",
+        "build": "spawnite model bake && vite build",
+        "preview": "vite preview",
+        "models": "spawnite model bake",
+        "test": "vitest run",
+        "typecheck": "spawnite pxl types && tsc --noEmit",
+        "lint": "oxlint",
+        "check": "spawnite pxl types && tsc --noEmit && oxlint",
+        "postinstall": "spawnite ai-files"
+    },
+    "dependencies": {
+        "@spawnite/assets": "0.2.0",
+        "@spawnite/engine": "0.2.0",
+        "@spawnite/schema": "0.2.0",
+        "@spawnite/ui": "0.2.0",
+        "@react-three/drei": "10.7.9",
+        "@react-three/fiber": "9.8.2",
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13",
+        "three.quarks": "0.18.0",
+        "zustand": "5.1.0",
+        "@pixiv/three-vrm": "3.6.1",
+        "react": "19.3.1",
+        "react-dom": "19.3.1"
+    },
+    "devDependencies": {
+        "@spawnite/bake": "0.2.0",
+        "@spawnite/devtools": "0.2.0",
+        "@spawnite/room": "0.2.0",
+        "@spawnite/testing": "0.2.0",
+        "global-jsdom": "30.0.0",
+        "@spawnite/dev-server": "0.2.0",
+        "typescript": "~6.0.3",
+        "oxlint": "1.97.0",
+        "vite": "^8.4.1",
+        "@vitejs/plugin-react": "^6.3.1",
+        "@tailwindcss/vite": "4.3.5",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.0.0",
+        "@types/node": "^24.0.0",
+        "@types/three": "0.187.0",
+        "vitest": "~5.1.2",
+        "jsdom": "^30.1.2",
+        "@testing-library/react": "16.3.3",
+        "@testing-library/dom": "10.4.2",
+        "@testing-library/jest-dom": "7.0.1",
+        "@react-three/test-renderer": "9.1.1",
+        "@spawnite/cli": "0.2.0"
+    },
+    "models": {
+        "detailLevels": {
+            "beach-bar": [
+                "beach-bar-low"
+            ],
+            "beach-huts": [
+                "beach-huts-low"
+            ],
+            "boardrack": [
+                "boardrack-low"
+            ],
+            "boat-fish": [
+                "boat-fish-low"
+            ],
+            "boat-sail": [
+                "boat-sail-low"
+            ],
+            "buoy": [
+                "buoy-low"
+            ],
+            "terrace-a": [
+                "terrace-a-low"
+            ],
+            "terrace-b": [
+                "terrace-b-low"
+            ],
+            "terrace-c": [
+                "terrace-c-low"
+            ],
+            "chapel": [
+                "chapel-low"
+            ],
+            "boat-yacht": [
+                "boat-yacht-low"
+            ],
+            "fountain": [
+                "fountain-low"
+            ],
+            "palm-ring": [
+                "palm-ring-low"
+            ],
+            "planter": [
+                "planter-low"
+            ],
+            "bench-lamp": [
+                "bench-lamp-low"
+            ],
+            "range-bluff": [
+                "range-bluff-low"
+            ],
+            "range-cape": [
+                "range-cape-low"
+            ],
+            "grand": [
+                "grand-low"
+            ],
+            "palace": [
+                "palace-low"
+            ],
+            "corner-screen": [
+                "corner-screen-low"
+            ],
+            "rim-banner-blue": [
+                "rim-banner-blue-low"
+            ],
+            "rim-banner-orange": [
+                "rim-banner-orange-low"
+            ],
+            "row-arcade": [
+                "row-arcade-low"
+            ],
+            "park-gate": [
+                "park-gate-low"
+            ],
+            "road-car": [
+                "road-car-low"
+            ],
+            "club": [
+                "club-low"
+            ],
+            "coaster": [
+                "coaster-low"
+            ],
+            "ferry": [
+                "ferry-low"
+            ],
+            "grove": [
+                "grove-low"
+            ],
+            "hotel-slab": [
+                "hotel-slab-low"
+            ],
+            "lighthouse": [
+                "lighthouse-low"
+            ],
+            "lookout": [
+                "lookout-low"
+            ],
+            "mole": [
+                "mole-low"
+            ],
+            "net-court": [
+                "net-court-low"
+            ],
+            "palm-coconut": [
+                "palm-coconut-low"
+            ],
+            "palm-clump": [
+                "palm-clump-low"
+            ],
+            "palm-lean": [
+                "palm-lean-low"
+            ],
+            "palm-tall": [
+                "palm-tall-low"
+            ],
+            "palm-royal": [
+                "palm-royal-low"
+            ],
+            "pier": [
+                "pier-low"
+            ],
+            "pine": [
+                "pine-low"
+            ],
+            "promenade-a": [
+                "promenade-a-low"
+            ],
+            "promenade-b": [
+                "promenade-b-low"
+            ],
+            "row-houses": [
+                "row-houses-low"
+            ],
+            "sea-rock": [
+                "sea-rock-low"
+            ],
+            "stalls": [
+                "stalls-low"
+            ],
+            "swing-ride": [
+                "swing-ride-low"
+            ],
+            "umbrella": [
+                "umbrella-low"
+            ],
+            "villa-a": [
+                "villa-a-low"
+            ],
+            "villa-b": [
+                "villa-b-low"
+            ]
+        },
+        "collision": {
+            "sunset-pier": "none",
+            "sunset-strand": "none",
+            "sunset-sloop": "none",
+            "sunset-launch": "none",
+            "sunset-lookout": "none",
+            "sunset-lean": "none",
+            "beach-bar": "none",
+            "beach-huts": "none",
+            "boardrack": "none",
+            "boat-fish": "none",
+            "boat-sail": "none",
+            "buoy": "none",
+            "terrace-a": "none",
+            "terrace-b": "none",
+            "terrace-c": "none",
+            "chapel": "none",
+            "boat-yacht": "none",
+            "fountain": "none",
+            "palm-ring": "none",
+            "planter": "none",
+            "bench-lamp": "none",
+            "range-bluff": "none",
+            "range-cape": "none",
+            "grand": "none",
+            "palace": "none",
+            "corner-screen": "none",
+            "rim-banner-blue": "none",
+            "rim-banner-orange": "none",
+            "row-arcade": "none",
+            "park-gate": "none",
+            "road-car": "none",
+            "club": "none",
+            "coaster": "none",
+            "ferry": "none",
+            "grove": "none",
+            "hotel-slab": "none",
+            "lighthouse": "none",
+            "lookout": "none",
+            "mole": "none",
+            "net-court": "none",
+            "palm-coconut": "none",
+            "palm-clump": "none",
+            "palm-lean": "none",
+            "palm-tall": "none",
+            "palm-royal": "none",
+            "pier": "none",
+            "pine": "none",
+            "promenade-a": "none",
+            "promenade-b": "none",
+            "row-houses": "none",
+            "sea-rock": "none",
+            "stalls": "none",
+            "swing-ride": "none",
+            "umbrella": "none",
+            "villa-a": "none",
+            "villa-b": "none"
+        }
+    },
+    "overrides": {
+        "vitest": {
+            "vitest": "~5.1.2"
+        },
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13"
+    },
+    "allowScripts": {
+        "esbuild": false,
+        "fsevents": false
+    },
+    "spawnite": {
+        "devices": [
+            "desktop"
+        ],
+        "room": {
+            "scene": "./src/scenes/Court.tsx"
+        }
+    },
+    "resolutions": {
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13"
+    }
+}

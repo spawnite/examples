@@ -1,0 +1,80 @@
+{
+    "favicon.ico": {
+        "name": "Spawnite gem favicon",
+        "category": "textures",
+        "tags": [
+            "favicon",
+            "icon",
+            "brand",
+            "gem"
+        ],
+        "licence": "platform",
+        "credit": "Spawnite gem favicon, free on Spawnite"
+    },
+    "icons/night-tide.jpg": {
+        "name": "Night Tide shop icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "shop",
+            "night-tide"
+        ],
+        "licence": "platform",
+        "credit": "Night Tide shop icon, free on Spawnite"
+    },
+    "icons/predator.jpg": {
+        "name": "Predator shop icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "shop",
+            "predator"
+        ],
+        "licence": "platform",
+        "credit": "Predator shop icon, free on Spawnite"
+    },
+    "icons/pearl-bloom.jpg": {
+        "name": "Pearl Bloom shop icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "shop",
+            "pearl-bloom"
+        ],
+        "licence": "platform",
+        "credit": "Pearl Bloom shop icon, free on Spawnite"
+    },
+    "posters/night-tide.webp": {
+        "name": "Night Tide shop poster",
+        "category": "textures",
+        "tags": [
+            "poster",
+            "shop",
+            "night-tide"
+        ],
+        "licence": "platform",
+        "credit": "Night Tide shop poster, free on Spawnite"
+    },
+    "posters/pearl-bloom.webp": {
+        "name": "Pearl Bloom shop poster",
+        "category": "textures",
+        "tags": [
+            "poster",
+            "shop",
+            "pearl-bloom"
+        ],
+        "licence": "platform",
+        "credit": "Pearl Bloom shop poster, free on Spawnite"
+    },
+    "posters/predator.webp": {
+        "name": "Predator shop poster",
+        "category": "textures",
+        "tags": [
+            "poster",
+            "shop",
+            "predator"
+        ],
+        "licence": "platform",
+        "credit": "Predator shop poster, free on Spawnite"
+    }
+}

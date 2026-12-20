@@ -1,0 +1,363 @@
+{
+    "screenDraws": 1,
+    "renderTargetDraws": 54,
+    "screenTriangles": 1,
+    "renderTargetTriangles": 25319,
+    "screenInstances": 0,
+    "renderTargetInstances": 0,
+    "screenMultiDraws": 0,
+    "renderTargetMultiDraws": 0,
+    "screenSubDraws": 0,
+    "renderTargetSubDraws": 0,
+    "programs": 26,
+    "programLinks": 0,
+    "textureUploads": 5,
+    "bufferUploads": 128,
+    "garbageBytesPerFrame": 188732,
+    "paintsPerSecond": 0,
+    "rasterTasksPerSecond": 0,
+    "stillTextureUploads": 7,
+    "stillBufferUploads": 87,
+    "colorCopies": 0,
+    "depthCopies": 0,
+    "fps": 60,
+    "uploads": {
+        "bufferUploads": [
+            {
+                "label": "bindingBuffer15_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer14_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer84_render_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer83_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer86_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer115_render_(vertex,fragment,compute)",
+                "uploads": 17,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_skyLightFill_(fragment)",
+                "uploads": 2,
+                "objects": ["ground/ground chunk", "robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBuffer114_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_skyLightWhole_(fragment)",
+                "uploads": 2,
+                "objects": ["skyLayers/skyTint", "character blob shadows"]
+            },
+            {
+                "label": "bindingBuffer121_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["skyScattering"]
+            },
+            {
+                "label": "bindingBuffer125_render_(vertex,fragment,compute)",
+                "uploads": 17,
+                "objects": ["robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBuffer124_object_(vertex,fragment,compute)",
+                "uploads": 20,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "robot/robot_1/robot002_1",
+                    "robot/robot_1/robot002_2",
+                    "robot/robot_1/robot002_3",
+                    "robot/robot_1/robot002_4"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_4_(vertex)",
+                "uploads": 5,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "robot/robot_1/robot002_1",
+                    "robot/robot_1/robot002_2",
+                    "robot/robot_1/robot002_3",
+                    "robot/robot_1/robot002_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer132_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["skyLayers/skyTint"]
+            },
+            {
+                "label": "bindingBuffer131_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["skyLayers/skyTint", "skyLayers/skyBand"]
+            },
+            {
+                "label": "bindingBuffer134_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["skyLayers/skyCloudsFar", "skyLayers/skyCloudsNear"]
+            },
+            {
+                "label": "bindingBuffer140_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["character blob shadows"]
+            },
+            {
+                "label": "bindingBuffer143_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["character blob shadows"]
+            },
+            {
+                "label": "bindingBuffer148_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["character direct shadows"]
+            },
+            {
+                "label": "bindingBuffer151_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["character direct shadows"]
+            },
+            {
+                "label": "bindingBuffer154_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["character direct shadows"]
+            },
+            {
+                "label": "bindingBuffer164_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["AO"]
+            },
+            {
+                "label": "bindingBuffer177_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002_4"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_12_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_14_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002_4"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_16_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_18_(vertex)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 33 ]/robot/robot_1/robot002_1",
+                    "Shadow Map [ ID: 33 ]/robot/robot_1/robot002_2"
+                ]
+            },
+            {
+                "label": "bindingBuffer216_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBuffer176_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBuffer179_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002_4"]
+            },
+            {
+                "label": "bindingBuffer182_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBuffer185_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": [
+                    "Shadow Map [ ID: 33 ]/robot/robot_1/robot002_1",
+                    "Shadow Map [ ID: 33 ]/robot/robot_1/robot002_2"
+                ]
+            },
+            {
+                "label": "bindingBuffer159_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["OcclusionHistory"]
+            }
+        ],
+        "stillBufferUploads": [
+            {
+                "label": "bindingBuffer15_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer14_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer84_render_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer83_object_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer86_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer115_render_(vertex,fragment,compute)",
+                "uploads": 14,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_skyLightFill_(fragment)",
+                "uploads": 2,
+                "objects": ["robot/robot_1/robot002", "ground/ground chunk"]
+            },
+            {
+                "label": "bindingBuffer114_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_skyLightWhole_(fragment)",
+                "uploads": 2,
+                "objects": ["skyLayers/skyTint", "character blob shadows"]
+            },
+            {
+                "label": "bindingBuffer121_render_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["skyScattering"]
+            },
+            {
+                "label": "bindingBuffer125_render_(vertex,fragment,compute)",
+                "uploads": 14,
+                "objects": ["robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBuffer124_object_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "robot/robot_1/robot002_1",
+                    "robot/robot_1/robot002_2",
+                    "robot/robot_1/robot002_3",
+                    "robot/robot_1/robot002_4"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_4_(vertex)",
+                "uploads": 5,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "robot/robot_1/robot002_1",
+                    "robot/robot_1/robot002_2",
+                    "robot/robot_1/robot002_3",
+                    "robot/robot_1/robot002_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer132_render_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["skyLayers/skyTint"]
+            },
+            {
+                "label": "bindingBuffer131_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["skyLayers/skyTint", "skyLayers/skyBand"]
+            },
+            {
+                "label": "bindingBuffer134_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["skyLayers/skyCloudsFar", "skyLayers/skyCloudsNear"]
+            },
+            {
+                "label": "bindingBuffer140_render_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["character blob shadows"]
+            },
+            {
+                "label": "bindingBuffer143_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["character blob shadows"]
+            },
+            {
+                "label": "bindingBuffer148_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["character direct shadows"]
+            },
+            {
+                "label": "bindingBuffer151_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["character direct shadows"]
+            },
+            {
+                "label": "bindingBuffer154_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["character direct shadows"]
+            },
+            {
+                "label": "bindingBuffer166_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["AO"]
+            },
+            {
+                "label": "bindingBuffer177_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_12_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_14_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002_4"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_16_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 33 ]/robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_18_(vertex)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 33 ]/robot/robot_1/robot002_1",
+                    "Shadow Map [ ID: 33 ]/robot/robot_1/robot002_2"
+                ]
+            }
+        ]
+    }
+}

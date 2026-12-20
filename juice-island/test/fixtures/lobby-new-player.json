@@ -1,0 +1,7 @@
+{
+    "worlds": [
+        { "id": "public", "name": "Public Island" },
+        { "id": "lime-bay", "name": "Lime Bay" },
+        { "id": "orange-reef", "name": "Orange Reef" }
+    ]
+}

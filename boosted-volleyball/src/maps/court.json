@@ -1,0 +1,19 @@
+{
+    "seed": 0,
+    "size": 160,
+    "cell": 16,
+    "hills": { "amplitude": 0, "wavelength": 32, "detail": 0 },
+    "scatter": {
+        "treeRound": 0,
+        "treeTall": 0,
+        "bushRound": 0,
+        "rockBoulder": 0,
+        "rockFlat": 0,
+        "grassTuft": 0,
+        "seedOffset": 0
+    },
+    "regions": {},
+    "paths": {},
+    "rim": 0,
+    "ground": { "base": "grid", "steep": "grid" }
+}

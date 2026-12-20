@@ -1,0 +1,38 @@
+[
+    {
+        "material": "blackwood-rifle-iron",
+        "triangles": 1672,
+        "min": [-0.02743, 0.00657, 0.119],
+        "max": [0.02743, 0.071, 0.72]
+    },
+    {
+        "material": "blackwood-rifle-vent-bore",
+        "triangles": 268,
+        "min": [-0.0304, 0.0113, 0.212],
+        "max": [0.0227, 0.0567, 0.711]
+    },
+    {
+        "material": "blackwood-rifle-resin",
+        "triangles": 216,
+        "min": [-0.02103, 0.02103, 0.222],
+        "max": [0.00143, 0.0575, 0.556]
+    },
+    {
+        "material": "blackwood-rifle-brass",
+        "triangles": 440,
+        "min": [-0.02922, 0.00478, 0.374],
+        "max": [0.02922, 0.06322, 0.61]
+    },
+    {
+        "material": "blackwood-rifle-steel",
+        "triangles": 40,
+        "min": [-0.0302, 0.03187, 0.38187],
+        "max": [-0.0284, 0.03613, 0.60213]
+    },
+    {
+        "material": "blackwood-rifle-bore",
+        "triangles": 36,
+        "min": [-0.00514, 0.02886, 0.7202],
+        "max": [0.00514, 0.03914, 0.7207]
+    }
+]

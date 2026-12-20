@@ -1,0 +1,41 @@
+{
+    "impact-dust.json": {
+        "name": "Impact dust",
+        "category": "effects",
+        "tags": [
+            "dust",
+            "impact",
+            "hit",
+            "bullet",
+            "dirt",
+            "ground",
+            "rock",
+            "burst"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Impact dust by Spawnite, free on Spawnite"
+    },
+    "wood-chips.json": {
+        "name": "Wood chips",
+        "category": "effects",
+        "tags": [
+            "wood",
+            "chips",
+            "splinters",
+            "impact",
+            "hit",
+            "bullet",
+            "burst"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Wood chips by Spawnite, free on Spawnite"
+    }
+}

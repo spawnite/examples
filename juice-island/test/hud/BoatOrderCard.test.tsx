@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { requireAuthority, setTrait, WorldProvider } from "@spawnite/engine";
+import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
+import { findJuicery } from "../../src/juice/stations";
+import { JuiceryTrait } from "../../src/juice/upgrades";
+import { BoatOrderCard } from "../../src/hud/BoatOrderCard";
+import { useHud } from "../../src/hud/hudStore";
+import { TapKind } from "../../src/controls/tap";
+import { mountIsland, unmountIslands } from "./islandWorld";
+
+//  The boat order's chips wait for the island's first pick, which brings
+//  juice within reach, and an island whose boats have sailed shows them as
+//  before. A press on the boat's chip shows the moored boat.
+vi.mock("@spawnite/engine", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@spawnite/engine")>()),
+    ...(await import("@spawnite/testing/hud")).fakeHud(),
+}));
+
+afterEach(async () => {
+    useHud.setState(useHud.getInitialState(), true);
+    await unmountIslands();
+    document.body.replaceChildren();
+});
+
+async function drawCard() {
+    const { world } = await mountIsland();
+    render(
+        <WorldProvider world={world}>
+            <BoatOrderCard />
+        </WorldProvider>,
+    );
+    return world;
+}
+
+it("shows no boat order on a fresh island before its first pick", async () => {
+    await drawCard();
+
+    expect(screen.queryByRole("button", { name: /^Boat order/ })).toBeNull();
+});
+
+it("shows the boat order once the island has picked its first fruit", async () => {
+    const world = await drawCard();
+
+    await act(async () =>
+        setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
+            isFirstFruitPicked: true,
+        }),
+    );
+
+    expect(screen.getByRole("button", { name: /^Boat order/ })).not.toBeNull();
+});
+
+it("shows the boat order on an island whose boat has sailed, saved before the first pick was kept", async () => {
+    const world = await drawCard();
+
+    await act(async () =>
+        setTrait(requireAuthority(world), findBoat(world)!, BoatTrait, {
+            sailed: 1,
+        }),
+    );
+
+    expect(screen.getByRole("button", { name: /^Boat order/ })).not.toBeNull();
+});
+
+it("shows the moored boat on a press of the boat's chip", async () => {
+    const world = await drawCard();
+    await act(async () => {
+        setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
+            isFirstFruitPicked: true,
+        });
+        setTrait(requireAuthority(world), findBoat(world)!, BoatTrait, {
+            state: BoatState.Moored,
+            asks: [4],
+            loaded: [2],
+        });
+    });
+
+    fireEvent.click(
+        //  The opening boat waits with no clock, so the name holds the bonus.
+        screen.getByRole("button", { name: "Boat order +12" }),
+    );
+
+    expect(useHud.getState().selection).toEqual({
+        kind: TapKind.Boat,
+        index: 0,
+    });
+    //  The camera answers the card's press with the whole trade.
+    expect(useHud.getState().isTradeView).toBe(true);
+    expect(screen.getByText("2/4")).not.toBeNull();
+});

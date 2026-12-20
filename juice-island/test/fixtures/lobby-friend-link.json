@@ -1,0 +1,7 @@
+{
+    "worlds": [
+        { "id": "sams", "name": "Sam's Island", "owner": "Page 2" },
+        { "id": "public", "name": "Public Island" }
+    ],
+    "friends": [["You", "Page 2"]]
+}

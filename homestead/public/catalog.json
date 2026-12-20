@@ -1,0 +1,476 @@
+{
+    "favicon.ico": {
+        "name": "Spawnite gem favicon",
+        "category": "textures",
+        "tags": [
+            "favicon",
+            "icon",
+            "brand",
+            "gem"
+        ],
+        "licence": "platform",
+        "credit": "Spawnite gem favicon, free on Spawnite"
+    },
+    "icons/farmer-meadow.png": {
+        "name": "Farmer's outfit in Meadow blue, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "outfit",
+            "farmer"
+        ],
+        "licence": "platform",
+        "credit": "Farmer's outfit in Meadow blue, product icon, free on Spawnite"
+    },
+    "icons/farmer-harvest.png": {
+        "name": "Farmer's outfit in Harvest red, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "outfit",
+            "farmer"
+        ],
+        "licence": "platform",
+        "credit": "Farmer's outfit in Harvest red, product icon, free on Spawnite"
+    },
+    "icons/farmer-twilight.png": {
+        "name": "Farmer's outfit in Twilight plum, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "outfit",
+            "farmer"
+        ],
+        "licence": "platform",
+        "credit": "Farmer's outfit in Twilight plum, product icon, free on Spawnite"
+    },
+    "icons/farmer-brookside.png": {
+        "name": "Farmer's outfit in Brookside teal, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "outfit",
+            "farmer"
+        ],
+        "licence": "platform",
+        "credit": "Farmer's outfit in Brookside teal, product icon, free on Spawnite"
+    },
+    "icons/farmer-evergreen.png": {
+        "name": "Farmer's outfit in Evergreen, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "outfit",
+            "farmer",
+            "plus"
+        ],
+        "licence": "platform",
+        "credit": "Farmer's outfit in Evergreen, product icon, free on Spawnite"
+    },
+    "icons/captain.png": {
+        "name": "Captain's outfit, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "outfit",
+            "captain"
+        ],
+        "licence": "platform",
+        "credit": "Captain's outfit, product icon, free on Spawnite"
+    },
+    "icons/scarecrow.png": {
+        "name": "Scarecrow's outfit, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "outfit",
+            "scarecrow"
+        ],
+        "licence": "platform",
+        "credit": "Scarecrow's outfit, product icon, free on Spawnite"
+    },
+    "icons/scarecrow-millpond.png": {
+        "name": "Scarecrow's outfit in Millpond teal, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "outfit",
+            "scarecrow",
+            "millpond",
+            "teal"
+        ],
+        "licence": "platform",
+        "credit": "Scarecrow's outfit in Millpond teal, product icon, free on Spawnite"
+    },
+    "icons/horse.png": {
+        "name": "Horse, product icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "product",
+            "mount",
+            "horse"
+        ],
+        "licence": "platform",
+        "credit": "Horse, product icon, free on Spawnite"
+    },
+    "combo/blade-0.png": {
+        "name": "Combo counter icon, level 0",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "combo",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Combo counter icon, level 0, free on Spawnite"
+    },
+    "combo/blade-1.png": {
+        "name": "Combo counter icon, level 1",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "combo",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Combo counter icon, level 1, free on Spawnite"
+    },
+    "combo/blade-2.png": {
+        "name": "Combo counter icon, level 2",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "combo",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Combo counter icon, level 2, free on Spawnite"
+    },
+    "combo/blade-3.png": {
+        "name": "Combo counter icon, level 3",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "combo",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Combo counter icon, level 3, free on Spawnite"
+    },
+    "effects/bolt.png": {
+        "name": "Staff bolt glow",
+        "category": "textures",
+        "tags": [
+            "effect",
+            "glow",
+            "projectile",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Staff bolt glow, free on Spawnite"
+    },
+    "effects/chain-arc.png": {
+        "name": "Chain bolt arc",
+        "category": "textures",
+        "tags": [
+            "effect",
+            "flipbook",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Chain bolt arc, free on Spawnite"
+    },
+    "effects/orb-ground-runes.png": {
+        "name": "Orb ground mark, runes",
+        "category": "textures",
+        "tags": [
+            "effect",
+            "flipbook",
+            "decal",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Orb ground mark, runes, free on Spawnite"
+    },
+    "effects/slash-strips.png": {
+        "name": "Slash strips",
+        "category": "textures",
+        "tags": [
+            "effect",
+            "slash",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Slash strips, free on Spawnite"
+    },
+    "effects/staff-effects.png": {
+        "name": "Staff effects",
+        "category": "textures",
+        "tags": [
+            "effect",
+            "flipbook",
+            "projectile",
+            "impact",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Staff effects, free on Spawnite"
+    },
+    "effects/sword-effects.png": {
+        "name": "Sword effects",
+        "category": "textures",
+        "tags": [
+            "effect",
+            "flipbook",
+            "impact",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Sword effects, free on Spawnite"
+    },
+    "skills/blink.png": {
+        "name": "Blink skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel",
+            "arcane"
+        ],
+        "licence": "platform",
+        "credit": "Blink skill icon, free on Spawnite"
+    },
+    "skills/chain-bolt.png": {
+        "name": "Chain bolt skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel",
+            "lightning"
+        ],
+        "licence": "platform",
+        "credit": "Chain bolt skill icon, free on Spawnite"
+    },
+    "skills/combo-burst.png": {
+        "name": "Combo burst skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Combo burst skill icon, free on Spawnite"
+    },
+    "skills/dash-cut.png": {
+        "name": "Dash cut skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Dash cut skill icon, free on Spawnite"
+    },
+    "skills/fire-bolt.png": {
+        "name": "Fire bolt skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel",
+            "fire"
+        ],
+        "licence": "platform",
+        "credit": "Fire bolt skill icon, free on Spawnite"
+    },
+    "skills/hop-strike.png": {
+        "name": "Hop strike skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Hop strike skill icon, free on Spawnite"
+    },
+    "skills/rootcleaver.png": {
+        "name": "Rootcleaver skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Rootcleaver skill icon, free on Spawnite"
+    },
+    "skills/rune-circle.png": {
+        "name": "Rune circle skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel",
+            "arcane"
+        ],
+        "licence": "platform",
+        "credit": "Rune circle skill icon, free on Spawnite"
+    },
+    "skills/skyfall.png": {
+        "name": "Skyfall skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Skyfall skill icon, free on Spawnite"
+    },
+    "skills/spin.png": {
+        "name": "Spin skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Spin skill icon, free on Spawnite"
+    },
+    "skills/staff.png": {
+        "name": "Staff weapon icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "weapon",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Staff weapon icon, free on Spawnite"
+    },
+    "skills/sword.png": {
+        "name": "Sword weapon icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "weapon",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Sword weapon icon, free on Spawnite"
+    },
+    "skills/triple-slash.png": {
+        "name": "Triple slash skill icon",
+        "category": "textures",
+        "tags": [
+            "icon",
+            "skill",
+            "hud",
+            "pixel"
+        ],
+        "licence": "platform",
+        "credit": "Triple slash skill icon, free on Spawnite"
+    },
+    "clips/sword-triple-slash.mp4": {
+        "name": "Multi slash clip, workbench card",
+        "category": "effects",
+        "tags": [
+            "video",
+            "skill",
+            "sword",
+            "card"
+        ],
+        "licence": "platform",
+        "credit": "Multi slash clip, workbench card, free on Spawnite"
+    },
+    "clips/staff-fire-bolt.mp4": {
+        "name": "Fire bolt clip, workbench card",
+        "category": "effects",
+        "tags": [
+            "video",
+            "skill",
+            "staff",
+            "card"
+        ],
+        "licence": "platform",
+        "credit": "Fire bolt clip, workbench card, free on Spawnite"
+    },
+    "clips/sword-spin.mp4": {
+        "name": "Spin clip, workbench card",
+        "category": "effects",
+        "tags": [
+            "video",
+            "skill",
+            "sword",
+            "card"
+        ],
+        "licence": "platform",
+        "credit": "Spin clip, workbench card, free on Spawnite"
+    },
+    "clips/sword-dash-cut.mp4": {
+        "name": "Dash cut clip, workbench card",
+        "category": "effects",
+        "tags": [
+            "video",
+            "skill",
+            "sword",
+            "card"
+        ],
+        "licence": "platform",
+        "credit": "Dash cut clip, workbench card, free on Spawnite"
+    },
+    "clips/staff-rune-circle.mp4": {
+        "name": "Rune circle clip, workbench card",
+        "category": "effects",
+        "tags": [
+            "video",
+            "skill",
+            "staff",
+            "card"
+        ],
+        "licence": "platform",
+        "credit": "Rune circle clip, workbench card, free on Spawnite"
+    },
+    "clips/staff-chain-bolt.mp4": {
+        "name": "Chain bolt clip, workbench card",
+        "category": "effects",
+        "tags": [
+            "video",
+            "skill",
+            "staff",
+            "card"
+        ],
+        "licence": "platform",
+        "credit": "Chain bolt clip, workbench card, free on Spawnite"
+    }
+}

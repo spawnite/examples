@@ -1,0 +1,860 @@
+{
+    "screenDraws": 1,
+    "renderTargetDraws": 756,
+    "screenTriangles": 1,
+    "renderTargetTriangles": 11451455,
+    "screenInstances": 0,
+    "renderTargetInstances": 722449,
+    "screenMultiDraws": 0,
+    "renderTargetMultiDraws": 0,
+    "screenSubDraws": 0,
+    "renderTargetSubDraws": 0,
+    "programs": 106,
+    "programLinks": 0,
+    "textureUploads": 0,
+    "bufferUploads": 586,
+    "garbageBytesPerFrame": 932888,
+    "paintsPerSecond": 10.9,
+    "rasterTasksPerSecond": 5.9,
+    "codeBytes": 5145196,
+    "modelBytes": 22653805,
+    "textureBytes": 10643482,
+    "clipBytes": 5668138,
+    "otherBytes": 1184735,
+    "stillTextureUploads": 0,
+    "stillBufferUploads": 124,
+    "colorCopies": 0,
+    "depthCopies": 0,
+    "scene": "valley",
+    "hour": 22,
+    "backend": "webgpu",
+    "fps": 60,
+    "machine": {
+        "cpu": "Intel(R) Core(TM) i9-9900KS CPU @ 4.00GHz",
+        "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 2070/PCIe/SSE2, OpenGL 4.5.0)"
+    },
+    "uploads": {
+        "bufferUploads": [
+            {
+                "label": "",
+                "uploads": 204,
+                "objects": [
+                    "Mesh",
+                    "ember-drop-coals",
+                    "Shadow Map [ ID: 657 ]/hand-lantern-bail (instanced)",
+                    "Shadow Map [ ID: 657 ]/lantern-hood (instanced)",
+                    "Shadow Map [ ID: 657 ]/pack-rucksack_3 (instanced)",
+                    "Shadow Map [ ID: 657 ]/pack-rucksack_1 (instanced)",
+                    "Shadow Map [ ID: 657 ]/hand-lantern_1 (instanced)",
+                    "Shadow Map [ ID: 657 ]/C\\Users\\david\\spawnite-art\\lastlight-2\\wood-axe\\baked (instanced)",
+                    "Shadow Map [ ID: 657 ]/pack-rucksack_2 (instanced)",
+                    "Shadow Map [ ID: 657 ]/baked (instanced)",
+                    "Shadow Map [ ID: 657 ]/hand-lantern_2 (instanced)",
+                    "glow sprites",
+                    "ward-mark",
+                    "ward-thread",
+                    "ember-drop-halos",
+                    "ember-pocket-glows",
+                    "RTT",
+                    "Shadow Map [ ID: 657 ]/grass/grass patch slots/grass patch",
+                    "grass/grass textured patch slots/grass textured patch",
+                    "grass cards/grass card block slots/grass card block",
+                    "grass cards/grass card tile slots/grass card tile",
+                    "batch slot/particle batch",
+                    "merged bark",
+                    "merged limb",
+                    "assets/fern-painted-a.glb/fern-painted-a",
+                    "merged far-bark",
+                    "merged impostor",
+                    "assets/rock-painted-c.glb/rock-painted-c",
+                    "assets/forest/sapling-spruce-c-v2.glb/impostor",
+                    "assets/fern-painted-b.glb/fern-painted-b",
+                    "merged foliage",
+                    "mark-blaze/mark-blaze",
+                    "assets/rock-painted-b.glb/rock-painted-b",
+                    "assets/rock-painted-a.glb/rock-painted-a",
+                    "assets/forest/deadfall-a.glb/bark",
+                    "assets/forest/spruce-pole-v2.glb/bark",
+                    "assets/forest/spruce-pole-v2.glb/limb",
+                    "assets/forest/snag-a.glb/trunk",
+                    "assets/forest/snag-c.glb/bark",
+                    "assets/forest/snag-d.glb/bark",
+                    "assets/forest/deadfall-b.glb/bark",
+                    "assets/forest/spruce-pole-v2.glb/far-bark",
+                    "merged far-foliage",
+                    "merged road-post_1",
+                    "assets/forest/hero-pine.glb/bark",
+                    "watchpost-gate/watchpost-gate_1",
+                    "watchpost/watchpost_1",
+                    "assets/forest/log-fallen.glb/log-fallen_1",
+                    "assets/forest/snag-b.glb/trunk",
+                    "assets/forest/deadfall-a.glb/a-v5_1",
+                    "assets/forest/deadfall-b.glb/b-v5_1",
+                    "assets/forest/spruce-pole-v2-thin.glb/impostor",
+                    "assets/forest/spruce-pole-v2-snag.glb/impostor",
+                    "road-post/road-post_3",
+                    "assets/pebbles-painted-b.glb/pebbles-painted-b",
+                    "sea",
+                    "assets/forest/sapling-spruce-c-v2.glb/limb",
+                    "assets/forest/sapling-spruce-c-v2.glb/far-bark",
+                    "merged road-post_2",
+                    "merged road-post_4",
+                    "merged road-post_5"
+                ]
+            },
+            {
+                "label": "bindingBuffer122_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBuffer121_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBuffer123_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBuffer24_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["AO"]
+            },
+            {
+                "label": "bindingBuffer759_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Background.mesh"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_pointLightPlaces_(fragment)",
+                "uploads": 21,
+                "objects": [
+                    "merged bark",
+                    "merged foliage",
+                    "assets/fern-painted-a.glb/fern-painted-a",
+                    "grass/grass patch slots/grass patch",
+                    "grass/grass textured patch slots/grass textured patch",
+                    "mark-blaze/mark-blaze",
+                    "grass cards/grass card block slots/grass card block",
+                    "Mesh",
+                    "ground/ground chunk",
+                    "sea",
+                    "hand-lantern-bail (instanced)",
+                    "assets/forest/hero-pine.glb/foliage",
+                    "assets/fern-painted-b.glb/fern-painted-b",
+                    "assets/pebbles-painted-b.glb/pebbles-painted-b",
+                    "batch slot/particle batch",
+                    "pack-rucksack_2 (instanced)"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_pointLightColors_(fragment)",
+                "uploads": 21,
+                "objects": [
+                    "merged bark",
+                    "merged foliage",
+                    "assets/fern-painted-a.glb/fern-painted-a",
+                    "grass/grass patch slots/grass patch",
+                    "grass/grass textured patch slots/grass textured patch",
+                    "mark-blaze/mark-blaze",
+                    "grass cards/grass card block slots/grass card block",
+                    "Mesh",
+                    "ground/ground chunk",
+                    "sea",
+                    "hand-lantern-bail (instanced)",
+                    "assets/forest/hero-pine.glb/foliage",
+                    "assets/fern-painted-b.glb/fern-painted-b",
+                    "assets/pebbles-painted-b.glb/pebbles-painted-b",
+                    "batch slot/particle batch",
+                    "pack-rucksack_2 (instanced)"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_216_(vertex)",
+                "uploads": 1,
+                "objects": ["Scene/Armature/char1"]
+            },
+            {
+                "label": "bindingBuffer873_object_(vertex,fragment,compute)",
+                "uploads": 24,
+                "objects": [
+                    "Scene/Scene/revolver/revolver_3",
+                    "Scene/Scene/revolver/revolver_1",
+                    "Scene/Scene/revolver/revolver_2",
+                    "Scene/Scene/revolver/revolver_5",
+                    "Scene/Scene/revolver-hammer",
+                    "Scene/Scene/revolver-break/revolver-break_8",
+                    "Scene/Scene/revolver-break/revolver-break_2",
+                    "Scene/Scene/revolver-break/revolver-break_7",
+                    "Scene/Scene/revolver-break/revolver-break_3",
+                    "Scene/Scene/revolver-break/revolver-break_1",
+                    "Scene/Scene/revolver-break/revolver-break_5",
+                    "Scene/Scene/revolver-break/revolver-break_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer887_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": [
+                    "Scene/Scene/revolver/revolver_4",
+                    "Scene/Scene/revolver-break/revolver-break_6"
+                ]
+            },
+            {
+                "label": "bindingBuffer924_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["merged foliage"]
+            },
+            {
+                "label": "bindingBuffer936_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["merged bark"]
+            },
+            {
+                "label": "bindingBuffer1648_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["assets/fern-painted-a.glb/fern-painted-a"]
+            },
+            {
+                "label": "bindingBuffer2772_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["sea"]
+            },
+            {
+                "label": "bindingBuffer2790_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ward-edge"]
+            },
+            {
+                "label": "bindingBuffer2811_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ward-edge"]
+            },
+            {
+                "label": "bindingBuffer2869_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": [
+                    "Scene/Armature/Hips/Spine02/Spine01/lantern-hook/pack-lantern/lantern-core"
+                ]
+            },
+            {
+                "label": "bindingBuffer846_render_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["pack-rucksack_2 (instanced)"]
+            },
+            {
+                "label": "bindingBuffer3152_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/hand-lantern-bail (instanced)",
+                    "Shadow Map [ ID: 657 ]/lantern-hood (instanced)"
+                ]
+            },
+            {
+                "label": "bindingBuffer775_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["hand-lantern-bail (instanced)"]
+            },
+            {
+                "label": "bindingBuffer860_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["Scene/Armature/char1"]
+            },
+            {
+                "label": "bindingBuffer2256_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["grass/grass patch slots/grass patch"]
+            },
+            {
+                "label": "bindingBuffer2268_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": [
+                    "grass/grass textured patch slots/grass textured patch"
+                ]
+            },
+            {
+                "label": "bindingBuffer1784_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["mark-blaze/mark-blaze"]
+            },
+            {
+                "label": "bindingBuffer812_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": [
+                    "grass cards/grass card block slots/grass card block"
+                ]
+            },
+            {
+                "label": "bindingBuffer805_render_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer772_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBuffer2773_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["sea"]
+            },
+            {
+                "label": "bindingBuffer2850_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer3104_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["glow sprites"]
+            },
+            {
+                "label": "bindingBuffer927_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer4179_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-break/revolver-break_6",
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver/revolver_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer4182_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-break/revolver-break_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer4185_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-break/revolver-break_5"
+                ]
+            },
+            {
+                "label": "bindingBuffer4188_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-break/revolver-break_1"
+                ]
+            },
+            {
+                "label": "bindingBuffer4191_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-break/revolver-break_3"
+                ]
+            },
+            {
+                "label": "bindingBuffer4194_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-break/revolver-break_7"
+                ]
+            },
+            {
+                "label": "bindingBuffer4197_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-break/revolver-break_2"
+                ]
+            },
+            {
+                "label": "bindingBuffer4200_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-break/revolver-break_8"
+                ]
+            },
+            {
+                "label": "bindingBuffer4203_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver-hammer"
+                ]
+            },
+            {
+                "label": "bindingBuffer4206_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver/revolver_2"
+                ]
+            },
+            {
+                "label": "bindingBuffer4209_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver/revolver_5"
+                ]
+            },
+            {
+                "label": "bindingBuffer4212_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver/revolver_1"
+                ]
+            },
+            {
+                "label": "bindingBuffer4216_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Scene/revolver/revolver_3"
+                ]
+            },
+            {
+                "label": "bindingBuffer4219_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Armature/char1/char1 (sun shadow)"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_1099_(vertex)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/Scene/Armature/char1/char1 (sun shadow)"
+                ]
+            },
+            {
+                "label": "bindingBuffer4222_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 657 ]/grass/grass patch slots/grass patch"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_4_(compute)",
+                "uploads": 1,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_5_(compute)",
+                "uploads": 1,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBuffer19_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["OcclusionHistory"]
+            },
+            {
+                "label": "bindingBuffer2219_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["assets/forest/hero-pine.glb/foliage"]
+            },
+            {
+                "label": "bindingBuffer1905_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["flame"]
+            },
+            {
+                "label": "bindingBuffer3050_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["lantern-core"]
+            },
+            {
+                "label": "bindingBuffer942_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["merged bark"]
+            },
+            {
+                "label": "bindingBuffer930_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["merged foliage"]
+            },
+            {
+                "label": "bindingBuffer1666_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["assets/fern-painted-b.glb/fern-painted-b"]
+            },
+            {
+                "label": "bindingBuffer1206_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["assets/pebbles-painted-b.glb/pebbles-painted-b"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_pointLightDecays_(fragment)",
+                "uploads": 21,
+                "objects": [
+                    "assets/pebbles-painted-b.glb/pebbles-painted-b",
+                    "hand-lantern-bail (instanced)",
+                    "pack-rucksack_2 (instanced)",
+                    "merged bark",
+                    "merged foliage",
+                    "assets/fern-painted-a.glb/fern-painted-a",
+                    "assets/fern-painted-b.glb/fern-painted-b",
+                    "grass/grass patch slots/grass patch",
+                    "grass/grass textured patch slots/grass textured patch",
+                    "mark-blaze/mark-blaze",
+                    "assets/forest/hero-pine.glb/foliage",
+                    "grass cards/grass card block slots/grass card block",
+                    "Mesh",
+                    "ground/ground chunk",
+                    "sea",
+                    "batch slot/particle batch"
+                ]
+            },
+            {
+                "label": "bindingBuffer827_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["batch slot/particle batch"]
+            },
+            {
+                "label": "bindingBuffer957_render_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["batch slot/particle batch"]
+            },
+            {
+                "label": "bindingBuffer1618_object_(vertex,fragment,compute)",
+                "uploads": 14,
+                "objects": [
+                    "assets/rock-painted-c.glb/rock-painted-c",
+                    "assets/rock-painted-a.glb/rock-painted-a"
+                ]
+            },
+            {
+                "label": "bindingBuffer1266_object_(vertex,fragment,compute)",
+                "uploads": 16,
+                "objects": [
+                    "assets/forest/snag-c.glb/bark",
+                    "assets/forest/snag-c.glb/wood"
+                ]
+            },
+            {
+                "label": "bindingBuffer990_object_(vertex,fragment,compute)",
+                "uploads": 36,
+                "objects": [
+                    "merged far-bark",
+                    "assets/forest/spruce-pole-v2.glb/far-bark"
+                ]
+            },
+            {
+                "label": "bindingBuffer1097_object_(vertex,fragment,compute)",
+                "uploads": 38,
+                "objects": [
+                    "merged impostor",
+                    "assets/forest/spruce-pole-v2.glb/impostor"
+                ]
+            },
+            {
+                "label": "bindingBuffer2189_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer1307_object_(vertex,fragment,compute)",
+                "uploads": 14,
+                "objects": [
+                    "assets/forest/snag-c.glb/bark",
+                    "assets/forest/snag-c.glb/wood"
+                ]
+            },
+            {
+                "label": "bindingBuffer3005_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["road-post/road-post_3"]
+            }
+        ],
+        "stillBufferUploads": [
+            {
+                "label": "bindingBuffer24_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["AO"]
+            },
+            {
+                "label": "",
+                "uploads": 15,
+                "objects": [
+                    "Mesh",
+                    "Shadow Map [ ID: 359 ]/hand-lantern-bail (instanced)",
+                    "Shadow Map [ ID: 359 ]/lantern-hood (instanced)",
+                    "Shadow Map [ ID: 359 ]/pack-rucksack_3 (instanced)",
+                    "Shadow Map [ ID: 359 ]/pack-rucksack_1 (instanced)",
+                    "Shadow Map [ ID: 359 ]/hand-lantern_1 (instanced)",
+                    "Shadow Map [ ID: 359 ]/C\\Users\\david\\spawnite-art\\lastlight-2\\wood-axe\\baked (instanced)",
+                    "Shadow Map [ ID: 359 ]/pack-rucksack_2 (instanced)",
+                    "Shadow Map [ ID: 359 ]/hand-lantern_2 (instanced)",
+                    "glow sprites",
+                    "ward-mark",
+                    "ward-thread"
+                ]
+            },
+            {
+                "label": "bindingBuffer86_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBuffer85_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBuffer87_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_pointLightPlaces_(fragment)",
+                "uploads": 14,
+                "objects": [
+                    "ember-drop-coals",
+                    "baked (instanced)",
+                    "merged bark",
+                    "merged foliage",
+                    "assets/fern-painted-a.glb/fern-painted-a",
+                    "grass/grass patch slots/grass patch",
+                    "grass/grass textured patch slots/grass textured patch",
+                    "mark-blaze/mark-blaze",
+                    "grass cards/grass card block slots/grass card block",
+                    "Mesh",
+                    "ground/ground chunk",
+                    "sea"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_pointLightColors_(fragment)",
+                "uploads": 14,
+                "objects": [
+                    "ember-drop-coals",
+                    "baked (instanced)",
+                    "merged bark",
+                    "merged foliage",
+                    "assets/fern-painted-a.glb/fern-painted-a",
+                    "grass/grass patch slots/grass patch",
+                    "grass/grass textured patch slots/grass textured patch",
+                    "mark-blaze/mark-blaze",
+                    "grass cards/grass card block slots/grass card block",
+                    "Mesh",
+                    "ground/ground chunk",
+                    "sea"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_618_(vertex)",
+                "uploads": 1,
+                "objects": ["Scene/Armature/char1"]
+            },
+            {
+                "label": "bindingBuffer1538_object_(vertex,fragment,compute)",
+                "uploads": 24,
+                "objects": [
+                    "Scene/Scene/revolver/revolver_3",
+                    "Scene/Scene/revolver/revolver_1",
+                    "Scene/Scene/revolver/revolver_2",
+                    "Scene/Scene/revolver/revolver_5",
+                    "Scene/Scene/revolver-hammer",
+                    "Scene/Scene/revolver-break/revolver-break_8",
+                    "Scene/Scene/revolver-break/revolver-break_2",
+                    "Scene/Scene/revolver-break/revolver-break_7",
+                    "Scene/Scene/revolver-break/revolver-break_3",
+                    "Scene/Scene/revolver-break/revolver-break_1",
+                    "Scene/Scene/revolver-break/revolver-break_5",
+                    "Scene/Scene/revolver-break/revolver-break_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer1558_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": [
+                    "Scene/Scene/revolver/revolver_4",
+                    "Scene/Scene/revolver-break/revolver-break_6"
+                ]
+            },
+            {
+                "label": "bindingBuffer1583_render_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["merged foliage"]
+            },
+            {
+                "label": "bindingBuffer1595_render_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["merged bark"]
+            },
+            {
+                "label": "bindingBuffer2125_render_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["assets/fern-painted-a.glb/fern-painted-a"]
+            },
+            {
+                "label": "bindingBuffer3142_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["sea"]
+            },
+            {
+                "label": "bindingBuffer3145_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ward-edge"]
+            },
+            {
+                "label": "bindingBuffer3148_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ward-edge"]
+            },
+            {
+                "label": "bindingBuffer3164_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": [
+                    "Scene/Armature/Hips/Spine02/Spine01/pack-lantern-hook/pack-lantern/lantern-core"
+                ]
+            },
+            {
+                "label": "bindingBuffer3209_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/hand-lantern-bail (instanced)"
+                ]
+            },
+            {
+                "label": "bindingBuffer4237_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-break/revolver-break_6",
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver/revolver_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer4240_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-break/revolver-break_5"
+                ]
+            },
+            {
+                "label": "bindingBuffer4243_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-break/revolver-break_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer4246_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-break/revolver-break_1"
+                ]
+            },
+            {
+                "label": "bindingBuffer4249_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-break/revolver-break_3"
+                ]
+            },
+            {
+                "label": "bindingBuffer4252_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-hammer"
+                ]
+            },
+            {
+                "label": "bindingBuffer4255_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-break/revolver-break_7"
+                ]
+            },
+            {
+                "label": "bindingBuffer4258_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-break/revolver-break_8"
+                ]
+            },
+            {
+                "label": "bindingBuffer4261_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver-break/revolver-break_2"
+                ]
+            },
+            {
+                "label": "bindingBuffer4264_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver/revolver_2"
+                ]
+            },
+            {
+                "label": "bindingBuffer4267_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver/revolver_5"
+                ]
+            },
+            {
+                "label": "bindingBuffer4270_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver/revolver_1"
+                ]
+            },
+            {
+                "label": "bindingBuffer4274_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Scene/revolver/revolver_3"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_1119_(vertex)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 359 ]/Scene/Armature/char1/char1 (sun shadow)"
+                ]
+            },
+            {
+                "label": "bindingBuffer1431_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["baked (instanced)"]
+            },
+            {
+                "label": "bindingBuffer2808_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["grass/grass patch slots/grass patch"]
+            },
+            {
+                "label": "bindingBuffer2829_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "grass/grass textured patch slots/grass textured patch"
+                ]
+            },
+            {
+                "label": "bindingBuffer2291_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["mark-blaze/mark-blaze"]
+            },
+            {
+                "label": "bindingBuffer1498_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "grass cards/grass card block slots/grass card block"
+                ]
+            },
+            {
+                "label": "bindingBuffer1428_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBuffer3143_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["sea"]
+            },
+            {
+                "label": "bindingBuffer3160_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Mesh"]
+            }
+        ]
+    }
+}

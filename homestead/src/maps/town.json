@@ -1,0 +1,615 @@
+{
+    "blockSet": "village",
+    "seed": 1,
+    "cells": [
+        "GffffGffffGffffGffffGffffGffffGffffGffffGfff",
+        "fGffffGffffGffffGffffGffffGffffGffffGffffGff",
+        "ffggfggfggfggfggfggfggfggfggfggfggfggfggfgGf",
+        "ffggggggmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggfG",
+        "fffgggggmmmmmmmmmmmmmmmmmmmmmmmmmmmmgggggfff",
+        "Gfggggggmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggff",
+        "fGggggggmmmmmmmmmmmmmmmmmmmmmmmmmmmmggggggff",
+        "fffggggggggggggggggggggggggggggggggggggggfGf",
+        "ffgggggggggggccccccccccccccccccgggggggggggfG",
+        "ffgggmmmmgggccccccccccccccccccccgggmmmmgggff",
+        "Gffggmmmmgggccccccccccccccccccccgggmmmmggfff",
+        "fGgggmmmmgggccccccccccccccccccccgggmmmmgggff",
+        "ffgggmmmmgggccccccccccccccccccccgggmmmmgggGf",
+        "fffggmmmmgggccccccccccccccccccccgggmmmmggffG",
+        "ffgggmmmmgggccccccccccccccccccccgggmmmmgggff",
+        "Gfgggmmmmgggccccccccccccccccccccgggmmmmgggff",
+        "fGfggmmmmgggccccccccccccccccccccgggmmmmggfff",
+        "ffgggmmmmgggccccccccccccccccccccgggmmmmgggGf",
+        "ffgggmmmmgggccccccccccccccccccccgggmmmmgggfG",
+        "fffggmmmmgggccccccccccccccccccccgggmmmmggfff",
+        "Gfgggmmmmgggccccccccccccccccccccgggmmmmgggff",
+        "fGgggmmmmggggccccccccccccccccccggggmmmmgggff",
+        "fffggmmmmgggggggggggddddgggggggggggmmmmggfGf",
+        "ffgggmmmmgggggggggggddddgggggggggggmmmmgggfG",
+        "ffgggmmmmggggggggggmddddmggggggggggmmmmgggff",
+        "Gffggggggggggggggggmddddmggggggggggggggggfff",
+        "fGgggggggggggggggggmddddmgggggggggggggggggff",
+        "ffgggggggggggggggggmddddmgggggggggggggggggGf",
+        "fffggggggggggggggggmddddmggggggggggggggggffG",
+        "ffgggggggggggggggggmddddmgggggggggggggggggff",
+        "Gfgggggggggggggggggmddddmgggggggggggggggggff",
+        "fGfggggggggggggggggmddddmggggggggggggggggfff",
+        "ffgggggggggggggggggmddddmgggggggggggggggggGf",
+        "ffgggggggggggggggggmddddmgggggggggggggggggfG"
+    ],
+    "heights": [
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222"
+    ],
+    "legend": {
+        "g": "grass",
+        "G": "grove",
+        "f": "forestFloor",
+        "m": "meadow",
+        "c": "cobblestone",
+        "d": "dirt"
+    },
+    "props": {
+        "town-hall": {
+            "kind": "house",
+            "position": [0, -13],
+            "seed": 601,
+            "fields": {
+                "width": 10,
+                "depth": 6,
+                "stories": 2,
+                "wall": "brick-wall",
+                "roof": "slate",
+                "seeThrough": true,
+                "sign": true,
+                "lantern": true,
+                "flowerBoxes": true
+            }
+        },
+        "north-west-house": {
+            "kind": "house",
+            "position": [-11, -12.5],
+            "seed": 602,
+            "fields": {
+                "width": 6,
+                "depth": 5,
+                "stories": 2,
+                "wall": "plaster",
+                "upperWall": "timber-frame",
+                "roof": "roof-tiles",
+                "seeThrough": true,
+                "chimney": true,
+                "smoke": true,
+                "flowerBoxes": true
+            }
+        },
+        "north-east-house": {
+            "kind": "house",
+            "position": [11, -12.5],
+            "seed": 603,
+            "fields": {
+                "width": 6,
+                "depth": 5,
+                "stories": 1,
+                "seeThrough": true,
+                "chimney": true,
+                "flowerBoxes": true,
+                "lantern": true
+            }
+        },
+        "west-house-north": {
+            "kind": "house",
+            "position": [-14.5, -5],
+            "yaw": 90,
+            "seed": 604,
+            "fields": {
+                "width": 6,
+                "depth": 5,
+                "stories": 1,
+                "wall": "brick-wall",
+                "seeThrough": true,
+                "chimney": true,
+                "smoke": true,
+                "flowerBoxes": true
+            }
+        },
+        "west-house-south": {
+            "kind": "house",
+            "position": [-14.5, 2.5],
+            "yaw": 90,
+            "seed": 605,
+            "fields": {
+                "width": 5,
+                "depth": 5,
+                "stories": 1,
+                "seeThrough": true,
+                "lantern": true,
+                "flowerBoxes": true
+            }
+        },
+        "east-house-north": {
+            "kind": "house",
+            "position": [14.5, -5],
+            "yaw": 270,
+            "seed": 606,
+            "fields": {
+                "width": 6,
+                "depth": 5,
+                "stories": 2,
+                "wall": "plaster",
+                "upperWall": "timber-frame",
+                "roof": "roof-tiles",
+                "seeThrough": true,
+                "chimney": true,
+                "flowerBoxes": true
+            }
+        },
+        "east-house-south": {
+            "kind": "house",
+            "position": [14.5, 2.5],
+            "yaw": 270,
+            "seed": 607,
+            "fields": {
+                "width": 5,
+                "depth": 5,
+                "stories": 1,
+                "wall": "brick-wall",
+                "roof": "slate",
+                "seeThrough": true,
+                "chimney": true,
+                "smoke": true,
+                "lantern": true
+            }
+        },
+        "well": {
+            "kind": "well",
+            "position": [0, -2.5],
+            "seed": 610
+        },
+        "well-bench-west": {
+            "kind": "bench",
+            "position": [-3.2, -2.5],
+            "yaw": 90,
+            "seed": 611
+        },
+        "well-bench-east": {
+            "kind": "bench",
+            "position": [3.2, -2.5],
+            "yaw": 270,
+            "seed": 612
+        },
+        "stall-west": {
+            "kind": "market-stall",
+            "position": [-6.5, 2.6],
+            "yaw": 180,
+            "seed": 620,
+            "fields": {
+                "width": 3,
+                "goods": "produce"
+            }
+        },
+        "stall-east": {
+            "kind": "market-stall",
+            "position": [6.5, 2.6],
+            "yaw": 180,
+            "seed": 621,
+            "fields": {
+                "width": 2.5,
+                "stripeColor": "#2f6f9f",
+                "goods": "bread"
+            }
+        },
+        "stall-crates-west": {
+            "kind": "crate",
+            "position": [-8.8, 3],
+            "seed": 622,
+            "fields": {
+                "count": 2,
+                "barrel": true
+            }
+        },
+        "stall-crates-east": {
+            "kind": "crate",
+            "position": [8.6, 3],
+            "seed": 623,
+            "fields": {
+                "count": 1
+            }
+        },
+        "notice-board": {
+            "kind": "notice-board",
+            "position": [-5, -8.3],
+            "seed": 624
+        },
+        "lamp-north-west": {
+            "kind": "lamppost",
+            "position": [-9.4, -8.4],
+            "seed": 630
+        },
+        "lamp-north-east": {
+            "kind": "lamppost",
+            "position": [9.4, -8.4],
+            "seed": 631
+        },
+        "lamp-south-west": {
+            "kind": "lamppost",
+            "position": [-9.4, 4.4],
+            "seed": 632
+        },
+        "lamp-south-east": {
+            "kind": "lamppost",
+            "position": [9.4, 4.4],
+            "seed": 633
+        },
+        "lamp-road-west": {
+            "kind": "lamppost",
+            "position": [-2.6, 9],
+            "seed": 634
+        },
+        "lamp-road-east": {
+            "kind": "lamppost",
+            "position": [2.6, 13],
+            "seed": 635
+        },
+        "road-sign": {
+            "kind": "signpost",
+            "position": [-2.7, 14.8],
+            "yaw": 20,
+            "seed": 640,
+            "fields": {
+                "boards": 1
+            }
+        },
+        "flowers-hall-west": {
+            "kind": "flower-bed",
+            "position": [-3.5, -9.6],
+            "seed": 650,
+            "size": [2.4, 0.6]
+        },
+        "flowers-hall-east": {
+            "kind": "flower-bed",
+            "position": [3.5, -9.6],
+            "seed": 651,
+            "size": [2.4, 0.6]
+        },
+        "flowers-road-west": {
+            "kind": "flower-bed",
+            "position": [-3.2, 6.5],
+            "seed": 652,
+            "size": [0.6, 2.4],
+            "fields": {
+                "border": "stone"
+            }
+        },
+        "flowers-road-east": {
+            "kind": "flower-bed",
+            "position": [3.2, 6.5],
+            "seed": 653,
+            "size": [0.6, 2.4],
+            "fields": {
+                "border": "stone"
+            }
+        },
+        "garden-west": {
+            "kind": "garden-bed",
+            "position": [-14, 9.5],
+            "seed": 660,
+            "size": [4, 1.4],
+            "fields": {
+                "crop": "cabbage"
+            }
+        },
+        "garden-east": {
+            "kind": "garden-bed",
+            "position": [14, 9.5],
+            "seed": 661,
+            "size": [4, 1.4],
+            "fields": {
+                "crop": "seedlings"
+            }
+        },
+        "hay-west": {
+            "kind": "haystack",
+            "position": [-17, 12.5],
+            "seed": 662,
+            "fields": {
+                "count": 2
+            }
+        },
+        "bench-road": {
+            "kind": "bench",
+            "position": [-6, 12],
+            "yaw": 90,
+            "seed": 663
+        },
+        "falling-leaves": {
+            "kind": "particle-area",
+            "position": [0, 10],
+            "seed": 670,
+            "size": [30, 10],
+            "fields": {
+                "effect": "falling-leaves",
+                "height": 4,
+                "density": 0.4
+            }
+        },
+        "tree-1": {
+            "kind": "tree",
+            "position": [-19.5, -15.5],
+            "seed": 700,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "tree-2": {
+            "kind": "tree",
+            "position": [-17, -16],
+            "seed": 701,
+            "fields": {
+                "species": "oak",
+                "height": 6.2
+            }
+        },
+        "tree-3": {
+            "kind": "tree",
+            "position": [-19, -11],
+            "seed": 702,
+            "fields": {
+                "species": "birch",
+                "height": 6
+            }
+        },
+        "tree-4": {
+            "kind": "tree",
+            "position": [-19.5, -6],
+            "seed": 703,
+            "fields": {
+                "species": "pine",
+                "height": 6.8
+            }
+        },
+        "tree-5": {
+            "kind": "tree",
+            "position": [-19, 0],
+            "seed": 704,
+            "fields": {
+                "species": "oak",
+                "height": 6.4
+            }
+        },
+        "tree-6": {
+            "kind": "tree",
+            "position": [-19.5, 5],
+            "seed": 705,
+            "fields": {
+                "species": "pine",
+                "height": 6.1
+            }
+        },
+        "tree-7": {
+            "kind": "tree",
+            "position": [-18.5, 10],
+            "seed": 706,
+            "fields": {
+                "species": "birch",
+                "height": 5.8
+            }
+        },
+        "tree-8": {
+            "kind": "tree",
+            "position": [-19.5, 15],
+            "seed": 707,
+            "fields": {
+                "species": "pine",
+                "height": 6.6
+            }
+        },
+        "tree-9": {
+            "kind": "tree",
+            "position": [-14, 15.5],
+            "seed": 708,
+            "fields": {
+                "species": "oak",
+                "height": 5.6
+            }
+        },
+        "tree-10": {
+            "kind": "tree",
+            "position": [-9, 15.8],
+            "seed": 709,
+            "fields": {
+                "species": "pine",
+                "height": 6.2
+            }
+        },
+        "tree-11": {
+            "kind": "tree",
+            "position": [19.5, -15.5],
+            "seed": 710,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "tree-12": {
+            "kind": "tree",
+            "position": [17, -16],
+            "seed": 711,
+            "fields": {
+                "species": "birch",
+                "height": 6.4
+            }
+        },
+        "tree-13": {
+            "kind": "tree",
+            "position": [19, -11],
+            "seed": 712,
+            "fields": {
+                "species": "oak",
+                "height": 6.6
+            }
+        },
+        "tree-14": {
+            "kind": "tree",
+            "position": [19.5, -6],
+            "seed": 713,
+            "fields": {
+                "species": "pine",
+                "height": 6
+            }
+        },
+        "tree-15": {
+            "kind": "tree",
+            "position": [19, 0],
+            "seed": 714,
+            "fields": {
+                "species": "pine",
+                "height": 6.7
+            }
+        },
+        "tree-16": {
+            "kind": "tree",
+            "position": [19.5, 5],
+            "seed": 715,
+            "fields": {
+                "species": "oak",
+                "height": 6.2
+            }
+        },
+        "tree-17": {
+            "kind": "tree",
+            "position": [18.5, 10],
+            "seed": 716,
+            "fields": {
+                "species": "pine",
+                "height": 5.9
+            }
+        },
+        "tree-18": {
+            "kind": "tree",
+            "position": [19.5, 15],
+            "seed": 717,
+            "fields": {
+                "species": "birch",
+                "height": 6.1
+            }
+        },
+        "tree-19": {
+            "kind": "tree",
+            "position": [14, 15.5],
+            "seed": 718,
+            "fields": {
+                "species": "pine",
+                "height": 6.4
+            }
+        },
+        "tree-20": {
+            "kind": "tree",
+            "position": [9, 15.8],
+            "seed": 719,
+            "fields": {
+                "species": "oak",
+                "height": 5.7
+            }
+        },
+        "tree-21": {
+            "kind": "tree",
+            "position": [-6, -16],
+            "seed": 720,
+            "fields": {
+                "species": "birch",
+                "height": 6.2
+            }
+        },
+        "tree-22": {
+            "kind": "tree",
+            "position": [6, -16],
+            "seed": 721,
+            "fields": {
+                "species": "oak",
+                "height": 6.4
+            }
+        },
+        "tree-23": {
+            "kind": "tree",
+            "position": [-16, -9.5],
+            "seed": 722,
+            "fields": {
+                "species": "oak",
+                "height": 5.2
+            }
+        },
+        "tree-24": {
+            "kind": "tree",
+            "position": [16, -9.5],
+            "seed": 723,
+            "fields": {
+                "species": "birch",
+                "height": 5.4
+            }
+        },
+        "tree-25": {
+            "kind": "tree",
+            "position": [-7.5, 9],
+            "seed": 724,
+            "fields": {
+                "species": "oak",
+                "height": 5
+            }
+        },
+        "tree-26": {
+            "kind": "tree",
+            "position": [8, 10.5],
+            "seed": 725,
+            "fields": {
+                "species": "birch",
+                "height": 5.4
+            }
+        }
+    },
+    "diorama": {
+        "hour": 15.5,
+        "weather": "clear",
+        "camera": {
+            "fov": 28,
+            "pitch": 32,
+            "minZoom": 0.71,
+            "maxZoom": 2.5
+        },
+        "interior": false
+    },
+    "revision": 2
+}

@@ -1,0 +1,171 @@
+{
+    "farm-day-music.mp3": {
+        "name": "Farm day music",
+        "category": "sounds",
+        "tags": [
+            "music",
+            "loop",
+            "calm",
+            "day",
+            "farm",
+            "homestead"
+        ],
+        "licence": "cc0",
+        "author": {
+            "name": "Juhani Junkala"
+        },
+        "page": "https://opengameart.org/content/jrpg-pack-4-calm",
+        "credit": "Farm day music by Juhani Junkala, CC0"
+    },
+    "farm-night-music.mp3": {
+        "name": "Farm night music",
+        "category": "sounds",
+        "tags": [
+            "music",
+            "loop",
+            "calm",
+            "night",
+            "farm",
+            "homestead"
+        ],
+        "licence": "cc0",
+        "author": {
+            "name": "Juhani Junkala"
+        },
+        "page": "https://opengameart.org/content/jrpg-pack-4-calm",
+        "credit": "Farm night music by Juhani Junkala, CC0"
+    },
+    "farm-day-bed.mp3": {
+        "name": "Farm day birds",
+        "category": "sounds",
+        "tags": [
+            "birds",
+            "wind",
+            "countryside",
+            "day",
+            "ambience",
+            "loop"
+        ],
+        "licence": "cc0",
+        "author": {
+            "name": "Joseph Sardin"
+        },
+        "page": "https://bigsoundbank.com/countryside-s0097.html",
+        "credit": "Farm day birds by Joseph Sardin, CC0"
+    },
+    "farm-night-bed.mp3": {
+        "name": "Farm night crickets and wind",
+        "category": "sounds",
+        "tags": [
+            "crickets",
+            "wind",
+            "countryside",
+            "night",
+            "ambience",
+            "loop"
+        ],
+        "licence": "cc0",
+        "author": {
+            "name": "Joseph Sardin"
+        },
+        "page": "https://bigsoundbank.com/campaign-at-night-4-s1880.html",
+        "credit": "Farm night crickets and wind by Joseph Sardin, CC0"
+    },
+    "watering-can.mp3": {
+        "name": "Watering can pour",
+        "category": "sounds",
+        "tags": [
+            "water",
+            "pour",
+            "watering",
+            "farm"
+        ],
+        "licence": "cc0",
+        "author": {
+            "name": "Joseph Sardin"
+        },
+        "page": "https://bigsoundbank.com/watering-tomatoes-s0818.html",
+        "credit": "Watering can pour by Joseph Sardin, CC0"
+    },
+    "farmhouse-door.mp3": {
+        "name": "Farmhouse door creak",
+        "category": "sounds",
+        "tags": [
+            "door",
+            "creak",
+            "wood",
+            "farm"
+        ],
+        "licence": "cc0",
+        "author": {
+            "name": "DenisChardonnet"
+        },
+        "page": "https://bigsoundbank.com/creaking-door-s0302.html",
+        "credit": "Farmhouse door creak by DenisChardonnet, CC0"
+    },
+    "route-farm.jpg": {
+        "name": "Route picture of the farm",
+        "category": "textures",
+        "tags": [
+            "ui",
+            "route",
+            "book",
+            "homestead",
+            "farm"
+        ],
+        "licence": "platform",
+        "credit": "Route picture of the farm, free on Spawnite"
+    },
+    "route-village.jpg": {
+        "name": "Route picture of the village",
+        "category": "textures",
+        "tags": [
+            "ui",
+            "route",
+            "book",
+            "homestead",
+            "village"
+        ],
+        "licence": "platform",
+        "credit": "Route picture of the village, free on Spawnite"
+    },
+    "route-harbour.jpg": {
+        "name": "Route picture of the harbour",
+        "category": "textures",
+        "tags": [
+            "ui",
+            "route",
+            "book",
+            "homestead",
+            "harbour"
+        ],
+        "licence": "platform",
+        "credit": "Route picture of the harbour, free on Spawnite"
+    },
+    "route-mine.jpg": {
+        "name": "Route picture of the mine",
+        "category": "textures",
+        "tags": [
+            "ui",
+            "route",
+            "book",
+            "homestead",
+            "mine"
+        ],
+        "licence": "platform",
+        "credit": "Route picture of the mine, free on Spawnite"
+    },
+    "route-town.jpg": {
+        "name": "Route picture of the town",
+        "category": "textures",
+        "tags": [
+            "ui",
+            "route",
+            "book",
+            "homestead",
+            "town"
+        ],
+        "licence": "platform",
+        "credit": "Route picture of the town, free on Spawnite"
+    }
+}

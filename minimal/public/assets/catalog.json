@@ -1,0 +1,18 @@
+{
+    "visor-bot.glb": {
+        "name": "Visor bot",
+        "category": "characters",
+        "tags": [
+            "robot",
+            "humanoid",
+            "player"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Visor bot by Spawnite, free on Spawnite",
+        "surface": "metal"
+    }
+}

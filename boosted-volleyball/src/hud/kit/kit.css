@@ -1,0 +1,628 @@
+/*  The in-game UI's kit: its colours, type scale, plates, slabs and glyphs,
+    which the match, the lessons, practice and the course share. One
+    language with the lobby: dark plates with a clipped corner, Archivo at
+    its widest and heaviest, slanted slabs for a moment, gold for the one
+    thing to act on. Every word and numeral sits on a plate. */
+
+:root {
+    /*  Archivo for the menus and HUD. */
+    --ss-face: "Archivo", var(--font-sans);
+
+    /*  Ink, at three levels. */
+    --ss-ink: #f3f5f9;
+    --ss-ink-muted: rgb(243 245 249 / 70%);
+    --ss-ink-faint: rgb(243 245 249 / 38%);
+
+    /*  The plates: no glass and no blur, since a backdrop filter redraws
+        what is behind it every frame. */
+    --ss-plate: rgb(10 14 28 / 86%);
+    --ss-plate-deep: rgb(16 22 42 / 94%);
+    --ss-plate-soft: rgb(10 14 28 / 66%);
+    --ss-hairline: rgb(255 255 255 / 12%);
+
+    /*  The teams, and only the teams. */
+    --ss-orange: #ff8a2a;
+    --ss-orange-hot: #ffb06a;
+    --ss-orange-ink: #1d0f02;
+    --ss-blue: #3aa8ff;
+    --ss-blue-hot: #8fd0ff;
+    --ss-blue-ink: #021426;
+
+    /*  The UI's own: gold is the one thing to act on and boost, ice is
+        lift, mint is done, fault is a miss, never a team. */
+    --ss-gold: #f8c94a;
+    --ss-gold-hot: #ffe28a;
+    --ss-gold-deep: #c99a1e;
+    --ss-gold-ink: #1a1204;
+    --ss-ice: #e4f4ff;
+    --ss-ice-deep: #9fd6ff;
+    --ss-mint: #5fe3a1;
+    --ss-mint-ink: #062a18;
+    --ss-fault: #ff5a4e;
+    --ss-low: var(--ss-fault);
+
+    /*  A glyph's dark ink. */
+    --ss-glyph-ink: #10172b;
+
+    /*  The 16:9 frame inside a wider screen: an ultrawide view keeps every
+        fixed piece where a 16:9 screen has it, as Valorant and Overwatch
+        hold their HUD to a 16:9 safe area. */
+    --ss-frame-inset: max(0px, calc((100vw - 100vh * 16 / 9) / 2));
+
+    /*  One unit of the HUD: 1/1080 of the screen's height, so the screen
+        reads the same at 1080p and at 1440p. */
+    --ss-unit: max(0.75px, calc(100vh / 1080));
+
+    /*  The type scale at 1080 rows, with floors: action and state text
+        never under 15 px at 1366 by 768, a label's or a name's capitals
+        never under 11 px, Archivo's cap height 0.686 of 16 px, and a
+        glyph's cap never under 22 px, 1.34 times its 16.5 px type. */
+    --ss-text-floor: 16px;
+    --ss-text-label: max(calc(13 * var(--ss-unit)), var(--ss-text-floor));
+    --ss-text-body: max(calc(18 * var(--ss-unit)), 15px);
+    --ss-text-row: max(calc(20 * var(--ss-unit)), 15px);
+    --ss-text-glyph: max(calc(21 * var(--ss-unit)), 16.5px);
+    --ss-text-prompt: max(calc(28 * var(--ss-unit)), 20px);
+    --ss-text-digit: calc(62 * var(--ss-unit));
+    --ss-text-slab: calc(78 * var(--ss-unit));
+
+    /*  Edges: the plate's notch, the frame's side gutter and its top. */
+    --ss-notch: calc(14 * var(--ss-unit));
+    --ss-gutter: calc(48 * var(--ss-unit));
+    --ss-top: calc(22 * var(--ss-unit));
+    /* The app reports the far edges of its controls in screen pixels.
+       Keep the same 8 px gap as the engine's corner row. */
+    --ss-corner-width: var(--game-inset-top-left-width, 0px);
+    --ss-corner-bottom: calc(var(--game-inset-top-left-height, -8px) + 8px);
+}
+
+.ss-hud,
+.ss-hud * {
+    font-family: var(--ss-face);
+    text-shadow: none;
+    color: var(--ss-ink);
+}
+
+/*  A label: BOOST, LIFT, SET, CONTROLS. */
+.ss-label {
+    font-size: var(--ss-text-label);
+    font-weight: 800;
+    font-stretch: 110%;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+/*  The plate: navy, square, every word and numeral on one. The notch
+    clips its lower right corner, the lobby's. */
+.ss-plate {
+    background: var(--ss-plate);
+}
+
+.ss-notch {
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--ss-notch)),
+        calc(100% - var(--ss-notch)) 100%,
+        0 100%
+    );
+}
+
+/*  A gold inset edge marks what is current: a prompt's bottom, a row's
+    left. */
+.ss-current-bottom {
+    box-shadow: inset 0 calc(-4 * var(--ss-unit)) 0 var(--ss-gold);
+}
+
+.ss-current-left {
+    box-shadow: inset calc(5 * var(--ss-unit)) 0 0 var(--ss-gold);
+}
+
+/*  The hint plate at the top left: a key and what it does, one row each,
+    for the practice, the course and the lessons, so the bottom stays
+    clear for the car. It keeps clear of the edges the host's own controls
+    take. */
+.ss-hints {
+    position: absolute;
+    left: calc(
+        var(--ss-gutter) +
+            var(--game-inset-left, env(safe-area-inset-left, 0px))
+    );
+    top: calc(
+        128 * var(--ss-unit) +
+            var(--game-inset-top, env(safe-area-inset-top, 0px))
+    );
+    max-width: calc(
+        100% - 2 * var(--ss-gutter) -
+            var(--game-inset-left, env(safe-area-inset-left, 0px)) -
+            var(--game-inset-right, env(safe-area-inset-right, 0px))
+    );
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--ss-unit));
+    padding: calc(12 * var(--ss-unit)) calc(20 * var(--ss-unit))
+        calc(12 * var(--ss-unit)) calc(14 * var(--ss-unit));
+}
+
+/* On narrow screens the lesson and course prompts can reach the app's
+   corner. Move their hint columns with them to keep each pair apart. */
+@media (aspect-ratio < 4/3) {
+    .ss-match-frame
+        :is(.ss-lesson-top, .ss-lesson-checklist, .ss-course-top, .ss-hints) {
+        margin-top: max(0px, var(--ss-corner-bottom) - var(--ss-top));
+    }
+}
+
+.ss-hint {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--ss-unit));
+    font-size: var(--ss-text-body);
+    font-weight: 700;
+}
+
+.ss-hint > * {
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+.ss-hint .ss-glyph-run {
+    font-size: var(--ss-text-glyph);
+}
+
+.ss-hud .ss-hint-aside {
+    color: var(--ss-ink-muted);
+    font-weight: 600;
+}
+
+/*  The slant: a block skewed 8 degrees with its content set straight. */
+.ss-skew {
+    transform: skewX(-8deg);
+}
+
+.ss-skew > * {
+    display: inline-block;
+    transform: skewX(8deg);
+}
+
+/*  The slab: a solid block for a moment, never a steady state: the
+    scoring side's POINT, a lesson's gold title, a clean rep's mint. */
+.ss-slab {
+    padding: calc(2 * var(--ss-unit)) calc(44 * var(--ss-unit))
+        calc(6 * var(--ss-unit));
+    font-size: var(--ss-text-slab);
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 1.04;
+    letter-spacing: 0.01em;
+    transform: skewX(-8deg);
+}
+
+.ss-slab::before {
+    --reach: calc(16 * var(--ss-unit)) calc(26 * var(--ss-unit))
+        calc(36 * var(--ss-unit));
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-image: url("../paint/edge-shade.webp") 45% / var(--reach) /
+        var(--reach);
+    z-index: -1;
+}
+
+.ss-slab > * {
+    display: inline-block;
+    font-size: inherit;
+    line-height: inherit;
+    transform: skewX(8deg);
+}
+
+.ss-hud .ss-slab.is-orange,
+.ss-hud .ss-slab.is-orange * {
+    background: var(--ss-orange);
+    color: var(--ss-orange-ink);
+}
+
+.ss-hud .ss-slab.is-blue,
+.ss-hud .ss-slab.is-blue * {
+    background: var(--ss-blue);
+    color: var(--ss-blue-ink);
+}
+
+.ss-hud .ss-slab.is-gold,
+.ss-hud .ss-slab.is-gold * {
+    background: var(--ss-gold);
+    color: var(--ss-gold-ink);
+}
+
+.ss-hud .ss-slab.is-mint,
+.ss-hud .ss-slab.is-mint * {
+    background: var(--ss-mint);
+    color: var(--ss-mint-ink);
+}
+
+/*  The glyphs. One family: every input is a light object with dark ink, so
+    a key, a mouse and a pad button read as "press this" on a navy plate
+    and on gold alike. Sizes are in em, so a glyph follows the text it sits
+    in, and every kind shares one cap, 1.34 times the text, and one
+    baseline. The engine's prompt draws the key cap and the pad badge
+    (data-gamepad-glyph), and these rules, outside any layer, win over its
+    own classes. */
+/*  A run of glyphs sizes from the type around it, past the text
+    primitive's own size. */
+.ss-glyph-run {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24em;
+    font-size: inherit;
+    vertical-align: middle;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.ss-glyph-run::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0.28em -0.2em -0.35em;
+    background: url("../paint/key.webp") 0 0 / 100% 100%;
+}
+
+/*  An input drawn with every binding is one group that carries the
+    caller's class: its caps take the key's rules below, and its "or" this
+    one. */
+.ss-glyph[data-slot="input-prompt-keys"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24em;
+}
+
+.ss-hud .ss-glyph-or,
+.ss-glyph-or,
+.ss-glyph > [data-slot="input-prompt-separator"] {
+    padding: 0 0.12em;
+    font-size: max(0.66em, 15px);
+    font-weight: 750;
+    font-stretch: 100%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ss-ink-muted);
+}
+
+/*  A key has a light top face and a darker lower lip. */
+.ss-hud :is(kbd.ss-glyph, .ss-glyph > kbd),
+:is(kbd.ss-glyph, .ss-glyph > kbd) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 1.6em;
+    height: 1.6em;
+    min-height: 22px;
+    padding: 0 0.42em 0.1em;
+    border: 0;
+    border-radius: 0.28em;
+    background: url("../paint/cap.webp") 0 0 / 100% 100%;
+    color: var(--ss-glyph-ink);
+    box-shadow:
+        inset 0 0.05em 0 #ffffff,
+        inset 0 -0.13em 0 #c3cad8,
+        0 0 0 0.045em rgb(6 9 20 / 55%);
+    font-family: var(--ss-face);
+    font-size: 0.84em;
+    font-weight: 800;
+    font-stretch: 100%;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    text-shadow: none;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.ss-hud :is(kbd.ss-glyph, .ss-glyph > kbd) *,
+:is(kbd.ss-glyph, .ss-glyph > kbd) * {
+    color: var(--ss-glyph-ink);
+}
+
+/*  An arrow key's cap: the face has no arrows, and the fallback face's
+    are hairlines, so the arrow is stroked to the weight of a letter's. */
+.ss-hud :is(kbd.ss-glyph, .ss-glyph > kbd)[data-key-code^="Arrow"],
+:is(kbd.ss-glyph, .ss-glyph > kbd)[data-key-code^="Arrow"] {
+    -webkit-text-stroke: 0.09em currentColor;
+    paint-order: stroke fill;
+}
+
+/*  A word on a cap, such as Shift or Enter, is set smaller and wider. */
+.ss-hud :is(kbd.ss-glyph, .ss-glyph > kbd).is-wide,
+:is(kbd.ss-glyph, .ss-glyph > kbd).is-wide {
+    height: 2.04em;
+    min-width: 2.9em;
+    padding: 0 0.7em 0.12em;
+    font-size: 0.66em;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+}
+
+/*  On a touch screen the engine hides the key of an input that has a touch
+    face and shows the face instead; the cap's own display must not undo
+    that. */
+@media (pointer: coarse) {
+    .ss-hud :is(kbd.ss-glyph, .ss-glyph > kbd).pointer-coarse\:hidden,
+    :is(kbd.ss-glyph, .ss-glyph > kbd).pointer-coarse\:hidden {
+        display: none;
+    }
+}
+
+:is(kbd.ss-glyph, .ss-glyph > kbd) svg {
+    width: 1.1em;
+    height: 1.1em;
+}
+
+/*  A pad's control: a light body by its shape, monochrome, so no pad
+    colour reads as a team. A face button is a disc; a bumper a wide, low
+    tab; a trigger a tall, narrow tab with a rounded top, so the two differ
+    by shape at a 22 px cap; a stick a dished disc. */
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is([data-gamepad-glyph], .ss-glyph-pad),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is([data-gamepad-glyph], .ss-glyph-pad) {
+    min-width: 1.6em;
+    padding: 0 0.3em;
+    border-radius: 0.5em;
+    background: url("../paint/pad.webp") 0 0 / 100% 100%;
+    box-shadow:
+        inset 0 -0.1em 0 #c0c7d6,
+        0 0 0 0.045em rgb(6 9 20 / 55%);
+    font-weight: 850;
+}
+
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-gamepad-glyph="south"],
+        [data-gamepad-glyph="east"],
+        [data-gamepad-glyph="west"],
+        [data-gamepad-glyph="north"],
+        .is-face,
+        .is-system
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-gamepad-glyph="south"],
+    [data-gamepad-glyph="east"],
+    [data-gamepad-glyph="west"],
+    [data-gamepad-glyph="north"],
+    .is-face,
+    .is-system
+) {
+    width: 1.6em;
+    padding: 0;
+    border-radius: 50%;
+}
+
+/*  A pad's system button as the engine writes it, a word such as View or
+    Options: a pill as wide as its word, set like a word on a key's cap,
+    since the face button's disc cut the word to its middle letters. The
+    kit's own system glyph is a symbol and keeps the disc. */
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-gamepad-glyph="select"],
+        [data-gamepad-glyph="start"]
+    ):not(:has(svg)),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-gamepad-glyph="select"],
+        [data-gamepad-glyph="start"]
+    ):not(:has(svg)) {
+    width: auto;
+    height: 2.04em;
+    min-width: 2.9em;
+    padding: 0 0.7em;
+    border-radius: 1.02em;
+    font-size: 0.66em;
+    letter-spacing: 0.02em;
+}
+
+/*  A d-pad's direction is the engine's cross, never a key, so it takes no
+    cap: the kit only inks the cross grey and outlined, the bound arm
+    near-white. */
+.ss-hud kbd.ss-glyph[data-gamepad-glyph^="dpad-"],
+kbd.ss-glyph[data-gamepad-glyph^="dpad-"] {
+    width: max(18px, round(1.6em, 18px));
+    min-width: max(18px, round(1.6em, 18px));
+    height: max(18px, round(1.6em, 18px));
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.ss-hud kbd.ss-glyph[data-gamepad-glyph^="dpad-"] svg,
+kbd.ss-glyph[data-gamepad-glyph^="dpad-"] svg {
+    width: 100%;
+    height: 100%;
+}
+
+.ss-hud kbd.ss-glyph [data-dpad-cross],
+kbd.ss-glyph [data-dpad-cross] {
+    fill: #596176;
+    fill-opacity: 1;
+}
+
+.ss-hud kbd.ss-glyph [data-dpad-outline],
+kbd.ss-glyph [data-dpad-outline] {
+    fill: #060914;
+}
+
+.ss-hud kbd.ss-glyph [data-dpad-arm],
+kbd.ss-glyph [data-dpad-arm] {
+    fill: #f6f8fc;
+}
+
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-gamepad-glyph="left-shoulder"],
+        [data-gamepad-glyph="right-shoulder"],
+        .is-bumper
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-gamepad-glyph="left-shoulder"],
+    [data-gamepad-glyph="right-shoulder"],
+    .is-bumper
+) {
+    height: 1.86em;
+    min-width: 3.3em;
+    padding: 0 0.6em;
+    border-radius: 0.95em 0.95em 0.36em 0.36em;
+    font-size: 0.66em;
+    letter-spacing: 0.02em;
+}
+
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-gamepad-glyph="left-trigger"],
+        [data-gamepad-glyph="right-trigger"],
+        .is-trigger
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-gamepad-glyph="left-trigger"],
+    [data-gamepad-glyph="right-trigger"],
+    .is-trigger
+) {
+    height: 2.56em;
+    min-width: 2.15em;
+    padding: 0.34em 0.36em 0;
+    border-radius: 1.08em 1.08em 0.32em 0.32em;
+    font-size: 0.66em;
+    letter-spacing: 0.02em;
+}
+
+/*  A stick: a dished disc with one opposing pair of arrows and a heavy
+    letter. The engine's badge names a stick by its side, or by its axis. */
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-gamepad-glyph="left"],
+        [data-gamepad-glyph="right"],
+        [data-gamepad-glyph^="left-stick"],
+        [data-gamepad-glyph^="right-stick"],
+        .is-stick
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-gamepad-glyph="left"],
+    [data-gamepad-glyph="right"],
+    [data-gamepad-glyph^="left-stick"],
+    [data-gamepad-glyph^="right-stick"],
+    .is-stick
+) {
+    width: 2.1em;
+    height: 2.1em;
+    padding: 0;
+    border-radius: 50%;
+    background: url("../paint/stick.webp") 0 0 / 100% 100%;
+    font-size: 0.66em;
+    font-weight: 900;
+}
+
+:is(kbd.ss-glyph, .ss-glyph > kbd).is-stick::before,
+:is(kbd.ss-glyph, .ss-glyph > kbd).is-stick::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    border-block: 0.22em solid transparent;
+    transform: translateY(-50%);
+}
+
+:is(kbd.ss-glyph, .ss-glyph > kbd).is-stick::before {
+    left: 0.14em;
+    border-right: 0.26em solid var(--ss-glyph-ink);
+}
+
+:is(kbd.ss-glyph, .ss-glyph > kbd).is-stick::after {
+    right: 0.14em;
+    border-left: 0.26em solid var(--ss-glyph-ink);
+}
+
+/*  A mouse button: the prompt's cap names its code, or a fixed press's
+    cap its class, and the cap draws the mouse in place of the words: a
+    light body with the pressed button filled whole in ink, the wheel only
+    for the middle. What the cap holds inside is hidden, so the picture
+    stays the game's if the engine draws one there. */
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is([data-key-code^="Mouse"], .is-mouse),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is([data-key-code^="Mouse"], .is-mouse) {
+    width: 1.38em;
+    min-width: 0;
+    height: 1.88em;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background: center / contain no-repeat;
+    box-shadow: none;
+    color: transparent;
+    text-indent: 200%;
+    white-space: nowrap;
+}
+
+:is(kbd.ss-glyph, .ss-glyph > kbd):is([data-key-code^="Mouse"], .is-mouse) > * {
+    display: none;
+}
+
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-key-code="MouseLeft"],
+        .is-mouse-left
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-key-code="MouseLeft"],
+    .is-mouse-left
+) {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2030'%3E%3Cpath%20d='M11%201C5.4%201%201.2%205.3%201.2%2010.8v8C1.2%2024.6%205.5%2029%2011%2029s9.8-4.4%209.8-10.2v-8C20.8%205.3%2016.6%201%2011%201z'%20fill='%23eef1f7'%20stroke='%234a5163'%20stroke-width='0.9'/%3E%3Cpath%20d='M1.9%2015h18.2M11%201.8V15'%20stroke='%239aa4b8'%20stroke-width='1.3'%20fill='none'/%3E%3Cpath%20d='M10%203.3C6.2%203.7%203.4%206.8%203.4%2010.8v3.2H10z'%20fill='%2310172b'/%3E%3C/svg%3E");
+}
+
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-key-code="MouseRight"],
+        .is-mouse-right
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-key-code="MouseRight"],
+    .is-mouse-right
+) {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2030'%3E%3Cpath%20d='M11%201C5.4%201%201.2%205.3%201.2%2010.8v8C1.2%2024.6%205.5%2029%2011%2029s9.8-4.4%209.8-10.2v-8C20.8%205.3%2016.6%201%2011%201z'%20fill='%23eef1f7'%20stroke='%234a5163'%20stroke-width='0.9'/%3E%3Cpath%20d='M1.9%2015h18.2M11%201.8V15'%20stroke='%239aa4b8'%20stroke-width='1.3'%20fill='none'/%3E%3Cpath%20d='M12%203.3c3.8.4%206.6%203.5%206.6%207.5v3.2H12z'%20fill='%2310172b'/%3E%3C/svg%3E");
+}
+
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-key-code="MouseMiddle"],
+        .is-mouse-middle
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-key-code="MouseMiddle"],
+    .is-mouse-middle
+) {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2030'%3E%3Cpath%20d='M11%201C5.4%201%201.2%205.3%201.2%2010.8v8C1.2%2024.6%205.5%2029%2011%2029s9.8-4.4%209.8-10.2v-8C20.8%205.3%2016.6%201%2011%201z'%20fill='%23eef1f7'%20stroke='%234a5163'%20stroke-width='0.9'/%3E%3Cpath%20d='M1.9%2015h18.2M11%201.8V15'%20stroke='%239aa4b8'%20stroke-width='1.3'%20fill='none'/%3E%3Crect%20x='8.7'%20y='3.6'%20width='4.6'%20height='8.2'%20rx='2.3'%20fill='%2310172b'/%3E%3C/svg%3E");
+}
+
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-key-code="MouseBack"],
+        .is-mouse-back
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-key-code="MouseBack"],
+    .is-mouse-back
+) {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2030'%3E%3Cpath%20d='M11%201C5.4%201%201.2%205.3%201.2%2010.8v8C1.2%2024.6%205.5%2029%2011%2029s9.8-4.4%209.8-10.2v-8C20.8%205.3%2016.6%201%2011%201z'%20fill='%23eef1f7'%20stroke='%234a5163'%20stroke-width='0.9'/%3E%3Cpath%20d='M1.9%2015h18.2M11%201.8V15'%20stroke='%239aa4b8'%20stroke-width='1.3'%20fill='none'/%3E%3Crect%20x='0.1'%20y='17.5'%20width='3.4'%20height='5'%20rx='1.2'%20fill='%2310172b'/%3E%3C/svg%3E");
+}
+
+.ss-hud
+    :is(kbd.ss-glyph, .ss-glyph > kbd):is(
+        [data-key-code="MouseForward"],
+        .is-mouse-forward
+    ),
+:is(kbd.ss-glyph, .ss-glyph > kbd):is(
+    [data-key-code="MouseForward"],
+    .is-mouse-forward
+) {
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2022%2030'%3E%3Cpath%20d='M11%201C5.4%201%201.2%205.3%201.2%2010.8v8C1.2%2024.6%205.5%2029%2011%2029s9.8-4.4%209.8-10.2v-8C20.8%205.3%2016.6%201%2011%201z'%20fill='%23eef1f7'%20stroke='%234a5163'%20stroke-width='0.9'/%3E%3Cpath%20d='M1.9%2015h18.2M11%201.8V15'%20stroke='%239aa4b8'%20stroke-width='1.3'%20fill='none'/%3E%3Crect%20x='0.1'%20y='11.2'%20width='3.4'%20height='5'%20rx='1.2'%20fill='%2310172b'/%3E%3C/svg%3E");
+}

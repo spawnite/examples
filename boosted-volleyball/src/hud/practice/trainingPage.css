@@ -1,0 +1,216 @@
+/*  The Training page's layout, inside the lobby's frame under its rail, as
+    the Rank page is. The parts, their type and the focus are the menus'
+    kit's (hud/kit/menu/menu.css), sized in its unit `--ss-k`, and the page
+    keeps to the kit's 16:9 frame: the title and the tiles on its left, the
+    car on its right. */
+.ss-train {
+    /* Reserve the two-line search even at rest so the tiles stay put. */
+    --train-top: max(168 * var(--ss-k), 84 * var(--ss-k) + 66px);
+    /*  The 16:9 frame's inset inside the lobby's, which reaches 21:9, for
+        the shade alone. */
+    --train-inset: max(
+        0px,
+        calc((100vw - 2 * var(--ss-frame-inset, 0px) - 100vh * 16 / 9) / 2)
+    );
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ss-frame:has(.ss-train) > .ss-strip {
+    /* Keep the grid's shade behind the search text and spinner. */
+    z-index: 1;
+    min-width: min(410px, 95vw);
+}
+
+/*  Shade the grid from the bottom of the rail, fading out above chat.
+    Extend to the screen's left edge so a wide screen shows no seam. */
+.ss-train::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    left: calc(-1 * var(--ss-frame-inset, 0px));
+    top: calc(72 * var(--ss-k));
+    bottom: max(60px, calc(84 * var(--ss-k)));
+    mask-image: linear-gradient(to top, transparent, black 20%);
+    width: calc(
+        1400 * var(--ss-k) + var(--ss-frame-inset, 0px) + var(--train-inset)
+    );
+    pointer-events: none;
+    background: linear-gradient(
+        to right,
+        rgb(6 9 20 / 70%),
+        rgb(6 9 20 / 58%) 70%,
+        transparent
+    );
+}
+
+/* The upper edge of the centered frame crosses the sky on tall screens. */
+@media (max-aspect-ratio: 16/9) {
+    .ss-train::after {
+        top: 0;
+        mask-image: linear-gradient(
+            transparent,
+            black 18%,
+            black 80%,
+            transparent
+        );
+    }
+}
+
+.ss-train .ss-train-frame {
+    z-index: 1;
+}
+
+/*  One column, so a type floor that grows the words on a short window
+    pushes the rows down rather than over each other. */
+.ss-train .ss-train-body {
+    position: absolute;
+    left: var(--ss-k-margin);
+    top: var(--train-top);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.ss-train .ss-train-title {
+    margin: 0 0 calc(22 * var(--ss-k));
+}
+
+.ss-train .ss-train-head {
+    margin: 0 0 calc(10 * var(--ss-k));
+}
+
+/* Both rows end just short of the car. Each divides the same width
+   between its own posters after taking out the gaps. */
+.ss-train-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: calc(1248 * var(--ss-k));
+    gap: calc(18 * var(--ss-k));
+}
+
+.ss-train-row.is-first {
+    margin-bottom: calc(22 * var(--ss-k));
+}
+
+.ss-train-row .ss-k-tile.is-poster .ss-k-face {
+    width: 100%;
+    height: calc(300 * var(--ss-k));
+}
+
+.ss-train-row .ss-k-tile.is-poster.is-small .ss-k-face {
+    height: calc(242 * var(--ss-k));
+}
+
+/* Fit the original 800 by 440 and 480 by 320 pictures above the
+   captions. Only the angled edge crosses into the artwork. */
+.ss-train-row .ss-k-tile-art {
+    bottom: calc(77 * var(--ss-k));
+}
+
+.ss-train-row.is-packs .ss-k-tile-art {
+    bottom: calc(84 * var(--ss-k));
+}
+
+.ss-train-row .ss-k-tile.is-poster .ss-k-tile-band {
+    --slope: calc(14 * var(--ss-k));
+    clip-path: polygon(0 var(--slope), 100% 0, 100% 100%, 0 100%);
+    min-height: calc(91 * var(--ss-k));
+    justify-content: center;
+    padding: var(--slope) max(52px, 80 * var(--ss-k)) 0 calc(22 * var(--ss-k));
+}
+
+.ss-train-row .ss-k-tile.is-poster .ss-k-confirm {
+    bottom: calc(39 * var(--ss-k) - var(--ss-k-cap-height) / 2);
+}
+
+.ss-train-row .ss-k-tile.is-poster.is-small .ss-k-tile-band {
+    --slope: calc(10 * var(--ss-k));
+    min-height: calc(96 * var(--ss-k));
+    justify-content: end;
+    padding: var(--slope) calc(16 * var(--ss-k)) calc(12 * var(--ss-k));
+}
+
+.ss-train-row .ss-k-tile.is-poster.is-small .ss-k-confirm {
+    bottom: calc(12 * var(--ss-k));
+}
+
+.ss-train-row .ss-k-tile.is-locked .ss-k-tile-band {
+    padding-right: calc(16 * var(--ss-k));
+}
+
+.ss-train-row .ss-k-tile.is-locked .ss-k-line {
+    white-space: normal;
+}
+
+/* At the type floor the caption and Enter no longer fit side by side. */
+@media (max-width: 960px), (max-height: 540px) {
+    .ss-train .ss-train-row .ss-k-tile.is-poster .ss-k-confirm {
+        top: 5px;
+        bottom: auto;
+        right: 5px;
+    }
+
+    .ss-train .ss-train-row .ss-k-tile.is-poster .ss-k-tile-band {
+        padding-inline: calc(10 * var(--ss-k));
+    }
+}
+
+/* Keep a two-line search above the title and the last drill above Chat. */
+@media (max-height: 540px) {
+    .ss-train {
+        --train-top: max(90px, 84 * var(--ss-k) + 54px);
+    }
+
+    .ss-frame:has(.ss-train) > .ss-strip {
+        top: max(36px, 84 * var(--ss-k));
+    }
+
+    .ss-train .ss-train-title,
+    .ss-train .ss-train-head {
+        margin-bottom: 2px;
+    }
+
+    .ss-train-row .ss-k-tile.is-poster .ss-k-face {
+        height: calc(250 * var(--ss-k));
+    }
+
+    .ss-train-row .ss-k-tile.is-poster.is-small .ss-k-face {
+        height: calc(226 * var(--ss-k));
+    }
+}
+
+/* At 360 lines the title and the queue share a row to clear Chat. */
+@media (max-height: 410px) {
+    .ss-frame:has(.ss-train) > .ss-strip {
+        left: calc(100% - 205px - var(--ss-k-margin));
+    }
+
+    .ss-train {
+        --train-top: 50px;
+    }
+}
+
+/*  Why every drill is closed, beside the row's heading. */
+.ss-train .ss-train-head .ss-k-line {
+    margin-left: calc(14 * var(--ss-k));
+}
+
+/*  Why the last pick did not start, on an informing plate. */
+.ss-train .ss-train-notice {
+    margin-top: calc(22 * var(--ss-k));
+}
+
+/*  The hint row and Back at the frame's lower right, over the tiles'
+    frame so nothing takes Back's click. */
+.ss-train-foot-frame {
+    z-index: 1;
+}
+
+.ss-train-foot {
+    position: absolute;
+    right: var(--ss-k-margin);
+    bottom: calc(36 * var(--ss-k));
+}

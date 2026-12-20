@@ -1,0 +1,28 @@
+/*  The house look. The engine re-exports the primitives, but a bundler drops
+    a stylesheet imported by a module it treats as side-effect-free, so the
+    game names it. */
+@import "@spawnite/ui/styles.css";
+
+/*  Game fills its parent, so the page's root takes the whole screen. */
+#root {
+    height: 100dvh;
+}
+
+/*  The engine's menu in the farm's wood: the prompts' dark plate, their
+    2 px straw rim and small corner, and the gold of a chosen crop, so the
+    corner's Menu and Chat buttons match the farm's tiles. */
+:root {
+    --color-menu-surface: rgb(42 26 16 / 94%);
+    --color-menu-raised: rgb(255 241 207 / 8%);
+    --color-menu-edge: #c99a4a;
+    --menu-edge-width: 2px;
+    --radius-menu-control: 0.375rem;
+    --radius-corner-button: 0.375rem;
+    --color-menu-muted: rgb(255 241 207 / 64%);
+    --color-menu-accent: #ffe08a;
+    --color-menu-accent-ink: #2a1a10;
+    --color-menu-ink: #fff1cf;
+    /*  A selected shop card's words in the wood's dark ink on its gold, at
+        6.5 to 1 where the cream reads at 2.3. */
+    --color-menu-selected-ink: var(--color-menu-accent-ink);
+}

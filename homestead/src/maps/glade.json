@@ -1,0 +1,491 @@
+{
+    "blockSet": "village",
+    "seed": 1,
+    "cells": [
+        "bfbbfbbffffbbbbbfffddbbfbbfbbbfbbbbbfbbb",
+        "bbbbbbbbbbbbbbbbbffddbbfffffbbbbbbbbffbb",
+        "bbffbbbbbbbbbbbbbbfddffffffffbbfffbbffbb",
+        "bbfffbbbbbbbbbbbfffddbbbffbbbbbfffbbbbbb",
+        "fbfffbbffbbffbbbfffddbbbbbbbbbbfffbbbbbf",
+        "bbbbffbbbbbfbbfffbbddbbbbbbbbbfbbbbfbfff",
+        "bbbffbbbbbffbbffffbddbbbbbbbbbfbbbbffffb",
+        "bffffbbbbfffffbbfffddbbbbbbbbbbbbffffbbb",
+        "bbbbbbbbbbfffbfbbbfddbbbbbbbbbbbbbffbbbb",
+        "bbbbbbbbfbbfbbffbbfddbbbbbbbffffbbbfbbbb",
+        "bbbbbbfbbbbbbbbbbbbddbbbbbfbbbbfbbbbbbbb",
+        "bbbbbbfbbbbbbbbbbbbddbbbbffbbbbffbbbbbbb",
+        "fbffbbbbbbbbbbffbbbddbbfffbbfbbffbffffff",
+        "bbffbbbbbbbfbbffbbbddfffffbbbbbffbbffffb",
+        "bbffbbbbbbbfbbffbbbddffffbbbbbbffbbbbbbb",
+        "ffbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbfb",
+        "ffbbbbbbbbbbbbbbbbbddwwwwwwwwwwwwwwbbbfb",
+        "ffbbbbbbbbbbbbbbbbbddwwwwwwwwwwwwwwbbbbb",
+        "ffbbbbbbbbbbbbbbbbbddwwwwwwwwwwwwwwbbbbb",
+        "bfbfbbbbbbbbbbbmmmwddmgwmggwwwwwwwwbbbbb",
+        "bbfbbbbbbbbbbbbmmmmddmggssgwwwwwwwwbbbbb",
+        "fbfbbbbbbbbbbbbggmmmddgsssswwwwwwwwbffbb",
+        "ffffbbbbbbbbbbbmgmmmddssssssggwwwwwbbbff",
+        "ffffbbbbbbbbbbbmmmmgddssssssggwwwwwbbbff",
+        "fbffbbbbbbbbbbmmggggddgssssmmgwwwwwbbbbb",
+        "bbffbbbbbbbbbbmmgggddgggssmmmwwwwwwbbbbb",
+        "bbffbbbbbbbwggggmggddggmmmmmmgwwwwwbbbbb",
+        "bbffbbbbbbbbgmmgmgddgggmmmmmmgwwwwwbbbbb",
+        "bbffbbbbbbbbmmggggddgmgmmmmmmgwwwwwbbbbb",
+        "ffbbbbbbbbbbggggggddgmmmmmmmmgwwwwwbbbbb",
+        "bbbfbbbbbbbbbgggggddgggmmmgggwwwwwwbffbb",
+        "bbffbbbbbbbbbbggggddggggggggwwwwwwwbffbb",
+        "bbbbbbbbbbbbbbmmmmdddddggggwwwwwwwwbffbb",
+        "bbbbbbbbbbbbbbmmmmdddddmmgggwwwwwwwbffbb",
+        "bffbbbbbbbbbbbmmmmddggggggwggwwwwwwbfffb",
+        "bfffbbbbbbbgbgmmmmddgggggmmgggggwwwbfbbb",
+        "bbbfbbbwgggmmmmgmmddgmgmggggggggwwwbbbbb",
+        "ffbbbbbwgggmmmmmmgddgmmgggggggggwwwbbbbb",
+        "ffbbbbwwggggmmmmmmdggmmmmgggggggwwwbffbb",
+        "bbbbbwwwggggggmmmmmmmmmgggggggggwwwbbbfb",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfb",
+        "bbbbfffbffffbbbbbbbbbbbfbbbbbbbbbbbbffff",
+        "bbbffbbbbfffbbbbbbbbbbbbbbbbfbbbbbbbbfff",
+        "bfffbbbbbffbffbbbbbbbbbbbbbffffbbfffbbbb",
+        "bbbffbbbbfffffbbbbbbbffbbbbbbbbbbfbbbbbb",
+        "bbbbfbbbbffffbbbbbbbbfffbbbbbbbbbbbbbbbb",
+        "bbbbbbbbfffbbbbfbbbbbbbbbbbbfffbbbbfffbb",
+        "bfbbbbbbbfbbbbffbbbbbbbbbbbbbffbbbbfffbb",
+        "fffffbbbbbbbbbffbbbbbbbbffffbbbbbfbbffbb",
+        "bbffbbbbbbbbbbbbbbbbbbbbbbffffffffbbbbbb",
+        "bbbbbbffbbbbbbbbbbbbbbbbbbbfffffffbbbbfb",
+        "bbffbbbbfbbbffbbbbbbbbbbbbffbbbbbbbffffb",
+        "bbffbbbbbbbbffbbbbbbbbbbbbbbbbbbbbbbfffb",
+        "bbbbbbbbbbbbfffbbbbfffbbbbbbbbbbbbbbffbf",
+        "fbbbbbbbbbbbfffbbbbffbbbbbbbbbbbbbbbbbbb",
+        "ffbbfbbbbbbbfffbbbbffbbbbbffbbbbbfbbbbbb"
+    ],
+    "heights": [
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222",
+        "2222222222222222222222222222222222222222"
+    ],
+    "legend": {
+        "g": "grass",
+        "f": "forestFloor",
+        "m": "meadow",
+        "d": "dirt",
+        "s": "stony",
+        "b": "bank",
+        "w": "fallow"
+    },
+    "props": {
+        "wood-1": {
+            "kind": "tree",
+            "position": [-14.6, 9.8],
+            "seed": 701,
+            "fields": {
+                "species": "pine",
+                "height": 5.3
+            }
+        },
+        "wood-3": {
+            "kind": "tree",
+            "position": [12.3, 7.1],
+            "seed": 703,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "wood-4": {
+            "kind": "tree",
+            "position": [12.4, 4.4],
+            "seed": 704,
+            "fields": {
+                "height": 5.1
+            }
+        },
+        "wood-5": {
+            "kind": "tree",
+            "position": [12, 9.5],
+            "seed": 705,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "wood-7": {
+            "kind": "tree",
+            "position": [12.8, 1.3],
+            "seed": 707,
+            "fields": {
+                "height": 5.5
+            }
+        },
+        "wood-8": {
+            "kind": "tree",
+            "position": [-12.9, -5.3],
+            "seed": 708,
+            "fields": {
+                "height": 5
+            }
+        },
+        "wood-9": {
+            "kind": "tree",
+            "position": [11.9, -10.3],
+            "seed": 709,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "wood-11": {
+            "kind": "tree",
+            "position": [11.9, -1],
+            "seed": 711,
+            "fields": {
+                "species": "birch",
+                "height": 5.2
+            }
+        },
+        "wood-12": {
+            "kind": "tree",
+            "position": [8.6, 8.8],
+            "seed": 712,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "wood-13": {
+            "kind": "tree",
+            "position": [-12.3, -2.2],
+            "seed": 713,
+            "fields": {
+                "species": "pine",
+                "height": 5.1
+            }
+        },
+        "wood-14": {
+            "kind": "tree",
+            "position": [14.5, -6.5],
+            "seed": 714,
+            "fields": {
+                "height": 4.6
+            }
+        },
+        "wood-15": {
+            "kind": "tree",
+            "position": [-10.6, 9.8],
+            "seed": 715,
+            "fields": {
+                "species": "birch",
+                "height": 5.5
+            }
+        },
+        "wood-16": {
+            "kind": "tree",
+            "position": [-12.4, -11.6],
+            "seed": 716,
+            "fields": {
+                "height": 4.7
+            }
+        },
+        "wood-17": {
+            "kind": "tree",
+            "position": [11.2, -6.1],
+            "seed": 717,
+            "fields": {
+                "species": "pine",
+                "height": 6.4
+            }
+        },
+        "wood-19": {
+            "kind": "tree",
+            "position": [-10.8, 4.4],
+            "seed": 719,
+            "fields": {
+                "species": "birch",
+                "height": 4.4
+            }
+        },
+        "wood-20": {
+            "kind": "tree",
+            "position": [14.4, 10.5],
+            "seed": 720,
+            "fields": {
+                "height": 4.9
+            }
+        },
+        "wood-21": {
+            "kind": "tree",
+            "position": [-12.4, 6.3],
+            "seed": 721,
+            "fields": {
+                "height": 5.5
+            }
+        },
+        "wood-22": {
+            "kind": "tree",
+            "position": [-13.5, -8.4],
+            "seed": 722,
+            "fields": {
+                "species": "pine",
+                "height": 5.2
+            }
+        },
+        "wood-23": {
+            "kind": "tree",
+            "position": [14.4, -1.8],
+            "seed": 723,
+            "fields": {
+                "height": 5.3
+            }
+        },
+        "wood-24": {
+            "kind": "tree",
+            "position": [-9.6, -9.8],
+            "seed": 724,
+            "fields": {
+                "species": "pine",
+                "height": 6
+            }
+        },
+        "wood-25": {
+            "kind": "tree",
+            "position": [14.4, -9.9],
+            "seed": 725,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "wood-26": {
+            "kind": "tree",
+            "position": [-2.5, -9.5],
+            "seed": 726,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "wood-29": {
+            "kind": "tree",
+            "position": [9.6, -10.6],
+            "seed": 729,
+            "fields": {
+                "species": "birch",
+                "height": 5.4
+            }
+        },
+        "wood-30": {
+            "kind": "tree",
+            "position": [-9.5, -6.7],
+            "seed": 730,
+            "fields": {
+                "species": "birch",
+                "height": 5.2
+            }
+        },
+        "wood-32": {
+            "kind": "tree",
+            "position": [-10.5, -4.1],
+            "seed": 732,
+            "fields": {
+                "species": "pine",
+                "height": 5.4
+            }
+        },
+        "wood-33": {
+            "kind": "tree",
+            "position": [-7.2, 8.9],
+            "seed": 733,
+            "fields": {
+                "species": "birch",
+                "height": 5.2
+            }
+        },
+        "wood-35": {
+            "kind": "tree",
+            "position": [10.1, 3.7],
+            "seed": 735,
+            "fields": {
+                "height": 5
+            }
+        },
+        "wood-37": {
+            "kind": "tree",
+            "position": [-13.2, 1.6],
+            "seed": 737,
+            "fields": {
+                "height": 5.4
+            }
+        },
+        "wood-40": {
+            "kind": "tree",
+            "position": [-13.4, 3.9],
+            "seed": 740,
+            "fields": {
+                "species": "birch",
+                "height": 4.6
+            }
+        },
+        "wood-41": {
+            "kind": "tree",
+            "position": [-6.7, -10.6],
+            "seed": 741,
+            "fields": {
+                "height": 4.9
+            }
+        },
+        "wood-42": {
+            "kind": "tree",
+            "position": [13.8, -4.2],
+            "seed": 742,
+            "fields": {
+                "height": 5.6
+            }
+        },
+        "wood-43": {
+            "kind": "tree",
+            "position": [-10.2, 7.4],
+            "seed": 743,
+            "fields": {
+                "species": "pine",
+                "height": 6.4
+            }
+        },
+        "wood-44": {
+            "kind": "tree",
+            "position": [9.9, 6.4],
+            "seed": 744,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "workbench": {
+            "kind": "bench",
+            "position": [4.4, -5.6],
+            "seed": 801,
+            "fields": {
+                "length": 2,
+                "back": false
+            }
+        },
+        "workbench-crates": {
+            "kind": "crate",
+            "position": [6.3, -5.9],
+            "seed": 802,
+            "fields": {
+                "count": 2,
+                "size": 0.6
+            }
+        },
+        "road-sign": {
+            "kind": "signpost",
+            "position": [1.5, -6.6],
+            "yaw": 160,
+            "seed": 803,
+            "fields": {
+                "boards": 1
+            }
+        },
+        "glade-motes": {
+            "kind": "particle-area",
+            "position": [0, 0],
+            "size": [18, 16],
+            "seed": 804,
+            "fields": {
+                "effect": "dust-motes",
+                "height": 3,
+                "density": 1
+            }
+        },
+        "rock-path": {
+            "kind": "rock",
+            "position": [-3.2, 7.2],
+            "seed": 805,
+            "fields": {
+                "size": 0.8
+            }
+        },
+        "rock-clearing": {
+            "kind": "rock",
+            "position": [8.6, -1.2],
+            "seed": 806,
+            "fields": {
+                "size": 1
+            }
+        },
+        "wood-east-1": {
+            "kind": "tree",
+            "position": [11, -3.6],
+            "seed": 753,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        }
+    },
+    "diorama": {
+        "hour": 17.2,
+        "weather": "clear",
+        "camera": {
+            "fov": 28,
+            "pitch": 32,
+            "minZoom": 0.71,
+            "maxZoom": 1.67
+        },
+        "interior": false
+    },
+    "revision": 13
+}

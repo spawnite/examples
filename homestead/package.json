@@ -1,0 +1,82 @@
+{
+    "name": "homestead",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "spawnite model bake && vite",
+        "build": "spawnite model bake && vite build",
+        "preview": "vite preview",
+        "models": "spawnite model bake",
+        "test": "vitest run",
+        "typecheck": "spawnite pxl types && tsc --noEmit",
+        "lint": "oxlint",
+        "check": "spawnite pxl types && tsc --noEmit && oxlint",
+        "postinstall": "spawnite ai-files"
+    },
+    "dependencies": {
+        "@pixiv/three-vrm": "3.6.1",
+        "@react-three/drei": "10.7.9",
+        "@react-three/fiber": "9.8.2",
+        "@spawnite/assets": "0.2.0",
+        "@spawnite/engine": "0.2.0",
+        "@spawnite/schema": "0.2.0",
+        "@spawnite/ui": "0.2.0",
+        "embla-carousel-react": "8.6.0",
+        "embla-carousel-wheel-gestures": "8.1.0",
+        "lucide-react": "1.90.0",
+        "motion": "13.4.2",
+        "react-error-boundary": "6.1.7",
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13",
+        "zustand": "5.1.0",
+        "three.quarks": "0.18.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1"
+    },
+    "devDependencies": {
+        "@spawnite/cli": "0.2.0",
+        "@spawnite/devtools": "0.2.0",
+        "@spawnite/room": "0.2.0",
+        "@spawnite/testing": "0.2.0",
+        "@spawnite/bake": "0.2.0",
+        "@spawnite/dev-server": "0.2.0",
+        "typescript": "~6.0.3",
+        "oxlint": "1.97.0",
+        "vite": "^8.4.1",
+        "@vitejs/plugin-react": "^6.3.1",
+        "@tailwindcss/vite": "4.3.5",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.0.0",
+        "@types/node": "^24.0.0",
+        "@types/three": "0.187.0",
+        "vitest": "~5.1.2",
+        "jsdom": "^30.1.2",
+        "@testing-library/react": "16.3.3",
+        "@testing-library/dom": "10.4.2",
+        "@testing-library/jest-dom": "7.0.1",
+        "@react-three/test-renderer": "9.1.1"
+    },
+    "overrides": {
+        "vitest": {
+            "vitest": "~5.1.2"
+        },
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13"
+    },
+    "allowScripts": {
+        "esbuild": false,
+        "fsevents": false
+    },
+    "spawnite": {
+        "devices": [
+            "phone",
+            "tablet",
+            "desktop"
+        ],
+        "room": {
+            "play": "alone",
+            "scene": "./src/scenes/FarmOrTown.tsx"
+        }
+    },
+    "resolutions": {
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13"
+    }
+}

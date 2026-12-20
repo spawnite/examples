@@ -1,0 +1,231 @@
+/*  The proof route's own pieces: the live lobby's screens hidden under a
+    proof, the home among them while a proof draws its own. Development
+    only. */
+body:has(.ss-proof) .ss-lobby,
+body:has(.ss-proof) .ss-home:not(.ss-proof .ss-home) {
+    visibility: hidden;
+}
+
+/*  The home's plates over the cars draw on its Home tab only, so a proof
+    of another screen, such as Rank or the results, hides the live ones. */
+body:has(.ss-proof) .ss-plate-pane {
+    visibility: hidden;
+}
+
+/*  Practice's live screen gives way to any proof over it. */
+body:has(.ss-proof) .ss-practice-frame:not(.ss-proof .ss-practice-frame) {
+    visibility: hidden;
+}
+
+.ss-proof {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+/*  The kit's sheet: three columns inside the 16:9 frame, over the court. */
+.ss-kit-sheet {
+    position: absolute;
+    inset-block: calc(48 * var(--ss-unit));
+    inset-inline: calc(var(--ss-frame-inset) + var(--ss-gutter));
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1.2fr;
+    gap: calc(36 * var(--ss-unit));
+    align-content: start;
+}
+
+.ss-kit-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(8 * var(--ss-unit));
+}
+
+.ss-kit-head {
+    margin-top: calc(10 * var(--ss-unit));
+    padding: calc(4 * var(--ss-unit)) calc(10 * var(--ss-unit));
+    background: var(--ss-plate-deep);
+}
+
+.ss-kit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--ss-unit));
+    width: 100%;
+    min-height: calc(52 * var(--ss-unit));
+    padding: calc(6 * var(--ss-unit)) calc(14 * var(--ss-unit));
+    font-size: var(--ss-text-row);
+    font-weight: 750;
+}
+
+/*  A cap sizes from the type around it: in play at the glyph size, large
+    at 48 units, as the round's glyph sheet sets each. */
+.ss-kit-row > .ss-glyph-run,
+.ss-kit-shapes {
+    font-size: var(--ss-text-glyph);
+}
+
+.ss-kit-shapes {
+    justify-content: flex-start;
+}
+
+.ss-kit-shapes.ss-kit-large {
+    font-size: calc(48 * var(--ss-unit));
+}
+
+.ss-kit-body {
+    font-size: var(--ss-text-body);
+    font-weight: 650;
+}
+
+.ss-kit-prompt {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--ss-unit));
+    padding: calc(12 * var(--ss-unit)) calc(28 * var(--ss-unit))
+        calc(13 * var(--ss-unit)) calc(24 * var(--ss-unit));
+    font-size: var(--ss-text-prompt);
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.ss-kit-prompt > .ss-glyph-run {
+    font-size: max(calc(32 * var(--ss-unit)), 22px);
+}
+
+.ss-kit-small-slab {
+    font-size: calc(34 * var(--ss-unit));
+}
+
+/*  The escalation's peak, held still for the match proof's state 5. */
+.ss-proof .ss-badge.is-alert {
+    scale: 1.3;
+}
+
+/*  A match proof drawn over a live match: the live match HUD steps aside,
+    so the still holds the proof's pieces alone. */
+body:has(.ss-proof .ss-match-frame)
+    :is(.ss-match-frame, .ss-match-world):not(.ss-proof *) {
+    display: none;
+}
+
+/*  The menus' kit page: its sections placed in the page frame, over the
+    lobby's scene, each sample named under it. */
+.ss-mk-root {
+    position: absolute;
+    inset: 0;
+}
+
+.ss-mk-section {
+    position: absolute;
+    display: flex;
+    gap: calc(16 * var(--ss-k));
+    align-items: flex-start;
+}
+
+.ss-mk-sample {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(6 * var(--ss-k));
+}
+
+.ss-mk-name {
+    padding: calc(2 * var(--ss-k)) calc(8 * var(--ss-k));
+    font-size: max(calc(14 * var(--ss-k)), 12px);
+    font-weight: 600;
+    color: var(--ss-ink-muted);
+    background: rgb(6 9 19 / 70%);
+}
+
+.ss-mk-icon {
+    width: calc(22 * var(--ss-k));
+    height: calc(22 * var(--ss-k));
+}
+
+.ss-mk-section.is-top {
+    top: calc(16 * var(--ss-k));
+    right: var(--ss-k-margin);
+    gap: calc(12 * var(--ss-k));
+}
+
+.ss-mk-section.is-type {
+    top: calc(40 * var(--ss-k));
+    left: var(--ss-k-margin);
+    width: calc(560 * var(--ss-k));
+    flex-direction: column;
+    gap: calc(12 * var(--ss-k));
+}
+
+.ss-mk-section.is-plates {
+    top: calc(370 * var(--ss-k));
+    left: var(--ss-k-margin);
+    flex-wrap: wrap;
+    width: calc(560 * var(--ss-k));
+}
+
+.ss-mk-section.is-main {
+    top: calc(40 * var(--ss-k));
+    left: calc(660 * var(--ss-k));
+    flex-direction: column;
+}
+
+.ss-mk-section.is-controls {
+    top: calc(80 * var(--ss-k));
+    left: calc(1300 * var(--ss-k));
+    flex-direction: column;
+}
+
+.ss-mk-section.is-quiet {
+    top: calc(540 * var(--ss-k));
+    left: calc(1300 * var(--ss-k));
+    flex-direction: column;
+}
+
+.ss-mk-section.is-tiles {
+    top: calc(60 * var(--ss-k));
+    left: var(--ss-k-margin);
+}
+
+.ss-mk-section.is-small {
+    top: calc(360 * var(--ss-k));
+    left: var(--ss-k-margin);
+}
+
+.ss-mk-section.is-art {
+    top: calc(620 * var(--ss-k));
+    left: var(--ss-k-margin);
+}
+
+.ss-mk-section.is-rows {
+    top: calc(60 * var(--ss-k));
+    left: calc(1340 * var(--ss-k));
+    width: calc(440 * var(--ss-k));
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.ss-mk-section.is-rows .ss-mk-sample {
+    align-items: stretch;
+}
+
+.ss-mk-section.is-rows .ss-mk-name {
+    align-self: flex-start;
+}
+
+.ss-mk-section.is-small-forms {
+    top: calc(830 * var(--ss-k));
+    left: var(--ss-k-margin);
+    align-items: flex-end;
+    gap: calc(28 * var(--ss-k));
+}
+
+.ss-mk-section.is-hints {
+    right: var(--ss-k-margin);
+    bottom: calc(40 * var(--ss-k));
+}
+
+.ss-mk-section.is-hints .ss-mk-sample {
+    align-items: flex-end;
+}

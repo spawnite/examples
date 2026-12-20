@@ -1,0 +1,58 @@
+{
+    "name": "last-light",
+    "bake": {
+        "sun": {
+            "bearingDegrees": 24.7,
+            "elevationDegrees": 12,
+            "color": "#ffbc81",
+            "gain": 2.6,
+            "uprightGain": 1.3
+        },
+        "sky": {
+            "color": "#b7d5ff",
+            "gain": 0.94
+        },
+        "sand": {
+            "color": "#edb58a",
+            "gain": 0.47,
+            "halfHeight": 1.3
+        },
+        "lamp": {
+            "color": "#ffb55c",
+            "gain": 5.6
+        }
+    },
+    "sky": {
+        "zenith": "#3460aa",
+        "horizon": "#efa17e",
+        "air": "#a5b9da",
+        "cloud": "#fbc5b6",
+        "shade": "#303659"
+    },
+    "flood": {
+        "color": "#fff0de",
+        "gain": 3,
+        "fill": 3.12,
+        "bearingOffsetRadians": 1.15,
+        "peakElevationRadians": 0.95
+    },
+    "court": {
+        "keyGain": 2.32,
+        "specular": 0.035,
+        "bloom": 0.64,
+        "fill": 5.97,
+        "overhead": "#b49a68",
+        "zenith": "#4887c9",
+        "white": 6.75,
+        "skyShare": 0.61,
+        "warmShare": 0.67,
+        "rim": 0.205,
+        "halo": 0.11,
+        "pier": 0.52,
+        "pierCore": 0.145
+    },
+    "exposure": {
+        "beach": 0.54,
+        "court": 0.752
+    }
+}

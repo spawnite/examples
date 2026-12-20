@@ -1,0 +1,14 @@
+{
+    "gallop": [0.03, 0.6],
+    "stalk": [0.05, 0.55],
+    "jog": [0.04, 0.54],
+    "walk": [0.06, 0.56],
+    "throwerStalk": [0.02, 0.52],
+    "heavyWalk": [0.11, 0.56],
+    "heavyGallop": [0.09, 0.57],
+    "wardenWalk": [0.01, 0.54],
+    "wardenGallop": [0.02, 0.52],
+    "runnerStalk": [0.02, 0.52],
+    "runnerGallop": [0, 0.57],
+    "throwerGallop": [0, 0.57]
+}

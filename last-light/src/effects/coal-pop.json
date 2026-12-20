@@ -1,0 +1,509 @@
+{
+    "metadata": {
+        "version": 4.6,
+        "type": "Object",
+        "generator": "last-light coal effects, from the library's impact-sparks.json"
+    },
+    "geometries": [
+        {
+            "uuid": "0bfa7649-11ec-49d3-829c-c88b705fd90c",
+            "type": "PlaneGeometry",
+            "width": 1,
+            "height": 1,
+            "widthSegments": 1,
+            "heightSegments": 1
+        }
+    ],
+    "materials": [
+        {
+            "uuid": "b8bd9d53-1bb0-45e5-8208-8f0601abe93c",
+            "type": "MeshBasicMaterial",
+            "blending": 2,
+            "side": 2,
+            "transparent": true,
+            "depthTest": true,
+            "depthWrite": false,
+            "alphaTest": 0,
+            "toneMapped": true,
+            "color": 16777215,
+            "fog": true,
+            "map": "38525882-bee2-4f91-8dbd-4a86252ff153"
+        },
+        {
+            "uuid": "4c4d367b-abb3-446b-8835-89dd34879615",
+            "type": "MeshBasicMaterial",
+            "blending": 2,
+            "side": 2,
+            "transparent": true,
+            "depthTest": true,
+            "depthWrite": false,
+            "alphaTest": 0,
+            "toneMapped": true,
+            "color": 16777215,
+            "fog": true,
+            "map": "38525882-bee2-4f91-8dbd-4a86252ff153"
+        },
+        {
+            "uuid": "4618328b-5969-4232-817c-812ef4f41526",
+            "type": "MeshBasicMaterial",
+            "blending": 2,
+            "side": 2,
+            "transparent": true,
+            "depthTest": true,
+            "depthWrite": false,
+            "alphaTest": 0,
+            "toneMapped": true,
+            "color": 16777215,
+            "fog": true,
+            "map": "0554f44b-a290-4d4d-8171-a713e8bfa874"
+        }
+    ],
+    "textures": [
+        {
+            "uuid": "38525882-bee2-4f91-8dbd-4a86252ff153",
+            "name": "spark",
+            "image": "d5038e2e-0571-4c19-8355-6cff6e1abb25",
+            "mapping": 300,
+            "wrap": [1001, 1001],
+            "format": 1023,
+            "type": 1009,
+            "colorSpace": "srgb",
+            "minFilter": 1008,
+            "magFilter": 1006,
+            "flipY": true,
+            "generateMipmaps": true
+        },
+        {
+            "uuid": "0554f44b-a290-4d4d-8171-a713e8bfa874",
+            "name": "muzzle-core",
+            "image": "f23188fd-1eee-4fab-85e8-86350f37160d",
+            "mapping": 300,
+            "wrap": [1001, 1001],
+            "format": 1023,
+            "type": 1009,
+            "colorSpace": "srgb",
+            "minFilter": 1008,
+            "magFilter": 1006,
+            "flipY": true,
+            "generateMipmaps": true
+        }
+    ],
+    "images": [
+        {
+            "uuid": "d5038e2e-0571-4c19-8355-6cff6e1abb25",
+            "url": "spark.png"
+        },
+        {
+            "uuid": "f23188fd-1eee-4fab-85e8-86350f37160d",
+            "url": "muzzle-core.png"
+        }
+    ],
+    "object": {
+        "uuid": "13c46219-e33d-44be-8992-2dfe66771eee",
+        "type": "ParticleEmitter",
+        "name": "coal-pop",
+        "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+        "up": [0, 1, 0],
+        "ps": {
+            "version": "3.0",
+            "autoDestroy": true,
+            "looping": false,
+            "prewarm": false,
+            "duration": 0.5,
+            "shape": {
+                "type": "point"
+            },
+            "startLife": {
+                "type": "ConstantValue",
+                "value": 0.01
+            },
+            "startSpeed": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "startRotation": {
+                "type": "IntervalValue",
+                "a": 0,
+                "b": 6.283185307179586
+            },
+            "startSize": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "startColor": {
+                "type": "ConstantColor",
+                "color": {
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 0
+                }
+            },
+            "emissionOverTime": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "emissionOverDistance": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "emissionBursts": [],
+            "onlyUsedByOther": false,
+            "instancingGeometry": "0bfa7649-11ec-49d3-829c-c88b705fd90c",
+            "renderOrder": 0,
+            "renderMode": 0,
+            "rendererEmitterSettings": {},
+            "material": "b8bd9d53-1bb0-45e5-8208-8f0601abe93c",
+            "layers": 1,
+            "startTileIndex": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "uTileCount": 1,
+            "vTileCount": 1,
+            "blendTiles": false,
+            "softParticles": false,
+            "softFarFade": 0,
+            "softNearFade": 0,
+            "behaviors": [],
+            "worldSpace": true
+        },
+        "children": [
+            {
+                "uuid": "ca7a4c51-927d-4575-86d5-f04ff5e4fe3a",
+                "type": "ParticleEmitter",
+                "name": "coal-pop:sparks",
+                "matrix": [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1],
+                "up": [0, 1, 0],
+                "ps": {
+                    "version": "3.0",
+                    "autoDestroy": true,
+                    "looping": false,
+                    "prewarm": false,
+                    "duration": 0.05,
+                    "shape": {
+                        "type": "cone",
+                        "radius": 0.08,
+                        "arc": 6.283185307179586,
+                        "thickness": 1,
+                        "angle": 0.6,
+                        "mode": 0,
+                        "spread": 0,
+                        "speed": {
+                            "type": "ConstantValue",
+                            "value": 1
+                        }
+                    },
+                    "startLife": {
+                        "type": "IntervalValue",
+                        "a": 0.45,
+                        "b": 0.95
+                    },
+                    "startSpeed": {
+                        "type": "IntervalValue",
+                        "a": 2.6,
+                        "b": 5.6
+                    },
+                    "startRotation": {
+                        "type": "IntervalValue",
+                        "a": 0,
+                        "b": 6.283185307179586
+                    },
+                    "startSize": {
+                        "type": "IntervalValue",
+                        "a": 0.045,
+                        "b": 0.085
+                    },
+                    "startColor": {
+                        "type": "ColorRange",
+                        "a": {
+                            "r": 3,
+                            "g": 0.8,
+                            "b": 0.12,
+                            "a": 1
+                        },
+                        "b": {
+                            "r": 3.4,
+                            "g": 1.5,
+                            "b": 0.3,
+                            "a": 1
+                        }
+                    },
+                    "emissionOverTime": {
+                        "type": "ConstantValue",
+                        "value": 0
+                    },
+                    "emissionOverDistance": {
+                        "type": "ConstantValue",
+                        "value": 0
+                    },
+                    "emissionBursts": [
+                        {
+                            "time": 0,
+                            "count": {
+                                "type": "ConstantValue",
+                                "value": 28
+                            },
+                            "probability": 1,
+                            "interval": 0.01,
+                            "cycle": 1
+                        }
+                    ],
+                    "onlyUsedByOther": false,
+                    "instancingGeometry": "0bfa7649-11ec-49d3-829c-c88b705fd90c",
+                    "renderOrder": 0,
+                    "renderMode": 1,
+                    "rendererEmitterSettings": {
+                        "speedFactor": 1,
+                        "lengthFactor": 0.8
+                    },
+                    "material": "4c4d367b-abb3-446b-8835-89dd34879615",
+                    "layers": 1,
+                    "startTileIndex": {
+                        "type": "ConstantValue",
+                        "value": 0
+                    },
+                    "uTileCount": 1,
+                    "vTileCount": 1,
+                    "blendTiles": false,
+                    "softParticles": false,
+                    "softFarFade": 0,
+                    "softNearFade": 0,
+                    "behaviors": [
+                        {
+                            "type": "ApplyForce",
+                            "direction": [0, -1, 0],
+                            "magnitude": {
+                                "type": "ConstantValue",
+                                "value": 7
+                            }
+                        },
+                        {
+                            "type": "SpeedOverLife",
+                            "speed": {
+                                "type": "PiecewiseBezier",
+                                "functions": [
+                                    {
+                                        "function": {
+                                            "p0": 1,
+                                            "p1": 0.8,
+                                            "p2": 0.65,
+                                            "p3": 0.55
+                                        },
+                                        "start": 0
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "type": "ColorOverLife",
+                            "color": {
+                                "type": "Gradient",
+                                "color": {
+                                    "type": "CLinearFunction",
+                                    "subType": "Color",
+                                    "keys": [
+                                        {
+                                            "value": {
+                                                "r": 1,
+                                                "g": 1,
+                                                "b": 1
+                                            },
+                                            "pos": 0
+                                        },
+                                        {
+                                            "value": {
+                                                "r": 1,
+                                                "g": 0.45,
+                                                "b": 0.25
+                                            },
+                                            "pos": 1
+                                        }
+                                    ]
+                                },
+                                "alpha": {
+                                    "type": "CLinearFunction",
+                                    "subType": "Number",
+                                    "keys": [
+                                        {
+                                            "value": 1,
+                                            "pos": 0
+                                        },
+                                        {
+                                            "value": 0.9,
+                                            "pos": 0.6
+                                        },
+                                        {
+                                            "value": 0,
+                                            "pos": 1
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "worldSpace": true
+                }
+            },
+            {
+                "uuid": "31f9f989-57d1-4628-84c7-3ab4e5726662",
+                "type": "ParticleEmitter",
+                "name": "coal-pop:flare",
+                "matrix": [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+                "up": [0, 1, 0],
+                "ps": {
+                    "version": "3.0",
+                    "autoDestroy": true,
+                    "looping": false,
+                    "prewarm": false,
+                    "duration": 0.05,
+                    "shape": {
+                        "type": "cone",
+                        "radius": 0.001,
+                        "arc": 6.283185307179586,
+                        "thickness": 1,
+                        "angle": 0,
+                        "mode": 0,
+                        "spread": 0,
+                        "speed": {
+                            "type": "ConstantValue",
+                            "value": 1
+                        }
+                    },
+                    "startLife": {
+                        "type": "ConstantValue",
+                        "value": 0.2
+                    },
+                    "startSpeed": {
+                        "type": "ConstantValue",
+                        "value": 0
+                    },
+                    "startRotation": {
+                        "type": "IntervalValue",
+                        "a": 0,
+                        "b": 6.283185307179586
+                    },
+                    "startSize": {
+                        "type": "IntervalValue",
+                        "a": 0.8,
+                        "b": 1
+                    },
+                    "startColor": {
+                        "type": "ColorRange",
+                        "a": {
+                            "r": 3,
+                            "g": 1.1,
+                            "b": 0.25,
+                            "a": 1
+                        },
+                        "b": {
+                            "r": 3.4,
+                            "g": 1.4,
+                            "b": 0.35,
+                            "a": 1
+                        }
+                    },
+                    "emissionOverTime": {
+                        "type": "ConstantValue",
+                        "value": 0
+                    },
+                    "emissionOverDistance": {
+                        "type": "ConstantValue",
+                        "value": 0
+                    },
+                    "emissionBursts": [
+                        {
+                            "time": 0,
+                            "count": {
+                                "type": "ConstantValue",
+                                "value": 1
+                            },
+                            "probability": 1,
+                            "interval": 0.01,
+                            "cycle": 1
+                        }
+                    ],
+                    "onlyUsedByOther": false,
+                    "instancingGeometry": "0bfa7649-11ec-49d3-829c-c88b705fd90c",
+                    "renderOrder": 0,
+                    "renderMode": 0,
+                    "rendererEmitterSettings": {},
+                    "material": "4618328b-5969-4232-817c-812ef4f41526",
+                    "layers": 1,
+                    "startTileIndex": {
+                        "type": "ConstantValue",
+                        "value": 0
+                    },
+                    "uTileCount": 1,
+                    "vTileCount": 1,
+                    "blendTiles": false,
+                    "softParticles": false,
+                    "softFarFade": 0,
+                    "softNearFade": 0,
+                    "behaviors": [
+                        {
+                            "type": "SizeOverLife",
+                            "size": {
+                                "type": "PiecewiseBezier",
+                                "functions": [
+                                    {
+                                        "function": {
+                                            "p0": 0.6,
+                                            "p1": 1.1,
+                                            "p2": 1.2,
+                                            "p3": 1.2
+                                        },
+                                        "start": 0
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "type": "ColorOverLife",
+                            "color": {
+                                "type": "Gradient",
+                                "color": {
+                                    "type": "CLinearFunction",
+                                    "subType": "Color",
+                                    "keys": [
+                                        {
+                                            "value": {
+                                                "r": 1,
+                                                "g": 1,
+                                                "b": 1
+                                            },
+                                            "pos": 0
+                                        },
+                                        {
+                                            "value": {
+                                                "r": 1,
+                                                "g": 1,
+                                                "b": 1
+                                            },
+                                            "pos": 1
+                                        }
+                                    ]
+                                },
+                                "alpha": {
+                                    "type": "CLinearFunction",
+                                    "subType": "Number",
+                                    "keys": [
+                                        {
+                                            "value": 1,
+                                            "pos": 0
+                                        },
+                                        {
+                                            "value": 0,
+                                            "pos": 1
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "worldSpace": true
+                }
+            }
+        ]
+    }
+}

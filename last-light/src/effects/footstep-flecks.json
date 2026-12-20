@@ -1,0 +1,171 @@
+{
+    "metadata": {
+        "version": 4.6,
+        "type": "Object",
+        "generator": "look-e make-flecks"
+    },
+    "geometries": [
+        {
+            "uuid": "8a3f1c52-6b0e-4d2f-9a51-0f4c7e2b9d01",
+            "type": "BoxGeometry",
+            "width": 1,
+            "height": 0.35,
+            "depth": 0.7,
+            "widthSegments": 1,
+            "heightSegments": 1,
+            "depthSegments": 1
+        }
+    ],
+    "materials": [
+        {
+            "uuid": "8a3f1c52-6b0e-4d2f-9a51-0f4c7e2b9d02",
+            "type": "MeshStandardMaterial",
+            "color": 16777215,
+            "roughness": 1,
+            "metalness": 0,
+            "emissive": 0,
+            "transparent": false,
+            "depthWrite": true,
+            "depthTest": true,
+            "side": 0,
+            "blending": 1,
+            "fog": true,
+            "toneMapped": true,
+            "name": "footstep-flecks"
+        }
+    ],
+    "object": {
+        "uuid": "8a3f1c52-6b0e-4d2f-9a51-0f4c7e2b9d03",
+        "type": "ParticleEmitter",
+        "name": "footstep-flecks",
+        "castShadow": false,
+        "receiveShadow": true,
+        "visible": true,
+        "frustumCulled": true,
+        "renderOrder": 0,
+        "layers": 1,
+        "matrix": [
+            1, 0, 0, 0, 0, 6.123233995736766e-17, -1.0, 0, 0, 1.0,
+            6.123233995736766e-17, 0, 0, 0, 0, 1
+        ],
+        "up": [0, 1, 0],
+        "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "looping": false,
+            "prewarm": false,
+            "duration": 0.5,
+            "shape": {
+                "type": "cone",
+                "radius": 0.06,
+                "arc": 6.283185307179586,
+                "thickness": 1,
+                "angle": 0.55,
+                "mode": 0,
+                "spread": 0,
+                "speed": {
+                    "type": "ConstantValue",
+                    "value": 1
+                }
+            },
+            "startLife": {
+                "type": "IntervalValue",
+                "a": 0.32,
+                "b": 0.48
+            },
+            "startSpeed": {
+                "type": "IntervalValue",
+                "a": 0.9,
+                "b": 1.7
+            },
+            "startRotation": {
+                "type": "RandomQuat"
+            },
+            "startSize": {
+                "type": "IntervalValue",
+                "a": 0.025,
+                "b": 0.045
+            },
+            "startColor": {
+                "type": "ColorRange",
+                "a": {
+                    "r": 0.06,
+                    "g": 0.035,
+                    "b": 0.018,
+                    "a": 1
+                },
+                "b": {
+                    "r": 0.16,
+                    "g": 0.1,
+                    "b": 0.05,
+                    "a": 1
+                }
+            },
+            "emissionOverTime": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "emissionOverDistance": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "emissionBursts": [
+                {
+                    "time": 0,
+                    "count": {
+                        "type": "ConstantValue",
+                        "value": 6
+                    },
+                    "probability": 1,
+                    "interval": 0.01,
+                    "cycle": 1
+                }
+            ],
+            "onlyUsedByOther": false,
+            "instancingGeometry": "8a3f1c52-6b0e-4d2f-9a51-0f4c7e2b9d01",
+            "renderOrder": 0,
+            "renderMode": 2,
+            "rendererEmitterSettings": {},
+            "material": "8a3f1c52-6b0e-4d2f-9a51-0f4c7e2b9d02",
+            "layers": 3,
+            "startTileIndex": {
+                "type": "ConstantValue",
+                "value": 0
+            },
+            "uTileCount": 1,
+            "vTileCount": 1,
+            "blendTiles": false,
+            "softParticles": false,
+            "softFarFade": 0,
+            "softNearFade": 0,
+            "behaviors": [
+                {
+                    "type": "ApplyForce",
+                    "direction": [0, -1, 0],
+                    "magnitude": {
+                        "type": "ConstantValue",
+                        "value": 9
+                    }
+                },
+                {
+                    "type": "SizeOverLife",
+                    "size": {
+                        "type": "PiecewiseBezier",
+                        "functions": [
+                            {
+                                "function": {
+                                    "p0": 1,
+                                    "p1": 1,
+                                    "p2": 0.9,
+                                    "p3": 0
+                                },
+                                "start": 0
+                            }
+                        ]
+                    }
+                }
+            ],
+            "worldSpace": true
+        }
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "gather-chips.json": {
+        "name": "Gathering chips",
+        "category": "effects",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Gathering chips by Spawnite, free on Spawnite"
+    }
+}

@@ -1,0 +1,218 @@
+/*  The skill bar's look, which Homestead's own sheet lacks. The bar keeps
+    its skills on a touch screen: the farm mounts no wheel, so the bar's
+    icons are the touch screen's buttons. */
+
+/*  The skill bar: pixel icons in a row at the bottom centre, with no box
+    under a mouse and each on the farm's wooden plate on a touch screen.
+    The engine's Tap presses each and sweeps its rim over a cooldown; these
+    rules take its glass, its round face and its seconds away, and keep
+    the icon where it stands. Unlayered, so they win over the utilities. */
+@keyframes skill-ready {
+    0% {
+        filter: brightness(2.2) drop-shadow(0 0 6px #fff4d6);
+        transform: scale(1.18);
+    }
+    100% {
+        filter: drop-shadow(0 2px 0 rgb(12 10 24 / 0.55));
+        transform: scale(1);
+    }
+}
+.skill-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+/*  No least width: a button's is 3.5rem, which large text grows past the
+    slot's own, so the spin's cast button would stand wider than the rest. */
+.skill-slot {
+    position: relative;
+    width: 54px;
+    min-width: 0;
+    height: 54px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: radial-gradient(
+        closest-side,
+        rgb(12 10 24 / 0.55) 70%,
+        transparent
+    );
+    box-shadow: none;
+}
+/* The held weapon, smaller, set apart at the bar's left. */
+.weapon-slot {
+    width: 40px;
+    height: 40px;
+    align-self: flex-end;
+    margin-right: 8px;
+}
+.weapon-slot .skill-icon {
+    width: 40px;
+    height: 40px;
+}
+/* The wheel's pad button, the weapon's size, set apart at the bar's right. */
+.wheel-slot {
+    display: block;
+    width: 40px;
+    height: 40px;
+    align-self: flex-end;
+    margin-left: 8px;
+}
+.wheel-glyph {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: conic-gradient(
+        from -30deg,
+        #e0b246 0deg 60deg,
+        #4b4557 60deg 62deg,
+        #1b1630 62deg 118deg,
+        #4b4557 118deg 122deg,
+        #1b1630 122deg 178deg,
+        #4b4557 178deg 182deg,
+        #1b1630 182deg 238deg,
+        #4b4557 238deg 242deg,
+        #1b1630 242deg 298deg,
+        #4b4557 298deg 302deg,
+        #1b1630 302deg 358deg,
+        #4b4557 358deg 360deg
+    );
+    mask: radial-gradient(closest-side, transparent 38%, #000 40%);
+    box-shadow: 0 2px 0 rgb(12 10 24 / 0.55);
+}
+.wheel-key {
+    display: block;
+}
+.skill-slot > [data-glass],
+.skill-slot > [data-cooldown]:not(.cooldown-rim) {
+    display: none;
+}
+.skill-slot > .cooldown-rim {
+    border-radius: 6px;
+}
+.skill-icon {
+    display: block;
+    width: 54px;
+    height: 54px;
+    image-rendering: pixelated;
+    translate: none;
+    scale: none;
+    filter: drop-shadow(0 2px 0 rgb(12 10 24 / 0.55));
+}
+.skill-slot:disabled .skill-icon {
+    filter: grayscale(0.8) brightness(0.6);
+}
+.skill-ready {
+    animation: skill-ready 0.28s ease-out;
+}
+/*  The Tap draws its cooldown rim after the cap, so the cap stands over
+    the rim's frame, which would otherwise strike through a wide cap such
+    as Shift. */
+.skill-key {
+    position: absolute;
+    z-index: 1;
+    right: -3px;
+    bottom: -4px;
+    min-width: 14px;
+    padding: 0 2px;
+    font:
+        700 11px/14px ui-monospace,
+        monospace;
+    text-align: center;
+    color: #f4efe2;
+    background: #1b1630;
+    border-radius: 3px;
+    translate: none;
+    scale: none;
+    opacity: 1;
+}
+/*  A touch screen hides the keys, but not while a pad is in hand, when
+    the caps name its buttons, a phone's pad included. */
+@media (pointer: coarse) {
+    :root:not([data-input="gamepad"]) .skill-key {
+        display: none;
+    }
+}
+
+/* The level a burst would spend, in the combo's own colours (comboColors
+   in combo.ts): gold, ember, violet. */
+.skill-level-1 {
+    filter: drop-shadow(0 0 3px #ffd75a);
+}
+.skill-level-2 {
+    filter: drop-shadow(0 0 3px #ff8a3c);
+}
+.skill-level-3 {
+    filter: drop-shadow(0 0 4px #c98bff);
+}
+
+/*  The plate stays where it stands over a cooldown: the Tap drops and
+    shrinks its face, which the plate is, and the dimmed icon and the
+    rim's sweep say the wait. */
+.skill-plate {
+    translate: none;
+    scale: none;
+}
+/*  On a touch screen each picture stands on its plate at twice its 18
+    pixels. */
+@media (pointer: coarse) {
+    .skill-plate .skill-icon {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/*  With a mouse the bar's icons stand at four times their pixels, about
+    the touch screen's share of the screen's height and a little larger
+    than the HUD's tiles, with caps a glance reads, and with no plate. */
+@media (pointer: fine) {
+    .skill-plate {
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+    .skill-slot,
+    .skill-icon {
+        width: 72px;
+        height: 72px;
+    }
+    .skill-key {
+        right: -4px;
+        bottom: -5px;
+        min-width: 20px;
+        padding: 0 4px;
+        font-size: 15px;
+        line-height: 20px;
+        border-radius: 4px;
+    }
+    .weapon-slot,
+    .weapon-slot .skill-icon {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/*  The charged spin's button for a keyboard, a screen reader or a
+    switch, which only a touch screen keeps. */
+.skill-slot-cast {
+    display: none;
+}
+
+/*  On a touch screen the held spin's icon gives way to its cast button,
+    since a Tap lets go at once and a charge needs holding. A pad in hand
+    keeps the whole bar, which wraps where the screen is too narrow for one
+    row, since its caps name the pad's buttons. */
+@media (pointer: coarse) {
+    :root[data-input="gamepad"] .skill-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+        width: max-content;
+        max-width: 100vw;
+    }
+    :root:not([data-input="gamepad"]) .skill-slot.skill-slot-held {
+        display: none;
+    }
+    :root:not([data-input="gamepad"]) .skill-slot.skill-slot-cast {
+        display: flex;
+    }
+}

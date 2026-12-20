@@ -1,0 +1,75 @@
+/*  The list and the detail on the left, inside the left third. */
+.ss-carshop-column {
+    position: absolute;
+    left: calc(48 * var(--u));
+    top: max(118 * var(--u), var(--ss-corner-bottom));
+    width: calc(470 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--u));
+}
+
+.ss-card {
+    display: block;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+}
+
+.ss-detail-button {
+    padding: 0;
+}
+
+/*  A worn item the platform took back, told once, at the foot of the
+    column under the detail, so a loss that lands mid-visit moves no
+    control. */
+.ss-carshop-notice {
+    margin: 0;
+    padding: calc(12 * var(--u)) calc(16 * var(--u));
+    font-size: calc(16 * var(--u));
+    line-height: 1.35;
+    background: var(--ss-plate-deep);
+    border-left: calc(3 * var(--u)) solid var(--ss-gold);
+}
+
+/*  The proof route's page, over the game where the home's slot would hold
+    it. */
+.ss-carshop-proof {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ss-carshop-notice > p {
+    margin: 0;
+}
+
+.ss-carshop-notice > p + p {
+    margin-top: calc(8 * var(--u));
+}
+
+.ss-shop .ss-inspect[aria-hidden="true"],
+.ss-garage.ss-k[aria-hidden="true"] {
+    display: none;
+}
+
+/* The page the player left stays meanwhile, so only a slow opening says so. A
+   screen reader hears it at once. */
+.ss-studio-progress.ss-k {
+    animation: ss-studio-late 1ms 600ms both;
+    position: absolute;
+    bottom: calc(22 * var(--ss-k));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: calc(12 * var(--ss-k)) calc(22 * var(--ss-k));
+    background: var(--ss-k-plate);
+    color: var(--ss-k-ink);
+    font-size: var(--ss-k-line);
+    border-left: max(2px, calc(4 * var(--ss-k))) solid var(--ss-gold);
+}
+
+@keyframes ss-studio-late {
+    from {
+        opacity: 0;
+    }
+}

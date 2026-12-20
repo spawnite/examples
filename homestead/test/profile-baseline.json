@@ -1,0 +1,451 @@
+{
+    "screenDraws": 1,
+    "renderTargetDraws": 840,
+    "screenTriangles": 1,
+    "renderTargetTriangles": 481781,
+    "screenInstances": 0,
+    "renderTargetInstances": 129864,
+    "screenMultiDraws": 0,
+    "renderTargetMultiDraws": 0,
+    "screenSubDraws": 0,
+    "renderTargetSubDraws": 0,
+    "programs": 68,
+    "programLinks": 0,
+    "textureUploads": 1,
+    "bufferUploads": 240,
+    "garbageBytesPerFrame": 902810,
+    "paintsPerSecond": 22,
+    "rasterTasksPerSecond": 0.7,
+    "codeBytes": 4767841,
+    "modelBytes": 0,
+    "textureBytes": 3758446,
+    "clipBytes": 1395144,
+    "otherBytes": 32549,
+    "stillTextureUploads": 0,
+    "stillBufferUploads": 79,
+    "colorCopies": 0,
+    "depthCopies": 0,
+    "jump": false,
+    "scene": "farm",
+    "hour": 16.6,
+    "fps": 60,
+    "machine": {
+        "cpu": "AMD Ryzen 9 3900X 12-Core Processor",
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    "budgets": [
+        {
+            "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002488) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+            "level": "high",
+            "backend": "webgpu",
+            "frameSeconds": 0.021
+        },
+        {
+            "device": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+            "level": "high",
+            "backend": "webgpu",
+            "frameSeconds": 0.019
+        }
+    ],
+    "uploads": {
+        "stillBufferUploads": [
+            {
+                "label": "bindingBuffer38_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["CharacterSilhouette.Gates"]
+            },
+            {
+                "label": "bindingBuffer15_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_pointLightColors_(fragment)",
+                "uploads": 16,
+                "objects": [
+                    "leaf cards",
+                    "Mesh",
+                    "block cover",
+                    "block chunk",
+                    "plot-lamp",
+                    "sprites",
+                    "orchard-apple-south",
+                    "oak-house-west",
+                    "batch slot/particle batch"
+                ]
+            },
+            {
+                "label": "",
+                "uploads": 22,
+                "objects": [
+                    "Shadow Map [ ID: 28 ]/sprites",
+                    "Mesh",
+                    "batch slot/particle batch",
+                    "sprites/sprites silhouettes",
+                    "sprite shadows",
+                    "character blob shadows"
+                ]
+            },
+            {
+                "label": "bindingBuffer537_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["farmhouse", "barn"]
+            },
+            {
+                "label": "bindingBuffer540_object_(vertex,fragment,compute)",
+                "uploads": 20,
+                "objects": ["plot-lamp", "stall-lamp", "farmhouse", "barn"]
+            },
+            {
+                "label": "bindingBuffer719_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-apple-south"]
+            },
+            {
+                "label": "bindingBuffer754_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["skyLayers/pixelSky"]
+            },
+            {
+                "label": "bindingBuffer1083_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 28 ]/pine-woods-north"]
+            },
+            {
+                "label": "bindingBuffer1095_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 28 ]/patch woods"]
+            },
+            {
+                "label": "bindingBuffer1098_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 28 ]/birch-field-west/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer1253_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": [
+                    "Shadow Map [ ID: 28 ]/barn",
+                    "Shadow Map [ ID: 28 ]/farmhouse",
+                    "Shadow Map [ ID: 28 ]/plot-lamp",
+                    "Shadow Map [ ID: 28 ]/stall-lamp"
+                ]
+            },
+            {
+                "label": "bindingBuffer1725_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 28 ]/sprites"]
+            },
+            {
+                "label": "bindingBuffer603_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["leaf cards"]
+            },
+            {
+                "label": "bindingBuffer478_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["block cover"]
+            },
+            {
+                "label": "bindingBuffer576_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["oak-house-west"]
+            }
+        ],
+        "bufferUploads": [
+            {
+                "label": "",
+                "uploads": 20,
+                "objects": [
+                    "sprites/sprites silhouettes",
+                    "Shadow Map [ ID: 28 ]/sprites",
+                    "Mesh",
+                    "batch slot/particle batch",
+                    "sprite shadows",
+                    "character blob shadows"
+                ]
+            },
+            {
+                "label": "bindingBuffer38_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["CharacterSilhouette.Gates"]
+            },
+            {
+                "label": "bindingBuffer15_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["RTT"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_pointLightColors_(fragment)",
+                "uploads": 15,
+                "objects": [
+                    "leaf cards",
+                    "Mesh",
+                    "block cover",
+                    "block chunk",
+                    "sprites",
+                    "barn",
+                    "batch slot/particle batch",
+                    "orchard-apple-south",
+                    "pine-woods-south"
+                ]
+            },
+            {
+                "label": "bindingBuffer1089_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer1092_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer570_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["barn"]
+            },
+            {
+                "label": "bindingBuffer1107_render_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["Shadow Map [ ID: 28 ]/pine-woods-north"]
+            },
+            {
+                "label": "bindingBuffer1119_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 28 ]/patch woods"]
+            },
+            {
+                "label": "bindingBuffer1122_render_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["Shadow Map [ ID: 28 ]/birch-field-west/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer1277_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": [
+                    "Shadow Map [ ID: 28 ]/barn",
+                    "Shadow Map [ ID: 28 ]/farmhouse",
+                    "Shadow Map [ ID: 28 ]/plot-lamp",
+                    "Shadow Map [ ID: 28 ]/stall-lamp"
+                ]
+            },
+            {
+                "label": "bindingBuffer1749_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 28 ]/sprites"]
+            },
+            {
+                "label": "bindingBuffer633_render_(vertex,fragment,compute)",
+                "uploads": 10,
+                "objects": ["leaf cards"]
+            },
+            {
+                "label": "bindingBuffer508_render_(vertex,fragment,compute)",
+                "uploads": 10,
+                "objects": ["block cover"]
+            },
+            {
+                "label": "bindingBuffer606_render_(vertex,fragment,compute)",
+                "uploads": 10,
+                "objects": ["pine-woods-south"]
+            },
+            {
+                "label": "bindingBuffer749_render_(vertex,fragment,compute)",
+                "uploads": 10,
+                "objects": ["orchard-apple-south"]
+            },
+            {
+                "label": "bindingBuffer784_render_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["skyLayers/pixelSky"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_pointLightPlaces_(fragment)",
+                "uploads": 17,
+                "objects": [
+                    "leaf cards",
+                    "Mesh",
+                    "block cover",
+                    "block chunk",
+                    "sprites",
+                    "character blob shadows",
+                    "barn",
+                    "batch slot/particle batch",
+                    "orchard-apple-south",
+                    "pine-woods-south"
+                ]
+            },
+            {
+                "label": "bindingBuffer553_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer504_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["block chunk"]
+            },
+            {
+                "label": "bindingBuffer409_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["block chunk"]
+            },
+            {
+                "label": "bindingBuffer430_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["block chunk"]
+            },
+            {
+                "label": "bindingBuffer501_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["block chunk"]
+            },
+            {
+                "label": "bindingBuffer492_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["block chunk"]
+            },
+            {
+                "label": "bindingBuffer568_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["barn"]
+            },
+            {
+                "label": "bindingBuffer474_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["block chunk"]
+            },
+            {
+                "label": "bindingBuffer1075_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["sprites"]
+            },
+            {
+                "label": "bindingBuffer785_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["skyLayers/pixelSky"]
+            },
+            {
+                "label": "bindingBuffer1102_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["sprite shadows"]
+            },
+            {
+                "label": "bindingBuffer412_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["character blob shadows"]
+            },
+            {
+                "label": "bindingBuffer433_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["character blob shadows"]
+            },
+            {
+                "label": "bindingBuffer415_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer462_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["sprites/sprites silhouettes"]
+            },
+            {
+                "label": "bindingBuffer567_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["barn"]
+            },
+            {
+                "label": "bindingBuffer1095_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer1098_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer778_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-apple-south/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer781_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-apple-south/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer769_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-pear-south/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer772_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-pear-south/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer766_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-pear-south"]
+            },
+            {
+                "label": "bindingBuffer760_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-pear-north/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer763_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-pear-north/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer757_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-pear-north"]
+            },
+            {
+                "label": "bindingBuffer751_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-apple-north/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer754_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-apple-north/leaf cards"]
+            },
+            {
+                "label": "bindingBuffer748_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-apple-north"]
+            },
+            {
+                "label": "bindingBuffer457_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["batch slot/particle batch"]
+            },
+            {
+                "label": "bindingBuffer552_object_(vertex,fragment,compute)",
+                "uploads": 8,
+                "objects": ["patch woods", "patch woodlot"]
+            },
+            {
+                "label": "bindingBuffer445_render_(vertex,fragment,compute)",
+                "uploads": 9,
+                "objects": ["block chunk"]
+            },
+            {
+                "label": "bindingBuffer775_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["orchard-apple-south"]
+            },
+            {
+                "label": "bindingBuffer4_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            }
+        ]
+    }
+}

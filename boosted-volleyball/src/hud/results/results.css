@@ -1,0 +1,1096 @@
+/*  The results' board beat, inside the 16:9 frame (`--ss-frame-inset`),
+    on the game's tokens and HUD unit (`--ss-*`, hud/kit/kit.css), in the
+    split layout: the verdict and score at the top's center, the
+    winners' cars on the court at the left, the scoreboard, whose team
+    headings carry the score, and the Ranked card at the right, Settings
+    at the top right, and the way out in one rail along the bottom, its
+    buttons centered under the verdict. Every region keeps its place in
+    every state. */
+.ss-res {
+    /*  The end's own unit, which the right column's may shrink below. */
+    --ss-end-unit: var(--ss-unit);
+    --ss-res-edge: calc(var(--ss-frame-inset) + 64 * var(--ss-unit));
+    --text-outline: none;
+    --outlined-ink: currentColor;
+}
+
+.ss-hud .ss-res * {
+    text-shadow: none;
+}
+
+.ss-res button {
+    pointer-events: auto;
+}
+
+.ss-res-head {
+    position: absolute;
+    left: 50%;
+    top: calc(16 * var(--ss-k));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(8 * var(--ss-k));
+    transform: translateX(-50%);
+}
+
+.ss-res-verdict {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ss-res-verdict-slab {
+    padding: calc(4 * var(--ss-k)) calc(40 * var(--ss-k)) calc(6 * var(--ss-k));
+    transform: skewX(-8deg);
+}
+
+.ss-res-verdict-slab.is-win {
+    background: var(--ss-team);
+    box-shadow: inset 0 calc(-5 * var(--ss-unit)) 0 rgb(0 0 0 / 14%);
+}
+
+.ss-res-verdict-slab.is-loss {
+    background: var(--ss-plate);
+    box-shadow: inset 0 calc(-5 * var(--ss-unit)) 0 rgb(255 255 255 / 14%);
+}
+
+.ss-hud .ss-res-verdict-word {
+    display: inline-block;
+    font-style: italic;
+    font-family: var(--ss-face);
+    font-size: calc(72 * var(--ss-k));
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.ss-hud .ss-res-verdict-slab.is-win .ss-res-verdict-word {
+    color: var(--ss-team-ink);
+}
+
+.ss-hud .ss-res-verdict-slab.is-loss .ss-res-verdict-word {
+    color: var(--ss-ink);
+}
+
+/* Equal tracks keep the dash on the verdict's center even at 10 to 8. */
+.ss-hud .ss-res-score {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: calc(14 * var(--ss-k));
+    margin-top: calc(6 * var(--ss-k));
+    padding: calc(4 * var(--ss-k)) calc(24 * var(--ss-k));
+    transform: skewX(-8deg);
+    background: var(--ss-k-plate);
+    color: var(--ss-ink-muted);
+    font-size: calc(62 * var(--ss-k));
+    font-weight: var(--ss-k-display-weight);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.ss-hud .ss-res-score > * {
+    font: inherit;
+    transform: skewX(8deg);
+    color: var(--ss-team);
+}
+.ss-res-score > :first-child {
+    text-align: right;
+}
+
+/*  The tier's sun at a line's height or on the card: a box of the given
+    height, the picture kept whole inside it. */
+.ss-rank-badge {
+    display: inline-flex;
+    align-items: center;
+}
+
+.ss-rank-badge img {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.ss-hud .ss-res-change {
+    font-family: var(--ss-face);
+    font-size: calc(34 * var(--ss-unit));
+    font-weight: 900;
+    font-stretch: 118%;
+    line-height: 1;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+}
+
+.ss-hud .ss-res-change.is-up {
+    color: var(--ss-mint);
+}
+
+.ss-hud .ss-res-change.is-down {
+    color: var(--ss-fault);
+}
+
+.ss-hud .ss-res-change.is-level {
+    color: var(--ss-ink-muted);
+}
+
+/*  The right column: the board, then the detailed Ranked card, from the
+    share of the 16:9 frame the board's model sets, at every size, which
+    the end's camera keeps the ball left of (src/views/camera/endCamera.ts). At
+    768 lines the HUD unit stops at 0.82 px, larger than the frame's
+    share, so a column sized in units alone crossed the ball. */
+.ss-res-right {
+    position: absolute;
+    /* A tall window needs its horizontal space for names and badges. */
+    right: calc(
+        var(--ss-frame-inset) + min(64 * var(--ss-end-unit), 100vw / 30)
+    );
+    left: calc(
+        var(--ss-frame-inset) + var(--ss-board-left) *
+            (100vw - 2 * var(--ss-frame-inset))
+    );
+    /*  Clear of the verdict and the score under it. The end's unit
+        stops at 0.82 px, so on a short screen a Ranked board and card,
+        588 units and the main button with the rail's buttons under them,
+        rise to stay over the buttons, up to the search strip's foot. */
+    --ss-res-top: max(
+        calc(182 * var(--ss-k) + 64 * var(--ss-end-unit)),
+        min(
+            calc(266 * var(--ss-end-unit)),
+            calc(100vh - 588 * var(--ss-end-unit) - max(48px, 84 * var(--ss-k)))
+        )
+    );
+    top: var(--ss-res-top);
+    display: flex;
+    flex-direction: column;
+    gap: calc(16 * var(--ss-unit));
+    animation: ss-res-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/*  In a short window, such as a 1366 by 768 laptop's browser, a Ranked
+    board and card would reach the buttons, so the column draws smaller.
+    Its 534 units end 12 px above the buttons, and at about 600 lines the
+    parts with a minimum pixel size use a few of those pixels. The buttons
+    take 41 units: the main button, the time's line, the rail's padding
+    and its gap. A board with no card fits under the end's own unit. */
+.ss-res-right:has(.ss-res-rank) {
+    --ss-unit: min(
+        var(--ss-end-unit),
+        calc(
+            (
+                    100vh - var(--ss-res-top) - 41 * var(--ss-end-unit) -
+                        max(48px, 84 * var(--ss-k)) - 12px
+                ) /
+                534
+        )
+    );
+}
+
+/*  The detailed Ranked card: a plate of a fixed height, so a pending card
+    that settles moves nothing, its edge in the tier's paint. */
+.ss-res-rank {
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--ss-unit));
+    min-height: calc(168 * var(--ss-unit));
+    animation: ss-res-in 300ms ease-out both;
+    padding: calc(18 * var(--ss-unit)) calc(24 * var(--ss-unit));
+    box-sizing: border-box;
+    background: var(--ss-plate);
+    box-shadow: inset calc(4 * var(--ss-unit)) 0 0
+        var(--ss-tier, var(--ss-hairline));
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 14 * var(--ss-unit)),
+        calc(100% - 14 * var(--ss-unit)) 100%,
+        0 100%
+    );
+}
+
+/*  A placement's card holds its line and its slots, no taller. */
+.ss-res-rank.is-placement {
+    min-height: 0;
+}
+
+.ss-res-rank.is-placement .ss-res-rank-line {
+    display: none;
+}
+
+.ss-res-rank-main {
+    display: flex;
+    align-items: center;
+    gap: calc(18 * var(--ss-unit));
+}
+
+.ss-res-rank .ss-rank-badge.is-large {
+    width: calc(76 * var(--ss-unit));
+    height: calc(76 * var(--ss-unit));
+    flex: none;
+}
+
+/*  The first rank and Champion reached: the emblem at 96 and the stamp
+    in the tier's paint, solid, as the one beat that is more than a step.
+    The emblem reaches into the card's padding and gap, so its row is no
+    taller than an 80-unit one and the card covers no more of the car. */
+.ss-res-rank.is-milestone .ss-rank-badge.is-large {
+    width: calc(96 * var(--ss-unit));
+    height: calc(96 * var(--ss-unit));
+    margin-block: calc(-8 * var(--ss-unit));
+}
+
+/*  Champion has no bar: its card centres the emblem's row, with no space
+    left under it. */
+.ss-res-rank.is-milestone {
+    justify-content: center;
+}
+
+.ss-hud .ss-res-rank.is-milestone .ss-res-stamp {
+    font-size: calc(15 * var(--ss-unit));
+    box-shadow: inset 0 0 0 calc(2 * var(--ss-unit))
+        var(--ss-tier, var(--ss-ink));
+}
+
+.ss-res-rank-text {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--ss-unit));
+    /*  Its basis is its words' width, so a long name squeezes the
+        division bar before the words wrap. */
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ss-res-rank-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(8 * var(--ss-unit)) calc(14 * var(--ss-unit));
+}
+
+.ss-hud .ss-res-rank-label {
+    font-family: var(--ss-face);
+    font-size: calc(40 * var(--ss-unit));
+    font-weight: 900;
+    font-stretch: 120%;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ss-hud .ss-res-rank.is-placement .ss-res-rank-label,
+.ss-hud .ss-res-rank.is-failed .ss-res-rank-label,
+.ss-hud .ss-res-rank.is-pending .ss-res-rank-label {
+    font-family: inherit;
+    font-size: var(--ss-text-body);
+    font-weight: 600;
+    text-transform: none;
+    white-space: normal;
+}
+
+/*  The step a change took, stamped in the tier's paint, never gold: gold
+    is the one action. A step down is an outline in plain ink. */
+.ss-hud .ss-res-stamp {
+    padding: calc(4 * var(--ss-unit)) calc(12 * var(--ss-unit));
+    transform: skewX(-10deg);
+    /*  A dark plate with the tier's paint as its edge and words, so a
+        gold or pale tier never repeats Play again's solid gold. */
+    background: var(--ss-plate);
+    box-shadow: inset 0 0 0 calc(1.5 * var(--ss-unit))
+        var(--ss-tier, var(--ss-ink));
+    font-size: var(--ss-text-label);
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ss-tier, var(--ss-ink));
+}
+
+.ss-hud .ss-res-rank.is-down .ss-res-stamp {
+    background: none;
+    box-shadow: inset 0 0 0 calc(1.5 * var(--ss-unit)) var(--ss-ink-muted);
+    color: var(--ss-ink-muted);
+}
+
+/*  Under the name: the step's stamp, then where it came from. */
+.ss-hud .ss-res-rank-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(6 * var(--ss-unit)) calc(12 * var(--ss-unit));
+    min-height: 1.3em;
+    font-size: calc(16 * var(--ss-unit));
+    white-space: normal;
+    color: var(--ss-ink-muted);
+}
+
+.ss-res-rank-progress {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--ss-unit));
+}
+
+.ss-res-rank-words {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+/*  The bar's words: its own fill at its start, the next step under its
+    end. */
+.ss-res-rank .ss-bar-fill-words {
+    display: flex;
+    align-items: baseline;
+    gap: calc(6 * var(--ss-unit));
+}
+
+.ss-hud .ss-res-rank .ss-bar-fill {
+    font-size: calc(22 * var(--ss-unit));
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.ss-hud .ss-res-rank .ss-bar-of {
+    font-size: calc(15 * var(--ss-unit));
+    font-weight: 600;
+    color: var(--ss-ink-muted);
+}
+
+.ss-hud .ss-res-rank .ss-bar-next {
+    margin-top: calc(5 * var(--ss-unit));
+    text-align: right;
+    font-size: calc(15 * var(--ss-unit));
+    font-weight: 700;
+    color: var(--ss-ink-muted);
+}
+
+.ss-hud .ss-res-rank-words .ss-res-change {
+    font-size: calc(26 * var(--ss-unit));
+}
+
+/*  The change's unit after its share, in the bar's words' sentence case,
+    as on the Rank page. */
+.ss-hud .ss-res-change-unit {
+    font-size: calc(15 * var(--ss-unit));
+    font-weight: 600;
+    font-stretch: 100%;
+    text-transform: none;
+    color: var(--ss-ink-muted);
+}
+
+/*  The bar in the tier's paint: the climb hatched in mint after the
+    fill, a drop as a faint outline past the fill's marked end. */
+.ss-res-rank-bar {
+    position: relative;
+    height: calc(12 * var(--ss-unit));
+    background: rgb(255 255 255 / 10%);
+    transform: skewX(-18deg);
+}
+
+.ss-hud .ss-res-rank-fill,
+.ss-hud .ss-res-rank-gain,
+.ss-hud .ss-res-rank-lost,
+.ss-hud .ss-res-rank-end {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+.ss-hud .ss-res-rank-fill {
+    left: 0;
+    background: var(--ss-tier, var(--ss-ink));
+}
+
+.ss-hud .ss-res-rank-gain {
+    background: url("../paint/gain.webp") 0 0 / calc(9 * var(--ss-unit)) 100%;
+}
+
+/*  A drop striped in coral from the fill's end to where it stood, as
+    the climb is striped in mint. */
+.ss-hud .ss-res-rank-lost {
+    background: url("../paint/loss.webp") 0 0 / calc(9 * var(--ss-unit)) 100%;
+}
+
+.ss-hud .ss-res-rank-end {
+    width: calc(3 * var(--ss-unit));
+    margin-left: calc(-1.5 * var(--ss-unit));
+    top: calc(-4 * var(--ss-unit));
+    bottom: calc(-4 * var(--ss-unit));
+    background: var(--ss-ink);
+}
+
+/* Completed slots are neutral except for the latest, whose result is
+   also spelled out alongside the count. */
+.ss-res-pips {
+    order: -1;
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--ss-unit));
+}
+
+/*  As the Rank page's slots: one still to play a sunken well with a
+    dashed rim, a played one filled solid. */
+.ss-hud .ss-res-pip {
+    position: relative;
+    box-sizing: border-box;
+    width: calc(40 * var(--ss-unit));
+    height: calc(20 * var(--ss-unit));
+    transform: skewX(-18deg);
+    background: rgb(0 0 0 / 42%);
+    border: calc(2 * var(--ss-unit)) dashed rgb(255 255 255 / 58%);
+    background-image: url("../paint/slot.webp");
+    background-size: 100% 100%;
+}
+
+.ss-hud .ss-res-pip.is-played {
+    background: url("../paint/played.webp") 0 0 / 100% 100%;
+    border: none;
+    --reach: calc(10 * var(--ss-unit));
+    border-image: url("../paint/edge-white.webp") 45% / var(--reach) /
+        var(--reach);
+}
+
+.ss-hud .ss-res-pips-count {
+    order: -1;
+    margin-right: auto;
+    font-family: var(--ss-face);
+    font-size: calc(26 * var(--ss-unit));
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-ink);
+}
+
+.ss-hud .ss-res-pip.is-won {
+    background: var(--ss-mint);
+}
+
+.ss-hud .ss-res-pip.is-lost {
+    background: var(--ss-fault);
+}
+
+.ss-res-spinner {
+    width: calc(20 * var(--ss-unit));
+    height: calc(20 * var(--ss-unit));
+    border: calc(2 * var(--ss-unit)) solid var(--ss-ink-faint);
+    border-top-color: var(--ss-ink);
+    border-radius: 50%;
+    animation: ss-res-spin 900ms linear infinite;
+}
+
+/*  The scoreboard, the right column's first plate, with no title: the
+    mode stands under the verdict. */
+.ss-res-board {
+    /* Size each stat once, from its heading and every player's count. */
+    display: grid;
+    grid-template-columns: minmax(0, 3.4fr) repeat(5, minmax(min-content, 1fr));
+    padding: calc(14 * var(--ss-unit)) calc(24 * var(--ss-unit))
+        calc(12 * var(--ss-unit));
+    box-sizing: border-box;
+    background: var(--ss-plate);
+    box-shadow: inset 0 0 0 calc(1.5 * var(--ss-unit)) var(--ss-hairline);
+}
+
+.ss-res-line {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-height: calc(42 * var(--ss-unit));
+    /*  Room at the left for the player's own white edge, clear of the
+        emblem. */
+    padding: 0 calc(8 * var(--ss-unit)) 0 calc(14 * var(--ss-unit));
+    font-variant-numeric: tabular-nums;
+}
+
+/*  A floor between the stat columns only, so Smashes and Blocks never
+    meet at 1366 by 768 and the name's column keeps its room. */
+.ss-res-line .ss-res-cell + .ss-res-cell {
+    padding-left: max(12px, calc(14 * var(--ss-unit)));
+}
+
+.ss-res-line.is-heads {
+    min-height: calc(28 * var(--ss-unit));
+    box-shadow: inset 0 calc(-1 * var(--ss-unit)) 0 var(--ss-hairline);
+}
+
+.ss-hud .ss-res-line.is-heads .ss-res-cell,
+.ss-hud .ss-res-line.is-heads .ss-res-cell-name {
+    /*  The kit's 11 px floor at 1366 by 768. */
+    font-size: max(11px, calc(12 * var(--ss-unit)));
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ss-ink-muted);
+}
+
+.ss-res-team {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    margin-top: calc(6 * var(--ss-unit));
+}
+
+.ss-res-line.is-side {
+    display: flex;
+    gap: calc(10 * var(--ss-unit));
+    min-height: calc(34 * var(--ss-unit));
+}
+
+.ss-res-swatch {
+    width: calc(12 * var(--ss-unit));
+    height: calc(12 * var(--ss-unit));
+    background: var(--ss-team);
+}
+
+.ss-hud .ss-res-side-name {
+    font-size: calc(16 * var(--ss-unit));
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ss-team-hot);
+}
+
+.ss-res-line.is-player {
+    /*  Holds a row's profile press. */
+    position: relative;
+    background: color-mix(in srgb, var(--ss-team) 12%, transparent);
+    box-shadow: inset 0 calc(-1 * var(--ss-unit)) 0 var(--ss-hairline);
+    animation: ss-res-row-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/*  Another player's row opens the app's card on them: the whole row is
+    the press, and the row itself lights under the pointer, since the
+    press's own face scales on hover. */
+.ss-res-profile {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: inherit;
+}
+
+.ss-res-line.is-player:has(> .ss-res-profile:hover) {
+    background: color-mix(in srgb, var(--ss-team) 24%, transparent);
+}
+
+/*  The local player's own row: a thin white edge at its left and a YOU
+    tag by the name, the white kept for the player's own. */
+.ss-res-line.is-you {
+    box-shadow:
+        inset calc(3 * var(--ss-unit)) 0 0 var(--ss-ink),
+        inset 0 calc(-1 * var(--ss-unit)) 0 var(--ss-hairline);
+}
+
+.ss-res-cell-name {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--ss-unit));
+    min-width: 0;
+}
+
+.ss-res-badge-slot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: max(28px, calc(30 * var(--ss-unit)));
+    flex: none;
+}
+
+/*  The outline sits beside the player's name on the table. The final
+    board picks up the gold of the MVP tag beneath the winning car. */
+.ss-hud .ss-res-mvp {
+    flex: none;
+    padding: calc(2 * var(--ss-unit)) calc(7 * var(--ss-unit));
+    font-size: max(11px, calc(12 * var(--ss-unit)));
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    color: var(--ss-ink);
+    box-shadow: inset 0 0 0 calc(1.5 * var(--ss-unit)) var(--ss-ink-muted);
+}
+
+.ss-res-badge-slot .ss-rank-badge {
+    display: flex;
+    align-items: center;
+    gap: calc(3 * var(--ss-unit));
+}
+
+/*  The division's numeral beside the emblem, in the tier's paint. */
+.ss-hud .ss-res-badge-slot .ss-rank-division {
+    font-size: max(11px, calc(13 * var(--ss-unit)));
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--ss-tier, var(--ss-ink));
+}
+
+/*  Large enough at 1366 by 768 to read as the tier's emblem, not a
+    coloured dot, inside the row's 42-unit floor. */
+.ss-res-badge-slot .ss-rank-badge img {
+    height: max(26px, calc(28 * var(--ss-unit)));
+}
+
+.ss-hud .ss-res-name {
+    overflow: hidden;
+    /*  One line: a name with a space or a hyphen ends in an ellipsis
+        rather than making its row taller. */
+    white-space: nowrap;
+    font-size: calc(18 * var(--ss-unit));
+    font-weight: 500;
+    text-overflow: ellipsis;
+}
+
+/*  The player's own name where it would read as one letter beside YOU
+    and MVP: kept for a screen reader, gone from sight
+    (results/ownNameRoom.ts). */
+.ss-hud .ss-res-name[data-tight] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.ss-hud .ss-res-cell {
+    font-size: calc(18 * var(--ss-unit));
+    text-align: center;
+}
+
+.ss-hud .ss-res-tag {
+    flex: none;
+    padding: calc(2 * var(--ss-unit)) calc(8 * var(--ss-unit));
+    font-size: max(11px, calc(12 * var(--ss-unit)));
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ss-ink-muted);
+    box-shadow: inset 0 0 0 calc(1 * var(--ss-unit)) var(--ss-ink-faint);
+}
+
+/*  The player's own row, named in words beside the white edge. */
+.ss-hud .ss-res-tag.is-you {
+    padding: calc(2 * var(--ss-unit)) calc(5 * var(--ss-unit));
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ss-glyph-ink);
+    background: var(--ss-ink);
+    box-shadow: none;
+}
+
+.ss-hud .ss-res-line.is-gone .ss-res-name,
+.ss-hud .ss-res-line.is-gone .ss-res-cell {
+    color: var(--ss-ink-faint);
+}
+
+/* Either edge can narrow the 16:9 frame that holds the board. */
+@media (max-width: 1366px), (max-height: 768px) {
+    .ss-res-board {
+        padding-inline: calc(12 * var(--ss-unit));
+    }
+
+    .ss-hud .ss-res-line.is-heads .ss-res-cell {
+        font-stretch: 80%;
+        letter-spacing: 0.02em;
+    }
+
+    .ss-res-line .ss-res-cell + .ss-res-cell {
+        padding-left: 8px;
+    }
+
+    .ss-res-cell-name {
+        gap: 4px;
+    }
+
+    .ss-hud .ss-res-mvp,
+    .ss-hud .ss-res-tag.is-you {
+        padding-inline: 3px;
+        letter-spacing: 0.04em;
+    }
+}
+
+/* The held in-match scoreboard shares the table. Only the final board
+   stands beside the cars. A Ranked board keeps space for the rank card,
+   and extra rows for players who left use the compact layout too. */
+.ss-res-right .ss-res-board {
+    --cut: calc(20 * var(--ss-unit));
+    background: var(--ss-plate-deep);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--cut)),
+        calc(100% - var(--cut)) 100%,
+        0 100%
+    );
+}
+
+.ss-res-right .ss-res-team .ss-res-mvp {
+    color: var(--ss-glyph-ink);
+    background: var(--ss-gold);
+    box-shadow: none;
+    letter-spacing: 0.04em;
+}
+
+.ss-res-right .ss-res-line.is-side {
+    padding-left: 0;
+}
+
+.ss-res-right .ss-res-side-name {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding: 0 calc(24 * var(--ss-unit)) 0 calc(14 * var(--ss-unit));
+    background: var(--ss-team);
+    color: var(--ss-team-ink);
+    font-size: max(14px, 18 * var(--ss-unit));
+    font-weight: var(--ss-k-display-weight);
+    font-style: italic;
+    text-transform: uppercase;
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        calc(100% - 8 * var(--ss-unit)) 100%,
+        0 100%
+    );
+}
+
+.ss-res-right .ss-res-swatch {
+    display: none;
+}
+
+.ss-res-right .ss-res-line.is-player {
+    font-weight: 650;
+}
+
+.ss-res-right .ss-res-line.is-player :is(.ss-res-name, .ss-res-cell) {
+    font-size: max(14px, calc(18 * var(--ss-unit)));
+}
+
+/* Points lead the stats, under the team total. */
+.ss-res-right .ss-res-line.is-player .ss-res-cell-name + .ss-res-cell {
+    font-size: max(16px, calc(22 * var(--ss-unit)));
+    font-weight: var(--ss-k-display-weight);
+}
+
+.ss-res-right .ss-res-name {
+    font-weight: 750;
+}
+
+.ss-hud
+    .ss-res-right
+    .ss-res-line.is-heads
+    :is(.ss-res-cell, .ss-res-cell-name) {
+    color: var(--ss-ink);
+    font-size: max(12px, calc(12 * var(--ss-unit)));
+    letter-spacing: 0.01em;
+}
+
+.ss-res-right:not(:has(.ss-res-rank, .is-player:nth-child(4))) {
+    /* Center the four-player board (302 units) beside the cars. */
+    top: max(var(--ss-res-top), 50vh - 151 * var(--ss-unit));
+    --ss-unit: min(1.28 * var(--ss-end-unit), 100vh / 840, 100vw / 1470);
+}
+
+.ss-res-right .ss-res-board:has(.ss-res-badge-slot:not(:empty)) {
+    grid-template-columns: minmax(0, 4.5fr) repeat(5, minmax(min-content, 1fr));
+}
+
+.ss-res-right
+    .ss-res-board:not(:has(.ss-res-badge-slot:not(:empty)))
+    .ss-res-badge-slot {
+    display: none;
+}
+
+/*  One rail along the bottom of the 16:9 frame holds the way out in
+    every state: the search's status and its one Cancel at the left, the
+    buttons in the middle under the verdict, and the time or the status
+    centered under them. It draws no band of its own: the buttons stand
+    over the scene, with a soft shade behind them. Nothing in it moves
+    between a win, a loss, Casual and Ranked. */
+/*  The room's chat, at the bottom left of every screen, stands over the
+    rail while the results show, so the search never covers it. */
+:root:has(.ss-res-rail) .ss-chat-pane {
+    /*  The rail's height and a gap, less the slot's own 32 px inset at
+        the screen's foot, measured at 1366 by 768. */
+    margin-bottom: calc(136 * var(--ss-unit) - 32px);
+}
+
+/* Equal side columns center the buttons, with the time under them. */
+.ss-res-rail {
+    position: absolute;
+    /*  The columns sit inside the 16:9 frame on any screen's width. */
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: end;
+    align-items: center;
+    column-gap: calc(24 * var(--ss-unit));
+    row-gap: calc(4 * var(--ss-unit));
+    min-height: calc(112 * var(--ss-unit));
+    padding: 0 var(--ss-res-edge) calc(14 * var(--ss-unit));
+    box-sizing: border-box;
+}
+
+.ss-res > .ss-strip {
+    top: calc(182 * var(--ss-k));
+}
+
+.ss-res-settings {
+    position: absolute;
+    right: calc(var(--ss-frame-inset) + var(--ss-k-margin));
+    top: var(--ss-k-margin);
+}
+
+/*  The results' toasts at the left edge, at the board's highest top: clear
+    of the verdict and score at the centre, the board and Settings at the
+    right, and the app's controls at the top left. The shared stack is
+    sized in the home's unit, which the end does not set. */
+.ss-res .ss-toasts {
+    --u: var(--ss-unit);
+    right: auto;
+    left: var(--ss-res-edge);
+    top: calc(182 * var(--ss-k) + 64 * var(--ss-unit));
+    align-items: flex-start;
+}
+
+/*  The buttons in the rail's middle column, at one height whatever the
+    lines around them say: the note stands at their left. */
+.ss-res-actions {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--ss-unit));
+    /*  The shade below stays behind the buttons, over the scene. */
+    isolation: isolate;
+    animation: ss-res-in 240ms ease-out both;
+}
+
+/*  A soft shade under the buttons and their status, darkest at the middle
+    and gone before its edge, so the words read over bright sand and no
+    band crosses the screen. */
+.ss-res-actions:has(button)::before {
+    content: "";
+    position: absolute;
+    inset: calc(-40 * var(--ss-unit)) calc(-120 * var(--ss-unit));
+    z-index: -1;
+    pointer-events: none;
+    background: url("../paint/footer.webp") 0 0 / 100% 100%;
+}
+
+/*  Plain words, never a plate a player could take for a button, held
+    over the scene by the shade under the buttons and a dark outline. Each
+    keeps its space when it has nothing to say. */
+.ss-hud .ss-res-countdown,
+.ss-hud .ss-res-note {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--ss-unit));
+    box-sizing: border-box;
+    min-height: calc(1.35em + 12 * var(--ss-unit));
+    padding: calc(6 * var(--ss-unit)) 0;
+    line-height: 1.35;
+    font-size: calc(17 * var(--ss-unit));
+    white-space: nowrap;
+    -webkit-text-stroke: max(2px, calc(2 * var(--ss-unit))) rgb(7 10 20 / 85%);
+    paint-order: stroke fill;
+    font-weight: 650;
+}
+
+/*  The small ring before a status that waits on a clock or a player. */
+.ss-res-ring {
+    flex: none;
+    width: calc(16 * var(--ss-unit));
+    height: calc(16 * var(--ss-unit));
+    border: calc(2 * var(--ss-unit)) solid var(--ss-ink-faint);
+    border-top-color: var(--ss-ink);
+    border-radius: 50%;
+    animation: ss-res-spin 1400ms linear infinite;
+}
+
+/*  Centered under the buttons, across the rail, so a long status keeps
+    one line. It keeps its line when empty, so the buttons never move.
+    Muted as a whole, at the muted ink's 70%: a see-through fill would
+    show its own outline through the letters. */
+.ss-hud .ss-res-countdown {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+    min-width: 0;
+    min-height: 1.35em;
+    padding: 0;
+    white-space: normal;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--ss-ink);
+    opacity: 0.7;
+}
+
+/*  Free play has only the clock. Center it in the rail under the verdict. */
+.ss-res-rail:not(:has(button)) {
+    align-content: center;
+}
+
+.ss-res-actions:not(:has(button)) + .ss-res-countdown {
+    grid-row: 1 / -1;
+}
+
+/*  The note in the rail at the buttons' left, so it never meets the
+    Ranked card that ends just above the rail at 1366 by 768. */
+.ss-hud .ss-res-note {
+    display: block;
+    position: absolute;
+    right: calc(100% + 14 * var(--ss-unit));
+    top: 50%;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: calc(560 * var(--ss-unit));
+    font-size: calc(16 * var(--ss-unit));
+    text-align: right;
+    white-space: normal;
+    color: var(--ss-ink);
+}
+
+/*  The rail's buttons are the menus' kit's main and quiet buttons, which
+    draw every state; the rail only aligns them on the main button's
+    middle. */
+.ss-res-buttons {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--ss-unit));
+}
+
+@keyframes ss-res-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(12 * var(--ss-unit)));
+    }
+}
+
+@keyframes ss-res-row-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(-10 * var(--ss-unit)));
+    }
+}
+
+.ss-res-rank.is-promoted .ss-rank-badge.is-large,
+.ss-res-rank.is-promoted .ss-div-step.is-current {
+    animation: ss-res-promote 460ms cubic-bezier(0.18, 0.82, 0.26, 1) both;
+}
+
+.ss-res-rank.is-promoted .ss-rank-badge.is-large::after,
+.ss-res-rank.is-promoted .ss-div-step.is-current::after,
+.ss-res-rank.is-counted .ss-res-rank-end::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-24 * var(--ss-unit));
+    background: var(--ss-tier);
+    mask: url("../paint/glow.webp") 0 0 / 100% 100%;
+    opacity: 0;
+    animation: ss-res-promote-glow 460ms cubic-bezier(0.18, 0.82, 0.26, 1);
+}
+
+@keyframes ss-res-promote-glow {
+    42% {
+        opacity: 0.7;
+    }
+}
+
+@keyframes ss-res-promote {
+    0% {
+        transform: scale(0.8);
+    }
+    42% {
+        transform: scale(1.14);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.ss-res-rank.is-counted .ss-res-rank-end {
+    animation: ss-res-glint 340ms ease-out;
+}
+
+@keyframes ss-res-glint {
+    28% {
+        transform: scale(1.6);
+    }
+}
+
+.ss-res-rank.is-counted .ss-res-rank-end::after {
+    background: var(--ss-mint);
+    animation: ss-res-glint-glow 340ms ease-out;
+}
+
+@keyframes ss-res-glint-glow {
+    28% {
+        opacity: 1;
+    }
+}
+
+.ss-res.is-settled
+    :is(
+        .ss-res-right,
+        .ss-res-rank,
+        .ss-res-line.is-player,
+        .ss-res-actions,
+        .ss-shade
+    ) {
+    animation: none;
+}
+
+@keyframes ss-res-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-res-head,
+    .ss-res-rank,
+    .ss-res-right,
+    .ss-res-rank.is-promoted .ss-rank-badge.is-large,
+    .ss-res-rank.is-promoted .ss-div-step.is-current,
+    .ss-res-rank.is-counted .ss-res-rank-end,
+    .ss-res-rank.is-promoted .ss-rank-badge.is-large::after,
+    .ss-res-rank.is-promoted .ss-div-step.is-current::after,
+    .ss-res-rank.is-counted .ss-res-rank-end::after,
+    .ss-res-actions,
+    .ss-res-line.is-player {
+        animation: none;
+    }
+
+    .ss-res-spinner,
+    .ss-res-ring {
+        animation-duration: 2400ms;
+    }
+}
+
+/*  The held tier's divisions as the Rank page draws them, at the right
+    of the card's main row. A long name and its stamp need nearly the
+    whole row at 1366, so the bar gives way first, down to the old
+    staircase's width, before the stamp would wrap and the card grow
+    taller. */
+.ss-res-rank .ss-res-rank-steps {
+    flex: 0 100 calc(150 * var(--ss-unit));
+    min-width: calc(52 * var(--ss-unit));
+    margin-left: auto;
+}
+
+/*  Beside a bar the words keep their width, since a part of a pixel taken
+    from them wraps the stamp under the name. They are capped where the
+    bar would fall under its floor, past the badge and the row's gaps. */
+.ss-res-rank-main:has(> .ss-res-rank-steps) .ss-res-rank-text {
+    flex-shrink: 0;
+    max-width: calc(100% - 164 * var(--ss-unit));
+}
+
+.ss-res-rank.is-milestone
+    .ss-res-rank-main:has(> .ss-res-rank-steps)
+    .ss-res-rank-text {
+    max-width: calc(100% - 184 * var(--ss-unit));
+}

@@ -1,0 +1,756 @@
+/*  The Rank destination, inside the lobby's frame under its rail, on
+    the game's tokens (`--ss-*` in hud/kit/kit.css). `--u` is 1/1080 of the
+    height, or 1/1920 of the width on a narrower screen, as the home's.
+    The wall of tiers stands at the upper left under the search strip's
+    band, Play Ranked at the lower left, and the car keeps the right. */
+.ss-rank {
+    --u: min(calc(100vh / 1080), calc(100vw / 1920));
+    /*  Clear of the search strip, which ends at 148 units, with a gap at
+        every size. The strip keeps a floor in pixels, so at 1366 by 768
+        it ends lower in the page's own units. The card under the wall
+        reads it too. */
+    --wall-top: max(calc(168 * var(--u)), calc(152 * var(--ss-unit)));
+    --text-outline: none;
+    --outlined-ink: currentColor;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    font-family: var(--ss-face);
+    color: var(--ss-ink);
+    text-shadow: none;
+}
+
+.ss-rank * {
+    font-family: var(--ss-face);
+    color: inherit;
+}
+
+.ss-rank button {
+    pointer-events: auto;
+}
+
+/*  Shade under the player's standing and Play Ranked, so both read over
+    bright sand. It runs out to the screen's edge past the 16:9 frame, so
+    a wide screen shows no seam at the frame's side. */
+.ss-rank::after {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--ss-frame-inset, 0px));
+    bottom: 0;
+    width: calc(1100 * var(--u) + var(--ss-frame-inset, 0px));
+    height: calc(560 * var(--u));
+    pointer-events: none;
+    /*  Leave the chat hint clear without moving the shade's center. */
+    mask-image: linear-gradient(
+        to top,
+        transparent max(60px, calc(84 * var(--u))),
+        black calc(148 * var(--u))
+    );
+    background: radial-gradient(
+        ellipse calc(900 * var(--u)) calc(420 * var(--u)) at
+            calc(130 * var(--u) + var(--ss-frame-inset, 0px)) 78%,
+        rgb(6 9 20 / 74%),
+        transparent
+    );
+}
+
+/*  Back and the hint row, where the home puts its own hint row. */
+.ss-rank-foot {
+    position: absolute;
+    right: calc(48 * var(--ss-k));
+    bottom: calc(32 * var(--ss-k));
+}
+
+/*  The wall: seven columns, one a tier, Bronze to Champion, each tinted
+    in its tier's paint on a dark plate. */
+.ss-wall {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    position: absolute;
+    z-index: 1;
+    left: calc(48 * var(--u));
+    top: var(--wall-top);
+    height: calc(520 * var(--u));
+    display: flex;
+    gap: calc(6 * var(--u));
+    animation: ss-rank-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/*  A strip with a detail line can wrap it to two, as Ranked's slow line
+    does at 1366 by 768, and the lines keep a floor in pixels: the wall
+    leaves room for both. */
+.ss-frame:has(> .ss-strip .ss-strip-line) .ss-rank {
+    --wall-top: max(calc(196 * var(--u)), calc(84 * var(--u) + 98px));
+}
+
+/* Keep gold in the sun artwork only. Gold and Champion use ice and
+   violet for their panels, steps and progress. */
+.ss-wall-col.is-gold {
+    --ss-tier: var(--ss-ice);
+}
+
+.ss-wall-col.is-champion {
+    --ss-tier: #d5baff;
+}
+
+.ss-wall-col {
+    position: relative;
+    box-sizing: border-box;
+    width: calc(104 * var(--u));
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: calc(22 * var(--u));
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ss-tier) 22%, #10162a),
+        rgb(10 14 28 / 92%) 85%
+    );
+}
+
+/*  The tier's paint along the column's top edge. */
+.ss-wall-col::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: calc(4 * var(--u));
+    background: var(--ss-tier);
+}
+
+.ss-wall-slot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: calc(110 * var(--u));
+}
+
+/*  Every closed tier's emblem one width, inside its column's 8-unit
+    padding, and on one line above the names. A narrow shield, such as
+    Silver's at 0.76 as wide as tall, stops at the height cap a little
+    narrower, and Ace's wings at 1.23 keep inside the column. */
+.ss-rank .ss-wall-emblem {
+    display: block;
+    width: calc(88 * var(--u));
+    height: calc(106 * var(--u));
+    object-fit: contain;
+    object-position: center bottom;
+    filter: drop-shadow(
+        0 calc(5 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 50%)
+    );
+}
+
+/*  A closed column ends under its name, so no empty tails hang over the
+    scene. With a tier open the closed ones step back a little, and only
+    the player's runs down. */
+.ss-wall-col:not(.is-held) {
+    height: calc(236 * var(--u));
+}
+
+/*  With no tier held, as offline, in placements, while the rank loads
+    or where it cannot show, the seven columns share the width the placed
+    wall spans, 1032 units, so the emblems stand as large as the ladder
+    does with a tier open, rather than seven narrow columns. */
+.ss-wall:not(:has(.is-held)) {
+    height: calc(276 * var(--u));
+}
+
+.ss-wall:not(:has(.is-held)) .ss-wall-col {
+    width: calc(142 * var(--u));
+    height: 100%;
+}
+
+.ss-wall:not(:has(.is-held)) .ss-wall-slot {
+    height: calc(150 * var(--u));
+}
+
+.ss-rank .ss-wall:not(:has(.is-held)) .ss-wall-emblem {
+    width: calc(124 * var(--u));
+    height: calc(146 * var(--u));
+}
+
+.ss-rank .ss-wall:not(:has(.is-held)) .ss-wall-name {
+    font-size: max(12px, calc(17 * var(--u)));
+}
+
+.ss-wall:has(.is-held) .ss-wall-col:not(.is-held) {
+    filter: saturate(0.7) brightness(0.82);
+}
+
+.ss-rank .ss-wall-name {
+    margin-top: calc(12 * var(--u));
+    font-size: max(10px, calc(14 * var(--u)));
+    font-weight: 800;
+    font-stretch: 100%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/*  The held tier's three divisions as slanted steps: passed ones lit, the
+    one under way outlined and filled to its share, the next unlit. */
+/*  The player's tier, open wide: the YOU tab, the emblem large, the rank
+    as the page's title, the divisions and the bar to the next one. */
+/*  Its lower part stays dark enough for the steps' numerals and the bar's
+    words over lit sand. */
+.ss-wall-col.is-held {
+    width: calc(372 * var(--u));
+    padding: calc(30 * var(--u)) calc(30 * var(--u)) 0;
+    align-items: stretch;
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--ss-tier) 28%, #10162a),
+        rgb(10 14 28 / 96%) 70%
+    );
+}
+
+/* Champion ends under its last line, with no progress bar. */
+.ss-wall-col.is-held.is-champion {
+    align-self: flex-start;
+    height: auto;
+    padding-bottom: calc(30 * var(--u));
+}
+
+/*  "You" on a white tab, never gold, which is the one action's. */
+.ss-rank .ss-wall-you {
+    position: absolute;
+    top: calc(16 * var(--u));
+    right: calc(16 * var(--u));
+    padding: calc(4 * var(--u)) calc(10 * var(--u));
+    font-size: max(12px, calc(16 * var(--u)));
+    font-weight: 900;
+    font-stretch: 112%;
+    line-height: 1.1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #0a0e1c;
+    background: var(--ss-ink);
+}
+
+.ss-rank .ss-wall-col.is-held .ss-rank-hero-emblem {
+    align-self: center;
+    width: calc(220 * var(--u));
+    height: calc(196 * var(--u));
+}
+
+.ss-rank .ss-wall-col.is-held .ss-rank-tier {
+    justify-content: center;
+    height: auto;
+    margin-top: calc(14 * var(--u));
+    font-size: calc(var(--title-size, 58) * var(--u));
+}
+
+.ss-wall-col.is-held .ss-wall-steps {
+    margin-top: calc(22 * var(--u));
+}
+
+.ss-rank .ss-wall-col.is-held .ss-rank-detail {
+    width: 100%;
+    margin-top: calc(22 * var(--u));
+}
+
+/*  With no tier held, the player's standing hangs under the wall, at its
+    left edge and its width, as the open column would: the title, then
+    the emblem with the count, the slots and the line beside it, on a
+    card that keeps the words readable over lit sand. It starts under the
+    wide wall's 276 units. */
+.ss-rank-hero {
+    position: absolute;
+    z-index: 1;
+    left: calc(48 * var(--u));
+    top: calc(var(--wall-top) + 290 * var(--u));
+    box-sizing: border-box;
+    width: calc(764 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--u));
+    padding: calc(22 * var(--u)) calc(32 * var(--u)) calc(24 * var(--u))
+        calc(26 * var(--u));
+    animation: ss-rank-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1) 80ms both;
+}
+
+/*  A card under the block, the wall's dark plate with the emblem's
+    paint along its left edge, so the words keep their contrast over the
+    shoreline's foam and lit sand at every size. */
+.ss-rank-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgb(10 14 28 / 88%) 0%,
+        rgb(10 14 28 / 80%) 100%
+    );
+    box-shadow: inset calc(4 * var(--u)) 0 0
+        var(--ss-tier, rgb(255 255 255 / 30%));
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 16 * var(--u)),
+        calc(100% - 16 * var(--u)) 100%,
+        0 100%
+    );
+}
+
+/* The offline card holds the action too. Keep it below the choices
+   so a player reads the reason before meeting the lock. */
+.ss-rank-hero.is-offline {
+    gap: calc(24 * var(--u));
+    padding: calc(32 * var(--u));
+}
+
+.ss-rank-hero.is-offline .ss-rank-play {
+    position: static;
+}
+
+.ss-rank-hero.is-offline :is(.ss-k-stack, .ss-k-main) {
+    width: 100%;
+}
+
+.ss-rank-hero-row {
+    display: flex;
+    align-items: center;
+    gap: calc(22 * var(--u));
+}
+
+.ss-rank-hero .ss-rank-detail {
+    flex: 1;
+    width: auto;
+    margin-top: 0;
+}
+
+.ss-rank .ss-rank-hero-emblem {
+    display: block;
+    flex: none;
+    width: calc(156 * var(--u));
+    height: calc(156 * var(--u));
+    object-fit: contain;
+    filter: drop-shadow(
+        0 calc(8 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 55%)
+    );
+}
+
+/*  An unread rank: a neutral crest in the emblem's place, a faint
+    shield outline with a slow arc turning inside it, no tier's look. */
+.ss-rank .ss-rank-loading-crest {
+    position: relative;
+    display: block;
+    flex: none;
+    width: calc(156 * var(--u));
+    height: calc(156 * var(--u));
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgb(255 255 255 / 10%) 0 46%,
+        rgb(255 255 255 / 4%) 47% 100%
+    );
+    box-shadow: inset 0 0 0 calc(3 * var(--u)) rgb(255 255 255 / 22%);
+}
+
+.ss-rank .ss-rank-loading-crest::after {
+    content: "";
+    position: absolute;
+    inset: calc(18 * var(--u));
+    border: calc(4 * var(--u)) solid transparent;
+    border-top-color: rgb(255 255 255 / 70%);
+    border-radius: 50%;
+    animation: ss-rank-spin 1400ms linear infinite;
+}
+
+.ss-rank .ss-rank-tier {
+    display: flex;
+    align-items: flex-end;
+    font-size: calc(46 * var(--u));
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 0.95;
+    white-space: nowrap;
+    text-transform: uppercase;
+    text-shadow: 0 calc(2 * var(--u)) calc(14 * var(--u)) rgb(0 0 0 / 45%);
+}
+
+.ss-rank-detail {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+    margin-top: calc(12 * var(--u));
+    width: calc(520 * var(--u));
+}
+
+/*  The bar's words above it, as on the results' card: the fill at its
+    start, the change at its end, which drops under the fill where both
+    do not fit. */
+.ss-rank-words {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(4 * var(--u)) calc(12 * var(--u));
+    white-space: nowrap;
+}
+
+/*  Where the row is narrow, as a long division's name with a
+    three-figure change at 1366, the unit wraps under the share at the
+    right, so the change keeps the bar's top right. */
+.ss-rank-words .ss-rank-change {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    margin-left: auto;
+    row-gap: 0;
+    text-align: right;
+}
+
+/*  The bar's words: its own fill at its start, the next step under its
+    end. */
+.ss-rank .ss-bar-fill-words {
+    display: flex;
+    align-items: baseline;
+    gap: calc(6 * var(--u));
+    white-space: nowrap;
+}
+
+.ss-rank .ss-bar-fill {
+    font-size: max(15px, calc(22 * var(--u)));
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.ss-rank .ss-bar-of {
+    font-size: max(13px, calc(18 * var(--u)));
+    font-weight: 600;
+    color: var(--ss-ink-muted);
+}
+
+.ss-rank .ss-bar-next {
+    margin-top: calc(-2 * var(--u));
+    text-align: right;
+    text-shadow: 0 0 calc(6 * var(--u)) rgb(6 9 20 / 90%);
+    font-size: max(12px, calc(15 * var(--u)));
+    font-weight: 700;
+    color: var(--ss-ink-muted);
+}
+
+/*  The last match's change: mint up, red down, muted for none, named in
+    small capitals before it. */
+.ss-rank .ss-rank-change {
+    display: inline-flex;
+    align-items: baseline;
+    gap: calc(8 * var(--u));
+    font-size: max(14px, calc(20 * var(--u)));
+    font-weight: 900;
+    font-stretch: 118%;
+    font-variant-numeric: tabular-nums;
+}
+
+/*  The change's unit after its share, as the results' card names it. */
+.ss-rank .ss-rank-change .ss-rank-change-unit {
+    font-size: max(11px, calc(15 * var(--u)));
+    font-weight: 600;
+    font-stretch: 100%;
+    color: var(--ss-ink-muted);
+}
+
+.ss-rank .ss-rank-change.is-gain {
+    color: var(--ss-mint);
+}
+
+.ss-rank .ss-rank-change.is-loss {
+    color: var(--ss-fault);
+}
+
+.ss-rank .ss-rank-change.is-none {
+    color: var(--ss-ink-muted);
+}
+
+.ss-rank-meter {
+    position: relative;
+    transform: skewX(-18deg);
+}
+
+.ss-rank .ss-rank-bar {
+    width: 100%;
+    height: calc(14 * var(--u));
+    border-radius: 0;
+    background: rgb(255 255 255 / 14%);
+}
+
+.ss-rank .ss-rank-fill {
+    border-radius: 0;
+    background: var(--ss-tier);
+}
+
+/*  The white tick at the fill's end, past the bar's edges, as on the
+    results' card. */
+.ss-rank .ss-rank-end {
+    position: absolute;
+    top: calc(-4 * var(--u));
+    bottom: calc(-4 * var(--u));
+    width: calc(3 * var(--u));
+    margin-left: calc(-1.5 * var(--u));
+    background: var(--ss-ink);
+}
+
+/*  The last match's span on the bar: a gain striped in mint at the
+    fill's end, a loss striped in coral past it, as on the results' card. */
+.ss-rank .ss-rank-span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--from) * 100%);
+    width: calc((var(--to) - var(--from)) * 100%);
+}
+
+.ss-rank .ss-rank-span.is-gain {
+    background: repeating-linear-gradient(
+        90deg,
+        var(--ss-mint) 0 calc(6 * var(--u)),
+        rgb(95 227 161 / 55%) calc(6 * var(--u)) calc(9 * var(--u))
+    );
+}
+
+.ss-rank .ss-rank-span.is-loss {
+    background: repeating-linear-gradient(
+        90deg,
+        rgb(255 122 102) 0 calc(6 * var(--u)),
+        rgb(255 122 102 / 45%) calc(6 * var(--u)) calc(9 * var(--u))
+    );
+}
+
+.ss-rank .ss-rank-sub {
+    font-size: max(15px, calc(22 * var(--u)));
+    font-weight: 600;
+    color: var(--ss-ink-muted);
+}
+
+.ss-rank-pips {
+    display: flex;
+    gap: calc(10 * var(--u));
+}
+
+/*  Each placement a slot: one still to play is a sunken well with a
+    dashed rim, waiting to be filled, and a played one is filled solid. */
+.ss-rank .ss-rank-pip {
+    box-sizing: border-box;
+    width: calc(64 * var(--u));
+    height: calc(22 * var(--u));
+    transform: skewX(-18deg);
+    background: rgb(0 0 0 / 42%);
+    border: calc(2 * var(--u)) dashed rgb(255 255 255 / 58%);
+    box-shadow: inset 0 calc(3 * var(--u)) calc(6 * var(--u)) rgb(0 0 0 / 60%);
+}
+
+.ss-rank .ss-rank-pip.is-played {
+    background: linear-gradient(180deg, #ffffff, rgb(214 222 236));
+    border: none;
+    box-shadow: 0 0 calc(10 * var(--u)) rgb(255 255 255 / 28%);
+}
+
+/*  While the rank loads: a blank bar and line where the rank will stand,
+    a slow sheen across them. */
+.ss-rank-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--u));
+    margin-top: calc(6 * var(--u));
+}
+
+.ss-rank .ss-rank-skeleton-bar,
+.ss-rank .ss-rank-skeleton-line {
+    display: block;
+    height: calc(14 * var(--u));
+    background:
+        linear-gradient(
+                90deg,
+                transparent 0%,
+                rgb(255 255 255 / 14%) 50%,
+                transparent 100%
+            )
+            0 0 / 40% 100% no-repeat,
+        rgb(255 255 255 / 9%);
+    animation: ss-rank-sheen 1600ms ease-in-out infinite;
+}
+
+.ss-rank .ss-rank-skeleton-bar {
+    width: 100%;
+    transform: skewX(-18deg);
+}
+
+.ss-rank .ss-rank-skeleton-line {
+    width: 62%;
+    height: calc(12 * var(--u));
+}
+
+/*  The fifth match's reveal: a stamp in the tier's paint across the foot
+    of the emblem, struck in once, the emblem glowing behind it. */
+.ss-rank .ss-wall-col.is-held .ss-rank-reveal {
+    align-self: center;
+    position: relative;
+    z-index: 1;
+    margin-top: calc(-26 * var(--u));
+    padding: calc(6 * var(--u)) calc(24 * var(--u));
+    font-size: calc(26 * var(--u));
+    font-weight: 900;
+    font-stretch: 125%;
+    line-height: 1.1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #0a0e1c;
+    background: var(--ss-tier);
+    transform: skewX(-12deg);
+    box-shadow:
+        0 calc(4 * var(--u)) calc(14 * var(--u)) rgb(0 0 0 / 45%),
+        0 0 calc(28 * var(--u))
+            color-mix(in srgb, var(--ss-tier) 70%, transparent);
+}
+
+/*  Its strike apart, at the weight the Reduced motion rules below win. */
+.ss-rank .ss-rank-reveal {
+    animation: ss-rank-stamp 520ms cubic-bezier(0.2, 1.4, 0.4, 1) 360ms both;
+}
+
+.ss-rank .ss-wall-col.is-held:has(.ss-rank-reveal) .ss-rank-hero-emblem {
+    filter: drop-shadow(
+            0 0 calc(30 * var(--u))
+                color-mix(in srgb, var(--ss-tier) 75%, transparent)
+        )
+        drop-shadow(0 calc(8 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 55%));
+}
+
+.ss-rank .ss-rank-explain {
+    max-width: calc(520 * var(--u));
+    font-size: max(13px, calc(17 * var(--u)));
+    line-height: 1.4;
+    white-space: normal;
+    color: rgb(243 245 249 / 80%);
+}
+
+/*  Champion's peak line leads, in the ink, and the demotion follows
+    smaller and muted. */
+.ss-rank .ss-wall-col.is-champion .ss-rank-explain {
+    font-size: max(15px, calc(21 * var(--u)));
+    font-weight: 700;
+    color: var(--ss-ink);
+}
+
+.ss-rank .ss-rank-note {
+    margin-top: calc(-2 * var(--u));
+    font-size: max(12px, calc(15 * var(--u)));
+    line-height: 1.4;
+    white-space: normal;
+    color: var(--ss-ink-muted);
+}
+
+.ss-rank-play {
+    position: absolute;
+    z-index: 1;
+    left: calc(48 * var(--u));
+    bottom: calc(112 * var(--u));
+}
+
+@keyframes ss-rank-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(10 * var(--u)));
+    }
+}
+
+@keyframes ss-rank-stamp {
+    from {
+        opacity: 0;
+        transform: skewX(-12deg) scale(1.7);
+    }
+}
+
+@keyframes ss-rank-sheen {
+    from {
+        background-position:
+            -60% 0,
+            0 0;
+    }
+    to {
+        background-position:
+            160% 0,
+            0 0;
+    }
+}
+
+@keyframes ss-rank-spin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+.ss-rank.ss-still .ss-wall,
+.ss-rank.ss-still .ss-rank-hero,
+.ss-rank.ss-still .ss-rank-loading-crest::after,
+.ss-rank.ss-still .ss-rank-reveal,
+.ss-rank.ss-still .ss-rank-skeleton-bar,
+.ss-rank.ss-still .ss-rank-skeleton-line {
+    animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ss-wall,
+    .ss-rank-hero,
+    .ss-rank .ss-rank-loading-crest::after,
+    .ss-rank .ss-rank-reveal,
+    .ss-rank .ss-rank-skeleton-bar,
+    .ss-rank .ss-rank-skeleton-line {
+        animation: none;
+    }
+}
+
+/*  Narrower than 16:9, the rail stays at the window's top while the
+    frame moves down, as on the Garage. The search strip, the wall and
+    the standing card rise by the spare band above the frame, so they
+    keep their 16:9 places under the rail. The open column grows to its
+    last line, clear of Play Ranked, and the closed columns widen to fit
+    their names inside the screen. */
+@media (aspect-ratio < 16/9) {
+    .ss-home:has(.ss-rank) .ss-k-frame.ss-frame > .ss-strip {
+        top: calc(84 * var(--u) - (50vh - 50vw * 9 / 16));
+    }
+
+    .ss-wall {
+        top: calc(var(--wall-top) - (50vh - 50vw * 9 / 16));
+    }
+
+    .ss-rank-hero {
+        top: calc(var(--wall-top) + 290 * var(--u) - (50vh - 50vw * 9 / 16));
+    }
+
+    .ss-wall-col.is-held:not(.is-champion) {
+        align-self: flex-start;
+        height: auto;
+        min-height: 100%;
+        padding-bottom: calc(30 * var(--u));
+    }
+
+    .ss-wall:has(.is-held) .ss-wall-col:not(.is-held) {
+        width: max(
+            calc(104 * var(--u)),
+            min(72px, calc((100vw - 504 * var(--u)) / 6))
+        );
+    }
+
+    .ss-wall:not(:has(.is-held)) .ss-wall-col {
+        width: max(
+            calc(142 * var(--u)),
+            min(80px, calc((100vw - 132 * var(--u)) / 7))
+        );
+    }
+}
+
+/*  On touch the rail keeps 64 px, as styles.css reserves. */
+@media (aspect-ratio < 16/9) and (pointer: coarse) {
+    .ss-home:has(.ss-rank) .ss-k-frame.ss-frame > .ss-strip {
+        top: calc(max(64px, 84 * var(--u)) - (50vh - 50vw * 9 / 16));
+    }
+}

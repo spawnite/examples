@@ -1,0 +1,232 @@
+{
+    "frames": {
+        "orb-ground-runes_0": {
+            "frame": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 40
+        },
+        "orb-ground-runes_1": {
+            "frame": {
+                "x": 160,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 40
+        },
+        "orb-ground-runes_2": {
+            "frame": {
+                "x": 320,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 40
+        },
+        "orb-ground-runes_3": {
+            "frame": {
+                "x": 480,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 50
+        },
+        "orb-ground-runes_4": {
+            "frame": {
+                "x": 640,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 70
+        },
+        "orb-ground-runes_5": {
+            "frame": {
+                "x": 800,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 80
+        },
+        "orb-ground-runes_6": {
+            "frame": {
+                "x": 960,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 90
+        },
+        "orb-ground-runes_7": {
+            "frame": {
+                "x": 1120,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 100
+        },
+        "orb-ground-runes_8": {
+            "frame": {
+                "x": 1280,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 110
+        },
+        "orb-ground-runes_9": {
+            "frame": {
+                "x": 1440,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 160,
+                "h": 160
+            },
+            "sourceSize": {
+                "w": 160,
+                "h": 160
+            },
+            "duration": 120
+        }
+    },
+    "meta": {
+        "app": "pxl",
+        "image": "orb-ground-runes.png",
+        "format": "RGBA8888",
+        "size": {
+            "w": 1600,
+            "h": 160
+        },
+        "scale": "1",
+        "frameTags": [
+            {
+                "name": "orb-ground-runes",
+                "from": 0,
+                "to": 9,
+                "direction": "forward"
+            }
+        ]
+    }
+}

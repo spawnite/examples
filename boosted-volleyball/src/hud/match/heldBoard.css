@@ -1,0 +1,25 @@
+/*  The scoreboard held over the court: the end board's table in the
+    middle of the 16:9 frame, under the score, with no entrance, since a
+    held key shows it at once. Sizes in --ss-unit. */
+
+.ss-held-board {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    color: var(--ss-ink);
+}
+
+.ss-held-board-plate {
+    display: grid;
+    gap: calc(6 * var(--ss-unit));
+    width: min(
+        calc(880 * var(--ss-unit)),
+        calc(100vw - 2 * var(--ss-frame-inset) - 32px)
+    );
+}
+
+.ss-held-board .ss-res-line.is-player {
+    animation: none;
+}

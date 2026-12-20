@@ -1,0 +1,133 @@
+/*  The combo counter's look, which Homestead's own sheet lacks. */
+
+/*  The combo's count over the fight, in the damage numbers' lettering:
+    a pop on each stack, a line that shortens as its moment runs out, a
+    quick break when a blow takes it and a fade when it runs out. It rises
+    from its Panel, which takes no height, so a lesson card in the same
+    stack does not move as the count comes and goes. */
+.combo-counter {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: calc(100vh * 60 / 1080);
+    pointer-events: none;
+}
+/*  Text's own size class would set each part's size apart. */
+.combo-counter * {
+    font-size: inherit;
+}
+/*  The library's pixel face, which numberFace.ts writes into the page,
+    with an outline thin enough to keep its counters open. */
+.combo-count {
+    display: flex;
+    align-items: center;
+    gap: 0.14em;
+    font-family: "Pixelify Sans", sans-serif;
+    /*  Regular, not bold: the bold closes the 2's side to a hairline, and
+        it reads as an 8. */
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    -webkit-text-stroke: 0.1em #1b120a;
+    paint-order: stroke fill;
+    text-shadow: 0 0.08em 0 #1b120a;
+}
+/*  The flame at a whole multiple of its 16 px, about the digits' height. */
+.combo-icon {
+    height: round(nearest, 1.05em, 16px);
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0.08em 0 #1b120a);
+}
+.combo-dim {
+    filter: grayscale(1) brightness(0.7);
+}
+.combo-time {
+    width: 1.8em;
+    height: 0.08em;
+    margin: 0.2em auto 0;
+    border-radius: 0.04em;
+    box-shadow: 0 0 0 0.035em #1b120a;
+    transform-origin: 50% 50%;
+}
+@keyframes combo-drain {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+.combo-drain {
+    animation: combo-drain linear forwards;
+}
+@keyframes combo-pop {
+    0% {
+        transform: scale(1.3);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+.combo-pop {
+    animation: combo-pop 0.14s ease-out;
+}
+@keyframes combo-shatter {
+    0% {
+        transform: scale(1) rotate(0);
+        opacity: 1;
+    }
+    30% {
+        transform: scale(1.2) rotate(-7deg) translateX(-0.06em);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.45) rotate(9deg) translateY(0.15em);
+        opacity: 0;
+    }
+}
+.combo-broken {
+    animation: combo-shatter 0.3s ease-in forwards;
+}
+@keyframes combo-fade {
+    to {
+        transform: scale(0.85);
+        opacity: 0;
+    }
+}
+.combo-run-out,
+.combo-spent {
+    animation: combo-fade 0.45s ease-in forwards;
+}
+@keyframes combo-vanish {
+    to {
+        opacity: 0;
+    }
+}
+.combo-still .combo-pop {
+    animation: none;
+}
+.combo-still .combo-broken {
+    animation: combo-vanish 0.3s ease-in forwards;
+}
+.combo-still .combo-run-out,
+.combo-still .combo-spent {
+    animation: combo-vanish 0.45s ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .combo-pop {
+        animation: none;
+    }
+    .combo-broken {
+        animation: combo-vanish 0.3s ease-in forwards;
+    }
+    .combo-run-out,
+    .combo-spent {
+        animation: combo-vanish 0.45s ease-in forwards;
+    }
+}

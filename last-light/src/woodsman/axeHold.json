@@ -1,0 +1,13 @@
+{
+    "about": "How the woodsman holds his hatchet and where its blade bites, read by src/woodsman/WoodsmanTool.tsx and src/gathering/bite.ts on every page, and by scripts/woodsman/chop.py, which keys the draw and the stow from it. The hand is where those two clips put the hatchet, square across his palm, and the game draws it by the diagonal hold of src/woodsman/fittedHolds.ts, 25 degrees from it: its at is metres and its turn degrees, three.js's XYZ order, in the right hand's socket's axes: his at rest, x to his right, y up and z back. The hip's are the same in the hips' socket's axes: where the hatchet hangs from his belt behind his right hip, its haft down the back of his thigh. The edge is the middle of the blade's edge in the hatchet model's own axes, its haft along +y and its blade along -x. The bite is where the chop puts that edge while it holds in the wood, metres from his feet: right, up and ahead.",
+    "hand": {
+        "at": [0.1518, -0.0578, 0.096],
+        "turn": [96.852, 1.432, 175.105]
+    },
+    "hip": {
+        "at": [0.2, 0.06, 0.13],
+        "turn": [-101.459, -83.125, 90]
+    },
+    "edge": [-0.123, 0.491, 0],
+    "bite": [0.233, 0.997, 0.861]
+}

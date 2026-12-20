@@ -1,0 +1,13 @@
+{
+    "about": "How the keeper holds his pick and where its point meets the stone, read by src/woodsman/Woodsmen.tsx and src/gathering/bite.ts on every page and by scripts/woodsman/pick.py, which keys the pick's draw and carry from it, and by scripts/woodsman/packStroke.py, which fits its stroke. The hand's at is metres and its turn degrees, three.js's XYZ order, in the right hand's socket's axes, as axeHold.json's; the hip's are where the stroke's draw takes it from his belt, in the hips' socket's axes. The point is the pick's point in its model's own axes. The bite is where the stroke puts that point while it holds in the stone, metres from his feet: right, up and ahead. The hand is the fitted hold of src/woodsman/fittedHolds.ts, carried from his grip's socket into his hand's on his body at rest.",
+    "hand": {
+        "at": [0.1731, -0.0552, 0.1248],
+        "turn": [96.852, 1.432, 175.105]
+    },
+    "hip": {
+        "at": [0.2, 0.06, 0.13],
+        "turn": [-101.459, -83.125, 90]
+    },
+    "point": [-0.19, 0.595, 0],
+    "bite": [0.366, 0.315, 0.772]
+}

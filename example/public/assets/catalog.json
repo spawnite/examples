@@ -1,0 +1,99 @@
+{
+    "tree-tall.glb": {
+        "name": "Tall tree",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "forest",
+            "realm"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Tall tree by Spawnite, free on Spawnite",
+        "surface": "wood"
+    },
+    "tree-tall-far.glb": {
+        "name": "Tall tree, far",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "forest",
+            "realm",
+            "lod"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Tall tree by Spawnite, free on Spawnite",
+        "surface": "wood"
+    },
+    "visor-bot.glb": {
+        "name": "Visor bot",
+        "category": "characters",
+        "tags": [
+            "robot",
+            "humanoid",
+            "player"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Visor bot by Spawnite, free on Spawnite",
+        "surface": "metal"
+    },
+    "4c1b0b5677e9451b3d83418be2726a2d9a4c74284ae87a7ac8d4e6a8a2f1a60d.webp": {
+        "name": "Tall tree, far: Color_0f6b822e-d422-491f-ab3e-b5b94ce678a4",
+        "category": "textures",
+        "tags": [
+            "tree",
+            "forest",
+            "realm",
+            "lod"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Tall tree by Spawnite, free on Spawnite"
+    },
+    "e7f2d6b87e28456693d6a3b4086a94223ca5532db2da320d703813eea039e9bd.webp": {
+        "name": "Tall tree, far: ORM_0f6b822e-d422-491f-ab3e-b5b94ce678a4",
+        "category": "textures",
+        "tags": [
+            "tree",
+            "forest",
+            "realm",
+            "lod"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Tall tree by Spawnite, free on Spawnite"
+    },
+    "beaf3e07bd7db67a54ee54678d0632442b692852a723db4833955c98a143919e.webp": {
+        "name": "Tall tree, far: NormalGL_0f6b822e-d422-491f-ab3e-b5b94ce678a4",
+        "category": "textures",
+        "tags": [
+            "tree",
+            "forest",
+            "realm",
+            "lod"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Tall tree by Spawnite, free on Spawnite"
+    }
+}

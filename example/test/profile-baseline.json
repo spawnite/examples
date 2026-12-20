@@ -1,0 +1,461 @@
+{
+    "screenDraws": 1,
+    "renderTargetDraws": 273,
+    "screenTriangles": 1,
+    "renderTargetTriangles": 6868452,
+    "screenInstances": 0,
+    "renderTargetInstances": 719037,
+    "screenMultiDraws": 0,
+    "renderTargetMultiDraws": 0,
+    "screenSubDraws": 0,
+    "renderTargetSubDraws": 0,
+    "programs": 35,
+    "programLinks": 0,
+    "textureUploads": 0,
+    "bufferUploads": 191,
+    "garbageBytesPerFrame": 227950,
+    "paintsPerSecond": 0,
+    "rasterTasksPerSecond": 0,
+    "codeBytes": 4237098,
+    "modelBytes": 563830,
+    "textureBytes": 655086,
+    "clipBytes": 0,
+    "otherBytes": 0,
+    "stillTextureUploads": 0,
+    "stillBufferUploads": 124,
+    "colorCopies": 0,
+    "depthCopies": 0,
+    "fps": 60,
+    "machine": {
+        "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+        "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3070 Ti/PCIe/SSE2, OpenGL 4.5.0)"
+    },
+    "uploads": {
+        "bufferUploads": [
+            {
+                "label": "bindingBuffer10_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["AO"]
+            },
+            {
+                "label": "",
+                "uploads": 10,
+                "objects": [
+                    "sprites",
+                    "Shadow Map [ ID: 110 ]/grass/grass patch slots/grass patch",
+                    "grass cards/grass card tile slots/grass card tile",
+                    "Shadow Map [ ID: 110 ]/grass bunches/grass bunch tile slots/grass bunch tile",
+                    "treeRound",
+                    "treeTall",
+                    "bushRound",
+                    "grassTuft",
+                    "rockBoulder",
+                    "Mesh"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_skyLightFill_(fragment)",
+                "uploads": 4,
+                "objects": [
+                    "grass bunches/grass bunch tile slots/grass bunch tile",
+                    "grass cards/grass card tile slots/grass card tile",
+                    "ground/ground chunk",
+                    "robot/robot_1/robot002"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_skyLightWhole_(fragment)",
+                "uploads": 1,
+                "objects": ["skyLayers/skyTint"]
+            },
+            {
+                "label": "bindingBuffer179_render_(vertex,fragment,compute)",
+                "uploads": 18,
+                "objects": ["robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBuffer199_render_(vertex,fragment,compute)",
+                "uploads": 19,
+                "objects": [
+                    "grass bunches/grass bunch tile slots/grass bunch tile"
+                ]
+            },
+            {
+                "label": "bindingBuffer208_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "grass bunches/grass bunch tile slots/grass bunch tile"
+                ]
+            },
+            {
+                "label": "bindingBuffer212_render_(vertex,fragment,compute)",
+                "uploads": 18,
+                "objects": ["grass cards/grass card tile slots/grass card tile"]
+            },
+            {
+                "label": "bindingBuffer211_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["grass cards/grass card tile slots/grass card tile"]
+            },
+            {
+                "label": "bindingBuffer217_object_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer220_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer222_render_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": ["skyScattering"]
+            },
+            {
+                "label": "bindingBuffer225_object_(vertex,fragment,compute)",
+                "uploads": 25,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "robot/robot_1/robot002_1",
+                    "robot/robot_1/robot002_2",
+                    "robot/robot_1/robot002_3",
+                    "robot/robot_1/robot002_4"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_6_(vertex)",
+                "uploads": 5,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "robot/robot_1/robot002_1",
+                    "robot/robot_1/robot002_2",
+                    "robot/robot_1/robot002_3",
+                    "robot/robot_1/robot002_4"
+                ]
+            },
+            {
+                "label": "bindingBuffer236_render_(vertex,fragment,compute)",
+                "uploads": 7,
+                "objects": ["skyLayers/skyTint"]
+            },
+            {
+                "label": "bindingBuffer235_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["skyLayers/skyTint", "skyLayers/skyBand"]
+            },
+            {
+                "label": "bindingBuffer238_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": ["skyLayers/skyCloudsFar", "skyLayers/skyCloudsNear"]
+            },
+            {
+                "label": "bindingBuffer169_render_(vertex,fragment,compute)",
+                "uploads": 18,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBuffer168_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBuffer178_object_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": [
+                    "treeRound",
+                    "treeTall",
+                    "bushRound",
+                    "grassTuft",
+                    "rockBoulder"
+                ]
+            },
+            {
+                "label": "bindingBuffer198_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["grass/grass patch slots/grass patch"]
+            },
+            {
+                "label": "bindingBuffer249_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_12_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_14_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002_4"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_16_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_18_(vertex)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/robot/robot_1/robot002_1",
+                    "Shadow Map [ ID: 110 ]/robot/robot_1/robot002_2"
+                ]
+            },
+            {
+                "label": "bindingBuffer280_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/grass bunches/grass bunch tile slots/grass bunch tile"
+                ]
+            },
+            {
+                "label": "bindingBuffer279_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/grass bunches/grass bunch tile slots/grass bunch tile"
+                ]
+            },
+            {
+                "label": "bindingBuffer282_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/grass/grass patch slots/grass patch"
+                ]
+            },
+            {
+                "label": "bindingBuffer218_render_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer244_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBuffer233_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["sprites"]
+            },
+            {
+                "label": "bindingBuffer5_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["OcclusionHistory"]
+            },
+            {
+                "label": "bindingBuffer251_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002_4"]
+            },
+            {
+                "label": "bindingBuffer248_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBuffer254_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBuffer257_object_(vertex,fragment,compute)",
+                "uploads": 4,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/robot/robot_1/robot002_1",
+                    "Shadow Map [ ID: 110 ]/robot/robot_1/robot002_2"
+                ]
+            }
+        ],
+        "stillBufferUploads": [
+            {
+                "label": "bindingBuffer10_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["AO"]
+            },
+            {
+                "label": "bindingBuffer211_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer214_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["ground bounce"]
+            },
+            {
+                "label": "bindingBuffer169_render_(vertex,fragment,compute)",
+                "uploads": 15,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_skyLightFill_(fragment)",
+                "uploads": 4,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "grass bunches/grass bunch tile slots/grass bunch tile",
+                    "grass cards/grass card tile slots/grass card tile",
+                    "ground/ground chunk"
+                ]
+            },
+            {
+                "label": "bindingBuffer168_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["ground/ground chunk"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_skyLightWhole_(fragment)",
+                "uploads": 1,
+                "objects": ["skyLayers/skyTint"]
+            },
+            {
+                "label": "bindingBuffer189_render_(vertex,fragment,compute)",
+                "uploads": 15,
+                "objects": ["robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBuffer188_object_(vertex,fragment,compute)",
+                "uploads": 6,
+                "objects": [
+                    "rockFlat",
+                    "rockBoulder",
+                    "treeRound",
+                    "treeTall",
+                    "bushRound",
+                    "grassTuft"
+                ]
+            },
+            {
+                "label": "bindingBuffer203_render_(vertex,fragment,compute)",
+                "uploads": 16,
+                "objects": [
+                    "grass bunches/grass bunch tile slots/grass bunch tile"
+                ]
+            },
+            {
+                "label": "bindingBuffer202_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["grass/grass patch slots/grass patch"]
+            },
+            {
+                "label": "bindingBuffer216_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": [
+                    "grass bunches/grass bunch tile slots/grass bunch tile"
+                ]
+            },
+            {
+                "label": "bindingBuffer220_render_(vertex,fragment,compute)",
+                "uploads": 15,
+                "objects": ["grass cards/grass card tile slots/grass card tile"]
+            },
+            {
+                "label": "bindingBuffer219_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["grass cards/grass card tile slots/grass card tile"]
+            },
+            {
+                "label": "bindingBuffer222_render_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["skyScattering"]
+            },
+            {
+                "label": "bindingBuffer225_object_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "robot/robot_1/robot002_1",
+                    "robot/robot_1/robot002_2",
+                    "robot/robot_1/robot002_3",
+                    "robot/robot_1/robot002_4"
+                ]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_6_(vertex)",
+                "uploads": 5,
+                "objects": [
+                    "robot/robot_1/robot002",
+                    "robot/robot_1/robot002_1",
+                    "robot/robot_1/robot002_2",
+                    "robot/robot_1/robot002_3",
+                    "robot/robot_1/robot002_4"
+                ]
+            },
+            {
+                "label": "",
+                "uploads": 2,
+                "objects": ["sprites", "Mesh"]
+            },
+            {
+                "label": "bindingBuffer235_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["skyLayers/skyTint", "skyLayers/skyBand"]
+            },
+            {
+                "label": "bindingBuffer238_object_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["skyLayers/skyCloudsFar", "skyLayers/skyCloudsNear"]
+            },
+            {
+                "label": "bindingBuffer249_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_12_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002_3"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_14_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002_4"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_16_(vertex)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 110 ]/robot/robot_1/robot002"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_18_(vertex)",
+                "uploads": 2,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/robot/robot_1/robot002_1",
+                    "Shadow Map [ ID: 110 ]/robot/robot_1/robot002_2"
+                ]
+            },
+            {
+                "label": "bindingBuffer280_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/grass bunches/grass bunch tile slots/grass bunch tile"
+                ]
+            },
+            {
+                "label": "bindingBuffer279_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/grass bunches/grass bunch tile slots/grass bunch tile"
+                ]
+            },
+            {
+                "label": "bindingBuffer282_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 110 ]/grass/grass patch slots/grass patch"
+                ]
+            },
+            {
+                "label": "bindingBuffer236_render_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["skyLayers/skyTint"]
+            },
+            {
+                "label": "bindingBuffer212_render_(vertex,fragment,compute)",
+                "uploads": 5,
+                "objects": ["ground bounce"]
+            }
+        ]
+    }
+}

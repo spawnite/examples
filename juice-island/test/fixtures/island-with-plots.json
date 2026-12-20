@@ -1,0 +1,326 @@
+{
+    "world": {
+        "engine": {
+            "levels": {
+                "version": 1,
+                "state": {
+                    "finished": {}
+                }
+            },
+            "random": {
+                "version": 1,
+                "state": [1097018409, 1619598395, -1988752055, 784490847]
+            },
+            "loot": {
+                "version": 2,
+                "state": {
+                    "movedTo": "kits.inventory.loot"
+                }
+            }
+        },
+        "kits": {
+            "inventory.loot": {
+                "version": 1,
+                "state": {
+                    "left": {}
+                }
+            },
+            "inventory.storage": {
+                "version": 1,
+                "state": {
+                    "stacks": {}
+                }
+            },
+            "carrying.custody": {
+                "version": 1,
+                "state": {
+                    "recovery": [],
+                    "carriers": {},
+                    "nextCustodyId": 1,
+                    "aside": []
+                }
+            }
+        },
+        "game": {
+            "version": 2,
+            "state": {}
+        },
+        "each": {
+            "versions": {
+                "game.pieces": 1,
+                "game.buildAreas": 1,
+                "game.cargoStores": 1,
+                "game.sockets": 3,
+                "game.presses": 1,
+                "game.counter": 1,
+                "game.treasury": 1,
+                "game.juicery": 4,
+                "game.helpers": 1,
+                "game.log": 1,
+                "game.contributions": 2,
+                "game.boat": 3,
+                "game.bottleBook": 1,
+                "game.pavilion": 1,
+                "game.dockBoard": 1,
+                "game.weather": 1,
+                "game.trail": 1,
+                "game.festival": 1,
+                "game.brand": 1,
+                "game.stand": 1,
+                "game.plots": 1
+            },
+            "next": 2,
+            "encoding": 2,
+            "layouts": [
+                {
+                    "id": "3597e7c1fdb8849c",
+                    "key": "game.pieces",
+                    "version": 1,
+                    "fields": [
+                        ["isStored", "boolean"],
+                        ["piece", "string"],
+                        ["placedBy", "string"],
+                        ["quarterTurns", "uint8"],
+                        ["storedBy", "string"],
+                        ["variant", "string"],
+                        ["x", "int32"],
+                        ["y", "int32"],
+                        ["z", "int32"]
+                    ]
+                },
+                {
+                    "id": "23d96ab611803891",
+                    "key": "game.buildAreas",
+                    "version": 1,
+                    "fields": [
+                        ["access", "string"],
+                        ["guests", "value"],
+                        ["owner", "value"],
+                        ["shape", "value"]
+                    ]
+                },
+                {
+                    "id": "54a61eb61f4798c5",
+                    "key": "game.cargoStores",
+                    "version": 1,
+                    "fields": [
+                        ["capacity", "float64"],
+                        ["items", "value"]
+                    ]
+                },
+                {
+                    "id": "26fe0cea8898e312",
+                    "key": "game.sockets",
+                    "version": 3,
+                    "fields": [
+                        ["fruit", "string"],
+                        ["growStartedAtSeconds", "float64"],
+                        ["grown", "uint32"],
+                        ["planted", "boolean"],
+                        ["socket", "uint8"]
+                    ]
+                },
+                {
+                    "id": "ffd546f0076b509d",
+                    "key": "game.presses",
+                    "version": 1,
+                    "fields": [
+                        ["batchRecipe", "string"],
+                        ["press", "uint8"],
+                        ["recipe", "string"],
+                        ["startedAtSeconds", "float64"]
+                    ]
+                },
+                {
+                    "id": "03a713ee741da69b",
+                    "key": "game.counter",
+                    "version": 1,
+                    "fields": [
+                        ["fetched", "uint32"],
+                        ["sold", "uint32"]
+                    ]
+                },
+                {
+                    "id": "eba0fb344aa9bf7e",
+                    "key": "game.treasury",
+                    "version": 1,
+                    "fields": [["coins", "uint32"]]
+                },
+                {
+                    "id": "6e3cab71bf7d83a9",
+                    "key": "game.juicery",
+                    "version": 4,
+                    "fields": [
+                        ["betterGearing", "boolean"],
+                        ["citrusTwist", "boolean"],
+                        ["eastOranges", "boolean"],
+                        ["fasterHandle", "boolean"],
+                        ["goldenPicked", "boolean"],
+                        ["isFirstFruitPicked", "boolean"],
+                        ["limeLabels", "boolean"],
+                        ["mangoLabels", "boolean"],
+                        ["mangoOrchard", "boolean"],
+                        ["mangoTango", "boolean"],
+                        ["mangroveCooler", "boolean"],
+                        ["northEastLimes", "boolean"],
+                        ["orangeLabels", "boolean"],
+                        ["orangeOrchard", "boolean"],
+                        ["premiumBottles", "boolean"],
+                        ["recipeBoard", "boolean"],
+                        ["secondPress", "boolean"],
+                        ["southEastPlot", "boolean"],
+                        ["sunrisePunch", "boolean"],
+                        ["thirdPress", "boolean"]
+                    ]
+                },
+                {
+                    "id": "41078d48f43d73fa",
+                    "key": "game.helpers",
+                    "version": 1,
+                    "fields": [
+                        ["bottlerTraining", "string"],
+                        ["bottlers", "uint8"],
+                        ["hands", "uint8"],
+                        ["pickedPlots", "uint8"],
+                        ["pickerTraining", "string"],
+                        ["presserTraining", "string"],
+                        ["pressers", "uint8"]
+                    ]
+                },
+                {
+                    "id": "181c7d0afa00be6f",
+                    "key": "game.log",
+                    "version": 1,
+                    "fields": [["entries", "value"]]
+                },
+                {
+                    "id": "5e66398e7130535e",
+                    "key": "game.contributions",
+                    "version": 2,
+                    "fields": [["crew", "value"]]
+                },
+                {
+                    "id": "bbc6117d1c6f26de",
+                    "key": "game.boat",
+                    "version": 3,
+                    "fields": [
+                        ["arrivesAtSeconds", "float64"],
+                        ["asks", "value"],
+                        ["chosen", "string"],
+                        ["leftAtSeconds", "float64"],
+                        ["loaded", "value"],
+                        ["loose", "value"],
+                        ["offers", "value"],
+                        ["order", "string"],
+                        ["sailed", "uint32"],
+                        ["stacked", "uint8"],
+                        ["state", "string"],
+                        ["trust", "uint32"],
+                        ["waitLeftSeconds", "uint16"]
+                    ]
+                },
+                {
+                    "id": "f742fd3e0f80114d",
+                    "key": "game.bottleBook",
+                    "version": 1,
+                    "fields": [
+                        ["awarded", "value"],
+                        ["filled", "value"]
+                    ]
+                },
+                {
+                    "id": "7c2893ec4e1d9358",
+                    "key": "game.pavilion",
+                    "version": 1,
+                    "fields": [
+                        ["built", "uint8"],
+                        ["delivered", "value"],
+                        ["sold", "uint32"]
+                    ]
+                },
+                {
+                    "id": "cad692b9f72be9cb",
+                    "key": "game.dockBoard",
+                    "version": 1,
+                    "fields": [
+                        ["chosen", "value"],
+                        ["draws", "uint32"],
+                        ["earned", "value"],
+                        ["places", "value"],
+                        ["stars", "uint32"]
+                    ]
+                },
+                {
+                    "id": "5a5e5edc553ce2e2",
+                    "key": "game.weather",
+                    "version": 1,
+                    "fields": [
+                        ["hotDay", "uint32"],
+                        ["hotFruit", "string"],
+                        ["rainBeforeSeconds", "float64"],
+                        ["seed", "uint32"],
+                        ["settledDay", "uint32"]
+                    ]
+                },
+                {
+                    "id": "6c974d3dd2e14b7c",
+                    "key": "game.trail",
+                    "version": 1,
+                    "fields": [
+                        ["awardedAtSeconds", "uint32"],
+                        ["found", "value"],
+                        ["journal", "value"],
+                        ["searched", "value"],
+                        ["tides", "value"]
+                    ]
+                },
+                {
+                    "id": "aab39d2d72834b1d",
+                    "key": "game.festival",
+                    "version": 1,
+                    "fields": [
+                        ["fair", "value"],
+                        ["labels", "value"],
+                        ["pennants", "value"],
+                        ["plaques", "value"]
+                    ]
+                },
+                {
+                    "id": "3389a1a17ac5389e",
+                    "key": "game.brand",
+                    "version": 1,
+                    "fields": [
+                        ["name", "string"],
+                        ["palette", "string"],
+                        ["signature", "string"]
+                    ]
+                },
+                {
+                    "id": "33049fdf042f0105",
+                    "key": "game.stand",
+                    "version": 1,
+                    "fields": [
+                        ["bestRun", "uint8"],
+                        ["readyAtSeconds", "float64"],
+                        ["rushes", "uint32"]
+                    ]
+                },
+                {
+                    "id": "aea65e44effa31df",
+                    "key": "game.plots",
+                    "version": 1,
+                    "fields": [
+                        ["level", "uint16"],
+                        ["plot", "string"]
+                    ]
+                }
+            ],
+            "pages": [
+                {
+                    "id": 1,
+                    "bytes": "U1BSRwIAAAABAAAAAQAAAB8AAAAQAAAAAAAA8D8BAK6mXkTv+jHfCAAAAAMDAAEAAAAy"
+                }
+            ]
+        }
+    }
+}

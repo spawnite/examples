@@ -1,0 +1,200 @@
+/* One column keeps the controls and hints on the same plate. The Shop uses
+   the same controls in its inspection panel. */
+.ss-garage.ss-k {
+    display: grid;
+    grid-template-columns: max-content;
+    place-content: end;
+    padding: 0 calc(48 * var(--u)) calc(32 * var(--u)) 0;
+}
+
+.ss-showroom-bar {
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: max(8px, calc(12 * var(--u)));
+    padding: max(8px, calc(12 * var(--u)));
+    background: var(--ss-k-plate);
+    pointer-events: auto;
+}
+
+.ss-showroom-schemes {
+    display: flex;
+    gap: max(8px, calc(12 * var(--u)));
+}
+
+.ss-showroom-scheme-button,
+.ss-showroom-button {
+    padding: 0;
+}
+
+/* A plain toggle normally dims the whole button when off. Each tile
+   here keeps the team colour and the trigger at full contrast. */
+.ss-showroom-scheme-button {
+    opacity: 1 !important;
+}
+
+.ss-showroom-scheme,
+.ss-showroom-face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--ss-k-quiet-height);
+    gap: max(5px, calc(8 * var(--u)));
+    padding-inline: max(7px, calc(12 * var(--u)));
+    font-size: var(--ss-k-label);
+    font-weight: var(--ss-k-strong-weight);
+    white-space: nowrap;
+}
+
+.ss-showroom-face,
+.ss-showroom-scheme {
+    background: rgb(255 255 255 / 9%);
+}
+
+.ss-showroom-scheme.is-chosen,
+.ss-showroom-button.is-playing .ss-showroom-face {
+    color: var(--ss-k-chosen-ink);
+    background: var(--ss-k-chosen);
+}
+
+.ss-showroom-scheme::before {
+    content: "";
+    width: 0.75em;
+    height: 0.75em;
+    background: var(--ss-orange);
+}
+
+.ss-showroom-scheme-button:last-child .ss-showroom-scheme::before {
+    background: var(--ss-blue);
+}
+
+/* Keep the triggers at the outside edges of the team switch. */
+.ss-showroom-scheme-button:first-child .ss-shop-glyph {
+    order: -1;
+}
+
+.ss-showroom-scheme-button:last-child .ss-shop-glyph {
+    order: 1;
+}
+
+.ss-showroom-face {
+    min-width: max(138px, calc(178 * var(--u)));
+}
+
+.ss-showroom-turn {
+    padding-inline: calc(8 * var(--u));
+    font-size: var(--ss-k-hint);
+    white-space: nowrap;
+}
+
+.ss-home
+    .ss-inspect
+    .ss-showroom-bar
+    button:is(
+        :where(:root:not([data-ss-pointer]), [data-input="gamepad"]) :focus,
+        :where([data-ss-pointer]:not([data-input="gamepad"]))
+            :hover:where(:enabled)
+    ) {
+    outline: 2px solid var(--ss-k-accent);
+    outline-offset: 2px;
+}
+
+/* The hints and Back hang under the bar, each with the bar's hairline. */
+.ss-garage-foot {
+    grid-row: 3;
+    justify-self: end;
+}
+
+.ss-garage-foot .ss-k-foot-back {
+    --ss-k-quiet-compact-height: calc(
+        var(--ss-k-cap-height) + 2 * max(7px, calc(10 * var(--u)))
+    );
+    border-top: 1px solid var(--ss-hairline);
+}
+
+/* With nothing to say the plate goes, and Back stands alone. */
+.ss-shop-hints.ss-k:empty {
+    display: none;
+}
+
+.ss-shop-hints.ss-k {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: max(12px, calc(24 * var(--u)));
+    padding: max(7px, calc(10 * var(--u))) calc(16 * var(--u));
+    background: var(--ss-k-hints-fill);
+    border-top: 1px solid var(--ss-hairline);
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--ss-k-cut)),
+        calc(100% - var(--ss-k-cut)) 100%,
+        0 100%
+    );
+}
+
+.ss-shop-hint {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--ss-k-hint);
+    gap: max(5px, calc(8 * var(--u)));
+}
+
+.ss-shop-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--ss-k-cap-min-width);
+    height: var(--ss-k-cap-height);
+    padding-inline: calc(6 * var(--u));
+    border-radius: calc(5 * var(--u));
+    font-size: var(--ss-k-cap);
+    font-weight: var(--ss-k-strong-weight);
+    line-height: 1;
+    background: var(--ss-k-ink);
+    color: var(--ss-k-plate);
+}
+
+.ss-shop-glyph.is-round {
+    padding-inline: 0;
+    border-radius: 999px;
+}
+
+:is(.ss-showroom-scheme.is-chosen, .ss-showroom-button.is-playing)
+    .ss-shop-glyph {
+    color: var(--ss-k-ink);
+    background: var(--ss-k-plate);
+}
+
+/* The stage's own word, on the front of its floor and clear of the
+   controls. The floor stands right of the Garage's cards and left of the
+   Shop's offer. */
+.ss-studio-note.ss-k {
+    position: absolute;
+    bottom: 21%;
+    left: 34%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: calc(18 * var(--ss-k));
+    padding: calc(12 * var(--ss-k)) calc(22 * var(--ss-k));
+    background: var(--ss-k-plate);
+    color: var(--ss-k-ink);
+    font-size: var(--ss-k-line);
+    border-left: max(2px, calc(4 * var(--ss-k))) solid var(--ss-gold);
+    pointer-events: auto;
+}
+
+.ss-garage .ss-studio-note.ss-k {
+    left: 65%;
+}
+
+/* Under the Shop's board, in Back's row, clear of every poster's words. */
+.ss-shop:has(.ss-posters) .ss-studio-note.ss-k {
+    bottom: calc(22 * var(--u));
+    left: 50%;
+    padding-block: calc(5 * var(--ss-k));
+    min-height: calc(50 * var(--ss-k));
+}

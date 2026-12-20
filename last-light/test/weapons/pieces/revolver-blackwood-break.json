@@ -1,0 +1,32 @@
+[
+    {
+        "material": "revolver-shroud-iron",
+        "triangles": 44,
+        "min": [-0.01254, 0.05387, 0.07672],
+        "max": [0.01254, 0.0597, 0.11928]
+    },
+    {
+        "material": "revolver-vent-bore",
+        "triangles": 72,
+        "min": [-0.01098, 0.05958, 0.08411],
+        "max": [0.01098, 0.05992, 0.11122]
+    },
+    {
+        "material": "revolver-grip",
+        "triangles": 864,
+        "min": [-0.01008, -0.01162, 0.05208],
+        "max": [0.01008, 0.00804, 0.11928]
+    },
+    {
+        "material": "revolver-steel",
+        "triangles": 792,
+        "min": [-0.01344, -0.01214, 0.04312],
+        "max": [0.01232, 0.01467, 0.1288]
+    },
+    {
+        "material": "revolver-canvas",
+        "triangles": 204,
+        "min": [-0.01254, -0.01366, 0.06255],
+        "max": [0.01254, 0.03181, 0.10881]
+    }
+]

@@ -1,0 +1,2483 @@
+{
+    "rally-hatch.glb": {
+        "name": "Rally hatch",
+        "category": "vehicles",
+        "tags": [
+            "car",
+            "hatch",
+            "rally",
+            "vehicle"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Rally hatch by Spawnite, free on Spawnite"
+    },
+    "sprung-hatch.glb": {
+        "name": "Sprung hatch",
+        "category": "vehicles",
+        "tags": [
+            "car",
+            "hatch",
+            "rally",
+            "vehicle",
+            "suspension"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Sprung hatch by Spawnite, free on Spawnite"
+    },
+    "desert-buggy.glb": {
+        "name": "Desert buggy",
+        "category": "vehicles",
+        "tags": [
+            "car",
+            "buggy",
+            "off-road",
+            "vehicle",
+            "suspension"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Desert buggy by Spawnite, free on Spawnite"
+    },
+    "rally-buggy.glb": {
+        "name": "Rally buggy",
+        "category": "vehicles",
+        "tags": [
+            "car",
+            "buggy",
+            "rally",
+            "off-road",
+            "vehicle",
+            "suspension"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Rally buggy by Spawnite, free on Spawnite"
+    },
+    "rally-buggy-night-tide.glb": {
+        "name": "Rally buggy, Night Tide",
+        "category": "vehicles",
+        "tags": [
+            "car",
+            "buggy",
+            "rally",
+            "skin",
+            "surf"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Rally buggy, Night Tide by Spawnite, free on Spawnite"
+    },
+    "rally-buggy-apex-gt.glb": {
+        "name": "Rally buggy, Predator",
+        "category": "vehicles",
+        "tags": [
+            "car",
+            "buggy",
+            "rally",
+            "skin",
+            "wing"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Rally buggy, Predator by Spawnite, free on Spawnite"
+    },
+    "volleyball.glb": {
+        "name": "Paneled volleyball",
+        "category": "props",
+        "tags": [
+            "ball",
+            "volleyball",
+            "sport"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rubber",
+        "credit": "Paneled volleyball by Spawnite, free on Spawnite"
+    },
+    "venue/pier.glb": {
+        "name": "Pier with a big wheel",
+        "category": "buildings",
+        "tags": [
+            "pier",
+            "ferris-wheel",
+            "beach",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Pier with a big wheel by Spawnite, free on Spawnite"
+    },
+    "venue/pier-low.glb": {
+        "name": "Pier with a big wheel, Low",
+        "category": "buildings",
+        "tags": [
+            "pier",
+            "ferris-wheel",
+            "beach",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Pier with a big wheel, Low by Spawnite, free on Spawnite"
+    },
+    "venue/coaster.glb": {
+        "name": "Roller coaster",
+        "category": "buildings",
+        "tags": [
+            "coaster",
+            "ride",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Roller coaster by Spawnite, free on Spawnite"
+    },
+    "venue/coaster-low.glb": {
+        "name": "Roller coaster, Low",
+        "category": "buildings",
+        "tags": [
+            "coaster",
+            "ride",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Roller coaster, Low by Spawnite, free on Spawnite"
+    },
+    "venue/lighthouse.glb": {
+        "name": "Lighthouse",
+        "category": "buildings",
+        "tags": [
+            "lighthouse",
+            "jetty",
+            "rocks",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Lighthouse by Spawnite, free on Spawnite"
+    },
+    "venue/lighthouse-low.glb": {
+        "name": "Lighthouse, Low",
+        "category": "buildings",
+        "tags": [
+            "lighthouse",
+            "jetty",
+            "rocks",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Lighthouse, Low by Spawnite, free on Spawnite"
+    },
+    "venue/club.glb": {
+        "name": "Beach club",
+        "category": "buildings",
+        "tags": [
+            "club",
+            "terrace",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach club by Spawnite, free on Spawnite"
+    },
+    "venue/club-low.glb": {
+        "name": "Beach club, Low",
+        "category": "buildings",
+        "tags": [
+            "club",
+            "terrace",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach club, Low by Spawnite, free on Spawnite"
+    },
+    "venue/beach-bar.glb": {
+        "name": "Beach bar",
+        "category": "buildings",
+        "tags": [
+            "bar",
+            "terrace",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach bar by Spawnite, free on Spawnite"
+    },
+    "venue/beach-bar-low.glb": {
+        "name": "Beach bar, Low",
+        "category": "buildings",
+        "tags": [
+            "bar",
+            "terrace",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach bar, Low by Spawnite, free on Spawnite"
+    },
+    "venue/promenade-a.glb": {
+        "name": "Promenade shops, first half",
+        "category": "buildings",
+        "tags": [
+            "shops",
+            "street",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Promenade shops, first half by Spawnite, free on Spawnite"
+    },
+    "venue/promenade-a-low.glb": {
+        "name": "Promenade shops, first half, Low",
+        "category": "buildings",
+        "tags": [
+            "shops",
+            "street",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Promenade shops, first half, Low by Spawnite, free on Spawnite"
+    },
+    "venue/promenade-b.glb": {
+        "name": "Promenade shops, second half",
+        "category": "buildings",
+        "tags": [
+            "shops",
+            "street",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Promenade shops, second half by Spawnite, free on Spawnite"
+    },
+    "venue/promenade-b-low.glb": {
+        "name": "Promenade shops, second half, Low",
+        "category": "buildings",
+        "tags": [
+            "shops",
+            "street",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Promenade shops, second half, Low by Spawnite, free on Spawnite"
+    },
+    "venue/sunset-sloop.glb": {
+        "name": "Striped sloop",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "sails",
+            "sea"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Striped sloop by Spawnite, free on Spawnite"
+    },
+    "venue/sunset-launch.glb": {
+        "name": "Canopied launch",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "canopy",
+            "sea"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Canopied launch by Spawnite, free on Spawnite"
+    },
+    "venue/sunset-lookout.glb": {
+        "name": "Beach lookout",
+        "category": "buildings",
+        "tags": [
+            "beach",
+            "tower",
+            "lifeguard"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach lookout by Spawnite, free on Spawnite"
+    },
+    "venue/sunset-lean.glb": {
+        "name": "Sunset coconut palm, lean",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Sunset coconut palm, lean by Spawnite, free on Spawnite"
+    },
+    "venue/sunset-strand.glb": {
+        "name": "Timber beach kiosk and palms",
+        "category": "buildings",
+        "tags": [
+            "beach",
+            "parasol",
+            "kiosk",
+            "palm"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Timber beach kiosk and palms by Spawnite, free on Spawnite"
+    },
+    "venue/sunset-pier.glb": {
+        "name": "Boardwalk pier and wheel",
+        "category": "buildings",
+        "tags": [
+            "pier",
+            "timber",
+            "pavilion",
+            "wheel"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Boardwalk pier and wheel by Spawnite, free on Spawnite"
+    },
+    "venue/lookout.glb": {
+        "name": "Lifeguard lookout",
+        "category": "buildings",
+        "tags": [
+            "lifeguard",
+            "hut",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Lifeguard lookout by Spawnite, free on Spawnite"
+    },
+    "venue/lookout-low.glb": {
+        "name": "Lifeguard lookout, Low",
+        "category": "buildings",
+        "tags": [
+            "lifeguard",
+            "hut",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Lifeguard lookout, Low by Spawnite, free on Spawnite"
+    },
+    "venue/palm-coconut.glb": {
+        "name": "Coconut palm",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Coconut palm by Spawnite, free on Spawnite"
+    },
+    "venue/palm-coconut-low.glb": {
+        "name": "Coconut palm, Low",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Coconut palm, Low by Spawnite, free on Spawnite"
+    },
+    "venue/palm-tall.glb": {
+        "name": "Tall palm",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Tall palm by Spawnite, free on Spawnite"
+    },
+    "venue/palm-tall-low.glb": {
+        "name": "Tall palm, Low",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Tall palm, Low by Spawnite, free on Spawnite"
+    },
+    "venue/palm-lean.glb": {
+        "name": "Leaning palm",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Leaning palm by Spawnite, free on Spawnite"
+    },
+    "venue/palm-lean-low.glb": {
+        "name": "Leaning palm, Low",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Leaning palm, Low by Spawnite, free on Spawnite"
+    },
+    "venue/palm-clump.glb": {
+        "name": "Palm clump",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Palm clump by Spawnite, free on Spawnite"
+    },
+    "venue/palm-clump-low.glb": {
+        "name": "Palm clump, Low",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Palm clump, Low by Spawnite, free on Spawnite"
+    },
+    "venue/umbrella.glb": {
+        "name": "Beach umbrella",
+        "category": "props",
+        "tags": [
+            "umbrella",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach umbrella by Spawnite, free on Spawnite"
+    },
+    "venue/umbrella-low.glb": {
+        "name": "Beach umbrella, Low",
+        "category": "props",
+        "tags": [
+            "umbrella",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach umbrella, Low by Spawnite, free on Spawnite"
+    },
+    "venue/uplight.glb": {
+        "name": "Ground uplight",
+        "category": "props",
+        "tags": [
+            "lamp",
+            "light",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Ground uplight by Spawnite, free on Spawnite"
+    },
+    "venue/uplight-low.glb": {
+        "name": "Ground uplight, Low",
+        "category": "props",
+        "tags": [
+            "lamp",
+            "light",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Ground uplight, Low by Spawnite, free on Spawnite"
+    },
+    "venue/boardrack.glb": {
+        "name": "Surfboard rack",
+        "category": "props",
+        "tags": [
+            "surfboard",
+            "rack",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Surfboard rack by Spawnite, free on Spawnite"
+    },
+    "venue/boardrack-low.glb": {
+        "name": "Surfboard rack, Low",
+        "category": "props",
+        "tags": [
+            "surfboard",
+            "rack",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Surfboard rack, Low by Spawnite, free on Spawnite"
+    },
+    "venue/beach-huts.glb": {
+        "name": "Beach huts",
+        "category": "buildings",
+        "tags": [
+            "beach",
+            "hut",
+            "row"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach huts by Spawnite, free on Spawnite"
+    },
+    "venue/beach-huts-low.glb": {
+        "name": "Beach huts, Low",
+        "category": "buildings",
+        "tags": [
+            "beach",
+            "hut",
+            "row"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Beach huts, Low by Spawnite, free on Spawnite"
+    },
+    "venue/boat-fish.glb": {
+        "name": "Trawler",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "fishing",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Trawler by Spawnite, free on Spawnite"
+    },
+    "venue/boat-fish-low.glb": {
+        "name": "Trawler, Low",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "fishing",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Trawler, Low by Spawnite, free on Spawnite"
+    },
+    "venue/boat-sail.glb": {
+        "name": "Moored sloop",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "sail",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Moored sloop by Spawnite, free on Spawnite"
+    },
+    "venue/boat-sail-low.glb": {
+        "name": "Moored sloop, Low",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "sail",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Moored sloop, Low by Spawnite, free on Spawnite"
+    },
+    "venue/buoy.glb": {
+        "name": "Buoy",
+        "category": "props",
+        "tags": [
+            "buoy",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Buoy by Spawnite, free on Spawnite"
+    },
+    "venue/buoy-low.glb": {
+        "name": "Buoy, Low",
+        "category": "props",
+        "tags": [
+            "buoy",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Buoy, Low by Spawnite, free on Spawnite"
+    },
+    "venue/ferry.glb": {
+        "name": "Ferry",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "ferry",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Ferry by Spawnite, free on Spawnite"
+    },
+    "venue/ferry-low.glb": {
+        "name": "Ferry, Low",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "ferry",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Ferry, Low by Spawnite, free on Spawnite"
+    },
+    "venue/liner.glb": {
+        "name": "Cruise liner",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "liner",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Cruise liner by Spawnite, free on Spawnite"
+    },
+    "venue/liner-low.glb": {
+        "name": "Cruise liner, Low",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "liner",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Cruise liner, Low by Spawnite, free on Spawnite"
+    },
+    "venue/grove.glb": {
+        "name": "Grove",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "grove"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Grove by Spawnite, free on Spawnite"
+    },
+    "venue/grove-low.glb": {
+        "name": "Grove, Low",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "grove"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Grove, Low by Spawnite, free on Spawnite"
+    },
+    "venue/pine.glb": {
+        "name": "Pine",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "pine"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Pine by Spawnite, free on Spawnite"
+    },
+    "venue/pine-low.glb": {
+        "name": "Pine, Low",
+        "category": "nature",
+        "tags": [
+            "tree",
+            "pine"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Pine, Low by Spawnite, free on Spawnite"
+    },
+    "venue/hotel-slab.glb": {
+        "name": "Blocks of flats",
+        "category": "buildings",
+        "tags": [
+            "hotel",
+            "building",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Blocks of flats by Spawnite, free on Spawnite"
+    },
+    "venue/hotel-slab-low.glb": {
+        "name": "Blocks of flats, Low",
+        "category": "buildings",
+        "tags": [
+            "hotel",
+            "building",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Blocks of flats, Low by Spawnite, free on Spawnite"
+    },
+    "venue/row-houses.glb": {
+        "name": "Row houses",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "row",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Row houses by Spawnite, free on Spawnite"
+    },
+    "venue/row-houses-low.glb": {
+        "name": "Row houses, Low",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "row",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Row houses, Low by Spawnite, free on Spawnite"
+    },
+    "venue/villa-a.glb": {
+        "name": "Two-storey villa",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "villa",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Two-storey villa by Spawnite, free on Spawnite"
+    },
+    "venue/villa-a-low.glb": {
+        "name": "Two-storey villa, Low",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "villa",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Two-storey villa, Low by Spawnite, free on Spawnite"
+    },
+    "venue/villa-b.glb": {
+        "name": "Cottage",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "cottage",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Cottage by Spawnite, free on Spawnite"
+    },
+    "venue/villa-b-low.glb": {
+        "name": "Cottage, Low",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "cottage",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Cottage, Low by Spawnite, free on Spawnite"
+    },
+    "venue/swing-ride.glb": {
+        "name": "Swing ride",
+        "category": "buildings",
+        "tags": [
+            "ride",
+            "swing",
+            "fair",
+            "tower"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Swing ride by Spawnite, free on Spawnite"
+    },
+    "venue/swing-ride-low.glb": {
+        "name": "Swing ride, Low",
+        "category": "buildings",
+        "tags": [
+            "ride",
+            "swing",
+            "fair",
+            "tower"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Swing ride, Low by Spawnite, free on Spawnite"
+    },
+    "venue/stalls.glb": {
+        "name": "Fair stalls",
+        "category": "buildings",
+        "tags": [
+            "stall",
+            "booth",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Fair stalls by Spawnite, free on Spawnite"
+    },
+    "venue/stalls-low.glb": {
+        "name": "Fair stalls, Low",
+        "category": "buildings",
+        "tags": [
+            "stall",
+            "booth",
+            "fair"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Fair stalls, Low by Spawnite, free on Spawnite"
+    },
+    "venue/net-court.glb": {
+        "name": "Beach volleyball court",
+        "category": "props",
+        "tags": [
+            "volleyball",
+            "net",
+            "beach",
+            "court"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "sand",
+        "credit": "Beach volleyball court by Spawnite, free on Spawnite"
+    },
+    "venue/net-court-low.glb": {
+        "name": "Beach volleyball court, Low",
+        "category": "props",
+        "tags": [
+            "volleyball",
+            "net",
+            "beach",
+            "court"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "sand",
+        "credit": "Beach volleyball court, Low by Spawnite, free on Spawnite"
+    },
+    "venue/mole.glb": {
+        "name": "Breakwater",
+        "category": "nature",
+        "tags": [
+            "breakwater",
+            "rock",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Breakwater by Spawnite, free on Spawnite"
+    },
+    "venue/mole-low.glb": {
+        "name": "Breakwater, Low",
+        "category": "nature",
+        "tags": [
+            "breakwater",
+            "rock",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Breakwater, Low by Spawnite, free on Spawnite"
+    },
+    "venue/sea-rock.glb": {
+        "name": "Sea stack",
+        "category": "nature",
+        "tags": [
+            "rock",
+            "sea",
+            "stack"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Sea stack by Spawnite, free on Spawnite"
+    },
+    "venue/sea-rock-low.glb": {
+        "name": "Sea stack, Low",
+        "category": "nature",
+        "tags": [
+            "rock",
+            "sea",
+            "stack"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Sea stack, Low by Spawnite, free on Spawnite"
+    },
+    "venue/palm-royal.glb": {
+        "name": "Royal palms",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Royal palms by Spawnite, free on Spawnite"
+    },
+    "venue/palm-royal-low.glb": {
+        "name": "Royal palms, Low",
+        "category": "nature",
+        "tags": [
+            "palm",
+            "tree",
+            "beach"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Royal palms, Low by Spawnite, free on Spawnite"
+    },
+    "venue/row-arcade.glb": {
+        "name": "Row houses over an arcade",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "row",
+            "shop",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Row houses over an arcade by Spawnite, free on Spawnite"
+    },
+    "venue/row-arcade-low.glb": {
+        "name": "Row houses over an arcade, Low",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "row",
+            "shop",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Row houses over an arcade, Low by Spawnite, free on Spawnite"
+    },
+    "venue/terrace-a.glb": {
+        "name": "Hill terrace, hipped",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "terrace",
+            "hill",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Hill terrace, hipped by Spawnite, free on Spawnite"
+    },
+    "venue/terrace-a-low.glb": {
+        "name": "Hill terrace, hipped, Low",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "terrace",
+            "hill",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Hill terrace, hipped, Low by Spawnite, free on Spawnite"
+    },
+    "venue/terrace-b.glb": {
+        "name": "Hill terrace, mixed",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "terrace",
+            "hill",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Hill terrace, mixed by Spawnite, free on Spawnite"
+    },
+    "venue/terrace-b-low.glb": {
+        "name": "Hill terrace, mixed, Low",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "terrace",
+            "hill",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Hill terrace, mixed, Low by Spawnite, free on Spawnite"
+    },
+    "venue/terrace-c.glb": {
+        "name": "Hill terrace, gabled",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "terrace",
+            "hill",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Hill terrace, gabled by Spawnite, free on Spawnite"
+    },
+    "venue/terrace-c-low.glb": {
+        "name": "Hill terrace, gabled, Low",
+        "category": "buildings",
+        "tags": [
+            "house",
+            "terrace",
+            "hill",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Hill terrace, gabled, Low by Spawnite, free on Spawnite"
+    },
+    "venue/chapel.glb": {
+        "name": "Hill chapel",
+        "category": "buildings",
+        "tags": [
+            "chapel",
+            "church",
+            "hill",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Hill chapel by Spawnite, free on Spawnite"
+    },
+    "venue/chapel-low.glb": {
+        "name": "Hill chapel, Low",
+        "category": "buildings",
+        "tags": [
+            "chapel",
+            "church",
+            "hill",
+            "town"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Hill chapel, Low by Spawnite, free on Spawnite"
+    },
+    "venue/fountain.glb": {
+        "name": "Fountain",
+        "category": "props",
+        "tags": [
+            "fountain",
+            "square",
+            "water"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Fountain by Spawnite, free on Spawnite"
+    },
+    "venue/fountain-low.glb": {
+        "name": "Fountain, Low",
+        "category": "props",
+        "tags": [
+            "fountain",
+            "square",
+            "water"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Fountain, Low by Spawnite, free on Spawnite"
+    },
+    "venue/planter.glb": {
+        "name": "Planter",
+        "category": "props",
+        "tags": [
+            "planter",
+            "tree",
+            "bench",
+            "square"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Planter by Spawnite, free on Spawnite"
+    },
+    "venue/planter-low.glb": {
+        "name": "Planter, Low",
+        "category": "props",
+        "tags": [
+            "planter",
+            "tree",
+            "bench",
+            "square"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Planter, Low by Spawnite, free on Spawnite"
+    },
+    "venue/bench-lamp.glb": {
+        "name": "Benches under a lamp",
+        "category": "props",
+        "tags": [
+            "bench",
+            "lamp",
+            "square"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Benches under a lamp by Spawnite, free on Spawnite"
+    },
+    "venue/bench-lamp-low.glb": {
+        "name": "Benches under a lamp, Low",
+        "category": "props",
+        "tags": [
+            "bench",
+            "lamp",
+            "square"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Benches under a lamp, Low by Spawnite, free on Spawnite"
+    },
+    "venue/park-gate.glb": {
+        "name": "Park gate",
+        "category": "buildings",
+        "tags": [
+            "gate",
+            "arch",
+            "fair",
+            "fence"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Park gate by Spawnite, free on Spawnite"
+    },
+    "venue/park-gate-low.glb": {
+        "name": "Park gate, Low",
+        "category": "buildings",
+        "tags": [
+            "gate",
+            "arch",
+            "fair",
+            "fence"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Park gate, Low by Spawnite, free on Spawnite"
+    },
+    "venue/boat-yacht.glb": {
+        "name": "Yawl under sail",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "sail",
+            "yacht",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Yawl under sail by Spawnite, free on Spawnite"
+    },
+    "venue/boat-yacht-low.glb": {
+        "name": "Yawl under sail, Low",
+        "category": "vehicles",
+        "tags": [
+            "boat",
+            "sail",
+            "yacht",
+            "sea"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Yawl under sail, Low by Spawnite, free on Spawnite"
+    },
+    "venue/range-bluff.glb": {
+        "name": "Wooded headland, a bluff",
+        "category": "nature",
+        "tags": [
+            "headland",
+            "hill",
+            "woods",
+            "coast"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Wooded headland, a bluff by Spawnite, free on Spawnite"
+    },
+    "venue/range-bluff-low.glb": {
+        "name": "Wooded headland, a bluff, Low",
+        "category": "nature",
+        "tags": [
+            "headland",
+            "hill",
+            "woods",
+            "coast"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Wooded headland, a bluff, Low by Spawnite, free on Spawnite"
+    },
+    "venue/range-cape.glb": {
+        "name": "Wooded headland, a cape",
+        "category": "nature",
+        "tags": [
+            "headland",
+            "hill",
+            "woods",
+            "coast"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Wooded headland, a cape by Spawnite, free on Spawnite"
+    },
+    "venue/range-cape-low.glb": {
+        "name": "Wooded headland, a cape, Low",
+        "category": "nature",
+        "tags": [
+            "headland",
+            "hill",
+            "woods",
+            "coast"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "rock",
+        "credit": "Wooded headland, a cape, Low by Spawnite, free on Spawnite"
+    },
+    "venue/grand.glb": {
+        "name": "Grand hotel",
+        "category": "buildings",
+        "tags": [
+            "hotel",
+            "dome",
+            "landmark"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Grand hotel by Spawnite, free on Spawnite"
+    },
+    "venue/grand-low.glb": {
+        "name": "Grand hotel, Low",
+        "category": "buildings",
+        "tags": [
+            "hotel",
+            "dome",
+            "landmark"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Grand hotel, Low by Spawnite, free on Spawnite"
+    },
+    "venue/palace.glb": {
+        "name": "Dance hall",
+        "category": "buildings",
+        "tags": [
+            "hall",
+            "ballroom",
+            "vault",
+            "landmark"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Dance hall by Spawnite, free on Spawnite"
+    },
+    "venue/palace-low.glb": {
+        "name": "Dance hall, Low",
+        "category": "buildings",
+        "tags": [
+            "hall",
+            "ballroom",
+            "vault",
+            "landmark"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Dance hall, Low by Spawnite, free on Spawnite"
+    },
+    "venue/road-car.glb": {
+        "name": "Small car with its lamps lit",
+        "category": "vehicles",
+        "tags": [
+            "car",
+            "traffic",
+            "road"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Small car with its lamps lit by Spawnite, free on Spawnite"
+    },
+    "venue/road-car-low.glb": {
+        "name": "Small car with its lamps lit, Low",
+        "category": "vehicles",
+        "tags": [
+            "car",
+            "traffic",
+            "road"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Small car with its lamps lit, Low by Spawnite, free on Spawnite"
+    },
+    "venue/wooded-ridge.webp": {
+        "name": "Wooded headland",
+        "category": "textures",
+        "tags": [
+            "island",
+            "coast",
+            "hills"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Wooded headland by Spawnite, free on Spawnite"
+    },
+    "venue/golden-bay.webp": {
+        "name": "Golden bay",
+        "category": "textures",
+        "tags": [
+            "sky",
+            "coast",
+            "hills"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Golden bay by Spawnite, free on Spawnite"
+    },
+    "court/sand-aerial-shade.webp": {
+        "name": "Aerial sand, brightness map",
+        "tags": [
+            "sand",
+            "beach",
+            "ground",
+            "floor"
+        ],
+        "category": "textures",
+        "style": "realistic",
+        "licence": "cc0",
+        "author": {
+            "name": "Rob Tuytel",
+            "url": "https://polyhaven.com/a/aerial_sand"
+        },
+        "page": "https://polyhaven.com/a/aerial_sand",
+        "credit": "Aerial sand, brightness map by Rob Tuytel, CC0"
+    },
+    "court/sand-aerial-normal.webp": {
+        "name": "Aerial sand, normal map",
+        "tags": [
+            "sand",
+            "beach",
+            "ground",
+            "floor",
+            "normal map"
+        ],
+        "category": "textures",
+        "style": "realistic",
+        "licence": "cc0",
+        "author": {
+            "name": "Rob Tuytel",
+            "url": "https://polyhaven.com/a/aerial_sand"
+        },
+        "page": "https://polyhaven.com/a/aerial_sand",
+        "credit": "Aerial sand, normal map by Rob Tuytel, CC0"
+    },
+    "venue/rim-banner-orange.glb": {
+        "name": "Orange banner frame",
+        "category": "props",
+        "tags": [
+            "banner",
+            "mast",
+            "court",
+            "orange"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Orange banner frame by Spawnite, free on Spawnite"
+    },
+    "venue/rim-banner-orange-low.glb": {
+        "name": "Orange banner frame, Low",
+        "category": "props",
+        "tags": [
+            "banner",
+            "mast",
+            "court",
+            "orange"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Orange banner frame, Low by Spawnite, free on Spawnite"
+    },
+    "venue/rim-banner-blue.glb": {
+        "name": "Blue banner frame",
+        "category": "props",
+        "tags": [
+            "banner",
+            "mast",
+            "court",
+            "blue"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Blue banner frame by Spawnite, free on Spawnite"
+    },
+    "venue/rim-banner-blue-low.glb": {
+        "name": "Blue banner frame, Low",
+        "category": "props",
+        "tags": [
+            "banner",
+            "mast",
+            "court",
+            "blue"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "metal",
+        "credit": "Blue banner frame, Low by Spawnite, free on Spawnite"
+    },
+    "venue/corner-screen.glb": {
+        "name": "Corner screen",
+        "category": "props",
+        "tags": [
+            "screen",
+            "fence",
+            "slats",
+            "court"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Corner screen by Spawnite, free on Spawnite"
+    },
+    "venue/corner-screen-low.glb": {
+        "name": "Corner screen, Low",
+        "category": "props",
+        "tags": [
+            "screen",
+            "fence",
+            "slats",
+            "court"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "wood",
+        "credit": "Corner screen, Low by Spawnite, free on Spawnite"
+    },
+    "venue/palm-ring.glb": {
+        "name": "Palm ring",
+        "category": "props",
+        "tags": [
+            "planter",
+            "ring",
+            "palm",
+            "boardwalk"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Palm ring by Spawnite, free on Spawnite"
+    },
+    "venue/palm-ring-low.glb": {
+        "name": "Palm ring, Low",
+        "category": "props",
+        "tags": [
+            "planter",
+            "ring",
+            "palm",
+            "boardwalk"
+        ],
+        "style": "low-poly",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "surface": "concrete",
+        "credit": "Palm ring, Low by Spawnite, free on Spawnite"
+    },
+    "rank/unavailable.webp": {
+        "name": "Rank emblem, rank unavailable",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "unavailable"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, rank unavailable by Spawnite, free on Spawnite"
+    },
+    "rank/offline.webp": {
+        "name": "Rank emblem, Ranked offline",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "ranked",
+            "icon",
+            "ui",
+            "offline"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Ranked offline by Spawnite, free on Spawnite"
+    },
+    "rank/unavailable-small.webp": {
+        "name": "Rank emblem, rank unavailable, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "unavailable",
+            "offline",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, rank unavailable, small by Spawnite, free on Spawnite"
+    },
+    "rank/unranked.webp": {
+        "name": "Rank emblem, Unranked",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "unranked"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Unranked by Spawnite, free on Spawnite"
+    },
+    "rank/unranked-small.webp": {
+        "name": "Rank emblem, Unranked, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "unranked",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Unranked, small by Spawnite, free on Spawnite"
+    },
+    "rank/bronze.webp": {
+        "name": "Rank emblem, Bronze",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "bronze"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Bronze by Spawnite, free on Spawnite"
+    },
+    "rank/bronze-small.webp": {
+        "name": "Rank emblem, Bronze, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "bronze",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Bronze, small by Spawnite, free on Spawnite"
+    },
+    "rank/silver.webp": {
+        "name": "Rank emblem, Silver",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "silver"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Silver by Spawnite, free on Spawnite"
+    },
+    "rank/silver-small.webp": {
+        "name": "Rank emblem, Silver, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "silver",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Silver, small by Spawnite, free on Spawnite"
+    },
+    "rank/gold.webp": {
+        "name": "Rank emblem, Gold",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "gold"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Gold by Spawnite, free on Spawnite"
+    },
+    "rank/gold-small.webp": {
+        "name": "Rank emblem, Gold, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "gold",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Gold, small by Spawnite, free on Spawnite"
+    },
+    "rank/platinum.webp": {
+        "name": "Rank emblem, Platinum",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "platinum"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Platinum by Spawnite, free on Spawnite"
+    },
+    "rank/platinum-small.webp": {
+        "name": "Rank emblem, Platinum, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "platinum",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Platinum, small by Spawnite, free on Spawnite"
+    },
+    "rank/diamond.webp": {
+        "name": "Rank emblem, Diamond",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "diamond"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Diamond by Spawnite, free on Spawnite"
+    },
+    "rank/diamond-small.webp": {
+        "name": "Rank emblem, Diamond, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "diamond",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Diamond, small by Spawnite, free on Spawnite"
+    },
+    "rank/ace.webp": {
+        "name": "Rank emblem, Ace",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "ace"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Ace by Spawnite, free on Spawnite"
+    },
+    "rank/ace-small.webp": {
+        "name": "Rank emblem, Ace, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "ace",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Ace, small by Spawnite, free on Spawnite"
+    },
+    "rank/champion.webp": {
+        "name": "Rank emblem, Champion",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "champion"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Champion by Spawnite, free on Spawnite"
+    },
+    "rank/champion-small.webp": {
+        "name": "Rank emblem, Champion, small",
+        "category": "sprites",
+        "tags": [
+            "rank",
+            "emblem",
+            "badge",
+            "ranked",
+            "icon",
+            "ui",
+            "champion",
+            "small"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Rank emblem, Champion, small by Spawnite, free on Spawnite"
+    },
+    "practice/free-play.webp": {
+        "name": "Practice poster, Free play",
+        "category": "sprites",
+        "tags": [
+            "practice",
+            "poster",
+            "ui",
+            "free-play"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Practice poster, Free play by Spawnite, free on Spawnite"
+    },
+    "practice/learn-to-play.webp": {
+        "name": "Practice poster, Learn to play",
+        "category": "sprites",
+        "tags": [
+            "practice",
+            "poster",
+            "ui",
+            "learn-to-play"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Practice poster, Learn to play by Spawnite, free on Spawnite"
+    },
+    "practice/flight-course.webp": {
+        "name": "Practice poster, Flight course",
+        "category": "sprites",
+        "tags": [
+            "practice",
+            "poster",
+            "ui",
+            "flight-course"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Practice poster, Flight course by Spawnite, free on Spawnite"
+    },
+    "practice/dig.webp": {
+        "name": "Practice poster, Dig",
+        "category": "sprites",
+        "tags": [
+            "practice",
+            "poster",
+            "ui",
+            "dig"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Practice poster, Dig by Spawnite, free on Spawnite"
+    },
+    "practice/smash.webp": {
+        "name": "Practice poster, Smash",
+        "category": "sprites",
+        "tags": [
+            "practice",
+            "poster",
+            "ui",
+            "smash"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Practice poster, Smash by Spawnite, free on Spawnite"
+    },
+    "practice/hanging-ball.webp": {
+        "name": "Practice poster, Hanging ball",
+        "category": "sprites",
+        "tags": [
+            "practice",
+            "poster",
+            "ui",
+            "hanging-ball"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Practice poster, Hanging ball by Spawnite, free on Spawnite"
+    },
+    "practice/wall-read.webp": {
+        "name": "Practice poster, Wall read",
+        "category": "sprites",
+        "tags": [
+            "practice",
+            "poster",
+            "ui",
+            "wall-read"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Practice poster, Wall read by Spawnite, free on Spawnite"
+    },
+    "practice/serve.webp": {
+        "name": "Practice poster, Serve",
+        "category": "sprites",
+        "tags": [
+            "practice",
+            "poster",
+            "ui",
+            "serve"
+        ],
+        "style": "stylized",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Practice poster, Serve by Spawnite, free on Spawnite"
+    }
+}

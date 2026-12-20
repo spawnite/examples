@@ -1,0 +1,74 @@
+/*  A tier's three divisions: slanted segments in a row, the passed ones in
+    the tier's paint (`--ss-tier`), the one under way hatched in it, the
+    rest faint, each numeral centred under its segment. Sized by the
+    page's unit, `--u` on the lobby's pages and `--ss-unit` in the HUD. */
+.ss-div-steps {
+    --steps-unit: var(--u, var(--ss-unit));
+    display: flex;
+    gap: calc(8 * var(--steps-unit));
+}
+
+.ss-div-steps .ss-div-step {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(6 * var(--steps-unit));
+}
+
+.ss-div-steps .ss-div-mark {
+    position: relative;
+    align-self: stretch;
+    height: calc(14 * var(--steps-unit));
+    transform: skewX(-18deg);
+    background: rgb(255 255 255 / 24%);
+}
+
+.ss-div-steps .ss-div-step.is-lit .ss-div-mark {
+    background: var(--ss-tier);
+}
+
+/*  The division under way: hatched in the tier's paint inside a heavier
+    outline with a soft glow, so it never reads as an empty step and never
+    as a share of a fill, which is the bar's to show. */
+.ss-div-steps .is-current .ss-div-mark {
+    background: transparent;
+    box-shadow: inset 0 0 0 calc(2.5 * var(--steps-unit)) var(--ss-tier);
+}
+
+.ss-div-steps .is-current .ss-div-mark::before,
+.ss-div-steps .is-current .ss-div-mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ss-tier);
+}
+
+.ss-div-steps .is-current .ss-div-mark::before {
+    mask: url("../paint/hatch.webp") 0 0 / calc(7 * var(--steps-unit)) 100%;
+    opacity: 0.42;
+}
+
+.ss-div-steps .is-current .ss-div-mark::after {
+    /* The mask has 8 units of bleed around a 96 by 14 mark. Match
+       its sides to the actual width as the results card narrows. */
+    inset: calc(-8 * var(--steps-unit)) calc(-100% * 8 / 96);
+    mask: url("../paint/division.webp") 0 0 / 100% 100%;
+}
+
+.ss-div-steps .ss-div-step-name {
+    font-size: max(11px, calc(14 * var(--steps-unit)));
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    /*  The letter spacing trails the last letter, so the numeral shifts
+        right by it; this pulls it back to the segment's centre. */
+    margin-right: -0.14em;
+    color: var(--ss-ink-muted);
+    text-shadow: 0 1px 0 rgb(6 9 20 / 90%);
+}
+
+.ss-div-steps
+    :is(.ss-div-step.is-lit, .ss-div-step.is-current)
+    .ss-div-step-name {
+    color: var(--ss-ink);
+}

@@ -1,0 +1,106 @@
+{
+    "frames": {
+        "chain-arc_0": {
+            "frame": {
+                "x": 0,
+                "y": 0,
+                "w": 192,
+                "h": 28
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 192,
+                "h": 28
+            },
+            "sourceSize": {
+                "w": 192,
+                "h": 28
+            },
+            "duration": 40
+        },
+        "chain-arc_1": {
+            "frame": {
+                "x": 192,
+                "y": 0,
+                "w": 192,
+                "h": 28
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 192,
+                "h": 28
+            },
+            "sourceSize": {
+                "w": 192,
+                "h": 28
+            },
+            "duration": 40
+        },
+        "chain-arc_2": {
+            "frame": {
+                "x": 384,
+                "y": 0,
+                "w": 192,
+                "h": 28
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 192,
+                "h": 28
+            },
+            "sourceSize": {
+                "w": 192,
+                "h": 28
+            },
+            "duration": 40
+        },
+        "chain-arc_3": {
+            "frame": {
+                "x": 576,
+                "y": 0,
+                "w": 192,
+                "h": 28
+            },
+            "rotated": false,
+            "trimmed": false,
+            "spriteSourceSize": {
+                "x": 0,
+                "y": 0,
+                "w": 192,
+                "h": 28
+            },
+            "sourceSize": {
+                "w": 192,
+                "h": 28
+            },
+            "duration": 40
+        }
+    },
+    "meta": {
+        "app": "pxl",
+        "image": "chain-arc.png",
+        "format": "RGBA8888",
+        "size": {
+            "w": 768,
+            "h": 28
+        },
+        "scale": "1",
+        "frameTags": [
+            {
+                "name": "chain-arc",
+                "from": 0,
+                "to": 3,
+                "direction": "forward"
+            }
+        ]
+    }
+}

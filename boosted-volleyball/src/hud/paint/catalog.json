@@ -1,0 +1,263 @@
+{
+    "count.webp": {
+        "name": "HUD count",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD count, free on Spawnite"
+    },
+    "score.webp": {
+        "name": "HUD score",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD score, free on Spawnite"
+    },
+    "edge-orange.webp": {
+        "name": "HUD edge orange",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD edge orange, free on Spawnite"
+    },
+    "edge-blue.webp": {
+        "name": "HUD edge blue",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD edge blue, free on Spawnite"
+    },
+    "edge-gold.webp": {
+        "name": "HUD edge gold",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD edge gold, free on Spawnite"
+    },
+    "edge-fault.webp": {
+        "name": "HUD edge fault",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD edge fault, free on Spawnite"
+    },
+    "edge-lift.webp": {
+        "name": "HUD edge lift",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD edge lift, free on Spawnite"
+    },
+    "edge-shade.webp": {
+        "name": "HUD edge shade",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD edge shade, free on Spawnite"
+    },
+    "edge-plate.webp": {
+        "name": "HUD edge plate",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD edge plate, free on Spawnite"
+    },
+    "edge-white.webp": {
+        "name": "HUD edge white",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD edge white, free on Spawnite"
+    },
+    "key.webp": {
+        "name": "HUD key",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD key, free on Spawnite"
+    },
+    "verdict.webp": {
+        "name": "HUD verdict",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD verdict, free on Spawnite"
+    },
+    "actions.webp": {
+        "name": "HUD actions",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD actions, free on Spawnite"
+    },
+    "footer.webp": {
+        "name": "HUD footer",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD footer, free on Spawnite"
+    },
+    "glow.webp": {
+        "name": "HUD glow",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD glow, free on Spawnite"
+    },
+    "team.webp": {
+        "name": "HUD team",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD team, free on Spawnite"
+    },
+    "division.webp": {
+        "name": "HUD division",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD division, free on Spawnite"
+    },
+    "stick.webp": {
+        "name": "HUD stick",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD stick, free on Spawnite"
+    },
+    "pad.webp": {
+        "name": "HUD pad",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD pad, free on Spawnite"
+    },
+    "cap.webp": {
+        "name": "HUD cap",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD cap, free on Spawnite"
+    },
+    "boost.webp": {
+        "name": "HUD boost",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD boost, free on Spawnite"
+    },
+    "lift.webp": {
+        "name": "HUD lift",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD lift, free on Spawnite"
+    },
+    "board.webp": {
+        "name": "HUD board",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD board, free on Spawnite"
+    },
+    "heading.webp": {
+        "name": "HUD heading",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD heading, free on Spawnite"
+    },
+    "slot.webp": {
+        "name": "HUD slot",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD slot, free on Spawnite"
+    },
+    "played.webp": {
+        "name": "HUD played",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD played, free on Spawnite"
+    },
+    "gain.webp": {
+        "name": "HUD gain",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD gain, free on Spawnite"
+    },
+    "loss.webp": {
+        "name": "HUD loss",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD loss, free on Spawnite"
+    },
+    "hatch.webp": {
+        "name": "HUD hatch",
+        "category": "textures",
+        "tags": [
+            "hud"
+        ],
+        "licence": "platform",
+        "credit": "HUD hatch, free on Spawnite"
+    }
+}

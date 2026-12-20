@@ -1,0 +1,2411 @@
+{
+    "blockSet": "village",
+    "seed": 1,
+    "cells": [
+        "GGGGGGGGGGGGGGGGGGGGGGGbrrrbGGGGGGGGGGGGGGGGGGGGGGGGddddGGGGGGGGGGGGGGGGGGGGGGGG",
+        "GGGGGGGGGGGGGGGGGGGGGGGbrrrbGGGGGGGGGGGGGGGGGGGGGGGGddddGGGGGGGGGGGGGGGGGGGGGGGG",
+        "GGGggggggggggggggggggggbrrrbGGGGGGGGGgggggggGGGGGGGgddddggggGGGGGGGGGGGGGGGGGGGG",
+        "GGGggggggggggggggggggggbrrrbGGGGGGGGGgggggggggggggggddddggggGGGGGGGGGGGGggggggGG",
+        "GGGggggggggggggggggggggbrrrbbggggggggggggggggggggggdddddgggggggggggggggggggGGGGG",
+        "GGGggggggggggggggggggggbbrrrbggggggggggggggggggggggdddddddgggggggggggggggggGGGGG",
+        "GGGgggggggggggggggggggggbrrrbggggggggggggggggggggggdddddddgggggggggggggggggGGGGG",
+        "GGGgggggggggggggggggggggbrrrbggggggggggggggggggggggdddddddgggggggggggggggggGGGGG",
+        "GGGgggggggggdddgggggggggbrrrbbbggggggggggggggggggggdddddddgggggggggggggggggGGGGG",
+        "GGggggggggggdddgggggggggbbbrrrbgggggggggggggggggggggddddgggggggggggggggggggGGGGG",
+        "GGggggggggggdddgggggggggggbrrrbgggggggggggggggggggggddddgggggggggggggggggggGGGGG",
+        "GGggggggggggdddgggggggggggbrrrbgggggggggggggggggggggddddddgggggggggggggggggGGGGG",
+        "GGggggggggggdddggggggggggbbrrrbgggggggggggggggggggggddddddgggggggggggggggggGGGGG",
+        "GGggggggggggdddggggggggggbrrrbbgggggggggggggggggggggddddddggggggggggggggggggggGG",
+        "GGggddddddddddddddddddgbbbrrrbggggggggggggggggggggggddddddggggggggggggggggggggGG",
+        "GGggddddddddddddddddddgbrrrrbbggggggggggggggggggggggddddddggggggggggggggggggggGG",
+        "GGggggggggggdddgbbbbbbbbrrrrbgggggggggggggggggggggggddddddggggggggggggggggggggGG",
+        "gggggggggbbbgggbbrrrrrrrrrrbbgggggggggggggggggggggggdddddddddgggggggggggggggggGG",
+        "bbbbbbbbbbrrrrrrrrrrrrrrrrrbggggggggggggggggggggggggdddddddddgggggggggggggggggGG",
+        "rrrrrrrrrrrrrrrrrrrrrrrrrrrbggggggggggggggggggggggggdddddddddgggggggggggggggggGG",
+        "rrrrrrrrrrrrrrrrrbbbbbbbbbbbggggggggggggggggggggggggdddddddddgggggggggggggggggGG",
+        "rrrrrrrrrrbbgggbbbggggggggggggggggggggggggggggggggggdddddddddgggggggggggggggggGG",
+        "bbbbbbbbbbbgdddgggggggggggggggggggggggggggggggggggggddddggggggggggggggggggggggGG",
+        "GGGGggggggggdddggggggggggggggggcccccccggggggggggggggddddggggggggggggggggggggggGG",
+        "GGGGggggggggdddgggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggGGGGGG",
+        "GGGGggggggggdddgggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggGGGGGG",
+        "GGGGggggggggdddgggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggGGGGGG",
+        "GGGGggggggggdddgggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggGGGGGG",
+        "GGGGggggggggdddgggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggGGGGGG",
+        "GGggggggggggdddgggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggGGGGGG",
+        "GGggggggggggdddgggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggGGGGGG",
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggggggggggggggggGGGGGG",
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggggggggggggggggggggGG",
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccgggggggggggggggggggggGG",
+        "GGggggggggggggggggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggggggGG",
+        "GGggggggggggggggggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggggggGG",
+        "GGGGGgggggggggggggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggggGGGG",
+        "GGGGGdddddddddggggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggggGGGG",
+        "GGGGGdddddddddgdddddggggggggggcccccccccccccccccccccccccccgggggggggggggggggggGGGG",
+        "GGGGGdddddddddgdddddggggggggggcccccccccccccccccccccccccccgggggggggggggggggggGGGG",
+        "GGGGGdddddddddgdddddggggggggggcccccccccccccccccccccccccccgggggggggggggggggggGGGG",
+        "GGGGGdddddddddggggggggggggggggcccccccccccccccccccccccccccgggggggggggggggggggGGGG",
+        "GGgggdddddddddggggggggggggggggccccccccccccccccccccccccccccccccccccccccggggggggGG",
+        "GGggggggggggggggggggggggggggggccccccccccccccccccccccccccccccccccccccccggggggggGG",
+        "GGgggaaaaaaaaaaaaaggggggggggggccccccccccSSSSSSSSSSSSScccccccccccccccccggggggggGG",
+        "ggaaaaaaaaaaaaaaaaaaggaaaaggggccccSSSSSSsssssssssssssSSSSSScccccccccccggggggggGG",
+        "ggaaaaaaaaaaaaaaaaaaaaccccccccSSSSsssssssssssssssssssssssssSSSSSScccccggggggggGG",
+        "bbeeeeeeeeaaaaaaaaaaeeSSSSSSSSssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "sssssssssseeeeeeeeeessssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "sssssssssssssssssssssssssssssssssssssssssssssssssBBBBBBBBBBBBBBBScccccggggggggGG",
+        "sssssssssssssssssssssssssssssssssssssssssssssssssBhhhhhhhhhhhhhhhcccccggggggggGG",
+        "sssssssssssssssssssssssssssssssssssssssssssssssssBhhhhhhhhhhhhhhhcccccggggggggGG",
+        "sssssssssssssssssssssssssssssssssssssssssssssssssBhhhhhhhhhhhhhhhcccccggggggggGG",
+        "sssssssssssssssssssssssssssssssssssssssssssssssssBhhhhhhhhhhhhhhhcccccggggggggGG",
+        "sssssssssssssssssssssssssssssssssssssssssssssssssBBBBBBBBBBBBBBBScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG",
+        "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssScccccggggggggGG"
+    ],
+    "heights": [
+        "22222222222222222222222211122222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222211122222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222211122222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444411122222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444411122222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444441112222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444441112222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444441112222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444441112222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444444411122222222222222222222222222222222222222222222222222",
+        "22244444444444444444444444411122222222222222222222222222222222222222222222222222",
+        "22244444444444444444444444411122222222222222222222222222222222222222222222222222",
+        "22244444444444444444444444411122222222222222222222222222222222222222222222222222",
+        "22244444444444444444444444111222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444444111222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444411112222222222222222222222222222222222222222222222222222",
+        "22244444444444444444444411112222222222222222222222222222222222222222222222222222",
+        "44444444444444444111111111122222222222222222222222222222222222222222222222222222",
+        "44444444440011111111111111122222222222222222222222222222222222222222222222222222",
+        "00000000000011111111111111122222222222222222222222222222222222222222222222222222",
+        "00000000000011111222222222222222222222222222222222222222222222222222222222222222",
+        "00000000002222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222222222222222222222222222222222222222222222",
+        "22222222222222222222222222222222222222220000000000000222222222222222222222222222",
+        "22222222222222222222222222222222220000000000000000000000000222222222222222222222",
+        "22111111112222222222112222222200000000000000000000000000000000002222222222222222",
+        "00000000001111111111000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000002222222222222222222222222222222",
+        "00000000000000000000000000000000000000000000000002222222222222222222222222222222",
+        "00000000000000000000000000000000000000000000000002222222222222222222222222222222",
+        "00000000000000000000000000000000000000000000000002222222222222222222222222222222",
+        "00000000000000000000000000000000000000000000000002222222222222222222222222222222",
+        "00000000000000000000000000000000000000000000000002222222222222222222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222",
+        "00000000000000000000000000000000000000000000000000000000000000002222222222222222"
+    ],
+    "legend": {
+        "g": "grass",
+        "f": "forestFloor",
+        "s": "seabed",
+        "S": "seawall",
+        "a": "sand",
+        "c": "cobblestone",
+        "d": "dirt",
+        "r": "riverbed",
+        "b": "bank",
+        "t": "tree",
+        "G": "grove",
+        "e": "shore",
+        "B": "boardwalkEdge",
+        "h": "boardwalk"
+    },
+    "props": {
+        "market-hall": {
+            "kind": "house",
+            "position": [5, -12],
+            "seed": 301,
+            "fields": {
+                "width": 10,
+                "depth": 6,
+                "stories": 2,
+                "wall": "brick-wall",
+                "roof": "slate",
+                "seeThrough": true,
+                "sign": true,
+                "lantern": true,
+                "flowerBoxes": true
+            }
+        },
+        "square-east-house": {
+            "kind": "house",
+            "position": [20.5, -4.5],
+            "yaw": 270,
+            "seed": 303,
+            "fields": {
+                "width": 6,
+                "depth": 5,
+                "stories": 1,
+                "seeThrough": true,
+                "chimney": true,
+                "flowerBoxes": true
+            }
+        },
+        "well": {
+            "kind": "well",
+            "position": [16.3, 8.5],
+            "seed": 304
+        },
+        "craft-fence": {
+            "kind": "fence",
+            "position": [9.6, -8.6],
+            "end": [11.5, -8.6],
+            "seed": 310,
+            "fields": {
+                "height": 1.3,
+                "railCount": 2,
+                "spacing": 0.6
+            }
+        },
+        "craft-fence-east": {
+            "kind": "fence",
+            "position": [25, -8.6],
+            "end": [25, -31.9],
+            "seed": 311,
+            "fields": {
+                "height": 1.3,
+                "railCount": 2
+            }
+        },
+        "quay-fence-north": {
+            "kind": "fence",
+            "position": [30, 14.2],
+            "end": [39.9, 14.2],
+            "seed": 322,
+            "fields": {
+                "height": 1.1,
+                "railCount": 2
+            }
+        },
+        "hill-bridge": {
+            "kind": "bridge",
+            "position": [-26.5, -10.5],
+            "end": [-26.5, -14.5],
+            "seed": 330,
+            "fields": {
+                "width": 2.6,
+                "arch": 0.2
+            }
+        },
+        "road-sign": {
+            "kind": "signpost",
+            "position": [-33, -1.8],
+            "yaw": 200,
+            "seed": 340,
+            "fields": {
+                "boards": 1
+            }
+        },
+        "square-west-north": {
+            "kind": "house",
+            "position": [-13.5, -5],
+            "yaw": 90,
+            "seed": 305,
+            "fields": {
+                "width": 6,
+                "depth": 5,
+                "stories": 1,
+                "seeThrough": true,
+                "chimney": true,
+                "smoke": true,
+                "flowerBoxes": true
+            }
+        },
+        "square-west-south": {
+            "kind": "house",
+            "position": [-13.5, 11.5],
+            "yaw": 90,
+            "seed": 306,
+            "fields": {
+                "width": 5,
+                "depth": 5,
+                "stories": 1,
+                "wall": "brick-wall",
+                "seeThrough": true,
+                "flowerBoxes": true,
+                "lantern": true
+            }
+        },
+        "square-east-south": {
+            "kind": "house",
+            "position": [20.5, 4],
+            "yaw": 270,
+            "seed": 307,
+            "fields": {
+                "width": 7,
+                "depth": 5,
+                "stories": 1,
+                "wall": "brick-wall",
+                "roof": "slate",
+                "seeThrough": true,
+                "chimney": true,
+                "smoke": true,
+                "lantern": true
+            }
+        },
+        "rim-tree-1": {
+            "kind": "tree",
+            "position": [-38.6, -31.7],
+            "seed": 657433,
+            "fields": {
+                "species": "pine",
+                "height": 6
+            }
+        },
+        "rim-tree-2": {
+            "kind": "tree",
+            "position": [-37.3, -31.5],
+            "seed": 617063,
+            "fields": {
+                "species": "oak",
+                "height": 6.9
+            }
+        },
+        "rim-tree-3": {
+            "kind": "tree",
+            "position": [-34.4, -31.8],
+            "seed": 616518,
+            "fields": {
+                "species": "pine",
+                "height": 7.1
+            }
+        },
+        "rim-tree-4": {
+            "kind": "tree",
+            "position": [-33.7, -31.5],
+            "seed": 831851,
+            "fields": {
+                "species": "oak",
+                "height": 6.6
+            }
+        },
+        "rim-tree-5": {
+            "kind": "tree",
+            "position": [-31.3, -31.6],
+            "seed": 302847,
+            "fields": {
+                "species": "birch",
+                "height": 6
+            }
+        },
+        "rim-tree-6": {
+            "kind": "tree",
+            "position": [-26.5, -31.4],
+            "seed": 791066,
+            "fields": {
+                "species": "pine",
+                "height": 5.9
+            }
+        },
+        "rim-tree-7": {
+            "kind": "tree",
+            "position": [-21.8, -31.6],
+            "seed": 310710,
+            "fields": {
+                "species": "oak",
+                "height": 7.1
+            }
+        },
+        "rim-tree-8": {
+            "kind": "tree",
+            "position": [-5.5, -31.3],
+            "seed": 572617,
+            "fields": {
+                "species": "oak",
+                "height": 6.3
+            }
+        },
+        "rim-tree-9": {
+            "kind": "tree",
+            "position": [-3.2, -31.6],
+            "seed": 638408,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-10": {
+            "kind": "tree",
+            "position": [0.7, -31.7],
+            "seed": 738268,
+            "fields": {
+                "species": "pine",
+                "height": 6.1
+            }
+        },
+        "rim-tree-11": {
+            "kind": "tree",
+            "position": [3.3, -31.4],
+            "seed": 130827,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-12": {
+            "kind": "tree",
+            "position": [5.7, -31.3],
+            "seed": 797698,
+            "fields": {
+                "species": "birch",
+                "height": 6.8
+            }
+        },
+        "rim-tree-16": {
+            "kind": "tree",
+            "position": [17.4, -31.7],
+            "seed": 189041,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "rim-tree-17": {
+            "kind": "tree",
+            "position": [18.6, -31.4],
+            "seed": 449368,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "rim-tree-18": {
+            "kind": "tree",
+            "position": [19.3, -31.4],
+            "seed": 804720,
+            "fields": {
+                "species": "pine",
+                "height": 7
+            }
+        },
+        "rim-tree-19": {
+            "kind": "tree",
+            "position": [20.8, -31.2],
+            "seed": 689396,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-20": {
+            "kind": "tree",
+            "position": [21.7, -31.6],
+            "seed": 212272,
+            "fields": {
+                "species": "pine",
+                "height": 7
+            }
+        },
+        "rim-tree-21": {
+            "kind": "tree",
+            "position": [24.6, -31.6],
+            "seed": 653679,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-22": {
+            "kind": "tree",
+            "position": [26.8, -31.4],
+            "seed": 785972,
+            "fields": {
+                "species": "birch",
+                "height": 5.8
+            }
+        },
+        "rim-tree-23": {
+            "kind": "tree",
+            "position": [27.3, -31.5],
+            "seed": 502635,
+            "fields": {
+                "species": "oak",
+                "height": 7.1
+            }
+        },
+        "rim-tree-24": {
+            "kind": "tree",
+            "position": [32.5, -31.5],
+            "seed": 457064,
+            "fields": {
+                "species": "oak",
+                "height": 6.1
+            }
+        },
+        "rim-tree-25": {
+            "kind": "tree",
+            "position": [33.2, -31.6],
+            "seed": 488522,
+            "fields": {
+                "species": "pine",
+                "height": 6.7
+            }
+        },
+        "rim-tree-26": {
+            "kind": "tree",
+            "position": [36.5, -31.8],
+            "seed": 696593,
+            "fields": {
+                "species": "birch",
+                "height": 7
+            }
+        },
+        "rim-tree-27": {
+            "kind": "tree",
+            "position": [37.6, -31.2],
+            "seed": 23692,
+            "fields": {
+                "species": "oak",
+                "height": 6.5
+            }
+        },
+        "rim-tree-28": {
+            "kind": "tree",
+            "position": [38.7, -31.8],
+            "seed": 123364,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "rim-tree-29": {
+            "kind": "tree",
+            "position": [-37.7, -30.7],
+            "seed": 182996,
+            "fields": {
+                "species": "oak",
+                "height": 5.8
+            }
+        },
+        "rim-tree-30": {
+            "kind": "tree",
+            "position": [-35.5, -30.4],
+            "seed": 697909,
+            "fields": {
+                "species": "pine",
+                "height": 6.1
+            }
+        },
+        "rim-tree-31": {
+            "kind": "tree",
+            "position": [-32.2, -30.7],
+            "seed": 833983,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "rim-tree-32": {
+            "kind": "tree",
+            "position": [-26.5, -30.5],
+            "seed": 895434,
+            "fields": {
+                "species": "pine",
+                "height": 6.1
+            }
+        },
+        "rim-tree-33": {
+            "kind": "tree",
+            "position": [-19.3, -30.3],
+            "seed": 394149,
+            "fields": {
+                "species": "birch",
+                "height": 7.1
+            }
+        },
+        "rim-tree-34": {
+            "kind": "tree",
+            "position": [-18.4, -30.5],
+            "seed": 314230,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "rim-tree-35": {
+            "kind": "tree",
+            "position": [-10.4, -30.4],
+            "seed": 657077,
+            "fields": {
+                "species": "birch",
+                "height": 6.9
+            }
+        },
+        "rim-tree-36": {
+            "kind": "tree",
+            "position": [-9.5, -30.5],
+            "seed": 862496,
+            "fields": {
+                "species": "birch",
+                "height": 6
+            }
+        },
+        "rim-tree-37": {
+            "kind": "tree",
+            "position": [-6.4, -30.4],
+            "seed": 860666,
+            "fields": {
+                "species": "oak",
+                "height": 5.8
+            }
+        },
+        "rim-tree-38": {
+            "kind": "tree",
+            "position": [-4.7, -30.3],
+            "seed": 721162,
+            "fields": {
+                "species": "oak",
+                "height": 6.7
+            }
+        },
+        "rim-tree-39": {
+            "kind": "tree",
+            "position": [-1.5, -30.3],
+            "seed": 244524,
+            "fields": {
+                "species": "oak",
+                "height": 6.2
+            }
+        },
+        "rim-tree-40": {
+            "kind": "tree",
+            "position": [3.7, -30.6],
+            "seed": 615576,
+            "fields": {
+                "species": "birch",
+                "height": 5.6
+            }
+        },
+        "rim-tree-41": {
+            "kind": "tree",
+            "position": [5.2, -30.7],
+            "seed": 358548,
+            "fields": {
+                "species": "pine",
+                "height": 6.6
+            }
+        },
+        "rim-tree-42": {
+            "kind": "tree",
+            "position": [6.3, -30.7],
+            "seed": 853592,
+            "fields": {
+                "species": "oak",
+                "height": 5.7
+            }
+        },
+        "rim-tree-43": {
+            "kind": "tree",
+            "position": [8.2, -30.3],
+            "seed": 533425,
+            "fields": {
+                "species": "oak",
+                "height": 5.6
+            }
+        },
+        "rim-tree-49": {
+            "kind": "tree",
+            "position": [18.7, -30.3],
+            "seed": 172235,
+            "fields": {
+                "species": "oak",
+                "height": 5.7
+            }
+        },
+        "rim-tree-50": {
+            "kind": "tree",
+            "position": [20.8, -30.8],
+            "seed": 70253,
+            "fields": {
+                "species": "pine",
+                "height": 7.1
+            }
+        },
+        "rim-tree-51": {
+            "kind": "tree",
+            "position": [21.8, -30.6],
+            "seed": 179427,
+            "fields": {
+                "species": "pine",
+                "height": 6.2
+            }
+        },
+        "rim-tree-52": {
+            "kind": "tree",
+            "position": [30.5, -30.3],
+            "seed": 656307,
+            "fields": {
+                "species": "pine",
+                "height": 6.7
+            }
+        },
+        "rim-tree-53": {
+            "kind": "tree",
+            "position": [33.7, -30.2],
+            "seed": 641372,
+            "fields": {
+                "species": "oak",
+                "height": 6.8
+            }
+        },
+        "rim-tree-54": {
+            "kind": "tree",
+            "position": [36.6, -30.5],
+            "seed": 491316,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "rim-tree-55": {
+            "kind": "tree",
+            "position": [-11.7, -29.8],
+            "seed": 2437,
+            "fields": {
+                "species": "birch",
+                "height": 7
+            }
+        },
+        "rim-tree-56": {
+            "kind": "tree",
+            "position": [-9.6, -29.6],
+            "seed": 818362,
+            "fields": {
+                "species": "oak",
+                "height": 5.4
+            }
+        },
+        "rim-tree-57": {
+            "kind": "tree",
+            "position": [-8.7, -29.4],
+            "seed": 385805,
+            "fields": {
+                "species": "pine",
+                "height": 5.7
+            }
+        },
+        "rim-tree-58": {
+            "kind": "tree",
+            "position": [-7.3, -29.7],
+            "seed": 772793,
+            "fields": {
+                "species": "birch",
+                "height": 6
+            }
+        },
+        "rim-tree-59": {
+            "kind": "tree",
+            "position": [-3.3, -29.4],
+            "seed": 449627,
+            "fields": {
+                "species": "birch",
+                "height": 6.9
+            }
+        },
+        "rim-tree-60": {
+            "kind": "tree",
+            "position": [4.7, -29.2],
+            "seed": 623202,
+            "fields": {
+                "species": "pine",
+                "height": 6.7
+            }
+        },
+        "rim-tree-61": {
+            "kind": "tree",
+            "position": [6.3, -29.3],
+            "seed": 593671,
+            "fields": {
+                "species": "birch",
+                "height": 6.2
+            }
+        },
+        "rim-tree-62": {
+            "kind": "tree",
+            "position": [7.7, -29.8],
+            "seed": 209637,
+            "fields": {
+                "species": "pine",
+                "height": 5.4
+            }
+        },
+        "rim-tree-63": {
+            "kind": "tree",
+            "position": [9.6, -29.3],
+            "seed": 779915,
+            "fields": {
+                "species": "birch",
+                "height": 5.8
+            }
+        },
+        "rim-tree-64": {
+            "kind": "tree",
+            "position": [23.5, -29.6],
+            "seed": 450718,
+            "fields": {
+                "species": "pine",
+                "height": 6.7
+            }
+        },
+        "rim-tree-65": {
+            "kind": "tree",
+            "position": [24.4, -29.6],
+            "seed": 553602,
+            "fields": {
+                "species": "pine",
+                "height": 7.1
+            }
+        },
+        "rim-tree-66": {
+            "kind": "tree",
+            "position": [29.5, -29.7],
+            "seed": 188856,
+            "fields": {
+                "species": "pine",
+                "height": 6
+            }
+        },
+        "rim-tree-67": {
+            "kind": "tree",
+            "position": [30.7, -29.4],
+            "seed": 351336,
+            "fields": {
+                "species": "pine",
+                "height": 6.1
+            }
+        },
+        "rim-tree-68": {
+            "kind": "tree",
+            "position": [37.4, -29.5],
+            "seed": 90579,
+            "fields": {
+                "species": "birch",
+                "height": 5.9
+            }
+        },
+        "rim-tree-69": {
+            "kind": "tree",
+            "position": [-9.3, -28.5],
+            "seed": 781247,
+            "fields": {
+                "species": "oak",
+                "height": 5.6
+            }
+        },
+        "rim-tree-70": {
+            "kind": "tree",
+            "position": [-8.4, -28.3],
+            "seed": 522941,
+            "fields": {
+                "species": "birch",
+                "height": 5.9
+            }
+        },
+        "rim-tree-71": {
+            "kind": "tree",
+            "position": [-7.8, -28.7],
+            "seed": 277948,
+            "fields": {
+                "species": "birch",
+                "height": 7
+            }
+        },
+        "rim-tree-72": {
+            "kind": "tree",
+            "position": [-6.5, -28.7],
+            "seed": 482126,
+            "fields": {
+                "species": "oak",
+                "height": 5.7
+            }
+        },
+        "rim-tree-73": {
+            "kind": "tree",
+            "position": [-5.4, -28.5],
+            "seed": 856945,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "rim-tree-74": {
+            "kind": "tree",
+            "position": [-4.5, -28.4],
+            "seed": 623866,
+            "fields": {
+                "species": "oak",
+                "height": 5.5
+            }
+        },
+        "rim-tree-75": {
+            "kind": "tree",
+            "position": [-3.2, -28.3],
+            "seed": 612775,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-76": {
+            "kind": "tree",
+            "position": [20.5, -28.5],
+            "seed": 21341,
+            "fields": {
+                "species": "birch",
+                "height": 6.6
+            }
+        },
+        "rim-tree-77": {
+            "kind": "tree",
+            "position": [21.4, -28.4],
+            "seed": 845446,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-78": {
+            "kind": "tree",
+            "position": [28.7, -28.7],
+            "seed": 276436,
+            "fields": {
+                "species": "oak",
+                "height": 6.2
+            }
+        },
+        "rim-tree-79": {
+            "kind": "tree",
+            "position": [-39.5, -27.5],
+            "seed": 389746,
+            "fields": {
+                "species": "oak",
+                "height": 7
+            }
+        },
+        "rim-tree-80": {
+            "kind": "tree",
+            "position": [-38.5, -27.3],
+            "seed": 883899,
+            "fields": {
+                "species": "oak",
+                "height": 6.1
+            }
+        },
+        "rim-tree-81": {
+            "kind": "tree",
+            "position": [-37.8, -27.6],
+            "seed": 26480,
+            "fields": {
+                "species": "birch",
+                "height": 5.6
+            }
+        },
+        "rim-tree-82": {
+            "kind": "tree",
+            "position": [36.3, -27.6],
+            "seed": 128005,
+            "fields": {
+                "species": "oak",
+                "height": 6
+            }
+        },
+        "rim-tree-83": {
+            "kind": "tree",
+            "position": [37.7, -27.8],
+            "seed": 743560,
+            "fields": {
+                "species": "birch",
+                "height": 6.8
+            }
+        },
+        "rim-tree-84": {
+            "kind": "tree",
+            "position": [38.2, -27.7],
+            "seed": 35859,
+            "fields": {
+                "species": "birch",
+                "height": 6.3
+            }
+        },
+        "rim-tree-85": {
+            "kind": "tree",
+            "position": [-38.4, -26.3],
+            "seed": 9681,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-86": {
+            "kind": "tree",
+            "position": [-37.7, -26.6],
+            "seed": 365764,
+            "fields": {
+                "species": "oak",
+                "height": 6.6
+            }
+        },
+        "rim-tree-87": {
+            "kind": "tree",
+            "position": [35.3, -26.2],
+            "seed": 899319,
+            "fields": {
+                "species": "oak",
+                "height": 6.7
+            }
+        },
+        "rim-tree-88": {
+            "kind": "tree",
+            "position": [37.3, -26.6],
+            "seed": 628243,
+            "fields": {
+                "species": "pine",
+                "height": 6.2
+            }
+        },
+        "rim-tree-89": {
+            "kind": "tree",
+            "position": [38.5, -26.5],
+            "seed": 595721,
+            "fields": {
+                "species": "pine",
+                "height": 5.7
+            }
+        },
+        "rim-tree-90": {
+            "kind": "tree",
+            "position": [-39.6, -25.2],
+            "seed": 488143,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "rim-tree-91": {
+            "kind": "tree",
+            "position": [36.5, -25.7],
+            "seed": 61169,
+            "fields": {
+                "species": "oak",
+                "height": 6.2
+            }
+        },
+        "rim-tree-92": {
+            "kind": "tree",
+            "position": [38.2, -25.3],
+            "seed": 648991,
+            "fields": {
+                "species": "birch",
+                "height": 6.6
+            }
+        },
+        "rim-tree-93": {
+            "kind": "tree",
+            "position": [39.7, -25.6],
+            "seed": 609182,
+            "fields": {
+                "species": "pine",
+                "height": 5.4
+            }
+        },
+        "rim-tree-94": {
+            "kind": "tree",
+            "position": [39.3, -24.7],
+            "seed": 645396,
+            "fields": {
+                "species": "oak",
+                "height": 6.6
+            }
+        },
+        "rim-tree-95": {
+            "kind": "tree",
+            "position": [-39.7, -23.6],
+            "seed": 493084,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-96": {
+            "kind": "tree",
+            "position": [35.7, -23.6],
+            "seed": 323631,
+            "fields": {
+                "species": "birch",
+                "height": 6.7
+            }
+        },
+        "rim-tree-97": {
+            "kind": "tree",
+            "position": [36.3, -23.2],
+            "seed": 832227,
+            "fields": {
+                "species": "oak",
+                "height": 6.4
+            }
+        },
+        "rim-tree-98": {
+            "kind": "tree",
+            "position": [37.7, -23.7],
+            "seed": 433914,
+            "fields": {
+                "species": "pine",
+                "height": 6.8
+            }
+        },
+        "rim-tree-99": {
+            "kind": "tree",
+            "position": [38.6, -23.4],
+            "seed": 6210,
+            "fields": {
+                "species": "pine",
+                "height": 6.8
+            }
+        },
+        "rim-tree-100": {
+            "kind": "tree",
+            "position": [35.2, -22.2],
+            "seed": 601314,
+            "fields": {
+                "species": "pine",
+                "height": 6.9
+            }
+        },
+        "rim-tree-101": {
+            "kind": "tree",
+            "position": [36.8, -22.8],
+            "seed": 679754,
+            "fields": {
+                "species": "pine",
+                "height": 6.7
+            }
+        },
+        "rim-tree-102": {
+            "kind": "tree",
+            "position": [-39.3, -20.8],
+            "seed": 399596,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-103": {
+            "kind": "tree",
+            "position": [39.3, -20.2],
+            "seed": 798162,
+            "fields": {
+                "species": "pine",
+                "height": 5.7
+            }
+        },
+        "rim-tree-104": {
+            "kind": "tree",
+            "position": [-38.6, -19.5],
+            "seed": 278673,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-105": {
+            "kind": "tree",
+            "position": [37.6, -19.8],
+            "seed": 847348,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "rim-tree-106": {
+            "kind": "tree",
+            "position": [38.6, -19.4],
+            "seed": 522190,
+            "fields": {
+                "species": "birch",
+                "height": 5.5
+            }
+        },
+        "rim-tree-107": {
+            "kind": "tree",
+            "position": [39.3, -17.5],
+            "seed": 567074,
+            "fields": {
+                "species": "pine",
+                "height": 7.1
+            }
+        },
+        "rim-tree-108": {
+            "kind": "tree",
+            "position": [-39.4, -16.2],
+            "seed": 623195,
+            "fields": {
+                "species": "pine",
+                "height": 6.1
+            }
+        },
+        "rim-tree-109": {
+            "kind": "tree",
+            "position": [-38.4, -15.4],
+            "seed": 732740,
+            "fields": {
+                "species": "birch",
+                "height": 6.4
+            }
+        },
+        "rim-tree-110": {
+            "kind": "tree",
+            "position": [38.6, -14.4],
+            "seed": 749049,
+            "fields": {
+                "species": "pine",
+                "height": 6.8
+            }
+        },
+        "rim-tree-111": {
+            "kind": "tree",
+            "position": [39.5, -9.3],
+            "seed": 772517,
+            "fields": {
+                "species": "oak",
+                "height": 6.7
+            }
+        },
+        "rim-tree-112": {
+            "kind": "tree",
+            "position": [-39.6, -8.3],
+            "seed": 337736,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "rim-tree-113": {
+            "kind": "tree",
+            "position": [39.3, -8.8],
+            "seed": 38360,
+            "fields": {
+                "species": "oak",
+                "height": 7.1
+            }
+        },
+        "rim-tree-114": {
+            "kind": "tree",
+            "position": [-39.3, -7.2],
+            "seed": 664021,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-115": {
+            "kind": "tree",
+            "position": [37.5, -7.4],
+            "seed": 307132,
+            "fields": {
+                "species": "birch",
+                "height": 5.4
+            }
+        },
+        "rim-tree-116": {
+            "kind": "tree",
+            "position": [39.8, -7.7],
+            "seed": 9097,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "rim-tree-117": {
+            "kind": "tree",
+            "position": [-38.4, -6.6],
+            "seed": 765040,
+            "fields": {
+                "species": "pine",
+                "height": 6.9
+            }
+        },
+        "rim-tree-118": {
+            "kind": "tree",
+            "position": [-37.5, -6.6],
+            "seed": 186688,
+            "fields": {
+                "species": "oak",
+                "height": 5.6
+            }
+        },
+        "rim-tree-119": {
+            "kind": "tree",
+            "position": [34.2, -6.5],
+            "seed": 834760,
+            "fields": {
+                "species": "pine",
+                "height": 7
+            }
+        },
+        "rim-tree-120": {
+            "kind": "tree",
+            "position": [38.6, -6.6],
+            "seed": 553163,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "rim-tree-121": {
+            "kind": "tree",
+            "position": [-39.3, -5.2],
+            "seed": 790156,
+            "fields": {
+                "species": "pine",
+                "height": 5.9
+            }
+        },
+        "rim-tree-122": {
+            "kind": "tree",
+            "position": [38.4, -5.7],
+            "seed": 155341,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "rim-tree-123": {
+            "kind": "tree",
+            "position": [39.6, -5.4],
+            "seed": 751280,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-124": {
+            "kind": "tree",
+            "position": [-39.7, -4.5],
+            "seed": 327476,
+            "fields": {
+                "species": "oak",
+                "height": 6.6
+            }
+        },
+        "rim-tree-125": {
+            "kind": "tree",
+            "position": [-38.8, -4.7],
+            "seed": 774615,
+            "fields": {
+                "species": "birch",
+                "height": 6.5
+            }
+        },
+        "rim-tree-126": {
+            "kind": "tree",
+            "position": [35.6, -4.6],
+            "seed": 76884,
+            "fields": {
+                "species": "pine",
+                "height": 6.2
+            }
+        },
+        "rim-tree-127": {
+            "kind": "tree",
+            "position": [36.6, -4.3],
+            "seed": 821846,
+            "fields": {
+                "species": "birch",
+                "height": 6.7
+            }
+        },
+        "rim-tree-128": {
+            "kind": "tree",
+            "position": [38.7, -4.4],
+            "seed": 459307,
+            "fields": {
+                "species": "oak",
+                "height": 6.7
+            }
+        },
+        "rim-tree-129": {
+            "kind": "tree",
+            "position": [-38.4, -3.7],
+            "seed": 336921,
+            "fields": {
+                "species": "pine",
+                "height": 6.9
+            }
+        },
+        "rim-tree-130": {
+            "kind": "tree",
+            "position": [34.6, -3.4],
+            "seed": 90088,
+            "fields": {
+                "species": "oak",
+                "height": 6.9
+            }
+        },
+        "rim-tree-131": {
+            "kind": "tree",
+            "position": [36.4, -3.7],
+            "seed": 19379,
+            "fields": {
+                "species": "pine",
+                "height": 6.2
+            }
+        },
+        "rim-tree-132": {
+            "kind": "tree",
+            "position": [37.6, -3.4],
+            "seed": 32509,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-133": {
+            "kind": "tree",
+            "position": [38.3, -3.7],
+            "seed": 579345,
+            "fields": {
+                "species": "pine",
+                "height": 7.1
+            }
+        },
+        "rim-tree-134": {
+            "kind": "tree",
+            "position": [-38.6, -2.2],
+            "seed": 244061,
+            "fields": {
+                "species": "pine",
+                "height": 6.9
+            }
+        },
+        "rim-tree-135": {
+            "kind": "tree",
+            "position": [36.6, -2.4],
+            "seed": 606551,
+            "fields": {
+                "species": "pine",
+                "height": 7
+            }
+        },
+        "rim-tree-136": {
+            "kind": "tree",
+            "position": [37.2, -2.5],
+            "seed": 45150,
+            "fields": {
+                "species": "pine",
+                "height": 6
+            }
+        },
+        "rim-tree-137": {
+            "kind": "tree",
+            "position": [38.5, -2.8],
+            "seed": 864688,
+            "fields": {
+                "species": "birch",
+                "height": 6.8
+            }
+        },
+        "rim-tree-138": {
+            "kind": "tree",
+            "position": [34.7, -1.6],
+            "seed": 615098,
+            "fields": {
+                "species": "birch",
+                "height": 6.7
+            }
+        },
+        "rim-tree-139": {
+            "kind": "tree",
+            "position": [35.7, -1.4],
+            "seed": 778699,
+            "fields": {
+                "species": "pine",
+                "height": 6.4
+            }
+        },
+        "rim-tree-140": {
+            "kind": "tree",
+            "position": [37.3, -1.4],
+            "seed": 285266,
+            "fields": {
+                "species": "pine",
+                "height": 6.2
+            }
+        },
+        "rim-tree-141": {
+            "kind": "tree",
+            "position": [39.2, -1.5],
+            "seed": 91072,
+            "fields": {
+                "species": "pine",
+                "height": 5.7
+            }
+        },
+        "rim-tree-142": {
+            "kind": "tree",
+            "position": [35.7, -0.7],
+            "seed": 50982,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "rim-tree-143": {
+            "kind": "tree",
+            "position": [36.7, -0.5],
+            "seed": 850127,
+            "fields": {
+                "species": "birch",
+                "height": 6.9
+            }
+        },
+        "rim-tree-144": {
+            "kind": "tree",
+            "position": [38.5, -0.2],
+            "seed": 227076,
+            "fields": {
+                "species": "birch",
+                "height": 5.7
+            }
+        },
+        "rim-tree-145": {
+            "kind": "tree",
+            "position": [39.4, -0.5],
+            "seed": 34748,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "rim-tree-146": {
+            "kind": "tree",
+            "position": [38.7, 0.4],
+            "seed": 495515,
+            "fields": {
+                "species": "birch",
+                "height": 6.3
+            }
+        },
+        "rim-tree-147": {
+            "kind": "tree",
+            "position": [39.6, 0.5],
+            "seed": 450724,
+            "fields": {
+                "species": "pine",
+                "height": 6
+            }
+        },
+        "rim-tree-148": {
+            "kind": "tree",
+            "position": [38.5, 2.7],
+            "seed": 115982,
+            "fields": {
+                "species": "pine",
+                "height": 6.8
+            }
+        },
+        "rim-tree-149": {
+            "kind": "tree",
+            "position": [38.5, 3.4],
+            "seed": 113046,
+            "fields": {
+                "species": "pine",
+                "height": 6.3
+            }
+        },
+        "rim-tree-150": {
+            "kind": "tree",
+            "position": [39.3, 3.7],
+            "seed": 131119,
+            "fields": {
+                "species": "birch",
+                "height": 6.1
+            }
+        },
+        "rim-tree-151": {
+            "kind": "tree",
+            "position": [37.5, 4.6],
+            "seed": 450226,
+            "fields": {
+                "species": "pine",
+                "height": 6.2
+            }
+        },
+        "rim-tree-152": {
+            "kind": "tree",
+            "position": [39.5, 4.4],
+            "seed": 191854,
+            "fields": {
+                "species": "pine",
+                "height": 6.2
+            }
+        },
+        "rim-tree-156": {
+            "kind": "tree",
+            "position": [37.6, 5.6],
+            "seed": 287778,
+            "fields": {
+                "species": "pine",
+                "height": 6.9
+            }
+        },
+        "rim-tree-157": {
+            "kind": "tree",
+            "position": [38.6, 5.6],
+            "seed": 716051,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-160": {
+            "kind": "tree",
+            "position": [37.5, 6.3],
+            "seed": 536043,
+            "fields": {
+                "species": "oak",
+                "height": 5.4
+            }
+        },
+        "rim-tree-162": {
+            "kind": "tree",
+            "position": [36.7, 7.3],
+            "seed": 868608,
+            "fields": {
+                "species": "pine",
+                "height": 6.8
+            }
+        },
+        "rim-tree-167": {
+            "kind": "tree",
+            "position": [37.8, 8.7],
+            "seed": 162569,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "rim-tree-168": {
+            "kind": "tree",
+            "position": [39.8, 8.2],
+            "seed": 775346,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "rim-tree-169": {
+            "kind": "tree",
+            "position": [39.3, 9.2],
+            "seed": 870412,
+            "fields": {
+                "species": "oak",
+                "height": 6.7
+            }
+        },
+        "rim-tree-172": {
+            "kind": "tree",
+            "position": [39.7, 10.4],
+            "seed": 27431,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-174": {
+            "kind": "tree",
+            "position": [38.2, 11.4],
+            "seed": 676869,
+            "fields": {
+                "species": "pine",
+                "height": 7
+            }
+        },
+        "rim-tree-175": {
+            "kind": "tree",
+            "position": [39.7, 12.3],
+            "seed": 800352,
+            "fields": {
+                "species": "pine",
+                "height": 5.9
+            }
+        },
+        "rim-tree-176": {
+            "kind": "tree",
+            "position": [38.4, 14.4],
+            "seed": 364982,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-177": {
+            "kind": "tree",
+            "position": [38.8, 15.3],
+            "seed": 557030,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-178": {
+            "kind": "tree",
+            "position": [39.7, 16.4],
+            "seed": 717537,
+            "fields": {
+                "species": "birch",
+                "height": 5.6
+            }
+        },
+        "rim-tree-179": {
+            "kind": "tree",
+            "position": [38.7, 17.5],
+            "seed": 295668,
+            "fields": {
+                "species": "oak",
+                "height": 7.1
+            }
+        },
+        "rim-tree-180": {
+            "kind": "tree",
+            "position": [39.7, 17.7],
+            "seed": 293400,
+            "fields": {
+                "species": "pine",
+                "height": 5.6
+            }
+        },
+        "rim-tree-181": {
+            "kind": "tree",
+            "position": [39.7, 19.7],
+            "seed": 832849,
+            "fields": {
+                "species": "pine",
+                "height": 6.6
+            }
+        },
+        "rim-tree-182": {
+            "kind": "tree",
+            "position": [39.3, 20.3],
+            "seed": 877865,
+            "fields": {
+                "species": "birch",
+                "height": 6.9
+            }
+        },
+        "rim-tree-183": {
+            "kind": "tree",
+            "position": [39.5, 21.5],
+            "seed": 582182,
+            "fields": {
+                "species": "pine",
+                "height": 7.2
+            }
+        },
+        "rim-tree-184": {
+            "kind": "tree",
+            "position": [38.4, 24.6],
+            "seed": 639254,
+            "fields": {
+                "species": "pine",
+                "height": 6.8
+            }
+        },
+        "rim-tree-185": {
+            "kind": "tree",
+            "position": [39.5, 25.3],
+            "seed": 25056,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-186": {
+            "kind": "tree",
+            "position": [39.6, 26.6],
+            "seed": 238451,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-187": {
+            "kind": "tree",
+            "position": [38.3, 27.3],
+            "seed": 31981,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-188": {
+            "kind": "tree",
+            "position": [38.5, 28.3],
+            "seed": 102269,
+            "fields": {
+                "species": "pine",
+                "height": 6.8
+            }
+        },
+        "rim-tree-189": {
+            "kind": "tree",
+            "position": [38.6, 29.6],
+            "seed": 151323,
+            "fields": {
+                "species": "pine",
+                "height": 5.8
+            }
+        },
+        "rim-tree-190": {
+            "kind": "tree",
+            "position": [39.3, 30.4],
+            "seed": 631838,
+            "fields": {
+                "species": "pine",
+                "height": 5.5
+            }
+        },
+        "rim-tree-191": {
+            "kind": "tree",
+            "position": [38.4, 31.4],
+            "seed": 294567,
+            "fields": {
+                "species": "pine",
+                "height": 6.5
+            }
+        },
+        "rim-tree-192": {
+            "kind": "tree",
+            "position": [39.7, 31.7],
+            "seed": 31100,
+            "fields": {
+                "species": "pine",
+                "height": 5.7
+            }
+        },
+        "inn": {
+            "kind": "house",
+            "position": [-5.5, -11.5],
+            "seed": 308,
+            "fields": {
+                "width": 7,
+                "depth": 5,
+                "stories": 2,
+                "wall": "plaster",
+                "upperWall": "timber-frame",
+                "roof": "roof-tiles",
+                "chimney": true,
+                "smoke": true,
+                "sign": true,
+                "lantern": true,
+                "flowerBoxes": true,
+                "seeThrough": true,
+                "doorName": "harbourInn"
+            }
+        },
+        "stall-produce": {
+            "kind": "market-stall",
+            "position": [-8.2, -3.5],
+            "seed": 401,
+            "fields": {
+                "width": 3,
+                "goods": "produce"
+            }
+        },
+        "stall-bread": {
+            "kind": "market-stall",
+            "position": [-2, -3.5],
+            "seed": 402,
+            "fields": {
+                "width": 2.5,
+                "stripeColor": "#2f6f9f",
+                "goods": "bread"
+            }
+        },
+        "stall-pottery": {
+            "kind": "market-stall",
+            "position": [9.5, -3.5],
+            "seed": 403,
+            "fields": {
+                "width": 3,
+                "stripeColor": "#3f7f4f",
+                "goods": "pottery"
+            }
+        },
+        "stall-east": {
+            "kind": "market-stall",
+            "position": [15.2, 3],
+            "seed": 404,
+            "yaw": 270,
+            "fields": {
+                "width": 2.5,
+                "stripeColor": "#d9a521",
+                "goods": "produce"
+            }
+        },
+        "stall-crates-west": {
+            "kind": "crate",
+            "position": [-10.6, -0.9],
+            "seed": 405,
+            "fields": {
+                "count": 2
+            }
+        },
+        "stall-crates-east": {
+            "kind": "crate",
+            "position": [16.7, -5.6],
+            "seed": 406,
+            "fields": {
+                "count": 1,
+                "barrel": true
+            }
+        },
+        "promenade-bench-1": {
+            "kind": "bench",
+            "position": [-2.2, 12.4],
+            "seed": 407
+        },
+        "promenade-bench-2": {
+            "kind": "bench",
+            "position": [3, 11.4],
+            "seed": 473
+        },
+        "promenade-bench-3": {
+            "kind": "bench",
+            "position": [11, 11.4],
+            "seed": 474
+        },
+        "promenade-bench-4": {
+            "kind": "bench",
+            "position": [14.2, 12.4],
+            "seed": 475
+        },
+        "lamp-1": {
+            "kind": "lamppost",
+            "position": [-24, -1.6],
+            "seed": 420
+        },
+        "lamp-2": {
+            "kind": "lamppost",
+            "position": [-17, 2.6],
+            "seed": 421
+        },
+        "lamp-3": {
+            "kind": "lamppost",
+            "position": [-9.4, -1.6],
+            "seed": 422
+        },
+        "lamp-4": {
+            "kind": "lamppost",
+            "position": [16.4, -1.4],
+            "seed": 423
+        },
+        "lamp-5": {
+            "kind": "lamppost",
+            "position": [-4, 11.2],
+            "seed": 424
+        },
+        "lamp-6": {
+            "kind": "lamppost",
+            "position": [8, 11.2],
+            "seed": 425
+        },
+        "lamp-7": {
+            "kind": "lamppost",
+            "position": [20, 11.2],
+            "seed": 426
+        },
+        "lamp-8": {
+            "kind": "lamppost",
+            "position": [25.6, 18.5],
+            "seed": 427
+        },
+        "lamp-9": {
+            "kind": "lamppost",
+            "position": [12.4, 21.6],
+            "seed": 428
+        },
+        "west-north-flowers-1": {
+            "kind": "flower-bed",
+            "position": [-10.55, -7.3],
+            "seed": 440,
+            "size": [0.6, 1.6]
+        },
+        "west-north-flowers-2": {
+            "kind": "flower-bed",
+            "position": [-10.55, -2.7],
+            "seed": 441,
+            "size": [0.6, 1.6]
+        },
+        "west-south-flowers": {
+            "kind": "flower-bed",
+            "position": [-10.55, 9.6],
+            "seed": 442,
+            "size": [0.6, 1.4]
+        },
+        "road-flowers-north": {
+            "kind": "flower-bed",
+            "position": [-28, -1.65],
+            "seed": 443,
+            "size": [6, 0.6],
+            "fields": {
+                "border": "stone"
+            }
+        },
+        "road-flowers-south": {
+            "kind": "flower-bed",
+            "position": [-30, 2.65],
+            "seed": 444,
+            "size": [6, 0.6],
+            "fields": {
+                "border": "stone"
+            }
+        },
+        "garden-1": {
+            "kind": "garden-bed",
+            "position": [-30.5, 6.5],
+            "seed": 450,
+            "size": [5, 1.4],
+            "fields": {
+                "crop": "cabbage"
+            }
+        },
+        "garden-2": {
+            "kind": "garden-bed",
+            "position": [-30.5, 9],
+            "seed": 451,
+            "size": [5, 1.4],
+            "fields": {
+                "crop": "sprouts"
+            }
+        },
+        "garden-3": {
+            "kind": "garden-bed",
+            "position": [-23, 7.5],
+            "seed": 452,
+            "size": [4, 1.4],
+            "fields": {
+                "crop": "seedlings"
+            }
+        },
+        "garden-hay": {
+            "kind": "haystack",
+            "position": [-35.5, 8.5],
+            "seed": 453,
+            "fields": {
+                "count": 2
+            }
+        },
+        "beach-fire": {
+            "kind": "campfire",
+            "position": [-28, 14],
+            "seed": 460,
+            "fields": {
+                "seat": true,
+                "smoke": true
+            }
+        },
+        "beach-bench-east": {
+            "kind": "bench",
+            "position": [-25.5, 14],
+            "seed": 461,
+            "yaw": 270
+        },
+        "beach-bench-west": {
+            "kind": "bench",
+            "position": [-30.5, 14],
+            "seed": 462,
+            "yaw": 90
+        },
+        "beach-rock-1": {
+            "kind": "rock",
+            "position": [-35, 15.8],
+            "seed": 463,
+            "fields": {
+                "size": 1.2
+            }
+        },
+        "beach-rock-2": {
+            "kind": "rock",
+            "position": [-21, 16.6],
+            "seed": 464,
+            "fields": {
+                "flat": true,
+                "size": 0.9
+            }
+        },
+        "stream-rock-1": {
+            "kind": "rock",
+            "position": [-15.5, -22.5],
+            "seed": 470,
+            "fields": {
+                "size": 0.8
+            }
+        },
+        "stream-rock-2": {
+            "kind": "rock",
+            "position": [-12.4, -13.6],
+            "seed": 471,
+            "fields": {
+                "size": 0.7
+            }
+        },
+        "stream-fireflies": {
+            "kind": "particle-area",
+            "position": [-15, -20],
+            "seed": 472,
+            "size": [8, 10],
+            "fields": {
+                "effect": "fireflies",
+                "height": 2,
+                "density": 0.5
+            }
+        },
+        "town-tree-1": {
+            "kind": "tree",
+            "position": [-7, -24],
+            "seed": 480,
+            "fields": {
+                "species": "oak",
+                "height": 5.5
+            }
+        },
+        "town-tree-2": {
+            "kind": "tree",
+            "position": [-2.5, -27.5],
+            "seed": 481,
+            "fields": {
+                "species": "birch",
+                "height": 6
+            }
+        },
+        "town-tree-3": {
+            "kind": "tree",
+            "position": [2.5, -23.5],
+            "seed": 482,
+            "fields": {
+                "species": "oak",
+                "height": 6
+            }
+        },
+        "town-tree-4": {
+            "kind": "tree",
+            "position": [-9, -19],
+            "seed": 483,
+            "fields": {
+                "species": "birch",
+                "height": 5
+            }
+        },
+        "town-tree-5": {
+            "kind": "tree",
+            "position": [7.5, -28],
+            "seed": 484,
+            "fields": {
+                "species": "oak",
+                "height": 5.5
+            }
+        },
+        "town-leaves": {
+            "kind": "particle-area",
+            "position": [-2, -24],
+            "seed": 486,
+            "size": [14, 9],
+            "fields": {
+                "effect": "falling-leaves",
+                "height": 4,
+                "density": 0.5
+            }
+        },
+        "craft-crates": {
+            "kind": "crate",
+            "position": [17.1, -16.3],
+            "seed": 490,
+            "fields": {
+                "count": 2,
+                "barrel": true
+            }
+        },
+        "craft-barrel": {
+            "kind": "barrel",
+            "position": [11, -14.5],
+            "seed": 491
+        },
+        "craft-stones": {
+            "kind": "rock",
+            "position": [23.3, -12],
+            "seed": 492,
+            "fields": {
+                "size": 0.8
+            }
+        },
+        "quay-crates": {
+            "kind": "crate",
+            "position": [29.2, 22.5],
+            "seed": 500,
+            "fields": {
+                "count": 3,
+                "barrel": true
+            }
+        },
+        "quay-barrels": {
+            "kind": "barrel",
+            "position": [26, 28.5],
+            "seed": 501,
+            "fields": {
+                "lying": true
+            }
+        },
+        "pier-crates": {
+            "kind": "crate",
+            "position": [20, 24.2],
+            "seed": 502,
+            "fields": {
+                "count": 2
+            }
+        },
+        "pier-barrel": {
+            "kind": "barrel",
+            "position": [14, 21.8],
+            "seed": 503
+        },
+        "hill-garden": {
+            "kind": "garden-bed",
+            "position": [-34, -25.5],
+            "seed": 510,
+            "size": [4, 1.2],
+            "fields": {
+                "crop": "cabbage"
+            }
+        },
+        "hill-hay": {
+            "kind": "haystack",
+            "position": [-19, -26.5],
+            "seed": 511,
+            "fields": {
+                "count": 2
+            }
+        },
+        "stall-south-1": {
+            "kind": "market-stall",
+            "position": [-4.5, 5],
+            "yaw": 180,
+            "seed": 408,
+            "fields": {
+                "width": 3,
+                "stripeColor": "#2f6f9f",
+                "goods": "pottery"
+            }
+        },
+        "stall-south-2": {
+            "kind": "market-stall",
+            "position": [0, 5],
+            "yaw": 180,
+            "seed": 409,
+            "fields": {
+                "width": 2.5,
+                "goods": "bread"
+            }
+        },
+        "stall-south-3": {
+            "kind": "market-stall",
+            "position": [9.5, 5],
+            "yaw": 180,
+            "seed": 410,
+            "fields": {
+                "width": 3,
+                "stripeColor": "#d9a521",
+                "goods": "produce"
+            }
+        },
+        "stall-crates-south": {
+            "kind": "crate",
+            "position": [-6.8, 4.6],
+            "seed": 411,
+            "fields": {
+                "count": 2,
+                "barrel": true
+            }
+        },
+        "promenade-crates": {
+            "kind": "crate",
+            "position": [17, 10.6],
+            "seed": 412,
+            "fields": {
+                "count": 2
+            }
+        },
+        "town-tree-6": {
+            "kind": "tree",
+            "position": [-3, -19.5],
+            "seed": 487,
+            "fields": {
+                "species": "oak",
+                "height": 5
+            }
+        },
+        "town-tree-7": {
+            "kind": "tree",
+            "position": [2, -20],
+            "seed": 488,
+            "fields": {
+                "species": "birch",
+                "height": 6
+            }
+        },
+        "town-tree-8": {
+            "kind": "tree",
+            "position": [-10, -17],
+            "seed": 489,
+            "fields": {
+                "species": "oak",
+                "height": 5.5,
+                "leaves": "autumn"
+            }
+        },
+        "stall-middle": {
+            "kind": "market-stall",
+            "position": [4.5, 0.3],
+            "seed": 413,
+            "fields": {
+                "width": 2.5,
+                "stripeColor": "#7a4b94",
+                "goods": "bread"
+            }
+        },
+        "middle-bench-west": {
+            "kind": "bench",
+            "position": [3.4, 2.8],
+            "yaw": 180,
+            "seed": 414
+        },
+        "middle-bench-east": {
+            "kind": "bench",
+            "position": [5.6, 2.8],
+            "yaw": 180,
+            "seed": 415,
+            "fields": {
+                "length": 1.6
+            }
+        },
+        "stall-lamp-1": {
+            "kind": "lamppost",
+            "position": [-4.15, -3.9],
+            "seed": 430
+        },
+        "stall-lamp-2": {
+            "kind": "lamppost",
+            "position": [7.4, -3.9],
+            "seed": 431
+        },
+        "stall-lamp-3": {
+            "kind": "lamppost",
+            "position": [-2.15, 5.4],
+            "seed": 432
+        },
+        "stall-lamp-4": {
+            "kind": "lamppost",
+            "position": [6.4, 0.1],
+            "seed": 433
+        },
+        "stall-lamp-5": {
+            "kind": "lamppost",
+            "position": [12, 5.4],
+            "seed": 434
+        },
+        "craft-fence-west": {
+            "kind": "fence",
+            "position": [4.4, -14.8],
+            "end": [4.4, -31.9],
+            "seed": 315,
+            "fields": {
+                "height": 1.3,
+                "railCount": 2
+            }
+        },
+        "pier-boat-north": {
+            "kind": "boat",
+            "position": [12.5, 19],
+            "yaw": 90,
+            "seed": 504,
+            "fields": {
+                "paint": "blue",
+                "length": 4.5,
+                "post": "right"
+            }
+        },
+        "pier-boat-south": {
+            "kind": "boat",
+            "position": [17.5, 26.85],
+            "yaw": 90,
+            "seed": 505,
+            "fields": {
+                "paint": "white",
+                "length": 3.2,
+                "oars": false,
+                "post": "left"
+            }
+        },
+        "craft-fence-mouth-east": {
+            "kind": "fence",
+            "position": [16.5, -8.6],
+            "end": [25, -8.6],
+            "seed": 317,
+            "fields": {
+                "height": 1.3,
+                "railCount": 2,
+                "spacing": 0.6
+            }
+        }
+    },
+    "diorama": {
+        "hour": 17.2,
+        "weather": "clear",
+        "camera": {
+            "fov": 28,
+            "pitch": 32,
+            "minZoom": 0.71,
+            "maxZoom": 2.5
+        },
+        "interior": false
+    },
+    "revision": 37
+}

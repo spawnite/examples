@@ -1,0 +1,387 @@
+{
+    "name": "last-light",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "spawnite model bake && vite",
+        "build": "spawnite model bake && vite build",
+        "preview": "vite preview",
+        "models": "spawnite model bake",
+        "test": "vitest run",
+        "typecheck": "spawnite pxl types && tsc --noEmit",
+        "lint": "oxlint",
+        "check": "spawnite pxl types && tsc --noEmit && oxlint",
+        "postinstall": "spawnite ai-files"
+    },
+    "dependencies": {
+        "@pixiv/three-vrm": "3.6.1",
+        "@spawnite/assets": "0.2.0",
+        "@spawnite/engine": "0.2.0",
+        "@spawnite/schema": "0.2.0",
+        "@spawnite/ui": "0.2.0",
+        "@react-three/drei": "10.7.9",
+        "@react-three/fiber": "9.8.2",
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13",
+        "zustand": "5.1.0",
+        "three.quarks": "0.18.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1"
+    },
+    "devDependencies": {
+        "@gltf-transform/core": "4.5.1",
+        "@gltf-transform/extensions": "4.5.1",
+        "@spawnite/bake": "0.2.0",
+        "@spawnite/devtools": "0.2.0",
+        "@spawnite/room": "0.2.0",
+        "@spawnite/testing": "0.2.0",
+        "@spawnite/dev-server": "0.2.0",
+        "typescript": "~6.0.3",
+        "oxlint": "1.97.0",
+        "vite": "^8.4.1",
+        "@vitejs/plugin-react": "^6.3.1",
+        "@tailwindcss/vite": "4.3.5",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.0.0",
+        "@types/node": "^24.0.0",
+        "@types/three": "0.187.0",
+        "vitest": "~5.1.2",
+        "jsdom": "^30.1.2",
+        "@testing-library/react": "16.3.3",
+        "@testing-library/dom": "10.4.2",
+        "@testing-library/jest-dom": "7.0.1",
+        "@react-three/test-renderer": "9.1.1",
+        "@spawnite/cli": "0.2.0"
+    },
+    "models": {
+        "contentCheck": {
+            "modelIds": [
+                "ashen",
+                "ashen-heavy",
+                "ashen-runner",
+                "ashen-thrower",
+                "bandage-roll",
+                "build-hammer",
+                "granite-boulder",
+                "hand-flare",
+                "heart-stump",
+                "hero-pine",
+                "home-chest",
+                "home-crafting-table",
+                "home-crafting-table-2",
+                "home-crafting-table-3",
+                "home-fence",
+                "home-gable-end",
+                "home-garden-bed",
+                "home-gate-leaf",
+                "home-gate-posts",
+                "home-stairs",
+                "landmark-chest-body",
+                "landmark-chest-lid",
+                "landmark-pine",
+                "living-birch-leafed",
+                "log-fallen",
+                "pack-rucksack",
+                "pine-fort-brazier",
+                "revolver",
+                "revolver-break",
+                "revolver-hammer",
+                "road-post",
+                "seam-stone",
+                "tonic-bottle",
+                "watchpost",
+                "watchpost-gate",
+                "watchpost-palisade"
+            ],
+            "exceptions": {
+                "hero-pine": [
+                    {
+                        "rule": "material-count",
+                        "max": 2,
+                        "reason": "The needles' cards are cut out by their atlas's alpha, and the trunk drawn in that cutout would lose its early depth test; the bark and its limbs share the second."
+                    }
+                ],
+                "landmark-pine": [
+                    {
+                        "rule": "material-count",
+                        "max": 2,
+                        "reason": "The needles' cards are cut out by their atlas's alpha, and the trunk drawn in that cutout would lose its early depth test; the bark and its limbs share the second."
+                    }
+                ],
+                "revolver": [
+                    {
+                        "rule": "texture-size",
+                        "maxPixels": 1024,
+                        "reason": "The frame is drawn at arm's length from the aim camera, where its baked steel wear reads at 1024 px."
+                    }
+                ],
+                "revolver-break": [
+                    {
+                        "rule": "texture-size",
+                        "maxPixels": 1024,
+                        "reason": "The barrel and cylinder are drawn at arm's length from the aim camera, where their baked steel wear reads at 1024 px."
+                    }
+                ],
+                "granite-boulder-far": [
+                    {
+                        "rule": "texture-size",
+                        "maxPixels": 512,
+                        "reason": "The far boulder reuses the near boulder's single 512 px image."
+                    }
+                ],
+                "log-fallen": [
+                    {
+                        "rule": "material-count",
+                        "max": 2,
+                        "reason": "The bark and sawn ends use separate painted maps shared by both levels."
+                    }
+                ],
+                "log-fallen-far": [
+                    {
+                        "rule": "material-count",
+                        "max": 2,
+                        "reason": "The far log uses the same two painted bark and cut-end maps as the near log."
+                    },
+                    {
+                        "rule": "texture-size",
+                        "maxPixels": 512,
+                        "reason": "The far level reuses the near log's 512 px bark and cut-end images."
+                    }
+                ],
+                "road-post": [
+                    {
+                        "rule": "material-count",
+                        "max": 2,
+                        "reason": "The lantern's lit glass glows unlit and draws clear, apart from the post's one timber slot."
+                    },
+                    {
+                        "rule": "blended-materials",
+                        "max": 1,
+                        "reason": "The lantern's lit glass draws clear over the flame."
+                    }
+                ],
+                "seam-stone": [
+                    {
+                        "rule": "material-count",
+                        "max": 3,
+                        "reason": "Keep the stock glow materials during the in-slot emission trial for the border marker."
+                    }
+                ]
+            }
+        },
+        "maxHullPoints": {
+            "default": 32,
+            "boulder-large-moss": 128,
+            "boulder-medium-stone": 128,
+            "boulder-near-stone": 128,
+            "granite-boulder": 128,
+            "ore-rock-node": 64,
+            "ore-rock-node-broken": 64,
+            "sulfur-rock-node": 64,
+            "sulfur-rock-node-broken": 64
+        },
+        "detailLevels": {
+            "bilberry-painted-b": [
+                "bilberry-painted-b-far"
+            ],
+            "bilberry-painted-c": [
+                "bilberry-painted-c-far"
+            ],
+            "bilberry-painted-a": [
+                "bilberry-painted-far"
+            ],
+            "granite-boulder": [
+                "granite-boulder-far"
+            ],
+            "grass-clump-painted-a": [
+                "grass-clump-painted-a-far"
+            ],
+            "grass-clump-painted-b": [
+                "grass-clump-painted-b-far"
+            ],
+            "heart-stump": [
+                "heart-stump-far"
+            ],
+            "living-birch-leafed": [
+                "living-birch-leafed-far"
+            ],
+            "log-fallen": [
+                "log-fallen-far"
+            ],
+            "pack-rucksack": [
+                "pack-rucksack-far"
+            ],
+            "pine-fort-palisade": [
+                "pine-fort-palisade-far"
+            ],
+            "register-spruce-old": [
+                "register-spruce-old-far"
+            ],
+            "register-spruce-old-resin": [
+                "register-spruce-old-far"
+            ],
+            "register-spruce-sapling": [
+                "register-spruce-sapling-far"
+            ],
+            "register-spruce-valley": [
+                "register-spruce-valley-far"
+            ],
+            "rock-painted-a": [
+                "rock-painted-a-far"
+            ],
+            "rock-painted-b": [
+                "rock-painted-b-far"
+            ],
+            "rock-painted-c": [
+                "rock-painted-c-far"
+            ],
+            "sapling-spruce-a-v2": [
+                "sapling-spruce-a-v2-far",
+                "sapling-spruce-a-v2-impostor"
+            ],
+            "sapling-spruce-b-v2": [
+                "sapling-spruce-b-v2-far",
+                "sapling-spruce-b-v2-impostor"
+            ],
+            "spruce-a": [
+                "spruce-a-far",
+                "spruce-a-impostor"
+            ],
+            "spruce-b": [
+                "spruce-b-far",
+                "spruce-b-impostor"
+            ],
+            "spruce-backdrop-a-v2-far": [
+                "spruce-backdrop-a-v2-impostor"
+            ],
+            "spruce-backdrop-b-v2-far": [
+                "spruce-backdrop-b-v2-impostor"
+            ],
+            "spruce-framing-left-v2": [
+                "spruce-framing-left-v2-far",
+                "spruce-framing-left-v2-impostor"
+            ],
+            "spruce-framing-right-v2": [
+                "spruce-framing-right-v2-far",
+                "spruce-framing-right-v2-impostor"
+            ],
+            "spruce-old-a-v2": [
+                "spruce-old-a-v2-far",
+                "spruce-old-a-v2-impostor"
+            ],
+            "spruce-old-a-v2-snag": [
+                "spruce-old-a-v2-snag-far",
+                "spruce-old-a-v2-snag-impostor"
+            ],
+            "spruce-old-a-v2-thin": [
+                "spruce-old-a-v2-thin-far",
+                "spruce-old-a-v2-thin-impostor"
+            ],
+            "spruce-old-b-v2": [
+                "spruce-old-b-v2-far",
+                "spruce-old-b-v2-impostor"
+            ],
+            "spruce-old-b-v2-snag": [
+                "spruce-old-b-v2-snag-far",
+                "spruce-old-b-v2-snag-impostor"
+            ],
+            "spruce-old-b-v2-thin": [
+                "spruce-old-b-v2-thin-far",
+                "spruce-old-b-v2-thin-impostor"
+            ],
+            "spruce-old-c-v2": [
+                "spruce-old-c-v2-far",
+                "spruce-old-c-v2-impostor"
+            ],
+            "spruce-old-c-v2-snag": [
+                "spruce-old-c-v2-snag-far",
+                "spruce-old-c-v2-snag-impostor"
+            ],
+            "spruce-old-c-v2-thin": [
+                "spruce-old-c-v2-thin-far",
+                "spruce-old-c-v2-thin-impostor"
+            ],
+            "spruce-old-d-v2": [
+                "spruce-old-d-v2-far",
+                "spruce-old-d-v2-impostor"
+            ],
+            "spruce-old-d-v2-snag": [
+                "spruce-old-d-v2-snag-far",
+                "spruce-old-d-v2-snag-impostor"
+            ],
+            "spruce-old-d-v2-thin": [
+                "spruce-old-d-v2-thin-far",
+                "spruce-old-d-v2-thin-impostor"
+            ],
+            "spruce-valley-a-v2": [
+                "spruce-valley-a-v2-far",
+                "spruce-valley-a-v2-impostor"
+            ],
+            "spruce-valley-a-v2-snag": [
+                "spruce-valley-a-v2-snag-far",
+                "spruce-valley-a-v2-snag-impostor"
+            ],
+            "spruce-valley-a-v2-thin": [
+                "spruce-valley-a-v2-thin-far",
+                "spruce-valley-a-v2-thin-impostor"
+            ],
+            "spruce-valley-b-v2": [
+                "spruce-valley-b-v2-far",
+                "spruce-valley-b-v2-impostor"
+            ],
+            "spruce-valley-b-v2-snag": [
+                "spruce-valley-b-v2-snag-far",
+                "spruce-valley-b-v2-snag-impostor"
+            ],
+            "spruce-valley-b-v2-thin": [
+                "spruce-valley-b-v2-thin-far",
+                "spruce-valley-b-v2-thin-impostor"
+            ],
+            "spruce-young-b-v2": [
+                "spruce-young-b-v2-far",
+                "spruce-young-b-v2-impostor"
+            ],
+            "spruce-young-c-v2": [
+                "spruce-young-c-v2-far",
+                "spruce-young-c-v2-impostor"
+            ],
+            "watchpost": [
+                "watchpost-far"
+            ],
+            "watchpost-palisade": [
+                "watchpost-palisade-far"
+            ]
+        },
+        "collision": {
+            "register-spruce-valley-far": "auto",
+            "camp-lean-to": "hull",
+            "camp-cart": "hull",
+            "pine-fort-brazier": "none",
+            "pine-fort-palisade": "none",
+            "pine-fort-palisade-collision": "mesh",
+            "working-hoist": "mesh",
+            "heart-stump": "none",
+            "heart-stump-collision": "mesh"
+        }
+    },
+    "overrides": {
+        "vitest": {
+            "vitest": "~5.1.2"
+        },
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13"
+    },
+    "allowScripts": {
+        "esbuild": false,
+        "fsevents": false
+    },
+    "spawnite": {
+        "devices": [
+            "desktop"
+        ],
+        "room": {
+            "scene": "./src/scenes/GameMap.tsx"
+        }
+    },
+    "resolutions": {
+        "three": "npm:@spawnite/three@0.187.0-spawnite.13"
+    }
+}

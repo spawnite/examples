@@ -1,0 +1,631 @@
+/*  Juice Island's HUD: Hay Day's carved wood and cream parchment, with
+    thick dark outlines, glossy green and orange buttons and white
+    lettering edged in dark brown. Plain CSS, not @theme: this file is not
+    a Tailwind root. The pieces take these classes through their
+    className. */
+:root {
+    --island-wood-light: #c98544;
+    --island-wood: #a9652f;
+    --island-wood-low: #8a4d21;
+    --island-wood-edge: #3b1f0b;
+    --island-parchment: #fbeccb;
+    --island-parchment-edge: #c99a5e;
+    --island-ink: #4a2a12;
+    --island-go-light: #7be04a;
+    --island-go: #3fb51c;
+    --island-go-edge: #1f6a0a;
+    --island-sun-light: #ffc14d;
+    --island-sun: #f68c13;
+    --island-sun-edge: #9a4b00;
+    --island-locked: #b9a588;
+    --island-font:
+        "Baloo 2", ui-rounded, "SF Pro Rounded", "Nunito",
+        "Arial Rounded MT Bold", system-ui, sans-serif;
+    /*  One size the whole HUD scales from, by the screen's short side:
+        about 12 px on a phone held sideways, 15 px at 540 px tall, 18 px
+        on a desktop. */
+    --island-unit: clamp(0.7rem, 2.4vmin + 0.15rem, 1.15rem);
+    /*  The same size at the browser's usual 16 px text, so a rule can
+        move by how much the player's text size grew it. */
+    --island-unit-base: clamp(11.2px, 2.4vmin + 2.4px, 18.4px);
+}
+
+.island-hud {
+    font-family: var(--island-font);
+    font-weight: 800;
+    font-size: var(--island-unit);
+    color: var(--island-ink);
+    line-height: 1.1;
+}
+
+/*  White lettering with a dark brown rim, for words on wood or over the
+    island. */
+.island-outlined {
+    color: #fff;
+    text-shadow:
+        0 0.12em 0 var(--island-wood-edge),
+        0.09em 0 0 var(--island-wood-edge),
+        -0.09em 0 0 var(--island-wood-edge),
+        0 -0.09em 0 var(--island-wood-edge),
+        0.07em 0.07em 0 var(--island-wood-edge),
+        -0.07em 0.07em 0 var(--island-wood-edge);
+}
+
+.island-wood {
+    background: linear-gradient(
+        180deg,
+        var(--island-wood-light),
+        var(--island-wood) 55%,
+        var(--island-wood-low)
+    );
+    border: 0.2em solid var(--island-wood-edge);
+    border-radius: 1em;
+    box-shadow:
+        inset 0 0.15em 0 rgb(255 255 255 / 25%),
+        inset 0 -0.2em 0 rgb(0 0 0 / 22%),
+        0 0.2em 0 rgb(0 0 0 / 35%);
+}
+
+.island-parchment {
+    background: var(--island-parchment);
+    border: 0.2em solid var(--island-parchment-edge);
+    border-radius: 0.8em;
+    box-shadow: inset 0 0 0 0.2em rgb(255 255 255 / 45%);
+    color: var(--island-ink);
+    /*  Dark ink reads clean only without the engine Text's black rim,
+        which blurs it, as on the coins. */
+    text-shadow: none;
+    /*  And so does a Text nested inside it, which reads these. */
+    --text-outline: none;
+    --outlined-ink: var(--island-ink);
+}
+
+/*  The shop card the top button names: its own border thicker and in the
+    sun's orange, with the margin taking the growth back so its row keeps
+    its line. */
+.island-parchment-best {
+    margin: -0.14em;
+    border-color: var(--island-sun);
+    border-width: 0.34em;
+}
+
+/*  A frame of wood round a parchment pane, as the shop and the cards
+    stand. */
+.island-framed {
+    background: var(--island-parchment);
+    border: 0.55em solid var(--island-wood);
+    outline: 0.2em solid var(--island-wood-edge);
+    border-radius: 1.2em;
+    box-shadow:
+        inset 0 0 0 0.2em var(--island-parchment-edge),
+        0 0.3em 0 rgb(0 0 0 / 35%),
+        0 1em 2.5em rgb(0 0 0 / 35%);
+    color: var(--island-ink);
+}
+
+.island-button {
+    font-family: var(--island-font);
+    font-weight: 800;
+    border: 0.18em solid var(--island-wood-edge);
+    border-radius: 0.8em;
+    padding: 0.4em 1.1em;
+    box-shadow:
+        inset 0 0.2em 0 rgb(255 255 255 / 45%),
+        inset 0 -0.2em 0 rgb(0 0 0 / 18%),
+        0 0.18em 0 rgb(0 0 0 / 35%);
+    transition: none;
+}
+
+/*  A finger's target on a touch screen, 44 px, as Apple's guidelines
+    ask, whatever the button's lettering. */
+@media (pointer: coarse) {
+    .island-button {
+        min-height: 2.75rem;
+    }
+}
+
+/*  A tile's caption strip: the tile is the finger's target, so the strip
+    keeps its lettering's height on a touch screen too. */
+.island-button.island-caption {
+    min-height: 0;
+    padding: 0.15em 0.6em;
+}
+
+.island-button-go {
+    background: linear-gradient(
+        180deg,
+        var(--island-go-light),
+        var(--island-go)
+    );
+    border-color: var(--island-go-edge);
+}
+
+.island-button-sun {
+    background: linear-gradient(
+        180deg,
+        var(--island-sun-light),
+        var(--island-sun)
+    );
+    border-color: var(--island-sun-edge);
+}
+
+.island-button-cream {
+    background: linear-gradient(180deg, #fff8e6, var(--island-parchment));
+    border-color: var(--island-parchment-edge);
+    color: var(--island-ink);
+    text-shadow: none;
+}
+
+.island-button-wood {
+    background: linear-gradient(
+        180deg,
+        var(--island-wood-light),
+        var(--island-wood)
+    );
+}
+
+.island-button-wood[aria-pressed="true"] {
+    background: linear-gradient(180deg, #ffe27a, #f5b92e);
+    color: var(--island-ink);
+    text-shadow: none;
+}
+
+.island-button:disabled {
+    background: var(--island-locked);
+    border-color: #8a7a62;
+    filter: saturate(0.4);
+}
+
+/*  One piece of the top-left stack on parchment: a picture and the one
+    fact beside it, which a glance reads alone, as Hay Day's and
+    Township's corner counters stand apart. */
+.island-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.25em 0.5em;
+    font-size: 1em;
+}
+
+/*  Dark ink for words on parchment: the engine's Text is white with a
+    shadow until told otherwise. */
+.island-ink {
+    color: var(--island-ink);
+    text-shadow: none;
+}
+
+.island-ink-go {
+    color: var(--island-go-edge);
+    text-shadow: none;
+}
+
+.island-ink-sun {
+    color: var(--island-sun-edge);
+    text-shadow: none;
+}
+
+/*  A wooden ring: a crew member's, the invite's. These classes sit
+    outside Tailwind's layers, so a rounding utility would lose to them. */
+.island-round {
+    border-radius: 999px;
+}
+
+/*  A plate's round badge, a face or a clock, in a gold-rimmed wooden ring
+    that stands out past the plate's edge. */
+.island-badge {
+    display: block;
+    flex-shrink: 0;
+    width: 2.3em;
+    height: 2.3em;
+    margin: -0.45em 0 -0.45em -0.9em;
+    border: 0.16em solid var(--island-wood-edge);
+    border-radius: 999px;
+    box-shadow:
+        0 0 0 0.12em var(--island-sun-light),
+        0 0.15em 0 0.12em rgb(0 0 0 / 35%);
+}
+
+/*  A twisted rope a banner hangs from. */
+.island-rope {
+    border-radius: 0.15em;
+    background: repeating-linear-gradient(
+        160deg,
+        #d9b47a 0 0.18em,
+        #9c7140 0.18em 0.3em
+    );
+    box-shadow: 0 0 0 0.05em var(--island-wood-edge);
+}
+
+/*  The cream of the lobby's lettering on wood, on the engine Text inside
+    too, whose own white would otherwise win. */
+.island-cream,
+.island-cream * {
+    color: #fff3d1;
+}
+
+/*  The picked island's plate: ringed in the pick's gold, with a gold line
+    saying a second tap sails, which wins over the cream lettering. */
+.island-plate-picked {
+    box-shadow:
+        0 0 0 0.14em #ffe27a,
+        0 0 0.7em 0.1em rgb(255 226 122 / 70%);
+}
+
+.island-cream .island-plate-cue {
+    color: #ffe27a;
+}
+
+/*  The bar inside a card or the badge: a dark wooden track and a green
+    fill. */
+.island-track {
+    background: var(--island-wood-low);
+    border: 0.15em solid var(--island-wood-edge);
+    border-radius: 999px;
+    overflow: hidden;
+    height: 0.9em;
+}
+
+.island-fill {
+    background: linear-gradient(
+        180deg,
+        var(--island-go-light),
+        var(--island-go)
+    );
+    height: 100%;
+    border-radius: 999px;
+}
+
+/*  The interact prompt over the island: a green speech bubble with a worker
+    on it, its tail pointing down at the thing it acts on. */
+.island-prompt {
+    position: relative;
+    /*  Its own width: a marker's absolutely placed wrapper otherwise
+        narrows it past its word. */
+    width: max-content;
+    font-family: var(--island-font);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #fff;
+    text-shadow: 0 0.1em 0 var(--island-go-edge);
+    background: linear-gradient(
+        180deg,
+        var(--island-go-light),
+        var(--island-go)
+    );
+    border: 0.16em solid #fff;
+    outline: 0.12em solid var(--island-go-edge);
+    border-radius: 0.8em;
+    padding: 0.25em 0.75em;
+    box-shadow: 0 0.2em 0 rgb(0 0 0 / 30%);
+}
+
+.island-prompt::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.55em;
+    translate: -50% 0;
+    border: 0.45em solid transparent;
+    border-top-color: #fff;
+    border-bottom: 0;
+}
+
+.island-prompt kbd {
+    color: var(--island-go-edge);
+    background: #fff;
+    border: 0;
+    text-shadow: none;
+}
+
+/*  The "Zzz" over a hire with nothing to do: a small white bubble in the
+    log's ink, quieter than a prompt, since it asks nothing of the player. */
+.island-snooze {
+    display: block;
+    font-family: var(--island-font);
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--island-ink);
+    background: #fff;
+    border-radius: 999px;
+    padding: 0.1em 0.55em;
+    box-shadow: 0 0.15em 0 rgb(0 0 0 / 25%);
+}
+
+/*  A marker that bobs over the place it shows, as Hay Day's delivery
+    marker does, still for a player who asks for less motion. */
+.island-bob {
+    animation: island-bob 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes island-bob {
+    to {
+        translate: 0 -0.45em;
+    }
+}
+
+/* A mark that pops in. */
+.island-pop {
+    font-size: 1rem;
+    white-space: nowrap;
+    animation: island-pop 0.3s ease-out;
+}
+
+@keyframes island-pop {
+    0% {
+        scale: 0.4;
+        opacity: 0;
+    }
+    65% {
+        scale: 1.15;
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .island-bob,
+    .island-pop {
+        animation: none;
+    }
+}
+
+/* A tasting stand customer's ask: its juice's picture over a thick bar
+   that drains with its patience, green, then amber, then red. */
+.island-ask {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2em;
+    background: #fff;
+    border-radius: 0.8em;
+    padding: 0.3em 0.4em 0.35em;
+    box-shadow: 0 0.15em 0 rgb(0 0 0 / 25%);
+}
+
+.island-ask-track {
+    width: 2.6em;
+    height: 0.65em;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 15%);
+}
+
+.island-ask-fill {
+    border-radius: 999px;
+    background: #5cb82e;
+}
+
+.island-ask-fill.island-ask-amber {
+    background: #f2a516;
+}
+
+.island-ask-fill.island-ask-red {
+    background: #e0452f;
+}
+
+/* What caps the island's income beside the next move's gain: the press
+   or a tree on parchment in a sun ring, as Idle Miner Tycoon marks its
+   slowest stage. */
+.island-limit {
+    border-radius: 999px;
+    background: var(--island-parchment);
+    box-shadow:
+        0 0 0 0.16em var(--island-sun),
+        0 0.1em 0 0.16em var(--island-sun-edge);
+}
+
+/* The grow ring over a young tree: a white disc with a green ring that
+   fills through the tree's grow timer, the seconds left inside, after
+   Township's crop ring. */
+.island-grow {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.2em;
+    height: 3.2em;
+    font-family: var(--island-font);
+    font-weight: 800;
+    font-size: 1rem;
+    filter: drop-shadow(0 0.15em 0 rgb(0 0 0 / 25%));
+}
+
+.island-grow svg {
+    position: absolute;
+    inset: 0;
+    rotate: -90deg;
+}
+
+.island-grow-track {
+    fill: var(--island-parchment);
+    stroke: var(--island-wood-low);
+}
+
+.island-grow-fill {
+    fill: none;
+    stroke: var(--island-go);
+    stroke-linecap: round;
+}
+
+/* The hidden spoken label keeps sr-only's absolute place, off the grid. */
+.island-grow span:where(:not(.sr-only)) {
+    position: relative;
+    font-size: 0.95em;
+}
+
+/* A walk's or a job's seconds left, over its picture, a little larger
+   than the picture's own size so the number leads. */
+.island-grow .island-grow-seconds,
+.island-find .island-grow-seconds {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.3em;
+}
+
+/* A mark over what the mangrove trail's tide has left, in the grow ring's
+   parchment disc: a question mark over a place still to search, ringed in
+   wood, and a find's picture over a find to take, ringed in the ring's
+   full green. */
+.island-find {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.8em;
+    height: 2.8em;
+    border-radius: 50%;
+    background: var(--island-parchment);
+    border: 0.3em solid var(--island-wood-low);
+    font-family: var(--island-font);
+    font-weight: 800;
+    font-size: 1.1rem;
+    filter: drop-shadow(0 0.15em 0 rgb(0 0 0 / 25%));
+}
+
+.island-find-ready {
+    border-color: var(--island-go);
+}
+
+/* The planting mark over a socket a tree in front hides: a find disc on a
+   pin, its bottom on the world point and its tail pointing down at the
+   socket, with a green plus coin that says a press plants. The anchor's
+   transform composes with the bob's translate. */
+.island-plant-anchor {
+    transform: translate(-50%, -100%);
+}
+
+.island-plant-mark::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    /* Measured from inside the 0.3em border, so the tail meets its rim. */
+    bottom: -1em;
+    translate: -50% 0;
+    border: 0.55em solid transparent;
+    border-top: 0.7em solid var(--island-wood-low);
+    border-bottom: 0;
+}
+
+.island-find.island-plant-mark .island-plant-plus {
+    position: absolute;
+    top: -0.6em;
+    right: -0.6em;
+    display: grid;
+    place-items: center;
+    width: 1.25em;
+    height: 1.25em;
+    border-radius: 50%;
+    background: var(--island-go);
+    border: 0.12em solid #fff;
+    color: #fff;
+    font-size: 0.85em;
+    line-height: 1;
+}
+
+/* A find's question mark; a queued mark's picture keeps its own size. */
+.island-find:not(.island-queued) > span {
+    font-size: 1.5em;
+    line-height: 1;
+}
+
+/* A queued job's mark: the find disc ringed in the sender's colour in
+   dashes, as it waits for an islander, with its place in the queue in a
+   small coin at its top right. */
+.island-find.island-queued {
+    border-style: dashed;
+}
+
+/* The press reaches past the disc over its place coin alone, which
+   overhangs the disc's corner, so a press on the number takes the order
+   back too and a neighbouring mark keeps its own presses. */
+.island-find.island-queued::after {
+    content: "";
+    position: absolute;
+    /* Measured from inside the 0.3em border, so it covers the coin. */
+    top: -0.56em;
+    right: -0.56em;
+    width: 1.3em;
+    height: 1.3em;
+    border-radius: 50%;
+}
+
+.island-queued-mark {
+    position: relative;
+    width: fit-content;
+}
+
+/* The worker in a bubble's line: its mark smaller than over the thing,
+   since the bubble already says what the thing is, and the name's coin
+   smaller still, so the seconds lead. */
+.island-worker-line :where(.island-find, .island-grow) {
+    font-size: 0.85rem;
+}
+
+.island-worker-line .island-queued-mark > .island-queue-place {
+    max-width: 100%;
+    font-size: 0.5rem;
+}
+
+.island-queued-mark > .island-queue-place {
+    position: absolute;
+    pointer-events: none;
+    /* As far past the disc's corner as the smaller coin stood, so marks
+       side by side collide no more, and the rest of it over the disc. */
+    top: -0.3em;
+    right: -0.3em;
+    display: grid;
+    place-items: center;
+    min-width: 1.5em;
+    height: 1.5em;
+    padding-inline: 0.2em;
+    border-radius: 0.75em;
+    background: var(--island-wood-low);
+    color: var(--island-parchment);
+    text-shadow: none;
+    font-family: var(--island-font);
+    font-weight: 800;
+    /* About 15 px, so the place reads at a glance on a phone. */
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+/*  Held upright, a row's banner in the lobby rises by as much as it and
+    the picked plate under it grow toward each other at a larger text
+    size: half the banner's 3.66 units and half the plate's 5.19,
+    measured at 100% (LobbyView.tsx). At 100% it stands as the frame
+    places it. A short screen held sideways, under 561 px tall as a
+    phone's, stands its banners near the screen's top, with no room to
+    rise, so they keep their place there. */
+@media (orientation: portrait), (min-height: 561px) {
+    .lobby-banner-lift {
+        translate: 0
+            calc(-4.43 * (var(--island-unit) - var(--island-unit-base)));
+    }
+}
+
+/*  The More button's three parchment dots, each ringed in the
+    parchment's edge, drawn by one span's background. */
+.island-more-dots {
+    display: block;
+    width: 2.8em;
+    height: 0.8em;
+    background: radial-gradient(
+            circle,
+            var(--island-parchment) 0.26em,
+            var(--island-parchment-edge) 0.28em 0.38em,
+            transparent 0.4em
+        )
+        0 0 / 0.93em 0.8em repeat-x;
+}
+
+/*  A bubble that labels a spot on the ground: a tail from its bottom edge
+    down to the spot, as a speech bubble points at its speaker. */
+.island-tail::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.6em;
+    translate: -50% 0;
+    border: 0.6em solid transparent;
+    border-top-color: #fff;
+    border-bottom: 0;
+    filter: drop-shadow(0 0.15em 0 rgb(0 0 0 / 25%));
+}

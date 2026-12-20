@@ -1,0 +1,89 @@
+{
+    "wallDistance": 25,
+    "gatewayWidth": 7.2,
+    "modelFoot": -0.65,
+    "log": 0.2,
+    "parapet": 1.15,
+    "walk": {
+        "height": 3.2,
+        "inset": 0.25,
+        "depth": 3.2
+    },
+    "gatehouse": {
+        "post": 0.8,
+        "clear": 2.9,
+        "eave": 3.2
+    },
+    "tower": {
+        "size": 5.2,
+        "outset": 0.6,
+        "eave": 6.8,
+        "room": 3.4
+    },
+    "stair": {
+        "width": 3,
+        "footAcross": 9.6,
+        "treads": 22,
+        "treadDepth": 0.4,
+        "landing": 1.2
+    },
+    "brazier": {
+        "across": -2.4,
+        "inward": 11.25,
+        "bed": 1.0
+    },
+    "lanterns": {
+        "gate": {
+            "across": 4.0,
+            "out": 0.62,
+            "hook": 2.95,
+            "scale": 1.8
+        },
+        "wall": {
+            "across": [7.0667, 12.4, 17.7333],
+            "out": 0.62,
+            "hook": 3.1,
+            "scale": 1.8
+        },
+        "walk": {
+            "across": [7.0667, 9.7333, 12.4, 15.0667, 17.7333],
+            "bays": [8.4, 11.0667, 13.7333, 16.4],
+            "inward": 2.85,
+            "hook": 6.42,
+            "scale": 1.6
+        },
+        "gatehouse": {
+            "inward": 3.15,
+            "hook": 6.1,
+            "scale": 1.6
+        },
+        "tower": {
+            "inward": 0.45,
+            "hook": 6.25,
+            "scale": 1.6
+        },
+        "yard": {
+            "across": [-9.7333, -15.0667],
+            "inward": 4.15,
+            "hook": 2.95,
+            "scale": 1.6
+        },
+        "stair": {
+            "across": 9.6,
+            "inward": 7.1,
+            "hook": 2.95,
+            "scale": 1.6
+        },
+        "corner": {
+            "out": 0.62,
+            "hook": 6.35,
+            "scale": 1.6
+        }
+    },
+    "window": {
+        "half": 0.65,
+        "sill": 3.95,
+        "head": 5.8,
+        "apart": 1.25
+    }
+}

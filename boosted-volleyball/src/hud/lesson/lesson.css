@@ -1,0 +1,299 @@
+/*  Sizes in --ss-unit, one pixel of a 1080-row screen. */
+
+.ss-lesson-top {
+    position: absolute;
+    left: 50%;
+    top: calc(
+        var(--ss-top) + var(--game-inset-top, env(safe-area-inset-top, 0px))
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(6 * var(--ss-unit));
+    width: max-content;
+    max-width: calc(100% - 2 * var(--ss-gutter));
+    transform: translateX(-50%);
+}
+
+.ss-lesson-done {
+    font-size: calc(44 * var(--ss-unit));
+    white-space: nowrap;
+    text-transform: uppercase;
+    animation: ss-lesson-in 160ms ease-out;
+}
+
+.ss-lesson-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(4 * var(--ss-unit));
+    padding: calc(12 * var(--ss-unit)) calc(28 * var(--ss-unit))
+        calc(13 * var(--ss-unit)) calc(24 * var(--ss-unit));
+}
+
+.ss-lesson-prompt.is-miss {
+    box-shadow: inset 0 calc(-4 * var(--ss-unit)) 0 var(--ss-fault);
+}
+
+.ss-lesson-line {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    font-size: var(--ss-text-prompt);
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+/*  The presses a step asks for, in order and at one size: the one to make
+    now stands on gold, and the others stay as bright to read ahead. */
+.ss-lesson-steps {
+    /* A tall window still needs room beside the ring for the checklist.
+       Size all three actions together so the last one stays on the line. */
+    --ss-unit: clamp(0.75px, 100vh / 1080, 100vw / 1440);
+    --ss-text-prompt: max(calc(28 * var(--ss-unit)), 20px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: calc(6 * var(--ss-unit)) calc(10 * var(--ss-unit));
+}
+
+.ss-lesson-step {
+    padding: calc(6 * var(--ss-unit)) calc(14 * var(--ss-unit));
+    box-shadow: inset 0 calc(-4 * var(--ss-unit)) 0 rgb(255 255 255 / 22%);
+}
+
+.ss-lesson-step.is-now {
+    background: rgb(248 201 74 / 22%);
+    box-shadow: inset 0 calc(-4 * var(--ss-unit)) 0 var(--ss-gold);
+}
+
+/*  Keep the controls in place while the room judges the shot. */
+.ss-lesson-steps.is-spent .ss-lesson-step {
+    opacity: 0.55;
+    transition: opacity 160ms ease-out;
+}
+
+.ss-lesson-line .ss-glyph-run,
+.ss-lesson-second .ss-glyph-run {
+    font-size: max(calc(32 * var(--ss-unit)), 22px);
+}
+
+.ss-lesson-second {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    font-size: var(--ss-text-body);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ss-hud .ss-lesson-second,
+.ss-hud .ss-lesson-second > :not(kbd) {
+    color: var(--ss-ink-muted);
+}
+
+.ss-lesson-second .ss-glyph-run {
+    font-size: max(calc(22 * var(--ss-unit)), 16.5px);
+}
+
+/*  The checklist: a head with the step's place, a row per control, and
+    a footer for Reset and Skip. It starts under the top plate with a hint
+    on it, which spans over this column on a small window. */
+.ss-lesson-checklist {
+    position: absolute;
+    left: calc(
+        var(--ss-gutter) +
+            var(--game-inset-left, env(safe-area-inset-left, 0px))
+    );
+    top: calc(
+        156 * var(--ss-unit) +
+            var(--game-inset-top, env(safe-area-inset-top, 0px))
+    );
+    width: calc(392 * var(--ss-unit));
+    max-width: calc(100% - 2 * var(--ss-gutter));
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--ss-unit));
+}
+
+.ss-lesson-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(10 * var(--ss-unit)) calc(14 * var(--ss-unit));
+    background: var(--ss-plate-deep);
+}
+
+.ss-lesson-count {
+    font-size: var(--ss-text-body);
+    font-weight: 900;
+    font-stretch: 110%;
+    font-variant-numeric: tabular-nums;
+}
+
+.ss-hud .ss-lesson-count {
+    color: var(--ss-gold);
+}
+
+.ss-lesson-row {
+    display: grid;
+    grid-template-columns: calc(28 * var(--ss-unit)) 1fr auto;
+    align-items: center;
+    gap: calc(12 * var(--ss-unit));
+    min-height: calc(52 * var(--ss-unit));
+    padding: calc(6 * var(--ss-unit)) calc(14 * var(--ss-unit));
+    background: rgb(10 14 28 / 92%);
+    font-size: var(--ss-text-row);
+    font-weight: 750;
+    animation: ss-lesson-row-in 200ms ease-out;
+}
+
+/*  The text primitive sets its own size, so the name takes the row's. */
+.ss-hud .ss-lesson-name {
+    font-size: var(--ss-text-row);
+    font-weight: 750;
+}
+
+.ss-lesson-row .ss-glyph-run {
+    font-size: var(--ss-text-glyph);
+}
+
+/*  A row's whole run breaks between its places, so a chord or a sequence
+    with every binding wraps inside the rail rather than past it. */
+.ss-lesson-row > .ss-glyph-run {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: calc(6 * var(--ss-unit));
+}
+
+.ss-lesson-tick {
+    display: grid;
+    place-items: center;
+    width: calc(24 * var(--ss-unit));
+    height: calc(24 * var(--ss-unit));
+    box-shadow: inset 0 0 0 calc(2 * var(--ss-unit)) var(--ss-ink-faint);
+    transform: skewX(-8deg);
+}
+
+.ss-lesson-tick svg {
+    width: 76%;
+    height: 76%;
+    opacity: 0;
+    transform: skewX(8deg);
+}
+
+.ss-hud .ss-lesson-row.is-done .ss-lesson-tick {
+    background: var(--ss-mint);
+    box-shadow: none;
+    color: var(--ss-mint-ink);
+    transition: background 200ms ease-out;
+}
+
+.ss-lesson-row.is-done .ss-lesson-tick svg {
+    opacity: 1;
+}
+
+.ss-hud .ss-lesson-row.is-done .ss-lesson-name {
+    color: var(--ss-ink-muted);
+}
+
+.ss-lesson-row.is-done .ss-glyph-run {
+    opacity: 0.7;
+}
+
+.ss-lesson-row.is-now {
+    background:
+        linear-gradient(90deg, rgb(248 201 74 / 20%), rgb(248 201 74 / 0%) 70%),
+        var(--ss-plate-deep);
+    box-shadow: inset calc(5 * var(--ss-unit)) 0 0 var(--ss-gold);
+    font-weight: 850;
+}
+
+.ss-lesson-row.is-now .ss-lesson-tick {
+    box-shadow: inset 0 0 0 calc(2 * var(--ss-unit)) var(--ss-gold);
+}
+
+.ss-lesson-foot {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--ss-unit));
+    margin-top: calc(6 * var(--ss-unit));
+    padding: calc(12 * var(--ss-unit)) calc(14 * var(--ss-unit));
+    background: rgb(10 14 28 / 92%);
+    font-size: var(--ss-text-body);
+    font-weight: 650;
+}
+
+.ss-lesson-finish-dialog.ss-dialog::backdrop {
+    background: rgb(2 4 10 / 54%);
+}
+
+.ss-lesson-finish {
+    display: flex;
+    flex-direction: column;
+    width: min(90vw, max(calc(800 * var(--ss-k)), 540px));
+    gap: calc(12 * var(--ss-k));
+    text-align: center;
+}
+
+.ss-lesson-finish .ss-k-main-label {
+    white-space: normal;
+    text-wrap: balance;
+    padding-block: 0.3em;
+}
+
+.ss-lesson-ready {
+    margin: 0 0 calc(18 * var(--ss-k));
+    font-size: max(calc(44 * var(--ss-k)), 24px);
+    font-stretch: 112%;
+    font-weight: 900;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+/*  Hide the jump to the next starting position. */
+.ss-lesson-dip {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    animation: ss-lesson-dip 350ms ease-out;
+}
+
+@keyframes ss-lesson-dip {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes ss-lesson-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes ss-lesson-row-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(-12 * var(--ss-unit)));
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.ss-still .ss-lesson-dip,
+.ss-still .ss-lesson-done,
+.ss-still .ss-lesson-prompt,
+.ss-still .ss-lesson-row {
+    animation: none;
+}

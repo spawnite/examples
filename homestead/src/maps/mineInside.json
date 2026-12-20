@@ -1,0 +1,279 @@
+{
+    "blockSet": "village",
+    "seed": 1,
+    "cells": [
+        "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "ddrrrrrrrrrrrrrrrrrdddddddrrrrrrrrrrrrrrrrdddddrrrrrrrrrrrdddddddd",
+        "ddrrrrrrrrrrrrrrrrrrdddddrrrrrrrrrrrrrrrrrddddrrrrrrrrrrrrrrrddddd",
+        "ddrrwffffffffffffrrrdddddrrrffffffffffffrrddddrrrfffmmffrrrrrddddd",
+        "ddrrwwwwwwwwwwwwwwrrrddddrrfffffffffffffrrddddrrffmmccmmfffrrddddd",
+        "ddrrwwwwwwwwwwwwwwrrrdddrrrffrrrrrrrffffrrddddrrfmccccccmfrrrddddd",
+        "ddrrrffffffffffffffrrdddrrrffrrrrrrrffffrrddddrrfmccccccmfrrrddddd",
+        "ddrrfffffffffrrrfffrrdddrrfffrrrrrrrffffrrddddrr^^cccccc^^rrdddddd",
+        "ddrrrfffffrfffrrfffrrdddrrrffrrrrrrfffffrrddddrr^^cccccc^^rrdddddd",
+        "ddrrrrrfffffrrrrrrrrrdddrrrfffffffffffffrrddddrrffmmmmmmffrrdddddd",
+        "dddrrrrrffffrrrrrrrrrddddrrrfffffffffffrrrddddrrffffffffffrrdddddd",
+        "dddddrrrffrrrrdddddddddddrrrrrrffffrrrrrrrddddrrrrrffffrrrrrdddddd",
+        "ddddddrrffrrrrddddddddddddrrrrrrfffrrrrrrdddddrrrrrrffrrrrrrdddddd",
+        "ddddddrrrrrrdddddddddddddddddrrrrrrrrddddddddddddrrrrrrrrddddddddd",
+        "ddddddrrrrrrddddddddddddddddddrrrrrrddddddddddddddrrrrrrdddddddddd",
+        "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    ],
+    "heights": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddddddddddbbbbbbbb",
+        "bbb999999999999999bbbbbbbbb99999999999999bbbbbddbbbbbbbbbddddbbbbb",
+        "bbb9422222222222299bbbbbbb992222222222229bbbbbdbb4444444bbbbdbbbbb",
+        "11 11 11 9 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 11 11 11 11 11 11 11 9 2 2 2 2 2 2 2 2 2 2 2 2 2 9 11 11 11 11 11 13 11 4 4 4 4 -2 -2 4 4 4 4 4 11 13 11 11 11 11 11",
+        "11 11 11 9 0 0 0 0 0 0 0 0 0 0 0 0 0 0 9 9 11 11 11 11 11 11 9 2 2 4 4 4 4 4 4 4 2 2 2 2 9 11 11 11 11 11 13 11 4 4 -2 -2 -2 -2 -2 -2 4 4 11 11 13 11 11 11 11 11",
+        "11 11 11 9 9 2 2 2 2 2 2 2 2 2 2 2 2 2 2 9 11 11 11 11 11 9 9 2 2 4 4 4 4 4 4 4 2 2 2 2 9 11 11 11 11 11 13 11 4 4 -2 -2 -2 -2 -2 -2 4 4 11 13 13 11 11 11 11 11",
+        "11 11 11 9 2 2 2 2 2 2 2 2 2 4 4 4 2 2 2 9 11 11 11 11 11 9 2 2 2 4 4 4 4 4 4 4 2 2 2 2 9 11 11 11 11 11 13 11 3 3 -2 -2 -2 -2 -2 -2 3 3 11 13 11 11 11 11 11 11",
+        "11 11 11 9 9 2 2 2 2 2 4 2 2 2 4 4 2 2 2 9 11 11 11 11 11 9 9 2 2 4 4 4 4 4 4 2 2 2 2 2 9 11 11 11 11 11 13 11 2 2 -2 -2 -2 -2 -2 -2 2 2 11 13 11 11 11 11 11 11",
+        "333333322222433333333333333222222222222233333344222222222244333333",
+        "333333332222333333333333333322222222222333333333222222222233333333",
+        "333333332233333333333333333333322223333333333333333222233333333333",
+        "333333332233333333333333333333332223333333333333333322333333333333",
+        "333333333333333333333333333333333333333333333333333333333333333333",
+        "333333333333333333333333333333333333333333333333333333333333333333",
+        "333333333333333333333333333333333333333333333333333333333333333333",
+        "333333333333333333333333333333333333333333333333333333333333333333",
+        "333333333333333333333333333333333333333333333333333333333333333333"
+    ],
+    "views": {
+        "drift": {
+            "eye": [-21.5, 17, 12],
+            "target": [-21.5, 1, -1],
+            "fov": 40
+        },
+        "workings": {
+            "eye": [0.5, 17, 12],
+            "target": [0.5, 1, -1],
+            "fov": 40
+        },
+        "gallery": {
+            "eye": [20.5, 17, 12],
+            "target": [20.5, 1, -1],
+            "fov": 40
+        }
+    },
+    "legend": {
+        "f": "caveFloor",
+        "r": "caveRock",
+        "d": "caveDeep",
+        "m": "caveRim",
+        "w": "caveStream",
+        "c": "chasm",
+        "^": {
+            "block": "caveStairs",
+            "facing": "north"
+        }
+    },
+    "props": {
+        "workings-door-glow": {
+            "kind": "door-glow",
+            "position": [0.5, 3.5],
+            "seed": 801,
+            "fields": {
+                "width": 3.4,
+                "depth": 3
+            }
+        },
+        "workings-tunnel-west": {
+            "kind": "timber-set",
+            "position": [-2, 4.5],
+            "end": [-2, 2.5],
+            "seed": 811,
+            "fields": {
+                "height": 2.4
+            }
+        },
+        "workings-tunnel-east": {
+            "kind": "timber-set",
+            "position": [2, 2.5],
+            "end": [2, 4.5],
+            "seed": 812,
+            "fields": {
+                "height": 2.4
+            }
+        },
+        "workings-north-timber": {
+            "kind": "timber-set",
+            "position": [-5, -5.4],
+            "end": [6.6, -5.4],
+            "seed": 813,
+            "fields": {
+                "height": 2.6,
+                "spacing": 3.2
+            }
+        },
+        "workings-west-timber": {
+            "kind": "timber-set",
+            "position": [-5.9, 1.5],
+            "end": [-5.9, -4.5],
+            "seed": 814,
+            "fields": {
+                "height": 2.6,
+                "spacing": 3.2
+            }
+        },
+        "workings-rail": {
+            "kind": "rail",
+            "position": [5.5, 2.4],
+            "end": [5.5, -4.6],
+            "seed": 821
+        },
+        "workings-winch": {
+            "kind": "winch",
+            "position": [5.5, -5],
+            "seed": 832,
+            "fields": {
+                "rope": 1.2
+            }
+        },
+        "workings-cart": {
+            "kind": "handcart",
+            "position": [3.6, 2],
+            "yaw": -90,
+            "seed": 841
+        },
+        "workings-torch-north-west": {
+            "kind": "wall-torch",
+            "position": [-2.5, -5.5],
+            "seed": 851
+        },
+        "workings-torch-north-east": {
+            "kind": "wall-torch",
+            "position": [2.5, -5.5],
+            "seed": 852
+        },
+        "workings-torch-west": {
+            "kind": "wall-torch",
+            "position": [-6, -3],
+            "yaw": 90,
+            "seed": 853
+        },
+        "workings-torch-east": {
+            "kind": "wall-torch",
+            "position": [7, -2],
+            "yaw": -90,
+            "seed": 854
+        },
+        "workings-torch-south": {
+            "kind": "wall-torch",
+            "position": [7, 0],
+            "yaw": -90,
+            "seed": 855
+        },
+        "drift-door-glow": {
+            "kind": "door-glow",
+            "position": [-24, 3.5],
+            "seed": 802,
+            "fields": {
+                "width": 2.4,
+                "depth": 3
+            }
+        },
+        "drift-tunnel-west": {
+            "kind": "timber-set",
+            "position": [-25, 4.5],
+            "end": [-25, 2.5],
+            "seed": 815,
+            "fields": {
+                "height": 2.4
+            }
+        },
+        "drift-tunnel-east": {
+            "kind": "timber-set",
+            "position": [-23, 2.5],
+            "end": [-23, 4.5],
+            "seed": 816,
+            "fields": {
+                "height": 2.4
+            }
+        },
+        "drift-far-timber": {
+            "kind": "timber-set",
+            "position": [-28, -5.4],
+            "end": [-16, -5.4],
+            "seed": 817,
+            "fields": {
+                "height": 2.6,
+                "spacing": 3
+            }
+        },
+        "drift-bridge": {
+            "kind": "bridge",
+            "position": [-21.5, -4.5],
+            "end": [-21.5, -2.5],
+            "seed": 871,
+            "fields": {
+                "width": 1.2,
+                "arch": 0.15
+            }
+        },
+        "drift-waterfall": {
+            "kind": "waterfall",
+            "position": [-28.5, -4.5],
+            "seed": 872,
+            "fields": {
+                "width": 0.9
+            }
+        },
+        "gallery-door-glow": {
+            "kind": "door-glow",
+            "position": [20, 3.5],
+            "seed": 803,
+            "fields": {
+                "width": 2.4,
+                "depth": 3
+            }
+        },
+        "gallery-north-timber": {
+            "kind": "timber-set",
+            "position": [16, -5.4],
+            "end": [23, -5.4],
+            "seed": 818,
+            "fields": {
+                "height": 2.6,
+                "spacing": 3.5
+            }
+        },
+        "gallery-chasm-shade": {
+            "kind": "chasm-shade",
+            "position": [20, -1.5],
+            "size": [6, 4],
+            "seed": 881,
+            "fields": {
+                "height": 1.4
+            }
+        },
+        "gallery-chasm-shade-north": {
+            "kind": "chasm-shade",
+            "position": [20, -4],
+            "size": [2, 1],
+            "seed": 882,
+            "fields": {
+                "height": 1.4
+            }
+        },
+        "gallery-light-shaft": {
+            "kind": "light-shaft",
+            "position": [19.5, -5],
+            "seed": 883,
+            "fields": {
+                "height": 6,
+                "width": 1.4
+            }
+        }
+    },
+    "diorama": {
+        "hour": 12,
+        "weather": "clear",
+        "interior": true
+    },
+    "revision": 1
+}

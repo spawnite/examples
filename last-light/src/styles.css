@@ -1,0 +1,4923 @@
+/*  The house look. The engine re-exports the primitives, but a bundler drops
+    a stylesheet imported by a module it treats as side-effect-free, so the
+    game names it. */
+@import "@spawnite/ui/styles.css";
+
+/*  Archivo with its width axis, the face of the HUD, the menus and the
+    loading screen's title. Declared here, in the stylesheet the page links,
+    and its file preloaded from the page's head, as vite.config.mts writes
+    it, so the title draws once in Archivo. `block` holds the title unseen
+    while the file is still on its way, at most the browser's 3 s, rather
+    than drawing it in the fallback face and growing it when Archivo lands. */
+@font-face {
+    font-family: "Archivo";
+    src: url("@spawnite/ui/fonts/archivo/Archivo.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-style: normal;
+    font-display: block;
+}
+
+/*  Game fills its parent, so the page's root takes the whole screen. */
+#root {
+    height: 100dvh;
+}
+
+/*  A game restyles the house palette by overriding its tokens on :root;
+    the wiki's theme page lists every one. Not in @theme: ui reads
+    each token on :root, and not every build reads an @theme here. The rest
+    stay at their defaults, named here so the knobs are in view.
+
+    The in-play HUD's one system, provisional for the look checkpoint of
+    Archivo condensed, a warm bone ink that sits in the forest, a
+    dark plate, the lantern's amber as the one accent, meaning the light
+    and what is chosen, and red for a state that harms. Arc Raiders and
+    Hunt: Showdown run a white ink on dark plates; the amber is the game's
+    own, after its light. */
+:root {
+    /* Archivo, declared at the top of this file. */
+    --hud-font: "Archivo", var(--font-sans);
+    --hud-ink: #ece6da;
+    --hud-ink-muted: rgb(236 230 218 / 60%);
+    --hud-plate: rgb(8 10 9 / 70%);
+    --hud-edge: rgb(236 230 218 / 16%);
+    --hud-accent: #f4a43a;
+    --hud-danger: #e2483d;
+    /*  The two reds of wiki/ui/style.md: the harm red fills, and words in
+        red take the lighter one, 6.2:1 on a locked action and 7.0:1 on a
+        card, where #e2483d reads 4.1:1. */
+    --hud-harm-ink: #ff6b5e;
+    /*  Bone ink for what is locked or next. */
+    --hud-ink-faint: rgb(236 230 218 / 34%);
+    --hud-accent-hot: #ffc56e;
+    --hud-accent-deep: #b8661c;
+    --hud-accent-ink: rgb(20 14 6);
+    /*  Only the creatures that want the lantern, as their heads are drawn. */
+    --ll-creature-green: #9fcf5a;
+    /* An item's image spans 86% of its cell, so a painted picture's art,
+       92% of its image, spans 79%: a glyph's box is 64%. */
+    --hud-cell-image-size: 86%;
+    /* --hud-unit: 1/1080 of the screen's height, never under 0.75 px */
+    --color-health-fill: var(--hud-ink);
+    /*  A dark track, as Arc Raiders and Fortnite draw the health spent, so
+        the bar reads whole over sunlit grass, and the bar's pale edge holds
+        it at night. */
+    --color-health-track: rgb(14 16 14 / 78%);
+    --color-health-loss: var(--hud-danger);
+    --color-danger: var(--hud-danger);
+    /*  The menus, Settings, the windows and the loading screen in the HUD's
+        system: its bone ink, a near-opaque plate, its hairline, amber for
+        what is on or chosen, straight 2 px corners and Archivo with
+        capital headings, as Arc Raiders' and The Division 2's menus share
+        their HUD's face and edge. */
+    --color-menu-surface: rgb(10 12 11 / 90%);
+    --color-menu-raised: rgb(236 230 218 / 7%);
+    --color-menu-edge: var(--hud-edge);
+    --color-menu-muted: var(--hud-ink-muted);
+    --color-menu-accent: var(--hud-accent);
+    --color-menu-accent-ink: rgb(20 14 6);
+    --color-menu-ink: var(--hud-ink);
+    /*  The system's one corner on the glass Button and Panel too, the
+        Lantern panel's, the inventory's, the bench's and the knockout's. */
+    --radius-control: 2px;
+    --radius-pane: 2px;
+    --radius-menu: 2px;
+    --radius-menu-control: 2px;
+    --font-menu: var(--hud-font);
+    --menu-heading-case: uppercase;
+    --menu-item-case: uppercase;
+    --font-display: var(--hud-font);
+    --color-loading-background: rgb(8 9 8);
+    --color-loading-label: var(--hud-ink-muted);
+    --color-loading-indicator: var(--hud-ink);
+    --color-loading-bar: var(--hud-accent);
+    --color-loading-track: rgb(236 230 218 / 14%);
+    --color-loading-text: var(--hud-ink);
+    /* --color-stick-ring: rgb(255 255 255 / 70%), the Joystick's ring */
+    /* --color-stick-knob: rgb(255 255 255 / 90%), its knob */
+    /* --color-reading-good: emerald-400, a performance reading in budget */
+    /* --color-reading-warn: amber-400, one near it */
+    /* --color-reading-bad: red-400, one past it */
+    /* --color-voice-speaking: emerald-400, the microphone's level */
+    /* --color-voice-muted: red-500, the slash across a muted microphone */
+
+    /*  The HUD in play: one type scale every line over the world reads, in
+        HUD units, a pixel at 1080 rows. Shipped HUDs set it near 13 to 18
+        px at 1080 (ARC Raiders' squad rows and timer, Rust's belt and
+        roster), quieter than a window's. The windows keep the menu roles,
+        .ll-label and .ll-body. */
+    --ll-play-title: calc(var(--hud-unit) * 44);
+    --ll-play-headline: calc(var(--hud-unit) * 32);
+    --ll-play-banner: calc(var(--hud-unit) * 24);
+    --ll-play-number: calc(var(--hud-unit) * 17);
+    --ll-play-lead: calc(var(--hud-unit) * 16);
+    --ll-play-body: calc(var(--hud-unit) * 15);
+    /*  The smallest a sentence goes: below it only labels and counts,
+        which are glanced at rather than read. */
+    --ll-play-fine: calc(var(--hud-unit) * 14);
+    --ll-play-label: calc(var(--hud-unit) * 12);
+    /*  The day line on the play scale: its words read as a sentence, and
+        its countdown as a count. */
+    --hud-day-text-size: var(--ll-play-body);
+    --hud-day-countdown-size: var(--ll-play-number);
+    /*  A line's key cap, and the plate under a line over the world: light
+        enough that the world reads through, as ARC Raiders' do. */
+    --ll-play-key: calc(var(--hud-unit) * 20);
+    --ll-play-plate: rgb(10 9 8 / 66%);
+    /*  The tracker's wash: lighter than a plate, with no edge but a fade
+        out to its right, and the text's own halo carrying the contrast, as
+        quest lists over the world do (World of Warcraft's, ARC Raiders'). */
+    --ll-play-wash: rgb(10 9 8 / 50%);
+    --ll-play-halo:
+        0 0 1px rgb(0 0 0 / 85%), 0 1px 3px rgb(0 0 0 / 75%),
+        0 0 8px rgb(0 0 0 / 45%);
+}
+
+/*  A knocked-out member's world mark: a ring that grows from the badge and
+    fades, once every 1.6 s, so the eye finds the mark at the screen's edge.
+    None under reduced motion. */
+@keyframes knocked-out-pulse {
+    from {
+        transform: scale(1);
+        opacity: 0.85;
+    }
+    to {
+        transform: scale(1.9);
+        opacity: 0;
+    }
+}
+
+.knocked-out-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: knocked-out-pulse 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .knocked-out-pulse {
+        animation: none;
+        opacity: 0;
+    }
+}
+
+/*  The look's parts, as wiki/ui/style.md draws them: every card and strip
+    is a soot plate lit along its top edge, as iron is by a flame. Sizes
+    are HUD units. src/hud/Card.tsx and src/hud/Seal.tsx draw with them. */
+
+/*  Inside a plate the engine's Text and Heading take the plate's ink and
+    face: their white, their outline for text over the world and their
+    sizes give way to the classes below and to the caller's style. This
+    file stands outside Tailwind's layers, so it outranks their classes. */
+.ll-card *:not(:where(.ll-lw-bag *)),
+.ll-strip *,
+.ll-top-tag *,
+.ll-tracker *,
+.ll-lesson *,
+.ll-ladder * {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    text-shadow: none;
+}
+/*  The top of the screen under the compass, src/hud/topSlots.tsx: fixed
+    rows in one box of fixed size, each row at its own height, so a line
+    that comes or goes moves nothing else. Under the bar, the night's row
+    holds a hold's strip, the boss's row a boss's bar and the news row one
+    line that matters for seconds. A row may run wider than the box, centred
+    on it, and the news row may run below the box, so the box keeps the
+    top slot's cell to the rows above it and never shifts the centre's. */
+.ll-top {
+    position: relative;
+    width: calc(var(--hud-unit) * 580);
+    height: calc(var(--hud-unit) * 150);
+    max-width: calc(100vw - 32px);
+}
+.ll-top-row {
+    position: absolute;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 6);
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    transform: translateX(-50%);
+}
+/*  The night's row is one element whatever fills it, a hold's strip, the
+    Pine's line, an offer or the home's wait in line: one width and one
+    plate, which its parts draw on in place of their own. Empty, it
+    draws nothing. */
+.ll-top-night {
+    top: calc(var(--hud-unit) * 38 - 0.5rem);
+    box-sizing: border-box;
+    width: calc(var(--hud-unit) * 580);
+    gap: 0;
+    background: linear-gradient(
+        180deg,
+        rgb(10 9 8 / 76%),
+        var(--ll-play-plate)
+    );
+    border-top: 1px solid rgb(255 197 110 / 40%);
+    border-radius: 2px;
+}
+.ll-top-night:empty {
+    display: none;
+}
+.ll-top-night > * {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(var(--hud-unit) * 26);
+    justify-content: center;
+}
+.ll-top-night > .ll-strip,
+.ll-top-night > .hud-plate {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    backdrop-filter: none;
+}
+.ll-top-night > .ll-strip.ll-night {
+    justify-content: flex-start;
+}
+.ll-top-boss {
+    top: calc(var(--hud-unit) * 76 - 0.5rem);
+}
+/*  The news row spans the screen's width and centres its line without a
+    transform: a transformed box holds a fixed child, such as the
+    flame-biter's callout, against itself rather than the screen. Its
+    lines are read, never pressed, so input passes to the canvas. */
+.ll-top-news {
+    top: calc(var(--hud-unit) * 118);
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    padding-inline: 16px;
+    transform: none;
+    pointer-events: none;
+}
+/*  While a boss's bar fills its row, such as the Pine's with its state
+    line under the track, the news row stands clear below it. */
+.ll-top-boss:not(:empty) ~ .ll-top-news {
+    top: calc(var(--hud-unit) * 150);
+}
+/*  The bar: the time in the middle column, a risen level in the left one
+    and the Deep's depth and the combat mark in the right, so the time stays
+    centred when any of them comes and goes. The side columns share what is
+    left equally, and a side wider than its share runs past its column's
+    outer edge rather than widen it. By day the bar stands right under the
+    compass's marks and their distances, the top slot's gap of 0.5rem taken
+    back, so the time stays out of the way, and the night's and the boss's
+    rows rise with it. A hold's strip keeps its place. */
+.ll-day-row {
+    position: absolute;
+    top: -0.5rem;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: calc(var(--hud-unit) * 8);
+}
+.ll-day-row > .ll-day-side {
+    justify-self: end;
+}
+.ll-day-row > :not(.ll-day-side) {
+    grid-column: 2;
+}
+/*  The Deep's depth and the combat mark, opposite the level. */
+.ll-day-row > .ll-day-end {
+    grid-column: 3;
+    justify-self: start;
+    gap: calc(var(--hud-unit) * 10);
+}
+.ll-top-side {
+    flex-direction: row;
+}
+/*  What tonight still needs stands under the time in one line, so the
+    bar holds the time alone. */
+.ll-day-night {
+    position: absolute;
+    top: calc(100% + var(--hud-unit) * 6);
+    left: 0;
+    right: 0;
+    justify-content: center;
+}
+/*  The time: the phase's mark and the countdown, small and on no plate,
+    in even figures. It grows, lit, for the last minute before nightfall.
+    Joined to the tag's class, as the tag's own size and ink come later. */
+.ll-top-tag.ll-time {
+    gap: calc(var(--hud-unit) * 6);
+    font-size: calc(var(--hud-unit) * 16);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+/*  The word after the figures, smaller and dimmer, so the count leads. */
+.ll-time .ll-time-left {
+    font-size: 0.7em;
+    opacity: 0.8;
+}
+.ll-time-mark {
+    flex: none;
+    width: calc(var(--hud-unit) * 15);
+    height: calc(var(--hud-unit) * 15);
+}
+.ll-top-tag.ll-time-near {
+    color: var(--hud-accent);
+    font-size: calc(var(--hud-unit) * 22);
+}
+.ll-time-near .ll-time-mark {
+    width: calc(var(--hud-unit) * 20);
+    height: calc(var(--hud-unit) * 20);
+}
+/*  While a home's night is fought its strip takes the bar's place, and the
+    time hides behind it. What stands at the bar's sides, the Deep's depth
+    and the combat mark, stands at the strip's. */
+.ll-holding .ll-day-time {
+    visibility: hidden;
+}
+.ll-holding > .ll-day-row {
+    top: calc(var(--hud-unit) * 8);
+}
+.ll-holding > .ll-top-night {
+    top: calc(var(--hud-unit) * 46);
+}
+.ll-holding > .ll-top-boss {
+    top: calc(var(--hud-unit) * 84);
+}
+@media (orientation: landscape) and (min-width: 481px) {
+    .ll-holding > .ll-top-night {
+        top: calc(var(--hud-unit) * 8);
+    }
+    .ll-holding .ll-day-time {
+        width: calc(var(--hud-unit) * 580);
+    }
+}
+/*  A side of the bar: small capitals on no plate, with a halo, so the time
+    leads and the side reads at a glance. */
+.ll-top-tag {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 5);
+    /*  Opaque, as the muted ink's 60% washes out over a bright sky. */
+    color: rgb(214 208 196);
+    font-family: var(--hud-font);
+    font-size: calc(var(--hud-unit) * 13);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow:
+        0 0 1px rgb(0 0 0 / 90%),
+        0 1px 2px rgb(0 0 0 / 85%),
+        0 0 6px rgb(0 0 0 / 60%);
+}
+/*  The Deep's depth in its cold. */
+.ll-top-deep {
+    color: rgb(170 196 214);
+}
+/*  The combat mark in the danger's red, its clock in even figures. */
+.ll-top-mark {
+    color: var(--hud-danger);
+    font-variant-numeric: tabular-nums;
+}
+/*  The next night's line under the time: lit once it is ready, and in red
+    while the bell rests after a lost night. */
+.ll-top-lit {
+    color: var(--hud-accent);
+}
+.ll-top-rest {
+    color: var(--hud-harm-ink);
+}
+/*  A boss's name over its bar, in the boss's row. Every boss's bar is one
+    size: its weight is in its name and its fight, not the bar's length. */
+.ll-boss {
+    gap: calc(var(--hud-unit) * 4);
+    width: calc(var(--hud-unit) * 420);
+}
+.ll-boss-track {
+    width: calc(var(--hud-unit) * 300);
+    height: calc(var(--hud-unit) * 8);
+}
+/*  The tracker's words sit on a wash, and the top's tags on nothing, not a
+    plate, so each keeps the halo. */
+.ll-tracker *,
+.ll-top-tag * {
+    text-shadow: inherit;
+}
+
+/*  The lit card: soot-black, warmer at its top, a lit amber edge brightest
+    at its middle, amber ticks at its two top corners and a faint grain. */
+.ll-card {
+    position: relative;
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+    border: 1px solid rgb(236 230 218 / 9%);
+    border-top: 0;
+    border-radius: 2px;
+    box-shadow:
+        0 calc(var(--hud-unit) * 18) calc(var(--hud-unit) * 48) rgb(0 0 0 / 55%),
+        inset 0 0 0 1px rgb(0 0 0 / 40%);
+    background:
+        linear-gradient(
+                90deg,
+                rgb(184 102 28 / 35%),
+                var(--hud-accent-hot) 50%,
+                rgb(184 102 28 / 35%)
+            )
+            top / 100% 2px no-repeat,
+        radial-gradient(
+                55% calc(var(--hud-unit) * 26) at 50% 0,
+                rgb(255 190 100 / 22%),
+                transparent
+            )
+            top / 100% calc(var(--hud-unit) * 40) no-repeat,
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .93  0 0 0 0 .85  0 0 0 0 .7  0 0 0 .2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        radial-gradient(
+            120% 50% at 50% 112%,
+            rgb(244 164 58 / 10%),
+            transparent 70%
+        ),
+        linear-gradient(
+            180deg,
+            rgb(30 21 13 / 95%),
+            rgb(13 11 9 / 95%) 45%,
+            rgb(10 9 8 / 95%)
+        );
+}
+.ll-card::before,
+.ll-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: calc(var(--hud-unit) * 14);
+    height: calc(var(--hud-unit) * 14);
+    border-top: 2px solid var(--hud-accent-hot);
+    pointer-events: none;
+}
+.ll-card::before {
+    left: -1px;
+    border-left: 2px solid var(--hud-accent-hot);
+}
+.ll-card::after {
+    right: -1px;
+    border-right: 2px solid var(--hud-accent-hot);
+}
+/*  A lost night's card: the same plate gone cold and grey. */
+.ll-card.ll-cold {
+    background:
+        linear-gradient(
+                90deg,
+                rgb(140 150 160 / 15%),
+                rgb(200 205 210 / 55%) 50%,
+                rgb(140 150 160 / 15%)
+            )
+            top / 100% 2px no-repeat,
+        radial-gradient(
+            90% 40% at 50% 0,
+            rgb(170 180 190 / 9%),
+            transparent 70%
+        ),
+        linear-gradient(180deg, rgb(16 18 20 / 95%), rgb(9 10 11 / 95%) 45%);
+}
+.ll-card.ll-cold::before,
+.ll-card.ll-cold::after {
+    border-color: rgb(200 205 210 / 55%);
+}
+/*  A row of text under about 14 units: the plate's own colour behind it,
+    feathered, so the grain fades where small type stands. */
+.ll-fine {
+    background: rgb(14 12 10 / 92%);
+    box-shadow: 0 0 calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 6)
+        rgb(14 12 10 / 92%);
+}
+.ll-card.ll-cold .ll-fine {
+    background: rgb(12 13 15 / 92%);
+    box-shadow: 0 0 calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 6)
+        rgb(12 13 15 / 92%);
+}
+
+/*  The type roles: display and labels condensed capitals, sentences in
+    sentence case, numbers tabular. */
+.ll-display {
+    font-stretch: 72%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.ll-label {
+    font-stretch: 78%;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: calc(var(--hud-unit) * 15);
+    line-height: 1.15;
+    color: var(--hud-ink-muted);
+}
+.ll-body {
+    font-stretch: 100%;
+    font-weight: 450;
+    font-size: calc(var(--hud-unit) * 19);
+    line-height: 1.3;
+}
+.ll-number {
+    font-stretch: 72%;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.ll-rule {
+    height: 1px;
+    background: var(--hud-edge);
+}
+
+/*  The result card's title: amber with a glow for a held night, the red
+    for words on a lost one. */
+.ll-result-title {
+    margin: 0;
+    font-size: var(--ll-play-title);
+    color: var(--hud-accent);
+}
+.ll-result-title.ll-held {
+    text-shadow: 0 0 calc(var(--hud-unit) * 20) rgb(244 164 58 / 50%);
+}
+.ll-result-title.ll-lost {
+    color: var(--hud-harm-ink);
+}
+.ll-result-hero {
+    position: relative;
+}
+/*  The night's result plate: the card's title and seal, the four totals,
+    what the player won beside the night's list, what a raised level opened,
+    and Continue. */
+.ll-plate-title {
+    font-size: calc(var(--hud-unit) * 52);
+}
+/*  The plate keeps to the dialog's height: its title, totals and Continue
+    hold theirs, and the body between them scrolls where the screen is too
+    short for it, as on an upright phone. Its own padding holds the few
+    pixels a part swells by as it lands, so a body that fits never scrolls
+    mid-reveal. */
+.ll-plate {
+    min-height: 0;
+}
+/*  The fullest plate stands 930 units high, so a wide screen under 810 px
+    high, where the HUD holds its least unit of 0.75 px, draws it at down to
+    0.7 px, and it fits 1280 by 720 whole. */
+@media (min-height: 600px) and (min-aspect-ratio: 11 / 10) {
+    .ll-plate {
+        --hud-unit: max(0.7px, calc(100vh / 1080));
+    }
+}
+.ll-plate > * {
+    flex: none;
+}
+.ll-plate > .ll-plate-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    margin-inline: calc(var(--hud-unit) * -6);
+    padding: 0 calc(var(--hud-unit) * 6) calc(var(--hud-unit) * 6);
+}
+/*  A body that scrolls fades at its foot until it reaches its end, so a
+    player sees the list goes on, and its bar is not drawn, so a scroll
+    takes no width from its parts. A browser with no scroll timeline keeps
+    the bar. A body that fits has no timeline, and the fade never applies. */
+@supports (animation-timeline: scroll()) {
+    .ll-plate > .ll-plate-body {
+        scrollbar-width: none;
+        animation: ll-plate-more linear both;
+        animation-timeline: scroll(self);
+    }
+}
+@keyframes ll-plate-more {
+    from,
+    96% {
+        mask-image: linear-gradient(
+            to bottom,
+            #000 calc(100% - var(--hud-unit) * 64),
+            transparent
+        );
+    }
+    to {
+        mask-image: none;
+    }
+}
+/*  A plate's part lands where it already stands, so its arrival moves
+    nothing around it, src/hud/plateBeats.ts: a row or a total drops a
+    little into place, the way the plate reveals, the level stamps down, and
+    a thing it opened pops. A part to come waits above its place and never
+    below, where it would lengthen the body and make it scroll.
+    A part still to come is hidden from a reader too, but the action,
+    which holds the dialog's focus from the first frame, is only clear.
+    Reduced motion shows the plate whole, src/hud/DayTrack.tsx. */
+.ll-land {
+    transition:
+        opacity 160ms ease-out,
+        transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 160ms;
+}
+.ll-land-hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+.ll-land-drop.ll-land-hidden {
+    transform: translateY(calc(var(--hud-unit) * -10));
+}
+.ll-land-stamp {
+    transition:
+        opacity 120ms ease-out,
+        transform 340ms cubic-bezier(0.3, 1.45, 0.6, 1),
+        visibility 120ms;
+}
+.ll-land-stamp.ll-land-hidden {
+    transform: scale(1.3);
+}
+.ll-land-pop {
+    transition:
+        opacity 140ms ease-out,
+        transform 300ms cubic-bezier(0.34, 1.6, 0.64, 1),
+        visibility 140ms;
+}
+.ll-land-pop.ll-land-hidden {
+    transform: scale(0.7);
+}
+.ll-plate-action {
+    margin-top: calc(var(--hud-unit) * 10);
+}
+.ll-plate-action.ll-land-hidden {
+    visibility: visible;
+}
+/*  A number counting up stands over its value, unseen, which holds its
+    width. */
+.ll-counting {
+    display: inline-grid;
+}
+.ll-counting::after {
+    content: var(--ll-count-value);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+/*  A row that lands while the plate reveals catches the light once. */
+.ll-plate-live .ll-plate-row.ll-land:not(.ll-land-hidden) {
+    animation: ll-row-glint 600ms ease-out;
+}
+@keyframes ll-row-glint {
+    from {
+        background-color: rgb(244 164 58 / 22%);
+    }
+}
+/*  The level's stamp sends one ring of warm light out from the seal, then
+    nothing runs. As narrow as what it holds, since it waits at 1.3 of its
+    size, which across the whole plate would reach past the dialog's pane
+    and give it a scroll bar. */
+.ll-plate-hero {
+    position: relative;
+    align-self: center;
+}
+.ll-plate-live.ll-held .ll-plate-hero:not(.ll-land-hidden)::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--hud-unit) * 150);
+    height: calc(var(--hud-unit) * 150);
+    border-radius: 50%;
+    border: calc(var(--hud-unit) * 3) solid rgb(255 197 110 / 70%);
+    box-shadow: 0 0 calc(var(--hud-unit) * 24) rgb(244 164 58 / 45%);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+    animation: ll-stamp-ring 750ms cubic-bezier(0.2, 0.7, 0.3, 1) 60ms;
+}
+@keyframes ll-stamp-ring {
+    from {
+        opacity: 0.9;
+        transform: translate(-50%, -50%) scale(0.4);
+    }
+    to {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.7);
+    }
+}
+/*  The plate keeps the keyboard's focus in view while its action is still
+    clear. */
+.ll-card:has(> .ll-plate-action.ll-land-hidden .ll-action:focus-visible) {
+    outline: 2px solid var(--hud-ink);
+    outline-offset: -2px;
+}
+.ll-plate-label {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 6);
+    margin-bottom: calc(var(--hud-unit) * 8);
+    color: var(--hud-accent);
+    text-align: left;
+}
+.ll-plate-unlocks {
+    margin-top: calc(var(--hud-unit) * 16);
+}
+.ll-plate-unlocks-head {
+    align-items: center;
+    margin-bottom: calc(var(--hud-unit) * 8);
+}
+.ll-plate-unlocks-head .ll-plate-label {
+    margin-bottom: 0;
+}
+/*  The ladder's key sits beside the label without growing the row. */
+.ll-plate-unlocks-head .ll-quiet {
+    margin-block: calc(var(--hud-unit) * -8);
+}
+.ll-plate-gives {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--hud-unit) * 12);
+    text-align: left;
+}
+/*  Beside a list of players, the unlocks are names alone, four across or
+    five past eight of them, so eight rows, the totals and Continue fit a
+    16:9 screen; the levels screen keeps the details. */
+.ll-plate-gives.ll-lw-gives-many {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-plate-gives.ll-plate-gives-five {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.ll-plate-gives-five .ll-lw-gift {
+    gap: calc(var(--hud-unit) * 10);
+    padding-right: calc(var(--hud-unit) * 6);
+}
+.ll-plate-gives-five .ll-lw-gift-name {
+    font-size: calc(var(--hud-unit) * 16);
+}
+.ll-plate-middle {
+    gap: calc(var(--hud-unit) * 40);
+    text-align: left;
+}
+.ll-plate-list {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.ll-plate-head,
+.ll-plate-row {
+    display: grid;
+    grid-template-columns:
+        calc(var(--hud-unit) * 36) minmax(0, 2fr) repeat(4, minmax(0, 1fr))
+        minmax(0, 0.9fr);
+    column-gap: calc(var(--hud-unit) * 8);
+    align-items: center;
+    padding: 0 calc(var(--hud-unit) * 14);
+}
+.ll-plate-head {
+    padding-bottom: calc(var(--hud-unit) * 8);
+    border-bottom: 1px solid rgb(236 230 218 / 14%);
+}
+.ll-plate-head .ll-label {
+    font-size: calc(var(--hud-unit) * 13);
+}
+/*  A last column's header that wraps, "From the pot" on a phone, keeps
+    its lines over its values. */
+.ll-plate-end {
+    text-align: end;
+}
+.ll-plate-head-name {
+    /*  The title runs over the name's column from the rank's, whose own
+        header shows nothing. */
+    margin-left: calc(var(--hud-unit) * -36);
+}
+.ll-plate-row {
+    min-height: calc(var(--hud-unit) * 36);
+    border-bottom: 1px solid rgb(236 230 218 / 10%);
+    font-size: calc(var(--hud-unit) * 20);
+}
+.ll-plate-row.ll-own {
+    /*  The border takes its width from the padding, so the own row's
+        cells line up with the others'. */
+    padding-left: calc(var(--hud-unit) * 11);
+    border-left: calc(var(--hud-unit) * 3) solid var(--hud-accent);
+    background: rgb(244 164 58 / 9%);
+}
+.ll-plate-rank {
+    color: var(--hud-ink-muted);
+}
+.ll-plate-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: calc(var(--hud-unit) * 21);
+}
+.ll-plate-cell,
+.ll-plate-cellbox {
+    min-width: 0;
+}
+/*  A board column's value, with the crown of its leader before it. */
+.ll-plate-board {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 5);
+}
+.ll-lead-mark {
+    display: inline-flex;
+    color: var(--hud-accent);
+}
+/*  The standings' one family, src/hud/standings.ts: the player's own
+    numbers alone, the ranked columns with two or more. */
+/*  A narrow card wraps the numbers rather than scroll them. */
+.ll-own-numbers-row {
+    flex-wrap: wrap;
+    gap: calc(var(--hud-unit) * 12) calc(var(--hud-unit) * 44);
+    margin-top: calc(var(--hud-unit) * 10);
+}
+.ll-own-number {
+    min-width: calc(var(--hud-unit) * 96);
+}
+.ll-own-number-value {
+    font-size: calc(var(--hud-unit) * 44);
+    line-height: 1.05;
+}
+.ll-own-number-place {
+    margin-top: calc(var(--hud-unit) * 2);
+    font-size: calc(var(--hud-unit) * 15);
+    color: var(--hud-accent);
+}
+.ll-card-numbers .ll-own-numbers-row {
+    justify-content: center;
+}
+/*  The card centers its lines, so its label stands over its numbers. */
+.ll-card-numbers .ll-plate-label {
+    align-self: center;
+}
+.ll-card-mark {
+    gap: calc(var(--hud-unit) * 2);
+    margin-top: calc(var(--hud-unit) * 16);
+    font-size: calc(var(--hud-unit) * 15);
+    color: var(--hud-ink-muted);
+}
+.ll-standing-columns {
+    gap: calc(var(--hud-unit) * 28);
+    text-align: left;
+}
+.ll-standing-column {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.ll-standing-head {
+    padding: 0 calc(var(--hud-unit) * 10) calc(var(--hud-unit) * 6);
+    border-bottom: 1px solid rgb(236 230 218 / 14%);
+    font-size: calc(var(--hud-unit) * 13);
+}
+.ll-standing-line {
+    display: grid;
+    grid-template-columns: calc(var(--hud-unit) * 24) minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: calc(var(--hud-unit) * 6);
+    min-height: calc(var(--hud-unit) * 34);
+    padding: 0 calc(var(--hud-unit) * 10);
+    border-bottom: 1px solid rgb(236 230 218 / 10%);
+    font-size: calc(var(--hud-unit) * 17);
+}
+.ll-standing-line.ll-own {
+    padding-left: calc(var(--hud-unit) * 7);
+    border-left: calc(var(--hud-unit) * 3) solid var(--hud-accent);
+    background: rgb(244 164 58 / 9%);
+}
+.ll-standing-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ll-standing-value {
+    align-items: center;
+    gap: calc(var(--hud-unit) * 5);
+}
+.ll-standing-gap,
+.ll-standing-none {
+    padding: calc(var(--hud-unit) * 6) calc(var(--hud-unit) * 10) 0;
+    font-size: calc(var(--hud-unit) * 15);
+    color: var(--hud-ink-muted);
+}
+.ll-plate-pot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--hud-unit) * 6);
+    color: var(--hud-accent);
+}
+.ll-plate-side {
+    flex: none;
+    width: calc(var(--hud-unit) * 330);
+}
+.ll-plate-win {
+    align-items: center;
+    gap: calc(var(--hud-unit) * 12);
+}
+.ll-plate-win-count {
+    font-size: calc(var(--hud-unit) * 76);
+    line-height: 1;
+    color: var(--hud-accent);
+}
+.ll-plate-win-more {
+    flex-wrap: wrap;
+    gap: calc(var(--hud-unit) * 6) calc(var(--hud-unit) * 18);
+    margin-top: calc(var(--hud-unit) * 8);
+}
+.ll-plate-win-item {
+    align-items: center;
+    gap: calc(var(--hud-unit) * 6);
+}
+.ll-plate-win-item-count {
+    font-size: calc(var(--hud-unit) * 34);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--hud-accent);
+}
+.ll-plate-win-share {
+    margin-top: calc(var(--hud-unit) * 6);
+    font-size: calc(var(--hud-unit) * 16);
+    color: var(--hud-ink-muted);
+    text-align: left;
+}
+.ll-plate-ledger {
+    row-gap: calc(var(--hud-unit) * 8);
+    margin-top: calc(var(--hud-unit) * 12);
+}
+.ll-plate-note {
+    margin-top: calc(var(--hud-unit) * 10);
+    font-size: calc(var(--hud-unit) * 16);
+    line-height: 1.35;
+    color: var(--hud-ink-muted);
+}
+.ll-plate-rest {
+    align-items: center;
+    gap: calc(var(--hud-unit) * 8);
+    margin-top: calc(var(--hud-unit) * 12);
+    font-size: calc(var(--hud-unit) * 20);
+}
+/*  The Pine's stamp in the level's place: its icon beside its line. */
+.ll-plate-stamp {
+    align-items: center;
+    gap: calc(var(--hud-unit) * 12);
+    margin-top: calc(var(--hud-unit) * 12);
+}
+/*  The Pine's ranked columns in the list's place, their heads level with
+    the night's list's. */
+.ll-plate-columns .ll-standing-head {
+    margin-top: calc(var(--hud-unit) * 16);
+}
+.ll-plate-totals {
+    margin: calc(var(--hud-unit) * 14) 0;
+    padding: calc(var(--hud-unit) * 12) calc(var(--hud-unit) * 30);
+    border: 1px solid rgb(236 230 218 / 14%);
+    background: rgb(236 230 218 / 4%);
+    text-align: left;
+}
+.ll-plate-total-value {
+    font-size: calc(var(--hud-unit) * 34);
+    line-height: 1.05;
+}
+/*  A screen narrower than about its height, such as a phone held upright,
+    cannot fit the plate's 1150 units across: the side column goes over
+    the list, the totals take two rows, and the unlocks one column. */
+/*  An upright screen, or one too narrow for the list beside its side
+    column, such as a phone held flat at 568 by 320. */
+@media (max-aspect-ratio: 11 / 10), (max-width: 700px) {
+    /*  Over the card's own inline padding. */
+    .ll-result-dialog .ll-card {
+        padding-left: calc(var(--hud-unit) * 18) !important;
+        padding-right: calc(var(--hud-unit) * 18) !important;
+    }
+    .ll-plate-middle {
+        flex-direction: column;
+        align-items: stretch;
+        gap: calc(var(--hud-unit) * 22);
+    }
+    .ll-plate-side {
+        width: auto;
+    }
+    /*  Each row is a grid of its own, so the widths are fixed, each wide
+        enough for its header at 13 units, and the name keeps 80. Where the
+        card is narrower than the row, as at 320 wide, the list scrolls
+        sideways within the plate. */
+    .ll-plate-list {
+        overflow-x: auto;
+    }
+    .ll-plate-head,
+    .ll-plate-row {
+        grid-template-columns:
+            calc(var(--hud-unit) * 24) minmax(calc(var(--hud-unit) * 80), 1fr)
+            calc(var(--hud-unit) * 70) calc(var(--hud-unit) * 62)
+            calc(var(--hud-unit) * 62) calc(var(--hud-unit) * 56)
+            calc(var(--hud-unit) * 64);
+        column-gap: calc(var(--hud-unit) * 10);
+        min-width: calc(var(--hud-unit) * 490);
+        padding: 0 calc(var(--hud-unit) * 6);
+    }
+    .ll-plate-head .ll-label {
+        letter-spacing: 0.02em;
+    }
+    .ll-plate-head-name {
+        margin-left: calc(var(--hud-unit) * -34);
+    }
+    .ll-plate-row.ll-own {
+        padding-left: calc(var(--hud-unit) * 3);
+    }
+    .ll-plate-totals {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: calc(var(--hud-unit) * 14);
+        padding: calc(var(--hud-unit) * 14) calc(var(--hud-unit) * 18);
+    }
+    .ll-plate-gives.ll-lw-gives {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    /*  "Home lantern level 5" breaks evenly, never its number alone. */
+    .ll-result-hero + .ll-display {
+        text-wrap: balance;
+    }
+}
+
+/*  "Night defended" over live play before the plate: no box, the title
+    alone, fading in. */
+.ll-defended {
+    position: fixed;
+    top: 24%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: calc(var(--hud-unit) * 84);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: ll-defended-in 300ms ease-out;
+}
+@keyframes ll-defended-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/*  The result card's dialog: the screen behind it, the world and the
+    HUD, dims and blurs warm, or cold and grey for a lost night. */
+.ll-result-dialog::backdrop {
+    background: rgb(12 8 4 / 0.45);
+    backdrop-filter: blur(7px) brightness(0.6) saturate(0.9);
+}
+.ll-result-dialog.ll-lost::backdrop {
+    background: rgb(6 8 10 / 0.5);
+    backdrop-filter: blur(6px) brightness(0.6) grayscale(0.7);
+}
+
+/*  The seal: its glass drawn in an SVG over its box. */
+.ll-seal {
+    position: relative;
+    flex: none;
+}
+/*  Its size is here, in the picture's own units: the card's reset above
+    outranks a fontSize attribute. */
+.ll-seal-number {
+    font-family: var(--hud-font);
+    font-size: 22px;
+    font-stretch: 70%;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+}
+
+/*  The key chip: the key cap the main action carries, and the quiet keys
+    at a card's foot. */
+.ll-key,
+.ll-keyed > kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(var(--hud-unit) * 26);
+    height: calc(var(--hud-unit) * 26);
+    padding: 0 calc(var(--hud-unit) * 6);
+    background: var(--hud-ink);
+    color: rgb(12 12 10);
+    border-radius: 2px;
+    font-stretch: 80%;
+    font-weight: 800;
+    font-size: calc(var(--hud-unit) * 14);
+    font-family: var(--hud-font);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    /*  Dark letters on the light cap: the HUD's dark halo smears them. */
+    text-shadow: none;
+}
+/*  An action with no key, such as the bell's, draws no cap. */
+.ll-keyed > kbd:empty {
+    display: none;
+}
+/*  A lesson's line over play, src/hud/LessonLine.tsx: no plate, held by
+    the flame-biter callout's dark halo so it reads on night sky and on
+    bright leaves alike. */
+.ll-lesson {
+    color: var(--hud-ink);
+    font-weight: 550;
+    text-shadow:
+        0 0 2px rgb(0 0 0 / 90%),
+        0 2px 6px rgb(0 0 0 / 85%),
+        0 0 14px rgb(0 0 0 / 55%);
+}
+.ll-lesson kbd,
+.ll-lesson .ll-key {
+    vertical-align: middle;
+}
+/*  A key inside a line over the world: a cap the line's height, so the
+    line keeps its leading. */
+.ll-lesson .ll-key,
+.ll-lesson .ll-keyed > kbd {
+    min-width: var(--ll-play-key);
+    height: var(--ll-play-key);
+    padding: 0 calc(var(--hud-unit) * 4);
+    font-size: calc(var(--hud-unit) * 12);
+}
+
+/*  The flame-biter's warning over play, src/hud/LessonLine.tsx: plain larger
+    text lower on screen with no plate box, held by its dark halo. */
+.ll-biter-line {
+    position: fixed;
+    top: 28%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--hud-font);
+    font-size: var(--ll-play-banner);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--hud-ink);
+    max-width: calc(var(--hud-unit) * 720);
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+    text-shadow:
+        0 0 2px rgb(0 0 0 / 90%),
+        0 2px 6px rgb(0 0 0 / 85%),
+        0 0 14px rgb(0 0 0 / 55%);
+    animation: ll-biter-line-in 240ms ease-out;
+}
+@keyframes ll-biter-line-in {
+    from {
+        opacity: 0;
+    }
+}
+/*  The first build's walk-through, src/home/GuideOverlay.tsx: the one key or
+    cell to press next, in an amber ring that breathes, and the words over
+    the open wheel. */
+@keyframes ll-guide-breathe {
+    from {
+        outline-color: var(--hud-accent);
+        box-shadow: 0 0 calc(var(--hud-unit) * 18) rgb(244 164 58 / 75%);
+    }
+    to {
+        outline-color: rgb(244 164 58 / 55%);
+        box-shadow: 0 0 calc(var(--hud-unit) * 4) rgb(244 164 58 / 25%);
+    }
+}
+/*  The Stations tab, the wheel's second, while its key comes next. */
+.ll-guided,
+:root[data-ll-guide] [aria-label="Piece tabs"] > [role="tab"]:nth-child(2) {
+    outline: calc(var(--hud-unit) * 3) solid var(--hud-accent);
+    outline-offset: calc(var(--hud-unit) * 2);
+    border-radius: calc(var(--hud-unit) * 3);
+    box-shadow: 0 0 calc(var(--hud-unit) * 12) rgb(244 164 58 / 60%);
+    animation: ll-guide-breathe 700ms ease-in-out infinite alternate;
+}
+.ll-guided.ll-still,
+:root[data-ll-guide="still"]
+    [aria-label="Piece tabs"]
+    > [role="tab"]:nth-child(2) {
+    animation: none;
+}
+.ll-guide {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.ll-guide-words {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: calc(var(--hud-unit) * 5) calc(var(--hud-unit) * 14);
+    background: rgb(6 7 7 / 90%);
+    border-bottom: calc(var(--hud-unit) * 3) solid var(--hud-accent);
+    font-family: var(--hud-font);
+    font-size: calc(var(--hud-unit) * 20);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--hud-ink);
+    white-space: nowrap;
+}
+.ll-guide-words .ll-key {
+    vertical-align: middle;
+}
+.ll-guide-slice {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    stroke: var(--hud-accent);
+    animation: ll-guide-slice 700ms ease-in-out infinite alternate;
+}
+@keyframes ll-guide-slice {
+    to {
+        opacity: 0.45;
+    }
+}
+.ll-guide.ll-still .ll-guide-slice {
+    animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .ll-guided,
+    .ll-guide-slice,
+    :root[data-ll-guide] [aria-label="Piece tabs"] > [role="tab"]:nth-child(2) {
+        animation: none;
+    }
+}
+.ll-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 8);
+    color: var(--hud-ink-muted);
+    font-stretch: 78%;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: calc(var(--hud-unit) * 15);
+}
+/*  The word and key inside an action's button. */
+.ll-action-face {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 14);
+}
+.ll-quiet .ll-action-face {
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-quiet .ll-key,
+.ll-quiet .ll-keyed > kbd {
+    background: rgb(12 12 10 / 30%);
+    color: inherit;
+    border: 1px solid currentColor;
+}
+
+/*  The one main action: amber, full width, its key at the left. A cold
+    one, a lost night's, is iron with an amber rule. */
+.ll-action {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--hud-unit) * 14);
+    min-height: calc(var(--hud-unit) * 56);
+    border: 0;
+    border-radius: 2px;
+    color: var(--hud-accent-ink);
+    background: linear-gradient(
+        180deg,
+        var(--hud-accent-hot),
+        var(--hud-accent) 45%,
+        #d9862a
+    );
+    box-shadow:
+        inset 0 1px 0 rgb(255 242 214 / 70%),
+        0 0 calc(var(--hud-unit) * 22) rgb(244 164 58 / 28%);
+    font-family: var(--hud-font);
+    font-stretch: 78%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: calc(var(--hud-unit) * 21);
+    pointer-events: auto;
+}
+.ll-action .ll-key,
+.ll-action .ll-keyed > kbd {
+    background: var(--hud-accent-ink);
+    color: var(--hud-accent);
+}
+.ll-action.ll-cold {
+    color: var(--hud-ink);
+    background: rgb(236 230 218 / 7%);
+    border: 1px solid rgb(244 164 58 / 55%);
+    box-shadow: none;
+}
+.ll-action.ll-cold .ll-key,
+.ll-action.ll-cold .ll-keyed > kbd {
+    background: var(--hud-ink);
+    color: rgb(12 12 10);
+}
+.ll-action:focus-visible {
+    outline: 2px solid var(--hud-ink);
+    outline-offset: 2px;
+}
+
+/*  The map's quiet buttons: a card's pings and its other actions, each a
+    target a thumb finds, two or three to a row. */
+.ll-map-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-map-tool {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--hud-unit) * 40);
+    padding: 0 calc(var(--hud-unit) * 10);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 5%);
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+    font-stretch: 78%;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: calc(var(--hud-unit) * 15);
+    pointer-events: auto;
+}
+.ll-map-tool-wide {
+    flex-basis: 100%;
+}
+.ll-map-tool-face {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-map-tool-icon {
+    width: calc(var(--hud-unit) * 18);
+    height: calc(var(--hud-unit) * 18);
+}
+.ll-map-tool:hover:not(:disabled) {
+    background: rgb(236 230 218 / 14%);
+    border-color: rgb(236 230 218 / 40%);
+}
+.ll-map-tool:disabled {
+    color: var(--hud-ink-muted);
+}
+.ll-map-tool:focus-visible,
+.ll-map-row:focus-visible,
+.ll-map-key:focus-visible {
+    outline: 2px solid var(--hud-ink);
+    outline-offset: 2px;
+}
+/*  A row of the map's legend: a whole line to press, its box at the right. */
+.ll-map-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    min-height: calc(var(--hud-unit) * 34);
+    padding: 0 calc(var(--hud-unit) * 6);
+    margin: 0 calc(var(--hud-unit) * -6);
+    box-sizing: content-box;
+    border-radius: 2px;
+    pointer-events: auto;
+    text-align: left;
+}
+.ll-map-row:hover {
+    background: rgb(236 230 218 / 8%);
+}
+.ll-map-row-face {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 12);
+    font-size: calc(var(--hud-unit) * 18);
+}
+.ll-map-swatch {
+    flex: none;
+    width: calc(var(--hud-unit) * 24);
+    height: calc(var(--hud-unit) * 24);
+    overflow: visible;
+}
+.ll-map-box {
+    flex: none;
+    margin-left: auto;
+    width: calc(var(--hud-unit) * 18);
+    height: calc(var(--hud-unit) * 18);
+    border: 1px solid rgb(236 230 218 / 45%);
+    border-radius: 2px;
+    fill: none;
+    stroke: transparent;
+    stroke-width: 2.4;
+}
+[aria-pressed="true"] .ll-map-box {
+    border-color: var(--hud-accent);
+    background: var(--hud-accent);
+    stroke: var(--hud-accent-ink);
+}
+[aria-pressed="false"] .ll-map-row-face {
+    color: var(--hud-ink-muted);
+}
+/*  The map's foot: its keys on one dark strip. */
+.ll-map-keys {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 6);
+    padding: calc(var(--hud-unit) * 6) calc(var(--hud-unit) * 12);
+    border: 1px solid rgb(236 230 218 / 9%);
+    border-radius: 2px;
+    background: rgb(10 9 8 / 88%);
+    font-family: var(--hud-font);
+    white-space: nowrap;
+}
+/*  A screen too narrow for the legend and a card side by side, as a phone
+    upright or on its side: the chosen mark's card takes the top while the
+    legend steps aside, the keys wrap onto lines, and the scale stands
+    over them. */
+@media (max-aspect-ratio: 1/1), (max-width: 900px) {
+    .ll-map-legend[data-card-open],
+    .ll-map-modal:has(.ll-map-side [role="alertdialog"]) .ll-map-legend {
+        display: none;
+    }
+    .ll-map-keys {
+        flex-wrap: wrap;
+        justify-content: center;
+        width: max-content;
+        max-width: calc(100vw - var(--hud-unit) * 32);
+        white-space: normal;
+    }
+    .ll-map-scale {
+        bottom: calc(var(--hud-unit) * 140) !important;
+    }
+}
+/*  The knockout screen, src/deep/KnockoutScreen.tsx: low in the middle,
+    under the body the camera frames, its clock and the way back spaced
+    from the lines round them. */
+.ll-knockout {
+    margin-bottom: calc(var(--hud-unit) * 96);
+}
+.ll-knockout-clock {
+    margin-top: calc(var(--hud-unit) * 10);
+}
+.ll-knockout-rescue {
+    margin-top: calc(var(--hud-unit) * 14);
+}
+.ll-knockout-way {
+    margin-top: calc(var(--hud-unit) * 16);
+}
+/*  Under 600 px of height, where the units stand at their floor, such as
+    960x540: the screen stands near the bottom with its gaps closed, so
+    the title stays under the day's clock and the bell's banner. */
+@media (max-height: 600px) {
+    .ll-knockout {
+        margin-bottom: calc(var(--hud-unit) * 16);
+    }
+    .ll-knockout-clock {
+        margin-top: 0;
+    }
+    .ll-knockout-rescue,
+    .ll-knockout-way {
+        margin-top: calc(var(--hud-unit) * 4);
+    }
+}
+/*  A short screen scrolls the legend above the keys rather than lose its
+    foot. */
+@media (max-height: 600px) {
+    .ll-map-legend,
+    .ll-map-side {
+        max-height: calc(100dvh - var(--hud-unit) * 150);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+/*  A hover's peek stands in the chosen card's place, so the popup plate
+    that carries it beside the mark stays hidden. A column that holds only
+    a peek takes no pointer hits, so a mark under it still hovers and
+    clicks, while a chosen card's or an invitation's column keeps its
+    clicks and its scroll. The peek steps aside while the menu of
+    overlapping marks or an invitation is open. */
+[data-map-popup]:has([data-mark-peek-anchor]) {
+    display: none;
+}
+.ll-map-side:not(:has([role="alertdialog"])):has(
+        [data-map-card] > [data-mark-peek]
+    ) {
+    pointer-events: none;
+}
+.ll-map-modal:has([data-map-overlap]) [data-mark-peek],
+.ll-map-side:has([role="alertdialog"]) [data-mark-peek],
+.ll-map-side:has([role="alertdialog"]) [data-map-card]:has(> [data-mark-peek]),
+[data-map-card]:empty {
+    display: none;
+}
+/*  On a screen too narrow for the legend and a card side by side, and on a
+    touch screen, which has no hover, the card opens on a click alone. */
+@media (max-aspect-ratio: 1/1), (max-width: 900px), (pointer: coarse) {
+    [data-mark-peek] {
+        display: none;
+    }
+}
+/*  A touch screen has no clicks to name: the keys bar keeps its buttons. */
+@media (pointer: coarse) {
+    .ll-map-keys > .ll-map-key:not(button) {
+        display: none;
+    }
+}
+.ll-map-key {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 8);
+    min-height: calc(var(--hud-unit) * 34);
+    padding: 0 calc(var(--hud-unit) * 8);
+    border-radius: 2px;
+    color: var(--hud-ink-muted);
+    font-family: var(--hud-font);
+    font-stretch: 78%;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: calc(var(--hud-unit) * 15);
+}
+button.ll-map-key {
+    pointer-events: auto;
+}
+button.ll-map-key:hover,
+button.ll-map-key[aria-pressed="true"] {
+    background: rgb(236 230 218 / 10%);
+    color: var(--hud-ink);
+}
+.ll-map-key .ll-key,
+.ll-map-key .ll-keyed > kbd {
+    background: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+}
+.ll-map-key-face {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 8);
+}
+/*  The map's frame: a hairline and a lit tick at each corner. */
+.ll-map-frame {
+    position: absolute;
+    inset: calc(var(--hud-unit) * 12);
+    border: 1px solid rgb(236 230 218 / 10%);
+    pointer-events: none;
+}
+.ll-map-frame > span {
+    position: absolute;
+    width: calc(var(--hud-unit) * 22);
+    height: calc(var(--hud-unit) * 22);
+    border: 0 solid var(--hud-accent-hot);
+}
+.ll-map-frame > span:nth-child(1) {
+    top: -1px;
+    left: -1px;
+    border-width: 2px 0 0 2px;
+}
+.ll-map-frame > span:nth-child(2) {
+    top: -1px;
+    right: -1px;
+    border-width: 2px 2px 0 0;
+}
+.ll-map-frame > span:nth-child(3) {
+    bottom: -1px;
+    left: -1px;
+    border-width: 0 0 2px 2px;
+}
+.ll-map-frame > span:nth-child(4) {
+    bottom: -1px;
+    right: -1px;
+    border-width: 0 2px 2px 0;
+}
+
+/*  A locked action: its name small and grey above with a lock, the act
+    that unlocks it as the main line in the red for words, a second
+    blocker on a line of its own in bone ink. */
+.ll-locked {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 2);
+    padding: calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 12)
+        calc(var(--hud-unit) * 10);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 6%);
+    text-align: center;
+}
+.ll-locked-name {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 8);
+    color: var(--hud-ink-muted);
+    font-stretch: 78%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: calc(var(--hud-unit) * 14);
+}
+.ll-locked-name .ll-key,
+.ll-locked-name .ll-keyed > kbd {
+    min-width: calc(var(--hud-unit) * 20);
+    height: calc(var(--hud-unit) * 20);
+    font-size: calc(var(--hud-unit) * 12);
+    background: var(--hud-ink-faint);
+    opacity: 0.45;
+}
+.ll-locked-need {
+    font-stretch: 85%;
+    font-weight: 750;
+    font-size: calc(var(--hud-unit) * 21);
+    color: var(--hud-harm-ink);
+}
+.ll-locked-then {
+    font-stretch: 85%;
+    font-weight: 600;
+    font-size: calc(var(--hud-unit) * 17);
+    color: var(--hud-ink);
+}
+
+/*  The flame bar, on the engine's Bar: the lantern's life in a night,
+    150 units wide, deep amber to a bright tip as a flame burns; red with
+    a hot tip and 11 units tall under a third. */
+.ll-flame {
+    position: relative;
+    width: calc(var(--hud-unit) * 120);
+    height: calc(var(--hud-unit) * 5);
+    background: rgb(236 230 218 / 14%);
+    border-radius: 1px;
+    transition: height 200ms ease-out;
+}
+.ll-flame-fill {
+    border-radius: 1px;
+    background-image: linear-gradient(90deg, var(--hud-accent), #ffd58a);
+    box-shadow: 0 0 calc(var(--hud-unit) * 8) rgb(255 179 71 / 60%);
+}
+.ll-flame.ll-low {
+    height: calc(var(--hud-unit) * 8);
+}
+.ll-flame.ll-low .ll-flame-fill {
+    background-image: linear-gradient(
+        90deg,
+        var(--hud-danger),
+        var(--hud-harm-ink)
+    );
+    box-shadow: 0 0 calc(var(--hud-unit) * 10) rgb(255 107 94 / 80%);
+}
+/*  One pulse at each bite: the bar flares bright and glows once. The
+    fill moves by its own transform, so the pulse leaves transforms be. */
+@keyframes ll-bite {
+    from {
+        filter: brightness(2.2);
+        box-shadow: 0 0 calc(var(--hud-unit) * 14) rgb(255 200 120 / 90%);
+    }
+    to {
+        filter: none;
+        box-shadow: none;
+    }
+}
+.ll-flame.ll-bit {
+    animation: ll-bite 420ms ease-out;
+}
+
+/*  A stroke's gain line over the bite: the number role, 26 HUD units,
+    popped from 1.2 to 1 as the blade bites. The pool moves and fades the
+    line's outer element, so the pop leaves those be. Provisional, for the
+    play check. */
+.ll-gain {
+    --hud-unit: max(0.6px, min(100vh / 1080, 100vw / 1920));
+    display: inline-block;
+    font-family: var(--hud-font);
+    font-size: calc(var(--hud-unit) * 26);
+    font-stretch: 72%;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    animation: ll-gain-pop 120ms ease-out;
+}
+@keyframes ll-gain-pop {
+    from {
+        transform: scale(1.2);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+/*  A take-down's refund line, "+16 Wood" where the piece stood: a dark
+    edge, as the shot's number has, so a light material's colour holds over
+    sunlit grass. */
+.ll-refund {
+    text-shadow:
+        0 1px 0 rgb(0 0 0 / 0.9),
+        0 0 5px rgb(0 0 0 / 0.7);
+}
+
+/*  A shot's damage at the wound: the number role, 22 HUD units in the
+    flame's bone white with a dark edge that holds over snow and night,
+    popped in from 1.3. A weak spot's is gold and larger. Provisional, for
+    the play check. */
+.ll-hit {
+    --hud-unit: max(0.6px, min(100vh / 1080, 100vw / 1920));
+    display: inline-block;
+    color: #f3ead8;
+    font-family: var(--hud-font);
+    font-size: calc(var(--hud-unit) * 22);
+    font-stretch: 72%;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-shadow:
+        0 1px 0 rgb(0 0 0 / 0.9),
+        0 0 5px rgb(0 0 0 / 0.7);
+    animation: ll-hit-pop 110ms ease-out;
+}
+.ll-hit.ll-hit-weak {
+    color: #ffc63d;
+    font-size: calc(var(--hud-unit) * 30);
+    text-shadow:
+        0 1px 0 rgb(40 14 0 / 0.95),
+        0 0 8px rgb(255 140 20 / 0.6);
+}
+.ll-hit.ll-hit-still {
+    animation: none;
+}
+@keyframes ll-hit-pop {
+    from {
+        transform: scale(1.3);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+/*  The bone gauge: segments for a store such as fuel, never the flame's
+    amber. */
+.ll-gauge {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    height: calc(var(--hud-unit) * 8);
+}
+.ll-bone {
+    background: rgb(236 230 218 / 70%);
+}
+.ll-bone.ll-empty {
+    background: rgb(236 230 218 / 14%);
+}
+
+/*  A ledger amount: its count and its material's icon. */
+.ll-amount,
+.ll-amount-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 6);
+}
+
+/*  The night's strip and the home's: one line under the compass, 26 units
+    tall. */
+.ll-strip {
+    display: flex;
+    align-items: center;
+    height: calc(var(--hud-unit) * 26);
+    padding: 0 calc(var(--hud-unit) * 10);
+    gap: calc(var(--hud-unit) * 10);
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+    white-space: nowrap;
+    /*  A solid plate: a backdrop blur would stay mounted, and paid for,
+        whenever the strip shows. */
+    background: linear-gradient(
+        180deg,
+        rgb(10 9 8 / 76%),
+        var(--ll-play-plate)
+    );
+    border-top: 1px solid rgb(255 197 110 / 40%);
+    border-radius: 2px;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 85%);
+}
+.ll-strip.ll-strip-waiting {
+    max-width: min(100%, calc(100vw - 32px));
+    height: auto;
+    min-height: calc(var(--hud-unit) * 26);
+    white-space: normal;
+}
+/*  The night's strip holds one width through its states: its facts fill
+    the right, so the seal and the bar never move as a count changes. The
+    lantern's bar and share are the largest things on it, and its facts
+    the size of the fine print. */
+.ll-strip.ll-night {
+    box-sizing: border-box;
+    /*  Room for its longest facts, "Wave 2 / 3", "12 left" and "3/3 embers",
+        beside the seal and the lantern's bar. */
+    width: calc(var(--hud-unit) * 580);
+    max-width: calc(100vw - 32px);
+    height: auto;
+    min-height: calc(var(--hud-unit) * 26);
+    padding-block: calc(var(--hud-unit) * 4);
+}
+.ll-night-lantern {
+    gap: calc(var(--hud-unit) * 3);
+}
+.ll-night .ll-flame {
+    width: calc(var(--hud-unit) * 260);
+    height: calc(var(--hud-unit) * 14);
+}
+.ll-night .ll-flame.ll-low {
+    height: calc(var(--hud-unit) * 18);
+}
+.ll-night > .ll-strip-share {
+    font-size: var(--ll-play-banner);
+}
+.ll-night .ll-strip-facts .ll-strip-big {
+    font-size: var(--ll-play-fine);
+}
+/*  A screen too narrow for the strip's one line, a phone held upright:
+    the seal and the lantern's bar keep the first line, and the facts take
+    the line under it whole, wrapping inside it, so embers or the last
+    wave's words never move the bar. */
+@media (orientation: portrait), (max-width: 480px) {
+    .ll-strip.ll-night {
+        flex-wrap: wrap;
+        row-gap: calc(var(--hud-unit) * 3);
+    }
+    .ll-strip.ll-night > .ll-strip-sep {
+        display: none;
+    }
+    .ll-strip.ll-night > .ll-strip-facts {
+        order: 1;
+        flex-basis: 100%;
+        white-space: normal;
+    }
+    .ll-strip.ll-night > .ll-strip-facts > * {
+        white-space: nowrap;
+    }
+    .ll-strip.ll-night > .ll-strip-facts > .ll-strip-big {
+        white-space: normal;
+    }
+}
+.ll-strip-facts {
+    align-self: stretch;
+    flex: 1;
+    flex-wrap: wrap;
+    min-width: 0;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 2) calc(var(--hud-unit) * 10);
+}
+/*  A count of two digits keeps its place as it falls to one. */
+/*  The home strip's clock keeps its width from 10:00 down to 9:59. */
+.ll-strip-clock {
+    display: inline-block;
+    min-width: 5ch;
+    text-align: right;
+}
+.ll-strip-count {
+    display: inline-block;
+    min-width: 2ch;
+    text-align: right;
+}
+/*  The tracker at the top left, a short quest list: the step to do now,
+    then each step after it, one quiet row each. A light plate with the lit
+    edge, so the world reads through, and no blur, which would stay
+    mounted and paid for through the first hour. */
+.ll-tracker {
+    position: relative;
+    box-sizing: border-box;
+    max-width: calc(100vw - 32px);
+    padding: calc(var(--hud-unit) * 9) calc(var(--hud-unit) * 12)
+        calc(var(--hud-unit) * 10);
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+    background: var(--ll-play-wash);
+    border-left: 2px solid rgb(255 197 110 / 55%);
+    text-shadow: var(--ll-play-halo);
+}
+/*  The wash's fade, past its right edge so nothing in it sits on less. */
+.ll-tracker::after,
+.ll-wash::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: calc(var(--hud-unit) * 48);
+    background: linear-gradient(90deg, var(--ll-play-wash), transparent);
+    content: "";
+    pointer-events: none;
+}
+.ll-wash {
+    position: relative;
+    background: var(--ll-play-wash);
+}
+.ll-tracker-kicker {
+    font-stretch: 85%;
+    font-weight: 650;
+    font-size: var(--ll-play-label);
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--hud-ink-muted);
+}
+/*  A card's goal over its sections: what it works toward in the amber,
+    and what reaching it gives in the muted ink, over a thin rule. */
+.ll-tracker-goal {
+    gap: calc(var(--hud-unit) * 2);
+    margin-bottom: calc(var(--hud-unit) * 8);
+    padding-bottom: calc(var(--hud-unit) * 8);
+    border-bottom: 1px solid rgb(255 197 110 / 22%);
+}
+.ll-tracker-goal-title {
+    font-stretch: 85%;
+    font-weight: 750;
+    font-size: var(--ll-play-label);
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--hud-accent-hot);
+}
+.ll-tracker-goal-line {
+    font-size: var(--ll-play-fine);
+    line-height: 1.25;
+    color: var(--hud-ink-muted);
+}
+.ll-tracker-step {
+    gap: calc(var(--hud-unit) * 8);
+    margin-top: calc(var(--hud-unit) * 7);
+    animation: ll-step-in 240ms ease-out;
+}
+@keyframes ll-step-in {
+    from {
+        opacity: 0;
+        transform: translateX(calc(var(--hud-unit) * -8));
+    }
+}
+.ll-tracker-icon {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    width: calc(var(--hud-unit) * 16);
+    height: calc(var(--hud-unit) * 16);
+    color: var(--hud-accent);
+}
+.ll-tracker-icon {
+    margin-top: calc(var(--hud-unit) * 1);
+}
+.ll-tracker-icon > svg {
+    width: 100%;
+    height: 100%;
+}
+.ll-tracker-bell {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.ll-tracker-words {
+    flex: 1;
+    min-width: 0;
+    align-items: stretch;
+}
+.ll-tracker-verb {
+    align-items: baseline;
+    justify-content: space-between;
+    gap: calc(var(--hud-unit) * 10);
+    font-stretch: 92%;
+    font-weight: 650;
+    font-size: var(--ll-play-lead);
+    line-height: 1.2;
+}
+/*  A count keeps its width as its digits change, so its words never move. */
+.ll-tracker-count {
+    flex: none;
+    min-width: 4ch;
+    text-align: right;
+    font-stretch: 85%;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.ll-tracker-target {
+    color: var(--hud-ink-faint);
+}
+.ll-tracker-line {
+    margin-top: calc(var(--hud-unit) * 3);
+    font-weight: 450;
+    font-size: var(--ll-play-fine);
+    line-height: 1.45;
+    color: rgb(236 230 218 / 80%);
+}
+.ll-tracker-line .ll-keyed > kbd,
+.ll-tracker-line .ll-key {
+    min-width: calc(var(--hud-unit) * 18);
+    height: calc(var(--hud-unit) * 18);
+    padding: 0 calc(var(--hud-unit) * 4);
+    font-size: calc(var(--hud-unit) * 11);
+    vertical-align: middle;
+}
+.ll-tracker-quiet {
+    margin-top: calc(var(--hud-unit) * 3);
+    font-weight: 450;
+    font-size: var(--ll-play-fine);
+    line-height: 1.3;
+    color: rgb(236 230 218 / 70%);
+}
+/*  The leading card's sections, all shown: the one to do now in the full
+    ink at the lead size, a done one quiet, one not reached yet dimmer.
+    The tick lands first, then the next section takes the emphasis. */
+.ll-tracker-group,
+.ll-tracker-group ~ .ll-wash {
+    /*  Firmer than the wash's other users: the group reads over a bright
+        day sky, where the dim states and the counts sit. */
+    --ll-play-wash: rgb(10 9 8 / 64%);
+    --hud-ink-muted: rgb(236 230 218 / 80%);
+    text-shadow:
+        0 0 2px rgb(0 0 0 / 95%),
+        0 1px 3px rgb(0 0 0 / 90%),
+        0 0 10px rgb(0 0 0 / 55%);
+}
+.ll-tracker-group .ll-tracker-target {
+    /*  The section already dims the count. */
+    color: inherit;
+}
+.ll-tracker-section {
+    --ll-handoff: 260ms ease-out 320ms;
+    color: rgb(236 230 218 / 74%);
+    transition: color var(--ll-handoff);
+}
+.ll-tracker-section + .ll-tracker-section {
+    margin-top: calc(var(--hud-unit) * 9);
+}
+.ll-tracker-section[data-section="now"] {
+    color: var(--hud-ink);
+}
+.ll-tracker-section[data-section="done"] {
+    color: rgb(236 230 218 / 82%);
+}
+.ll-tracker-head {
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-tracker-item-picture {
+    flex: none;
+    width: calc(var(--hud-unit) * 18);
+    height: calc(var(--hud-unit) * 18);
+}
+.ll-tracker-item-glyph {
+    flex: none;
+    width: calc(var(--hud-unit) * 18);
+    height: calc(var(--hud-unit) * 18);
+    padding: calc(var(--hud-unit) * 2);
+    box-sizing: border-box;
+}
+.ll-tracker-check-picture {
+    flex: none;
+    width: calc(var(--hud-unit) * 16);
+    height: calc(var(--hud-unit) * 16);
+}
+.ll-tracker-check-glyph {
+    flex: none;
+    width: calc(var(--hud-unit) * 16);
+    height: calc(var(--hud-unit) * 16);
+    padding: calc(var(--hud-unit) * 2);
+    box-sizing: border-box;
+}
+.ll-tracker-section[data-section="done"] .ll-tracker-item-picture,
+.ll-tracker-item[data-done] .ll-tracker-check-picture {
+    opacity: 0.72;
+}
+.ll-tracker-section[data-section="ahead"] .ll-tracker-item-picture,
+.ll-tracker-section[data-section="ahead"] .ll-tracker-check-picture {
+    opacity: 0.62;
+}
+.ll-tracker-title {
+    flex: 1;
+    min-width: 0;
+    font-stretch: 92%;
+    font-weight: 500;
+    font-size: var(--ll-play-body);
+    line-height: 1.25;
+    transition:
+        font-size var(--ll-handoff),
+        font-weight var(--ll-handoff);
+}
+.ll-tracker-section[data-section="now"] .ll-tracker-title {
+    font-weight: 650;
+    font-size: var(--ll-play-lead);
+}
+/*  A ring, filled amber and ticked once done. */
+.ll-tracker-tick {
+    flex: none;
+    transition:
+        stroke var(--ll-handoff),
+        fill var(--ll-handoff);
+    width: calc(var(--hud-unit) * 14);
+    height: calc(var(--hud-unit) * 14);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.ll-tracker-section[data-section="now"] > .ll-tracker-head .ll-tracker-tick {
+    stroke: var(--hud-accent);
+}
+.ll-tracker-tick:has(path) {
+    fill: var(--hud-accent);
+    stroke: var(--hud-accent);
+}
+.ll-tracker-tick > path {
+    stroke: rgb(20 16 12);
+    stroke-width: 2;
+    stroke-dasharray: 12;
+    animation: ll-tick-in 220ms ease-out;
+}
+@keyframes ll-tick-in {
+    from {
+        stroke-dashoffset: 12;
+    }
+}
+/*  The help line, past the tick, eased in once its section is the one
+    to do now. */
+.ll-tracker-section > .ll-tracker-line {
+    color: rgb(236 230 218 / 90%);
+    padding-left: calc(var(--hud-unit) * 22);
+    animation: ll-step-in 240ms ease-out 320ms backwards;
+}
+/*  A step's tip: no part of the step, so at its help's size but quieter,
+    its key an outline rather than a cap to press, and eased in after it. */
+.ll-tracker-section > .ll-tracker-tip {
+    margin-top: calc(var(--hud-unit) * 2);
+    color: var(--hud-ink-muted);
+    animation-delay: 440ms;
+}
+.ll-tracker-section > .ll-tracker-tip .ll-keyed > kbd,
+.ll-tracker-section > .ll-tracker-tip .ll-key {
+    color: rgb(236 230 218 / 80%);
+    background: transparent;
+    border: 1px solid rgb(236 230 218 / 45%);
+    text-shadow: inherit;
+}
+/*  The game's own Reduced motion: the same order, with no motion. */
+.ll-tracker-group.ll-still *,
+.ll-tracker-group.ll-still *::after {
+    animation: none;
+    transition: none;
+}
+/*  A section's check lines under its title, past its tick. */
+.ll-tracker-checks {
+    margin: calc(var(--hud-unit) * 4) 0 0;
+    padding: 0 0 0 calc(var(--hud-unit) * 22);
+    list-style: none;
+}
+.ll-tracker-item {
+    transition:
+        color var(--ll-handoff),
+        font-weight var(--ll-handoff);
+    gap: calc(var(--hud-unit) * 7);
+    margin-top: calc(var(--hud-unit) * 3);
+    font-size: var(--ll-play-body);
+    font-weight: 450;
+    line-height: 1.25;
+}
+.ll-tracker-item .ll-tracker-tick {
+    width: calc(var(--hud-unit) * 11);
+    height: calc(var(--hud-unit) * 11);
+}
+.ll-tracker-check {
+    flex: 1;
+    min-width: 0;
+}
+.ll-tracker-item[data-done] .ll-tracker-check {
+    color: rgb(236 230 218 / 82%);
+}
+/*  In the section to do now, the line the help is about reads strongest. */
+.ll-tracker-section[data-section="now"] .ll-tracker-item:not([data-done]) {
+    color: rgb(236 230 218 / 82%);
+}
+.ll-tracker-section[data-section="now"] .ll-tracker-item[aria-current] {
+    color: var(--hud-ink);
+    font-weight: 600;
+}
+.ll-tracker-item .ll-tracker-count {
+    font-size: var(--ll-play-fine);
+}
+.ll-strip.ll-low {
+    border-color: rgb(255 107 94 / 80%);
+    box-shadow:
+        0 0 0 1px rgb(255 107 94 / 45%),
+        0 0 calc(var(--hud-unit) * 18) rgb(226 72 61 / 45%);
+}
+.ll-strip-big {
+    font-stretch: 72%;
+    font-weight: 800;
+    font-size: var(--ll-play-number);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.ll-strip-small {
+    font-stretch: 85%;
+    font-weight: 600;
+    font-size: var(--ll-play-label);
+    color: var(--hud-ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1;
+}
+.ll-strip-sep {
+    display: inline-block;
+    width: 1px;
+    height: 60%;
+    background: rgb(236 230 218 / 18%);
+}
+.ll-strip-share {
+    min-width: 4ch;
+    text-align: right;
+    font-stretch: 72%;
+    font-weight: 800;
+    font-size: var(--ll-play-number);
+    color: #ffd58a;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.ll-strip.ll-low .ll-strip-share {
+    color: var(--hud-harm-ink);
+}
+
+/*  The home lantern's window, src/lantern/LanternWindow.tsx: three plates
+    over the dimmed play. It is laid out for 1920 by 1080 and scales with
+    the narrower side, so a 4:3 screen shows it whole. */
+.ll-lw-dialog::backdrop,
+.ll-lw-curtain {
+    background: rgb(9 10 8 / 88%);
+    backdrop-filter: blur(8px) brightness(0.6);
+}
+/*  As its night starts, the plates fade over `windowLeaveSeconds`, fast
+    and speeding up, from the hold's end. A refused start brings them back
+    quickly. The dimming stands on as the curtain, which lifts over
+    `curtainLiftSeconds` once the night's views have mounted under it. */
+.ll-lw {
+    transition: opacity 150ms ease-out;
+}
+.ll-lw.ll-lw-leaving {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms cubic-bezier(0.4, 0, 1, 1);
+}
+.ll-lw-curtain {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    pointer-events: none;
+}
+.ll-lw-curtain.ll-lw-curtain-lift {
+    opacity: 0;
+    transition: opacity 700ms ease-out;
+}
+.ll-lw {
+    --hud-unit: max(0.6px, min(100vh / 1080, 100vw / 1920));
+    position: absolute;
+    inset: 0;
+    margin: 0 auto;
+    max-width: calc(var(--hud-unit) * 1920);
+    padding: calc(var(--hud-unit) * 36) calc(var(--hud-unit) * 32);
+    gap: calc(var(--hud-unit) * 18);
+    overflow: auto;
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+}
+.ll-lw-plate {
+    min-height: 0;
+    gap: calc(var(--hud-unit) * 20);
+    padding: calc(var(--hud-unit) * 26);
+    overflow: hidden auto;
+    scrollbar-width: none;
+}
+.ll-lw-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: calc(var(--hud-unit) * 512);
+    align-items: center;
+}
+.ll-lw-plate-bag {
+    flex: none;
+    width: calc(var(--hud-unit) * 512);
+}
+.ll-lw-plate-level {
+    flex: 1 1 0;
+    min-width: calc(var(--hud-unit) * 660);
+}
+.ll-lw-plate-tonight {
+    flex: none;
+    width: calc(var(--hud-unit) * 570);
+    /*  Its sections and a ready Start fit 1280 by 720 with no scroll on
+        a rise whose loss returns three materials. */
+    gap: calc(var(--hud-unit) * 18);
+}
+.ll-lw-plate-tonight .ll-lw-section {
+    padding-bottom: calc(var(--hud-unit) * 6);
+}
+.ll-lw-title {
+    margin: 0;
+    font-size: calc(var(--hud-unit) * 40);
+    color: var(--hud-ink);
+}
+.ll-lw-section {
+    padding-bottom: calc(var(--hud-unit) * 10);
+    color: var(--hud-ink);
+}
+.ll-lw-section .ll-label {
+    color: var(--hud-ink);
+}
+.ll-lw-section.ll-lw-gives-title {
+    color: var(--hud-accent);
+}
+.ll-lw-note {
+    font-size: calc(var(--hud-unit) * 17);
+    color: var(--hud-ink-muted);
+}
+.ll-lw-check {
+    flex: none;
+    margin-left: auto;
+    width: calc(var(--hud-unit) * 24);
+    height: calc(var(--hud-unit) * 24);
+    color: var(--hud-accent);
+}
+.ll-lw-glyph {
+    display: inline-block;
+    vertical-align: -0.15em;
+    flex: none;
+    width: calc(var(--hud-unit) * 19);
+    height: calc(var(--hud-unit) * 19);
+    color: var(--hud-ink-muted);
+}
+.ll-lw-glyph.ll-ember {
+    color: var(--hud-accent);
+}
+/*  An item's painted picture beside an amount, a step larger than a glyph,
+    which reads at a smaller size. */
+.ll-lw-picture {
+    display: inline-block;
+    vertical-align: -0.2em;
+    flex: none;
+    width: calc(var(--hud-unit) * 22);
+    height: calc(var(--hud-unit) * 22);
+}
+
+/*  The bag's plate. Its cells, counts and headings are the bag's own. */
+.ll-lw-handle {
+    pointer-events: auto;
+}
+.ll-lw-embers {
+    gap: calc(var(--hud-unit) * 18);
+    padding: calc(var(--hud-unit) * 14) calc(var(--hud-unit) * 20);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: linear-gradient(
+        90deg,
+        rgb(236 230 218 / 8%),
+        rgb(236 230 218 / 3%)
+    );
+}
+.ll-lw-embers.ll-needed {
+    border-color: var(--hud-accent);
+}
+.ll-lw-handle:hover .ll-lw-embers {
+    background: rgb(236 230 218 / 11%);
+}
+.ll-lw-ember-glyph,
+.ll-lw-ember-picture {
+    flex: none;
+    width: calc(var(--hud-unit) * 60);
+    height: calc(var(--hud-unit) * 60);
+    color: var(--hud-accent);
+}
+.ll-lw-ember-drag {
+    display: block;
+}
+
+/*  The bank: one ember cell, framed apart from the bag with a lock and the
+    word Banked, the same in the inventory, the home chest's tab and the
+    lantern's window. A carried stack dropped on it banks, and the count
+    ticks up with a short glow. */
+.ll-bank-wrap {
+    gap: calc(var(--hud-unit) * 6);
+}
+.ll-bank-row {
+    gap: calc(var(--hud-unit) * 12);
+}
+.ll-bank-drop {
+    border-radius: 3px;
+}
+.ll-bank-drop[data-over] .ll-bank {
+    border-color: var(--hud-accent);
+    background: rgb(244 164 58 / 16%);
+}
+.ll-bank {
+    gap: calc(var(--hud-unit) * 12);
+    min-width: calc(var(--hud-unit) * 176);
+    padding: calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 16)
+        calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 10);
+    border: 1px solid rgb(244 164 58 / 45%);
+    border-left-width: calc(var(--hud-unit) * 4);
+    border-radius: 3px;
+    background: linear-gradient(
+        90deg,
+        rgb(244 164 58 / 10%),
+        rgb(8 10 9 / 55%)
+    );
+    color: var(--hud-ink);
+}
+.ll-bank.ll-needed {
+    border-color: var(--hud-accent);
+}
+.ll-bank-glyph,
+.ll-bank-picture {
+    flex: none;
+    width: calc(var(--hud-unit) * 44);
+    height: calc(var(--hud-unit) * 44);
+    color: var(--hud-accent);
+}
+.ll-bank-label {
+    gap: calc(var(--hud-unit) * 5);
+    font-size: calc(var(--hud-unit) * 13);
+    color: var(--hud-ink-muted);
+}
+/*  The labels set their own type, so the cell reads the same in the
+    inventory and in the lantern's window, whose panels restyle labels. */
+:is(.ll-bank-label, .ll-bank-all) .hud-label {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.ll-bank-label .hud-label {
+    color: var(--hud-ink);
+}
+.ll-bank-lock {
+    width: calc(var(--hud-unit) * 13);
+    height: calc(var(--hud-unit) * 13);
+    stroke-width: 2;
+    color: var(--hud-accent);
+}
+.ll-bank-count {
+    font-size: calc(var(--hud-unit) * 30);
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.ll-bank-pulse {
+    animation: ll-bank-glow 520ms ease-out;
+}
+@keyframes ll-bank-glow {
+    from {
+        box-shadow: 0 0 calc(var(--hud-unit) * 22) rgb(255 197 110 / 70%);
+        border-color: var(--hud-accent-hot);
+    }
+    to {
+        box-shadow: 0 0 0 rgb(255 197 110 / 0%);
+    }
+}
+.ll-bank-all {
+    gap: calc(var(--hud-unit) * 8);
+    height: calc(var(--hud-unit) * 40);
+    padding: 0 calc(var(--hud-unit) * 14);
+    border: 1px solid var(--hud-accent);
+    border-radius: 2px;
+    background: rgb(244 164 58 / 14%);
+    font-size: calc(var(--hud-unit) * 14);
+    color: var(--hud-ink);
+    pointer-events: auto;
+}
+.ll-bank-all:hover {
+    background: rgb(244 164 58 / 26%);
+}
+/*  The carried count beside the bank: small and plain, so it never reads
+    as the bank's own. */
+.ll-bank-carried {
+    gap: calc(var(--hud-unit) * 2);
+    color: var(--hud-ink-muted);
+}
+.ll-bank-carried .hud-label {
+    font-size: calc(var(--hud-unit) * 12);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.ll-bank-carried-count {
+    font-size: calc(var(--hud-unit) * 18);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--hud-ink);
+    font-variant-numeric: tabular-nums;
+}
+.ll-bank-line {
+    font-size: calc(var(--hud-unit) * 13);
+    color: var(--hud-ink-muted);
+}
+.ll-bank-flight {
+    position: fixed;
+    z-index: 2147483000;
+    pointer-events: none;
+    color: #f4a43a;
+}
+.ll-bank-flight-glyph,
+.ll-bank-flight-picture {
+    width: 70%;
+    height: 70%;
+    margin: 15%;
+}
+.ll-lw-ember-count {
+    font-size: calc(var(--hud-unit) * 40);
+    font-weight: 800;
+}
+.ll-lw-bag {
+    gap: calc(var(--hud-unit) * 16);
+}
+.ll-lw-grid {
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-grid-head {
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-grid-rule {
+    flex: 1;
+    height: 1px;
+    min-width: calc(var(--hud-unit) * 12);
+    background: var(--hud-edge);
+}
+.ll-lw-grid-count {
+    color: var(--hud-ink-muted);
+}
+.ll-lw-cells {
+    display: grid;
+    width: max-content;
+    gap: max(4px, var(--hud-unit) * 4);
+}
+.ll-lw-hotbar {
+    gap: calc(var(--hud-unit) * 16);
+}
+.ll-lw-hints {
+    margin-top: auto;
+    gap: calc(var(--hud-unit) * 28);
+}
+.ll-lw-hint {
+    gap: calc(var(--hud-unit) * 12);
+    color: var(--hud-ink-muted);
+}
+.ll-lw-hint .ll-body {
+    font-size: calc(var(--hud-unit) * 17);
+}
+.ll-lw-press {
+    padding: calc(var(--hud-unit) * 5) calc(var(--hud-unit) * 8);
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    text-align: center;
+    font-stretch: 78%;
+    font-weight: 750;
+    font-size: calc(var(--hud-unit) * 14);
+    line-height: 1;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+/*  The level's plate. */
+.ll-lw-head {
+    gap: calc(var(--hud-unit) * 32);
+}
+.ll-lw-seals {
+    gap: calc(var(--hud-unit) * 22);
+}
+.ll-lw .ll-seal-number {
+    font-size: 22px;
+}
+.ll-lw-arrow {
+    flex: none;
+    width: calc(var(--hud-unit) * 26);
+    height: calc(var(--hud-unit) * 26);
+    color: var(--hud-ink-muted);
+}
+.ll-lw-next {
+    display: block;
+    filter: drop-shadow(0 0 calc(var(--hud-unit) * 14) rgb(244 164 58 / 45%));
+}
+.ll-lw-words {
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-level {
+    margin: 0;
+    font-size: calc(var(--hud-unit) * 52);
+    color: var(--hud-ink);
+}
+.ll-lw-first {
+    gap: calc(var(--hud-unit) * 18);
+    padding: calc(var(--hud-unit) * 12) 0 calc(var(--hud-unit) * 8);
+}
+.ll-lw-first .ll-lw-seals {
+    gap: calc(var(--hud-unit) * 60);
+    padding: calc(var(--hud-unit) * 10) 0;
+}
+.ll-lw-first-line {
+    font-size: calc(var(--hud-unit) * 23);
+}
+/*  The replay's note under the head: what tonight takes, in the body's
+    size, so it reads before the rise's needs under it. */
+.ll-lw-replay {
+    max-width: calc(var(--hud-unit) * 520);
+    font-size: calc(var(--hud-unit) * 17);
+    line-height: 1.3;
+    color: var(--hud-ink);
+}
+.ll-lw-drop {
+    border-radius: 2px;
+    min-width: 0;
+}
+.ll-lw-drop[data-over] {
+    outline: 2px solid var(--hud-accent);
+    outline-offset: 2px;
+}
+.ll-lw-needs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: calc(var(--hud-unit) * 12);
+}
+.ll-lw-need {
+    position: relative;
+    min-width: 0;
+    gap: calc(var(--hud-unit) * 12);
+    padding: calc(var(--hud-unit) * 16);
+    border: 1px solid rgb(244 164 58 / 50%);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 4%);
+}
+.ll-lw-need.ll-short {
+    border-color: rgb(255 107 94 / 75%);
+}
+.ll-lw-need-top {
+    gap: calc(var(--hud-unit) * 12);
+}
+/*  In the card's corner, inside its padding: a full count three cards
+    across is as wide as the card's row, and would push it past the edge. */
+.ll-lw-need-top .ll-lw-check {
+    position: absolute;
+    top: calc(var(--hud-unit) * 12);
+    right: calc(var(--hud-unit) * 12);
+}
+/*  Three cards across, a boost's among them: a smaller picture leaves its
+    name clear of the check. */
+.ll-lw-needs:has(> :nth-child(3)) .ll-lw-need-top {
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-needs:has(> :nth-child(3)) .ll-lw-need-picture {
+    width: calc(var(--hud-unit) * 40);
+    height: calc(var(--hud-unit) * 40);
+}
+/*  A night that can show four costs or more, such as the rises to levels
+    4, 7, 10, 11 and 12: two rows of three smaller cards, both rows kept
+    while the boost's card is still to come. */
+.ll-lw-needs.ll-lw-needs-dense {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: calc(var(--hud-unit) * 92);
+    gap: calc(var(--hud-unit) * 8);
+    min-height: calc(var(--hud-unit) * 192);
+}
+.ll-lw-needs-dense .ll-lw-need {
+    gap: calc(var(--hud-unit) * 4);
+    padding: calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 12);
+}
+.ll-lw-needs-dense .ll-lw-need-top {
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-needs-dense .ll-lw-need-count {
+    font-size: calc(var(--hud-unit) * 22);
+    line-height: 1;
+}
+.ll-lw-needs-dense .ll-lw-need-top .ll-lw-check {
+    top: calc(var(--hud-unit) * 8);
+    right: calc(var(--hud-unit) * 8);
+    width: calc(var(--hud-unit) * 20);
+    height: calc(var(--hud-unit) * 20);
+}
+.ll-lw-needs-dense .ll-lw-bar {
+    height: calc(var(--hud-unit) * 6);
+}
+.ll-lw-needs-dense .ll-lw-source {
+    height: calc(var(--hud-unit) * 20);
+    font-size: max(10px, calc(var(--hud-unit) * 14));
+}
+.ll-lw-needs-dense .ll-lw-source .ll-keyed > kbd {
+    min-width: calc(var(--hud-unit) * 18);
+    height: calc(var(--hud-unit) * 18);
+}
+.ll-lw-need-picture {
+    flex: none;
+    width: calc(var(--hud-unit) * 52);
+    height: calc(var(--hud-unit) * 52);
+    color: var(--hud-accent);
+}
+.ll-lw-need-name {
+    color: var(--hud-ink);
+    white-space: nowrap;
+}
+.ll-lw-need-count {
+    font-size: calc(var(--hud-unit) * 34);
+    font-weight: 800;
+    white-space: nowrap;
+}
+.ll-lw-have {
+    display: inline-block;
+    text-align: end;
+}
+.ll-lw-of {
+    color: var(--hud-ink-faint);
+}
+.ll-lw-bar {
+    position: relative;
+    display: block;
+    flex: none;
+    height: calc(var(--hud-unit) * 8);
+    background: rgb(236 230 218 / 14%);
+}
+.ll-lw-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: block;
+    background: linear-gradient(
+        90deg,
+        var(--hud-accent-deep),
+        var(--hud-accent-hot)
+    );
+    transition: width 220ms ease-out;
+}
+.ll-lw-fill.ll-ready {
+    opacity: 0.55;
+}
+/*  A card the reader holds enough for says so in full ink. */
+.ll-lw-need.ll-covered .ll-lw-source {
+    color: var(--hud-ink);
+}
+.ll-lw-source {
+    gap: calc(var(--hud-unit) * 8);
+    /*  One line, kept by a full card too, so no card changes its height
+        as its need fills. */
+    height: calc(var(--hud-unit) * 22);
+    font-size: calc(var(--hud-unit) * 15);
+    white-space: nowrap;
+    color: var(--hud-ink-muted);
+    line-height: 1.2;
+}
+.ll-lw-source-words {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+}
+.ll-lw-carried {
+    color: var(--hud-ink);
+}
+.ll-lw-source .ll-keyed > kbd {
+    background: none;
+    border: 1px solid currentColor;
+    color: inherit;
+    min-width: calc(var(--hud-unit) * 22);
+    height: calc(var(--hud-unit) * 22);
+}
+/*  A full group's eight spots, four across in two rows of one height, held
+    whoever is in: a player who joins, leaves or steps out moves nothing. A
+    ninth, a helper beside a group with a member outside, scrolls inside
+    the two rows. A row holds a spot's padding, name, cells and border. */
+.ll-lw-spots {
+    --ll-lw-spot-row: calc(var(--hud-unit) * 80 + 4px);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: var(--ll-lw-spot-row);
+    gap: calc(var(--hud-unit) * 8);
+    height: calc(var(--ll-lw-spot-row) * 2 + var(--hud-unit) * 8);
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+}
+.ll-lw-spot {
+    height: 100%;
+    min-width: 0;
+    gap: calc(var(--hud-unit) * 4);
+    padding: calc(var(--hud-unit) * 6);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 4%);
+}
+.ll-lw-spot.ll-you {
+    border: 2px solid var(--hud-accent);
+    background: linear-gradient(
+        180deg,
+        rgb(244 164 58 / 10%),
+        rgb(244 164 58 / 18%)
+    );
+}
+.ll-lw-spot.ll-out {
+    border-style: dashed;
+    background: none;
+    opacity: 0.55;
+}
+.ll-lw-who {
+    gap: calc(var(--hud-unit) * 10);
+    min-width: 0;
+}
+.ll-lw-initial {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--hud-unit) * 24);
+    height: calc(var(--hud-unit) * 24);
+    border-radius: 50%;
+    background: rgb(74 86 78);
+    font-stretch: 80%;
+    font-weight: 800;
+    font-size: calc(var(--hud-unit) * 14);
+}
+.ll-you .ll-lw-initial {
+    background: var(--hud-accent);
+    color: var(--hud-accent-ink);
+}
+.ll-lw-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 650;
+}
+/*  The distance of a player outside the ring whose cells still show what
+    they put in. */
+.ll-lw-out {
+    flex: none;
+    margin-left: auto;
+    font-size: calc(var(--hud-unit) * 14);
+    color: var(--hud-ink-muted);
+    white-space: nowrap;
+}
+/*  The away line stands in the cells' place, as tall, so a player who
+    steps out moves nothing. */
+.ll-lw-away {
+    height: calc(var(--hud-unit) * 40);
+    font-size: calc(var(--hud-unit) * 15);
+    line-height: 1.15;
+    color: var(--hud-ink-muted);
+}
+.ll-lw-puts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: calc(var(--hud-unit) * 4);
+}
+.ll-lw-put {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: calc(var(--hud-unit) * 40);
+    gap: calc(var(--hud-unit) * 1);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 5%);
+    font-size: calc(var(--hud-unit) * 17);
+    line-height: 1;
+}
+/*  A count of four digits, such as 1032 embers with a boost for eight,
+    in a smaller face so it fits a level-12 cell at 1280 by 720. */
+.ll-lw-put .ll-long {
+    font-size: calc(var(--hud-unit) * 13);
+}
+.ll-lw-put-face {
+    display: flex;
+    flex-direction: inherit;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+    width: 100%;
+}
+.ll-lw-put.ll-empty,
+.ll-lw-ember.ll-empty {
+    border-style: dashed;
+    background: none;
+}
+.ll-lw-put.ll-yours,
+.ll-lw-ember.ll-yours {
+    pointer-events: auto;
+}
+.ll-lw-put.ll-yours:hover,
+.ll-lw-ember.ll-yours:hover,
+.ll-lw-choice:not(.ll-chosen, .ll-lw-locked):hover,
+.ll-lw-tab:not(.ll-chosen):hover,
+.ll-lw-switch:hover,
+.ll-lw-step:not(:disabled):hover {
+    border-color: rgb(236 230 218 / 55%);
+    background: rgb(236 230 218 / 11%);
+}
+/*  The window's one focus ring, which also stands in for the button's own
+    white ring from the engine's menus. */
+.ll-lw :is(button):focus-visible,
+.ll-lw-picker :is(button):focus-visible {
+    outline: 2px solid var(--hud-ink);
+    outline-offset: 2px;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+}
+/*  The window's root takes its keys and is no control, so it draws no ring,
+    as the ladder's does not. After a pointer's press no key rings the
+    control it pressed, until Tab moves the focus again. */
+.ll-lw:focus {
+    outline: none;
+}
+:is(.ll-lw, .ll-lw-picker)[data-pointer] :focus-visible {
+    outline: none;
+}
+:is(.ll-lw, .ll-lw-picker)[data-pointer]
+    .menu-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: none;
+}
+/*  The picture over the count, so a spot of four materials, the rises to
+    levels 11 and 12, holds a three-digit count in each cell. */
+.ll-lw-spot-picture {
+    flex: none;
+    width: calc(var(--hud-unit) * 20);
+    height: calc(var(--hud-unit) * 20);
+    color: var(--hud-accent);
+}
+.ll-lw-plus {
+    width: calc(var(--hud-unit) * 22);
+    height: calc(var(--hud-unit) * 22);
+    color: var(--hud-ink-faint);
+}
+.ll-lw-gives {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--hud-unit) * 10);
+}
+.ll-lw-gift {
+    min-width: 0;
+    gap: calc(var(--hud-unit) * 12);
+    padding: calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 12)
+        calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 8);
+    border: 1px solid rgb(244 164 58 / 35%);
+    border-radius: 2px;
+    background: rgb(244 164 58 / 5%);
+}
+.ll-lw-gift-cell {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--hud-unit) * 52);
+    height: calc(var(--hud-unit) * 52);
+    border: 1px solid rgb(244 164 58 / 35%);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 6%);
+    color: var(--hud-accent-hot);
+}
+.ll-lw-gift-glyph {
+    width: 56%;
+    height: 56%;
+    color: currentColor;
+}
+.ll-lw-gift-picture {
+    width: 88%;
+    height: 88%;
+}
+.ll-lw-gift-name {
+    min-width: 0;
+    font-size: calc(var(--hud-unit) * 19);
+    line-height: 1.1;
+}
+/*  A gift's number, such as "16 m", in amber before where it came from. */
+/*  The next level's gifts in the window: the picture over the name and its
+    number, five across, so the longest level's ten take two rows. The
+    levels screen keeps the details. */
+.ll-lw-gives.ll-lw-gives-brief {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-gives-brief .ll-lw-gift {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: calc(var(--hud-unit) * 5);
+    padding: calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 4);
+    text-align: center;
+}
+.ll-lw-gives-brief .ll-lw-gift > :last-child {
+    align-items: center;
+}
+.ll-lw-gives-brief .ll-lw-gift-cell {
+    width: calc(var(--hud-unit) * 36);
+    height: calc(var(--hud-unit) * 36);
+}
+.ll-lw-gives-brief .ll-lw-gift-name {
+    font-size: calc(var(--hud-unit) * 15);
+}
+.ll-lw-gives-brief .ll-lw-gift-detail {
+    font-size: calc(var(--hud-unit) * 16);
+}
+/*  More than six gifts on the night's result plate: names alone, the
+    details on the levels screen. */
+.ll-lw-gives-many .ll-lw-gift-detail {
+    display: none;
+}
+.ll-lw-gives-many .ll-lw-gift-cell {
+    width: calc(var(--hud-unit) * 40);
+    height: calc(var(--hud-unit) * 40);
+}
+.ll-lw-gives-many .ll-lw-gift-name {
+    font-size: calc(var(--hud-unit) * 17);
+}
+.ll-lw-gift-detail {
+    margin-top: calc(var(--hud-unit) * 3);
+    font-size: calc(var(--hud-unit) * 14);
+    line-height: 1.15;
+    color: var(--hud-ink-muted);
+}
+.ll-lw-gift-figure {
+    font-weight: 800;
+    color: var(--hud-accent);
+}
+/*  One line held, which the longest the window says fits. */
+.ll-lw-line {
+    min-height: calc(1lh + var(--hud-unit) * 6);
+    margin: 0;
+    padding-top: calc(var(--hud-unit) * 6);
+    font-size: calc(var(--hud-unit) * 16);
+    line-height: 1.25;
+    color: var(--hud-harm-ink);
+    text-align: center;
+}
+.ll-lw-pack {
+    padding-bottom: calc(var(--hud-unit) * 12);
+    font-size: calc(var(--hud-unit) * 17);
+    text-align: center;
+}
+.ll-lw-pack button {
+    min-height: calc(var(--hud-unit) * 46);
+    padding: calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 18);
+    font-size: calc(var(--hud-unit) * 18);
+}
+.ll-lw-fuel {
+    gap: calc(var(--hud-unit) * 18);
+    padding: calc(var(--hud-unit) * 12) calc(var(--hud-unit) * 18);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 4%);
+}
+.ll-lw-fuel.ll-low {
+    border-color: rgb(255 107 94 / 75%);
+}
+.ll-lw-flame {
+    flex: none;
+    width: calc(var(--hud-unit) * 32);
+    height: calc(var(--hud-unit) * 32);
+    color: var(--hud-accent);
+}
+.ll-lw-left {
+    flex: none;
+    /*  As wide as the longest time left, "6 days 23 h", so the tank's
+        cells stand still as the fuel burns. */
+    min-width: calc(var(--hud-unit) * 116);
+    gap: calc(var(--hud-unit) * 3);
+}
+.ll-lw-fuel-left {
+    font-size: calc(var(--hud-unit) * 24);
+    white-space: nowrap;
+}
+.ll-lw-tank {
+    flex: 1;
+    flex-wrap: wrap;
+    gap: calc(var(--hud-unit) * 6);
+}
+.ll-lw-ember {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--hud-unit) * 40);
+    height: calc(var(--hud-unit) * 40);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 5%);
+}
+.ll-lw-ember.ll-part .ll-lw-glyph {
+    opacity: 0.45;
+}
+.ll-lw-fuel-note {
+    flex: none;
+    gap: calc(var(--hud-unit) * 2);
+    color: var(--hud-ink-muted);
+    white-space: nowrap;
+}
+.ll-lw-fuel-note .ll-body {
+    font-size: calc(var(--hud-unit) * 15);
+}
+.ll-lw-line.ll-lw-feed {
+    color: var(--hud-ink-muted);
+}
+.ll-lw-dark {
+    color: var(--hud-harm-ink);
+}
+
+/*  The night's plate. */
+.ll-lw-tabs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-tab,
+.ll-lw-step {
+    min-height: calc(var(--hud-unit) * 46);
+    padding: 0 calc(var(--hud-unit) * 14);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 5%);
+    font-stretch: 78%;
+    font-weight: 750;
+    font-size: calc(var(--hud-unit) * 18);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    pointer-events: auto;
+}
+.ll-lw-tab.ll-chosen,
+.ll-lw-choice.ll-chosen {
+    border: 2px solid var(--hud-accent);
+    background: linear-gradient(
+        180deg,
+        rgb(244 164 58 / 12%),
+        rgb(244 164 58 / 20%)
+    );
+}
+.ll-lw-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--hud-unit) * 12);
+}
+.ll-lw-choice {
+    display: flex;
+    min-width: 0;
+    padding: calc(var(--hud-unit) * 14);
+    border: 1px solid var(--hud-edge);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 4%);
+    text-align: left;
+    pointer-events: auto;
+}
+.ll-lw-choice-face {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: 100%;
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-moons {
+    gap: calc(var(--hud-unit) * 5);
+}
+.ll-lw-moon {
+    width: calc(var(--hud-unit) * 30);
+    height: calc(var(--hud-unit) * 30);
+    color: var(--hud-ink);
+}
+.ll-chosen .ll-lw-moon {
+    color: var(--hud-accent-hot);
+}
+.ll-lw-lock {
+    width: calc(var(--hud-unit) * 20);
+    height: calc(var(--hud-unit) * 20);
+}
+.ll-lw-choice-name {
+    font-size: calc(var(--hud-unit) * 28);
+}
+.ll-lw-choice-line {
+    font-size: calc(var(--hud-unit) * 17);
+    line-height: 1.2;
+}
+.ll-lw-choice-pay {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 6);
+    font-size: calc(var(--hud-unit) * 17);
+    color: var(--hud-ink-muted);
+}
+.ll-lw-pay {
+    color: var(--hud-accent);
+}
+.ll-lw-choice-pay .ll-lw-pay {
+    font-size: calc(var(--hud-unit) * 22);
+}
+.ll-lw-choices.ll-lw-boosts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-choice.ll-lw-boost {
+    align-items: stretch;
+    padding: calc(var(--hud-unit) * 10);
+}
+/*  Four cards share the plate's width, so a boost card is smaller than a
+    difficulty card and keeps Start in view at 1080 lines. */
+/*  The face fills the card, so every card's price row sits on one line. */
+.ll-lw-boost .ll-lw-choice-face {
+    align-self: stretch;
+    gap: calc(var(--hud-unit) * 6);
+}
+.ll-lw-boost .ll-lw-choice-name {
+    font-size: calc(var(--hud-unit) * 20);
+    line-height: 1.05;
+}
+/*  A chosen card draws its second line of border inside its box, and its
+    check sits in the price row every card keeps at the check's height, so
+    a pick changes no card's size and moves nothing below the row. */
+.ll-lw-choice.ll-lw-boost.ll-chosen {
+    border-width: 1px;
+    box-shadow: inset 0 0 0 1px var(--hud-accent);
+}
+.ll-lw-boost .ll-lw-choice-line {
+    font-size: max(10px, calc(var(--hud-unit) * 13));
+    line-height: 1.15;
+    white-space: nowrap;
+}
+.ll-lw-boost .ll-lw-choice-pay {
+    margin-top: auto;
+    min-height: calc(var(--hud-unit) * 24);
+    gap: calc(var(--hud-unit) * 4);
+    font-size: calc(var(--hud-unit) * 15);
+    white-space: nowrap;
+}
+.ll-lw-pay-each {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 4);
+}
+.ll-lw-boost .ll-lw-choice-pay .ll-lw-pay {
+    font-size: calc(var(--hud-unit) * 19);
+}
+.ll-lw-boost-rule {
+    font-size: calc(var(--hud-unit) * 15);
+    color: var(--hud-ink-muted);
+}
+.ll-lw-boost-line {
+    margin-top: calc(var(--hud-unit) * 8);
+    font-size: calc(var(--hud-unit) * 15);
+    color: var(--hud-ink-muted);
+}
+.ll-lw-first-night {
+    gap: calc(var(--hud-unit) * 14);
+    padding: calc(var(--hud-unit) * 44) calc(var(--hud-unit) * 20);
+    border: 2px solid var(--hud-accent);
+    border-radius: 2px;
+    background: linear-gradient(
+        180deg,
+        rgb(244 164 58 / 12%),
+        rgb(244 164 58 / 20%)
+    );
+    text-align: center;
+}
+.ll-lw-first-moon {
+    width: calc(var(--hud-unit) * 88);
+    height: calc(var(--hud-unit) * 88);
+    color: var(--hud-accent-hot);
+}
+.ll-lw-first-name {
+    font-size: calc(var(--hud-unit) * 42);
+}
+.ll-lw-first-waves {
+    font-size: calc(var(--hud-unit) * 22);
+}
+/*  Four across, so a full home's eight names take two rows, as the members'
+    two counts and six helpers do. A longer list scrolls inside them. */
+.ll-lw-chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--hud-unit) * 6);
+    max-height: calc(var(--hud-unit) * 78);
+    overflow: hidden auto;
+    scrollbar-width: thin;
+}
+.ll-lw-chip,
+.ll-lw-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 8);
+    min-height: calc(var(--hud-unit) * 40);
+    padding: 0 calc(var(--hud-unit) * 14);
+    border: 1px dashed var(--hud-edge);
+    border-radius: 2px;
+    font-stretch: 92%;
+    font-weight: 600;
+    font-size: calc(var(--hud-unit) * 18);
+    color: var(--hud-ink-muted);
+}
+.ll-lw-chip {
+    min-width: 0;
+    min-height: calc(var(--hud-unit) * 36);
+    gap: calc(var(--hud-unit) * 6);
+    padding: 0 calc(var(--hud-unit) * 8);
+    font-stretch: 84%;
+    font-size: calc(var(--hud-unit) * 16);
+    white-space: nowrap;
+}
+.ll-lw-chip-name + .ll-lw-chip-icon {
+    margin-left: auto;
+}
+.ll-lw-chip-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ll-lw-switch {
+    min-height: calc(var(--hud-unit) * 34);
+    border-style: solid;
+    font-size: calc(var(--hud-unit) * 16);
+    pointer-events: auto;
+}
+.ll-lw-switch .ll-lw-put-face,
+.ll-lw-chip .ll-lw-put-face {
+    justify-content: flex-start;
+    min-width: 0;
+    gap: calc(var(--hud-unit) * 6);
+}
+.ll-lw-chip.ll-in {
+    border: 1px solid rgb(244 164 58 / 55%);
+    color: var(--hud-ink);
+}
+.ll-lw-chip .ll-lw-check {
+    margin: 0;
+    width: calc(var(--hud-unit) * 16);
+    height: calc(var(--hud-unit) * 16);
+}
+.ll-lw-chip.ll-helper {
+    pointer-events: auto;
+}
+.ll-lw-chip.ll-helper:hover {
+    border-color: var(--hud-harm-ink);
+}
+.ll-lw-chip-icon {
+    flex: none;
+    width: calc(var(--hud-unit) * 18);
+    height: calc(var(--hud-unit) * 18);
+}
+.ll-lw-stakes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--hud-unit) * 12);
+}
+.ll-lw-stake {
+    min-width: 0;
+    min-height: calc(var(--hud-unit) * 136);
+    gap: calc(var(--hud-unit) * 6);
+    padding: calc(var(--hud-unit) * 10) calc(var(--hud-unit) * 14);
+    border-top: 3px solid var(--hud-accent);
+    background: rgb(244 164 58 / 15%);
+}
+.ll-lw-stake.ll-hold,
+.ll-lw-stake.ll-hold .ll-label {
+    color: var(--hud-accent);
+}
+.ll-lw-stake.ll-lose {
+    border-top-color: var(--hud-danger);
+    background: rgb(226 72 61 / 15%);
+}
+.ll-lw-stake.ll-lose .ll-label {
+    color: var(--hud-harm-ink);
+}
+.ll-lw-stake-big {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: calc(var(--hud-unit) * 2) calc(var(--hud-unit) * 14);
+    font-size: calc(var(--hud-unit) * 32);
+    font-weight: 800;
+}
+.ll-lw-stake-pay {
+    align-items: baseline;
+    gap: calc(var(--hud-unit) * 8);
+}
+.ll-lw-stake-big .ll-body {
+    font-size: calc(var(--hud-unit) * 19);
+    color: var(--hud-ink);
+}
+.ll-lw-amount {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 6);
+    font-stretch: 72%;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+.ll-lw-amount .ll-lw-glyph {
+    width: calc(var(--hud-unit) * 26);
+    height: calc(var(--hud-unit) * 26);
+}
+.ll-lw-amount .ll-lw-picture {
+    display: inline-block;
+    vertical-align: -0.15em;
+    flex: none;
+    width: calc(var(--hud-unit) * 28);
+    height: calc(var(--hud-unit) * 28);
+}
+.ll-lw-stake-line {
+    font-size: calc(var(--hud-unit) * 17);
+    line-height: 1.25;
+    color: rgb(236 230 218 / 75%);
+}
+/*  Both plates hold the loss's longest form, what it takes, whom the rest
+    goes back to and the bell's rest, so a pick that locks or opens Start
+    moves nothing in them. In a party the reader's share can take a second
+    row. */
+.ll-lw-stakes.ll-shared .ll-lw-stake {
+    min-height: calc(var(--hud-unit) * 186);
+}
+.ll-lw-stake-line {
+    flex-wrap: wrap;
+}
+.ll-lw-stake-line .ll-lw-amount {
+    margin-left: calc(var(--hud-unit) * 6);
+    font-size: calc(var(--hud-unit) * 17);
+}
+.ll-lw-stake-line > :is(.ll-lw-glyph, .ll-lw-picture) {
+    margin-left: calc(var(--hud-unit) * 4);
+    width: calc(var(--hud-unit) * 17);
+    height: calc(var(--hud-unit) * 17);
+}
+.ll-lw-stake-line .ll-lw-amount :is(.ll-lw-glyph, .ll-lw-picture) {
+    width: calc(var(--hud-unit) * 17);
+    height: calc(var(--hud-unit) * 17);
+}
+/*  What Start still lacks, as amounts. */
+.ll-lw-shorts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--hud-unit) * 2) calc(var(--hud-unit) * 14);
+}
+.ll-lw-shorts.ll-covered {
+    color: var(--hud-ink);
+}
+.ll-locked-then .ll-lw-shorts .ll-lw-amount :is(.ll-lw-glyph, .ll-lw-picture) {
+    width: calc(var(--hud-unit) * 18);
+    height: calc(var(--hud-unit) * 18);
+}
+.ll-lw-foot {
+    margin-top: auto;
+}
+/*  Start's body under the bell's turn line, ready or locked, holds the
+    ready one's height, its 84-unit button and one line under it, so a
+    pick that locks or opens Start, such as a paid boost, keeps its top
+    where it was. */
+.ll-lw-start-body,
+.ll-lw .ll-lw-foot .ll-locked {
+    min-height: calc(var(--hud-unit) * 120);
+}
+.ll-lw-hold {
+    pointer-events: auto;
+    touch-action: none;
+}
+.ll-lw-start {
+    position: relative;
+    overflow: hidden;
+    min-height: calc(var(--hud-unit) * 84);
+    font-size: calc(var(--hud-unit) * 30);
+}
+.ll-lw-start .ll-action-face {
+    position: relative;
+    z-index: 1;
+}
+.ll-lw-start.ll-held::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(255 246 226 / 70%);
+    transform-origin: left;
+    animation: ll-lw-hold 1.5s linear both;
+}
+@keyframes ll-lw-hold {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+.ll-lw-start-line,
+.ll-lw-turn {
+    padding-top: calc(var(--hud-unit) * 12);
+    font-size: calc(var(--hud-unit) * 17);
+    color: var(--hud-ink-muted);
+    text-align: center;
+}
+.ll-lw-turn {
+    padding: 0 0 calc(var(--hud-unit) * 10);
+    font-size: calc(var(--hud-unit) * 21);
+    font-weight: 650;
+    color: var(--hud-accent);
+}
+.ll-lw-start-line .ll-body {
+    font-size: calc(var(--hud-unit) * 16);
+    text-align: left;
+}
+.ll-lw .ll-locked {
+    min-height: calc(var(--hud-unit) * 88);
+    justify-content: center;
+}
+.ll-lw .ll-locked-need {
+    font-size: calc(var(--hud-unit) * 24);
+}
+.ll-lw-place {
+    font-size: calc(var(--hud-unit) * 30);
+    text-transform: none;
+}
+.ll-lw-waiting {
+    gap: calc(var(--hud-unit) * 8);
+    padding: calc(var(--hud-unit) * 16);
+    border: 1px solid rgb(244 164 58 / 50%);
+    border-radius: 2px;
+    text-align: center;
+}
+
+/*  How many of a dragged stack. */
+.ll-lw-picker-back {
+    --hud-unit: max(0.6px, min(100vh / 1080, 100vw / 1920));
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(6 5 4 / 45%);
+    pointer-events: auto;
+}
+.ll-lw-picker {
+    width: calc(var(--hud-unit) * 440);
+    gap: calc(var(--hud-unit) * 20);
+    padding: calc(var(--hud-unit) * 24);
+}
+.ll-lw-picker-count {
+    gap: calc(var(--hud-unit) * 16);
+    font-size: calc(var(--hud-unit) * 52);
+}
+.ll-lw-picker-count .ll-number {
+    font-weight: 800;
+}
+.ll-lw-picker-all {
+    font-weight: 650;
+}
+.ll-lw-slider {
+    width: 100%;
+}
+.ll-lw-steps {
+    gap: calc(var(--hud-unit) * 10);
+}
+.ll-lw-steps .ll-lw-put-in {
+    flex: 1;
+    width: auto;
+}
+
+/*  The home's setup and its wait, src/hud/AwayStrip.tsx. */
+.ll-strip-need {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 5);
+}
+.ll-strip-glyph {
+    flex: none;
+    width: calc(var(--hud-unit) * 14);
+    height: calc(var(--hud-unit) * 14);
+}
+.ll-strip-lit {
+    color: var(--hud-accent);
+}
+/*  A phone's short screen scrolls the plates one after another. */
+@media (pointer: coarse) {
+    .ll-lw {
+        --hud-unit: 0.62px;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        padding: 12px;
+    }
+    .ll-lw-plate {
+        overflow: visible;
+    }
+}
+
+/*  The wave cleared, between two waves: one banner line over the fight's
+    end, and the seconds to the next. It rises in once. */
+.ll-cleared {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 3);
+    padding: calc(var(--hud-unit) * 5) calc(var(--hud-unit) * 18);
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+    white-space: nowrap;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--ll-play-plate) 22%,
+        var(--ll-play-plate) 78%,
+        transparent
+    );
+    animation: ll-cleared-in 320ms ease-out;
+}
+.ll-cleared-title {
+    font-stretch: 72%;
+    font-weight: 800;
+    font-size: var(--ll-play-banner);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: #ffd58a;
+}
+/*  A wave cleared is the hold's one good news: a step larger than the
+    night's lead, under the night defended. */
+.ll-wave-title {
+    font-size: var(--ll-play-headline);
+}
+.ll-cleared-count {
+    display: inline-block;
+    min-width: 2ch;
+    font-size: var(--ll-play-number);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--hud-accent);
+}
+@keyframes ll-cleared-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(var(--hud-unit) * -8)) scale(1.06);
+    }
+}
+
+/*  The card before a first night's first wave, src/hud/NightCard.tsx:
+    a dark band across the view's upper middle, the night's name in amber
+    and its lines coming in one after another, then the whole going out
+    before the wave. */
+.ll-night-card-slot {
+    pointer-events: none;
+    transform: translateY(calc(var(--hud-unit) * -150));
+}
+.ll-night-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(calc(var(--hud-unit) * 980), calc(100vw - 32px));
+    padding: calc(var(--hud-unit) * 30) calc(var(--hud-unit) * 72)
+        calc(var(--hud-unit) * 34);
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+    text-align: center;
+    text-shadow: var(--ll-play-halo);
+    /* Fades to nothing at the box's sides, so no edge of it shows. */
+    background: radial-gradient(
+        ellipse closest-side,
+        rgb(6 5 4 / 80%) 0%,
+        rgb(6 5 4 / 62%) 55%,
+        transparent 100%
+    );
+    animation: ll-night-card-in 700ms ease-out both;
+}
+.ll-night-card[data-leaving] {
+    animation: ll-night-card-out 900ms ease-in both;
+}
+.ll-night-card-title {
+    font-stretch: 72%;
+    font-weight: 800;
+    font-size: calc(var(--hud-unit) * 64);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--hud-accent);
+    text-shadow:
+        0 0 calc(var(--hud-unit) * 24) rgb(244 164 58 / 45%),
+        var(--ll-play-halo);
+}
+/*  An ember-coloured rule under the title, wider than the words. */
+.ll-night-card-lines {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 10);
+    margin-top: calc(var(--hud-unit) * 18);
+    padding-top: calc(var(--hud-unit) * 18);
+    border-top: 1px solid rgb(255 197 110 / 35%);
+}
+.ll-night-card-line {
+    max-width: calc(var(--hud-unit) * 760);
+    font-size: calc(var(--hud-unit) * 21);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--hud-ink);
+    opacity: 0;
+    /* Holds its place, and leaves the reading order, until it comes in. */
+    visibility: hidden;
+}
+.ll-night-card-line.ll-shown {
+    visibility: visible;
+    animation: ll-night-card-line-in 600ms ease-out both;
+}
+/*  The last line, what holding the night gives, in the amber's light. */
+.ll-night-card-line:last-child {
+    color: #ffd58a;
+    font-weight: 600;
+}
+.ll-night-card.ll-still,
+.ll-night-card.ll-still .ll-night-card-line.ll-shown {
+    animation: none;
+    opacity: 1;
+}
+.ll-night-card.ll-still[data-leaving] {
+    opacity: 0.4;
+}
+@keyframes ll-night-card-in {
+    from {
+        opacity: 0;
+        transform: scale(1.04);
+        letter-spacing: 0.06em;
+    }
+}
+@keyframes ll-night-card-out {
+    to {
+        opacity: 0;
+        transform: translateY(calc(var(--hud-unit) * -10));
+    }
+}
+@keyframes ll-night-card-line-in {
+    from {
+        opacity: 0;
+        transform: translateY(calc(var(--hud-unit) * 8));
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/*  The Pine's three stages by its flame's bar, src/pine/PineStagePips.tsx:
+    filled when cleared, lit and pulsing while it runs, hollow to come. */
+.ll-pine-pips {
+    gap: calc(var(--hud-unit) * 4);
+    align-items: center;
+}
+.ll-pine-pip {
+    width: calc(var(--hud-unit) * 9);
+    height: calc(var(--hud-unit) * 9);
+    border-radius: 50%;
+    border: calc(var(--hud-unit) * 1.5) solid #ffd58a;
+}
+.ll-pine-pip-done {
+    background: #ffd58a;
+}
+.ll-pine-pip-running {
+    background: var(--hud-accent);
+    border-color: var(--hud-accent);
+    box-shadow: 0 0 calc(var(--hud-unit) * 6) var(--hud-accent);
+    animation: ll-pine-pip 1.2s ease-in-out infinite alternate;
+}
+.ll-pine-pip-next {
+    opacity: 0.55;
+}
+@keyframes ll-pine-pip {
+    to {
+        box-shadow: 0 0 calc(var(--hud-unit) * 2) var(--hud-accent);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ll-pine-pip-running {
+        animation: none;
+    }
+}
+
+/*  The Pine's call over play, src/pine/PineCalls.tsx: the wave cleared's
+    banner, high in the middle under the top slot's boss bar, rising in and
+    fading out over its seconds, 4 but for a wind-up's. */
+.ll-pine-call {
+    position: fixed;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: ll-pine-call 4s ease-out forwards;
+    /*  Sought to the game's time by its delay, src/pine/PineCalls.tsx. */
+    animation-play-state: paused;
+}
+@keyframes ll-pine-call {
+    from {
+        opacity: 0;
+        transform: translate(-50%, calc(var(--hud-unit) * -8)) scale(1.06);
+    }
+    8%,
+    85% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+    to {
+        opacity: 0;
+        transform: translate(-50%, 0);
+    }
+}
+
+/*  The lantern's levels, src/hud/LadderScreen.tsx: a full screen over the
+    dimmed play, its track of 12 rungs, and the open level's two halves. */
+.ll-ladder {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100%;
+    /*  Under 810 px of height the units stand still at their floor: below
+        level 12's six rows and the foot, 1060 units, the pane scrolls
+        rather than the foot covering the last rows. */
+    min-height: calc(var(--hud-unit) * 1060);
+    outline: none;
+    margin: 0 auto;
+    max-width: calc(var(--hud-unit) * 1920);
+    padding: calc(var(--hud-unit) * 34) calc(var(--hud-unit) * 40)
+        calc(var(--hud-unit) * 30);
+    gap: calc(var(--hud-unit) * 22);
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+}
+.ll-ladder-dialog::backdrop {
+    background:
+        radial-gradient(
+            60% 46% at 50% 30%,
+            rgb(58 40 18 / 55%),
+            transparent 75%
+        ),
+        rgb(9 10 8 / 75%);
+    backdrop-filter: blur(8px) brightness(0.6);
+}
+.ll-ladder-head {
+    margin: 0;
+    padding-left: calc(var(--hud-unit) * 20);
+    font-size: calc(var(--hud-unit) * 48);
+    color: var(--hud-ink);
+}
+.ll-rungs {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    padding: 0 calc(var(--hud-unit) * 8);
+}
+/*  A region's name over a rule as wide as its levels. */
+.ll-region {
+    text-align: center;
+    margin: 0 calc(var(--hud-unit) * 16) calc(var(--hud-unit) * 10);
+    padding-bottom: calc(var(--hud-unit) * 8);
+    border-bottom: 1px solid rgb(236 230 218 / 22%);
+    color: var(--hud-ink-muted);
+}
+/*  The line through the seals: each rung draws its half before and after
+    its seal, amber up to the home's own. */
+.ll-rung {
+    position: relative;
+}
+.ll-rung::before,
+.ll-rung::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--hud-unit) * 70);
+    width: calc(50% - var(--hud-unit) * 27);
+    height: calc(var(--hud-unit) * 4);
+    background: rgb(236 230 218 / 14%);
+}
+.ll-rung.ll-open::before,
+.ll-rung.ll-open::after {
+    width: calc(50% - var(--hud-unit) * 34);
+}
+.ll-rung::before {
+    left: 0;
+}
+.ll-rung::after {
+    right: 0;
+}
+.ll-rung:first-child::before,
+.ll-rung:last-child::after {
+    display: none;
+}
+.ll-rung.ll-reached::before,
+.ll-rung.ll-reached:has(+ .ll-reached)::after {
+    background: var(--hud-accent);
+}
+.ll-rung-tab {
+    z-index: 1;
+    margin: 0 calc(var(--hud-unit) * 5);
+    height: calc(var(--hud-unit) * 214);
+    border: 1px solid transparent;
+    border-radius: 2px;
+}
+.ll-rung-tab:hover {
+    background: rgb(236 230 218 / 5%);
+    border-color: var(--hud-edge);
+}
+.ll-rung-tab:focus-visible {
+    outline: 2px solid var(--hud-ink);
+    outline-offset: 2px;
+}
+.ll-rung-face {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+}
+.ll-rung-seal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(var(--hud-unit) * 136);
+}
+.ll-rung-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(var(--hud-unit) * 20);
+    white-space: nowrap;
+    font-size: calc(var(--hud-unit) * 16);
+    color: var(--hud-accent);
+}
+/*  "You are here" outweighs "Next" beside it. */
+.ll-rung.ll-home .ll-rung-mark {
+    font-size: calc(var(--hud-unit) * 19);
+    color: var(--hud-ink);
+}
+.ll-rung-gifts {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--hud-unit) * 8);
+    height: calc(var(--hud-unit) * 60);
+    color: var(--hud-accent);
+}
+.ll-rung-glyph {
+    width: calc(var(--hud-unit) * 40);
+    height: calc(var(--hud-unit) * 40);
+    color: currentColor;
+}
+.ll-rung-picture {
+    min-width: 0;
+    max-width: min(calc(var(--hud-unit) * 68), 47%);
+    object-fit: contain;
+    height: calc(var(--hud-unit) * 52);
+    filter: brightness(1.3);
+}
+.ll-rung.ll-later .ll-rung-gifts {
+    color: var(--hud-ink-faint);
+}
+.ll-rung.ll-later .ll-rung-picture {
+    filter: grayscale(1) brightness(1.5) contrast(0.9);
+    opacity: 0.62;
+}
+/*  The home's own level: its seal glows, so "You are here" reads first. */
+.ll-rung.ll-home .ll-rung-seal {
+    filter: drop-shadow(0 0 calc(var(--hud-unit) * 10) rgb(255 190 100 / 90%))
+        drop-shadow(0 0 calc(var(--hud-unit) * 26) rgb(244 164 58 / 60%));
+}
+.ll-rung.ll-next .ll-rung-tab {
+    border: 1px dashed rgb(244 164 58 / 60%);
+}
+.ll-rung.ll-open .ll-rung-tab {
+    border: 2px solid var(--hud-accent);
+    background: linear-gradient(
+        180deg,
+        rgb(244 164 58 / 14%),
+        rgb(244 164 58 / 24%)
+    );
+    box-shadow: 0 0 calc(var(--hud-unit) * 26) rgb(244 164 58 / 14%);
+}
+.ll-rung.ll-open .ll-rung-picture {
+    filter: brightness(1.3);
+    opacity: 1;
+}
+.ll-rung.ll-open .ll-rung-gifts {
+    color: var(--hud-accent);
+}
+/*  A later level opened stays grey: only a level the home can work on
+    now is amber. */
+.ll-rung.ll-later.ll-open .ll-rung-tab {
+    border-color: rgb(236 230 218 / 50%);
+    background: linear-gradient(
+        180deg,
+        rgb(236 230 218 / 5%),
+        rgb(236 230 218 / 10%)
+    );
+    box-shadow: none;
+}
+.ll-rung.ll-later.ll-open .ll-rung-picture {
+    filter: grayscale(1) brightness(1.5) contrast(0.9);
+    opacity: 0.8;
+}
+.ll-rung.ll-later.ll-open .ll-rung-gifts {
+    color: var(--hud-ink-muted);
+}
+.ll-rung.ll-open .ll-rung-tab::after {
+    content: "";
+    position: absolute;
+    bottom: calc(var(--hud-unit) * -14);
+    left: 50%;
+    border: calc(var(--hud-unit) * 14) solid transparent;
+    border-bottom: 0;
+    border-top-color: var(--hud-accent);
+    transform: translateX(-50%);
+}
+.ll-rung.ll-later.ll-open .ll-rung-tab::after {
+    border-top-color: rgb(236 230 218 / 50%);
+}
+
+.ll-ladder-panel {
+    flex: 1;
+    min-height: 0;
+    padding: calc(var(--hud-unit) * 34) calc(var(--hud-unit) * 40)
+        calc(var(--hud-unit) * 26);
+    /*  The plate without its grain, which turns to mud at this size. */
+    background:
+        linear-gradient(
+                90deg,
+                rgb(184 102 28 / 35%),
+                var(--hud-accent-hot) 50%,
+                rgb(184 102 28 / 35%)
+            )
+            top / 100% 2px no-repeat,
+        radial-gradient(
+                60% calc(var(--hud-unit) * 90) at 50% 0,
+                rgb(255 190 100 / 16%),
+                transparent
+            )
+            top / 100% calc(var(--hud-unit) * 110) no-repeat,
+        linear-gradient(
+            180deg,
+            rgb(30 23 15 / 94%),
+            rgb(16 14 12 / 94%) 40%,
+            rgb(13 12 10 / 94%)
+        );
+}
+.ll-check {
+    color: var(--hud-accent);
+}
+.ll-ladder-halves {
+    flex: 1;
+    min-height: 0;
+    gap: calc(var(--hud-unit) * 50);
+}
+.ll-asks,
+.ll-gives {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+}
+.ll-ladder-title {
+    margin: 0;
+    padding-bottom: calc(var(--hud-unit) * 18);
+    font-size: calc(var(--hud-unit) * 44);
+    color: var(--hud-ink);
+}
+.ll-ladder-gives {
+    color: var(--hud-accent);
+}
+.ll-costs {
+    flex: 1;
+    min-height: 0;
+    gap: calc(var(--hud-unit) * 8);
+}
+/*  One height for every row of every level, so a row never grows or
+    shrinks as another level opens: six rows, level 12's, fit at 1080. */
+.ll-cost {
+    position: relative;
+    flex: none;
+    height: calc(var(--hud-unit) * 72);
+    gap: calc(var(--hud-unit) * 20);
+    padding: 0 calc(var(--hud-unit) * 22) calc(var(--hud-unit) * 8);
+    border: 1px solid rgb(236 230 218 / 14%);
+    border-radius: 2px;
+    background: linear-gradient(
+        90deg,
+        rgb(236 230 218 / 7%),
+        rgb(236 230 218 / 3%)
+    );
+}
+.ll-cost.ll-full {
+    border-color: rgb(244 164 58 / 45%);
+}
+.ll-cost.ll-act {
+    border-style: dashed;
+    background: none;
+    height: calc(var(--hud-unit) * 60);
+    padding-bottom: 0;
+}
+/*  The next level's put-in along the row's foot, as the lantern's window
+    fills a need. */
+.ll-cost-bar {
+    position: absolute;
+    right: calc(var(--hud-unit) * 22);
+    bottom: calc(var(--hud-unit) * 5);
+    left: calc(var(--hud-unit) * 98);
+    height: calc(var(--hud-unit) * 4);
+    border-radius: calc(var(--hud-unit) * 2);
+    background: #4d4236;
+    overflow: hidden;
+}
+.ll-cost-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        var(--hud-accent-deep),
+        var(--hud-accent-hot)
+    );
+}
+.ll-tally {
+    color: var(--hud-ink-muted);
+    padding: 0 calc(var(--hud-unit) * 22) calc(var(--hud-unit) * 20) 0;
+}
+.ll-cell {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: calc(var(--hud-unit) * 56);
+    height: calc(var(--hud-unit) * 56);
+    border: 1px solid rgb(236 230 218 / 16%);
+    border-radius: 2px;
+    background: rgb(236 230 218 / 6%);
+    color: var(--hud-accent-hot);
+}
+.ll-cell-glyph {
+    width: 56%;
+    height: 56%;
+    color: currentColor;
+}
+.ll-cell-picture {
+    width: 88%;
+    height: 88%;
+}
+.ll-act-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--hud-unit) * 60);
+    color: var(--hud-ink);
+}
+.ll-cost-words {
+    flex: 1;
+    min-width: 0;
+    gap: calc(var(--hud-unit) * 4);
+}
+.ll-cost-name {
+    font-size: calc(var(--hud-unit) * 26);
+}
+.ll-cost-source {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 9);
+    font-size: calc(var(--hud-unit) * 18);
+    color: var(--hud-ink-muted);
+}
+.ll-cost-source .ll-keyed > kbd {
+    background: none;
+    border: 1px solid currentColor;
+    color: inherit;
+    min-width: calc(var(--hud-unit) * 24);
+    height: calc(var(--hud-unit) * 24);
+}
+.ll-cost-count {
+    flex: none;
+    gap: calc(var(--hud-unit) * 4);
+}
+.ll-cost-number {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 8);
+    font-size: calc(var(--hud-unit) * 36);
+    line-height: 1;
+    font-weight: 800;
+}
+.ll-cost-needed {
+    color: var(--hud-ink-faint);
+}
+.ll-cost-short {
+    font-size: calc(var(--hud-unit) * 19);
+    color: var(--hud-harm-ink);
+}
+.ll-gifts {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: calc(var(--hud-unit) * 14);
+    margin-bottom: calc(var(--hud-unit) * 16);
+}
+.ll-gift {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    padding: calc(var(--hud-unit) * 10) calc(var(--hud-unit) * 12);
+    border-radius: 2px;
+    background: linear-gradient(
+        180deg,
+        rgb(244 164 58 / 14%),
+        rgb(244 164 58 / 6%)
+    );
+    text-align: center;
+    container-type: size;
+}
+/*  As large as the card holds, over its words. */
+.ll-gift-cell {
+    --cell: min(
+        calc(var(--hud-unit) * 260),
+        100cqw,
+        calc(100cqh - var(--hud-unit) * 146)
+    );
+    width: var(--cell);
+    height: var(--cell);
+    margin-bottom: calc(var(--hud-unit) * 18);
+    border-color: transparent;
+    background: radial-gradient(
+        closest-side,
+        rgb(244 164 58 / 16%),
+        rgb(244 164 58 / 4%) 70%,
+        transparent
+    );
+}
+.ll-gift-figure {
+    position: absolute;
+    right: calc(var(--hud-unit) * 8);
+    bottom: calc(var(--hud-unit) * 6);
+    font-size: calc(var(--hud-unit) * 32);
+    font-weight: 800;
+    color: var(--hud-ink);
+    text-shadow:
+        0 0 calc(var(--hud-unit) * 6) rgb(0 0 0),
+        0 0 calc(var(--hud-unit) * 3) rgb(0 0 0);
+}
+/*  The art fills its plate; a line glyph stands on a dark disc, so it
+    carries the weight of the painted pieces beside it. */
+.ll-gift-cell .ll-cell-picture {
+    width: 100%;
+    height: 100%;
+}
+.ll-gift-cell:has(.ll-cell-glyph)::before {
+    content: "";
+    position: absolute;
+    top: 4%;
+    left: 15%;
+    width: 70%;
+    height: 70%;
+    border-radius: 50%;
+    background: radial-gradient(
+        closest-side,
+        rgb(244 164 58 / 14%),
+        rgb(0 0 0 / 16%) 62%,
+        transparent
+    );
+}
+/*  A lone gift's card is two thirds wide: its art grows with it. */
+.ll-gifts.ll-lone .ll-gift-cell {
+    --cell: min(
+        calc(var(--hud-unit) * 340),
+        100cqw,
+        calc(100cqh - var(--hud-unit) * 146)
+    );
+}
+.ll-gift-cell .ll-cell-glyph {
+    position: relative;
+}
+/*  A glyph stands clear of the number under it. */
+.ll-gift-cell:has(.ll-gift-figure) .ll-cell-glyph {
+    width: 46%;
+    height: 46%;
+    margin-bottom: 22%;
+}
+.ll-gift-cell:has(.ll-cell-glyph) .ll-gift-figure {
+    right: 0;
+    width: 100%;
+    text-align: center;
+}
+/*  Room for two lines of name and two of detail, so the cards of one row
+    stand their pictures level. */
+.ll-gift-words {
+    min-height: calc(var(--hud-unit) * 125);
+}
+.ll-gift-name {
+    font-size: calc(var(--hud-unit) * 28);
+    line-height: 1.05;
+}
+.ll-gift-detail {
+    margin-top: calc(var(--hud-unit) * 8);
+    font-size: calc(var(--hud-unit) * 20);
+    color: rgb(236 230 218 / 80%);
+}
+.ll-gifts.ll-many {
+    gap: calc(var(--hud-unit) * 10);
+}
+/*  A small card gives its words the room they take, and its picture the
+    rest, so a long name never runs out of the card. */
+.ll-many .ll-gift {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(var(--hud-unit) * 8);
+}
+.ll-many .ll-gift-words {
+    flex: none;
+    align-self: stretch;
+    min-height: calc(var(--hud-unit) * 77);
+}
+.ll-many .ll-gift-cell {
+    flex: 0 1 auto;
+    width: auto;
+    height: min(calc(var(--hud-unit) * 136), 100cqw);
+    min-height: 0;
+    aspect-ratio: 1;
+    margin-bottom: calc(var(--hud-unit) * 10);
+}
+.ll-many .ll-gift-figure {
+    right: calc(var(--hud-unit) * 4);
+    bottom: calc(var(--hud-unit) * 3);
+    font-size: calc(var(--hud-unit) * 24);
+}
+.ll-many .ll-gift-name {
+    font-size: clamp(
+        calc(var(--hud-unit) * 18),
+        7cqw,
+        calc(var(--hud-unit) * 24)
+    );
+}
+.ll-many .ll-gift-detail {
+    margin-top: calc(var(--hud-unit) * 4);
+    font-size: clamp(
+        calc(var(--hud-unit) * 15),
+        5cqw,
+        calc(var(--hud-unit) * 19)
+    );
+    line-height: 1.15;
+}
+.ll-ladder-foot {
+    padding-top: calc(var(--hud-unit) * 24);
+}
+/*  A later level: what it asks and gives in grey, by colour alone. */
+.ll-ladder-locked .ll-ladder-gives {
+    color: var(--hud-ink-muted);
+}
+/*  Under 810 px of height, where the units stand at their floor, such as
+    1366x768 and 1280x720: shorter rows and gaps, so level 12's six rows
+    and the foot fit in 960 units with no scroll. One height on every level
+    still. */
+@media (max-height: 809px) {
+    .ll-ladder {
+        min-height: calc(var(--hud-unit) * 960);
+        gap: calc(var(--hud-unit) * 16);
+    }
+    .ll-ladder-panel {
+        padding-top: calc(var(--hud-unit) * 22);
+    }
+    .ll-ladder-title {
+        padding-bottom: calc(var(--hud-unit) * 10);
+    }
+    .ll-costs {
+        gap: calc(var(--hud-unit) * 4);
+    }
+    .ll-cost {
+        height: calc(var(--hud-unit) * 64);
+    }
+    .ll-cost.ll-act {
+        height: calc(var(--hud-unit) * 52);
+    }
+    .ll-cost .ll-cell {
+        width: calc(var(--hud-unit) * 50);
+        height: calc(var(--hud-unit) * 50);
+    }
+}
+.ll-ladder-locked .ll-cost .ll-cost-number {
+    color: rgb(236 230 218 / 45%);
+}
+.ll-ladder-locked .ll-gift {
+    background: rgb(236 230 218 / 5%);
+}
+.ll-ladder-locked .ll-gift-cell:has(.ll-cell-glyph)::before {
+    background: radial-gradient(
+        closest-side,
+        rgb(236 230 218 / 6%),
+        rgb(0 0 0 / 14%) 62%,
+        transparent
+    );
+}
+.ll-ladder-locked .ll-gift-cell {
+    color: var(--hud-ink-muted);
+    background: radial-gradient(
+        closest-side,
+        rgb(236 230 218 / 8%),
+        transparent
+    );
+}
+.ll-ladder-locked .ll-gift-cell .ll-cell-picture {
+    filter: grayscale(0.6);
+    opacity: 0.7;
+}
+.ll-ladder-refusal {
+    margin-bottom: calc(var(--hud-unit) * 8);
+    text-align: right;
+    color: var(--hud-harm-ink);
+}
+.ll-ladder-action {
+    min-width: calc(var(--hud-unit) * 354);
+}
+.ll-ladder .ll-action .ll-action-face {
+    padding: 0 calc(var(--hud-unit) * 30);
+}
+
+/*  The open-card flag, src/hud/openCard.ts: an open card hides the HUD
+    prompts that compete with it, and a station's card dims and blurs the
+    world behind it, under the HUD, which stays sharp.
+    The night's result card blurs the screen behind its own dialog. */
+:root[data-ll-card] .ll-competes {
+    visibility: hidden;
+}
+/*  The night's result card hides the live HUD behind its dialog, as its
+    frames show, the touch controls and the corner row's buttons with it,
+    since the modal leaves them inert and the card's own buttons stand in. It holds the flag only
+    while it stands, and it yields to a window and to the knockout
+    screen, so neither hides. An open dialog, such as the engine's menu,
+    stays.
+    ponytail: the engine has no call to hide the HUD but named parts, so
+    the card hides its layers whole, the corner row and chat with them;
+    such a call would replace this. A phone player reaches Menu, Mic and
+    Chat again on continuing, and the game is desktop only at launch. */
+:root[data-ll-card="held"] [data-screen-layer],
+:root[data-ll-card="held"] [data-hud-layer],
+:root[data-ll-card="held"] [data-corner-row],
+:root[data-ll-card="lost"] [data-screen-layer],
+:root[data-ll-card="lost"] [data-hud-layer],
+:root[data-ll-card="lost"] [data-corner-row] {
+    visibility: hidden;
+}
+:root[data-ll-card="held"] dialog[open],
+:root[data-ll-card="lost"] dialog[open] {
+    visibility: visible;
+}
+/*  During a wave the carried lamp's line and the chat key step back, so
+    the strip and the fight hold the eye. */
+:root[data-ll-wave] .ll-dims-in-wave {
+    opacity: 0.4;
+}
+/*  Fiber puts the game's name on the canvas's wrapper. A layer over the
+    canvas blurs what lies behind it: a blur on the canvas itself fades its
+    sides to the page's white, which drew a bright line round the screen. */
+:root[data-ll-card="station"] [data-game-name]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    backdrop-filter: blur(6px) brightness(0.6);
+}
+
+/*  The tracker's sections follow the game's own Reduced motion, which
+    falls back to the device's, by their ll-still class. */
+@media (prefers-reduced-motion: reduce) {
+    .ll-flame.ll-bit,
+    .ll-cleared,
+    .ll-biter-line,
+    .ll-tracker-step,
+    .ll-gain {
+        animation: none;
+    }
+}
+
+/*  The health a heal in use will give back, hatched past the health the
+    player has. */
+.ll-coming-health {
+    background: repeating-linear-gradient(
+        115deg,
+        rgb(236 230 218 / 55%) 0 5px,
+        rgb(236 230 218 / 22%) 5px 10px
+    );
+}
+
+/*  The quick use card's fill, from its foot, on the plate. */
+.ll-quick-card {
+    background-image: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--hud-accent) 38%, transparent)
+            var(--ll-fill, 0%),
+        transparent var(--ll-fill, 0%)
+    );
+}
+.ll-quick-card.ll-in-hand {
+    box-shadow:
+        inset 0 0 0 calc(var(--hud-unit) * 2) var(--hud-accent),
+        0 0 calc(var(--hud-unit) * 14) rgb(244 164 58 / 35%);
+}
+
+/*  A group member's row, its own fill their health. */
+.ll-party-row {
+    background-image: linear-gradient(
+        to right,
+        var(--ll-fill-ink) var(--ll-fill, 0%),
+        transparent var(--ll-fill, 0%)
+    );
+}
+
+/*  A round in a magazine, loaded or spent. */
+.ll-round {
+    width: calc(var(--hud-unit) * 6);
+    height: calc(var(--hud-unit) * 12);
+    border-radius: calc(var(--hud-unit) * 1);
+    background: var(--hud-ink);
+}
+.ll-round.ll-spent {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--hud-ink-muted);
+}
+
+/*  A cell of the weapon bar in hand. */
+.ll-cell.ll-held-bottom {
+    border-bottom: calc(var(--hud-unit) * 3) solid var(--hud-accent);
+}
+.ll-cell.ll-held-left {
+    border-left: calc(var(--hud-unit) * 3) solid var(--hud-accent);
+}
+
+/*  A chest's stacks as its lid rests, src/landmarks/ChestReveal.tsx: each
+    pops in at its time, stands, then travels left toward the pickup feed
+    and goes, each on its own delay, so nothing runs once the last is gone. */
+.ll-chest-stack {
+    min-width: calc(var(--hud-unit) * 92);
+    padding: calc(var(--hud-unit) * 8) calc(var(--hud-unit) * 12)
+        calc(var(--hud-unit) * 6);
+    gap: calc(var(--hud-unit) * 2);
+    opacity: 0;
+    animation:
+        ll-chest-pop 300ms cubic-bezier(0.34, 1.6, 0.64, 1) var(--ll-show-at)
+            forwards,
+        ll-chest-bag var(--ll-to-bag) cubic-bezier(0.55, 0, 0.8, 0.4)
+            var(--ll-bag-at) forwards;
+}
+.ll-chest-icon {
+    width: calc(var(--hud-unit) * 44);
+    height: calc(var(--hud-unit) * 44);
+}
+@keyframes ll-chest-pop {
+    from {
+        opacity: 0;
+        transform: translateY(calc(var(--hud-unit) * 18)) scale(0.6);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@keyframes ll-chest-bag {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translate(
+                calc(var(--hud-unit) * -420),
+                calc(var(--hud-unit) * -160)
+            )
+            scale(0.4);
+    }
+}
+/*  Reduced motion: each stack shows in place and fades at its time. */
+.ll-chest-still .ll-chest-stack {
+    animation:
+        ll-fade-in 1ms linear var(--ll-show-at) forwards,
+        ll-fade-out var(--ll-to-bag) linear var(--ll-bag-at) forwards;
+}
+@keyframes ll-fade-in {
+    to {
+        opacity: 1;
+    }
+}
+@keyframes ll-fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+/*  The place's title at the top centre: the name between two thin rules
+    in the place's accent, wide-tracked as an area title is, its one line
+    under it, and a first visit's lines below. One soft wash behind the
+    whole block, fading out at its edges, carries the contrast over a
+    bright sky. It fades in with a short rise, holds, and fades out over
+    --ll-place-seconds, from --ll-place-delay into it where a hold hid it,
+    as Elden Ring's and Valheim's area names do (from memory). */
+.ll-place {
+    --ll-place-accent: rgb(236 230 218 / 80%);
+    gap: calc(var(--hud-unit) * 4);
+    padding: calc(var(--hud-unit) * 16) calc(var(--hud-unit) * 80);
+    color: var(--hud-ink);
+    font-family: var(--hud-font);
+    text-align: center;
+    text-shadow:
+        0 1px 2px rgb(0 0 0 / 60%),
+        0 0 10px rgb(0 0 0 / 35%);
+    background: radial-gradient(
+        closest-side,
+        rgb(10 9 8 / 46%),
+        rgb(10 9 8 / 30%) 60%,
+        transparent
+    );
+    pointer-events: none;
+    animation: ll-place-in var(--ll-place-seconds, 4s) linear
+        var(--ll-place-delay, 0s) both;
+}
+.ll-place-danger {
+    --ll-place-accent: var(--hud-danger);
+}
+/*  The name between two thin rules in the place's accent. */
+.ll-place-name {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--hud-unit) * 14);
+    font-size: var(--ll-play-headline);
+    font-weight: 750;
+    font-stretch: 80%;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    line-height: 1.05;
+}
+.ll-place-name::before,
+.ll-place-name::after {
+    content: "";
+    width: calc(var(--hud-unit) * 64);
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--ll-place-accent));
+    box-shadow: 0 0 4px rgb(0 0 0 / 50%);
+}
+.ll-place-name::after {
+    /*  Past the tracking's trailing space, so the rules stand even. */
+    margin-left: -0.2em;
+    background: linear-gradient(to left, transparent, var(--ll-place-accent));
+}
+.ll-place-line {
+    font-size: var(--ll-play-body);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: rgb(240 232 220 / 92%);
+}
+.ll-place-more {
+    gap: calc(var(--hud-unit) * 3);
+    max-width: calc(var(--hud-unit) * 560);
+    margin-top: calc(var(--hud-unit) * 8);
+    text-wrap: balance;
+}
+.ll-place-more > .ll-place-more-line {
+    font-size: var(--ll-play-body);
+    font-weight: 450;
+    line-height: 1.35;
+    color: rgb(236 230 218 / 90%);
+}
+@keyframes ll-place-in {
+    0% {
+        opacity: 0;
+        transform: translateY(calc(var(--hud-unit) * -6));
+    }
+    10% {
+        opacity: 1;
+        transform: none;
+    }
+    80% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+/*  The game's own Reduced motion: the fades without the rise. */
+@keyframes ll-place-still {
+    0%,
+    100% {
+        opacity: 0;
+    }
+    10%,
+    80% {
+        opacity: 1;
+    }
+}
+.ll-place.ll-still {
+    animation-name: ll-place-still;
+}
+
+/*  The Respawn confirm card: soot plate centred over the dimmed world, amber
+    when free or in the Pine fight and soot with harm-red ring and ink when
+    cargo drops, with a single circular progress ring over 3 s. */
+.ll-respawn-dialog {
+    background: transparent;
+    border: 0;
+}
+.ll-respawn-wrap {
+    width: 100%;
+    height: 100%;
+    padding: calc(var(--hud-unit) * 24);
+}
+.ll-respawn-card {
+    gap: calc(var(--hud-unit) * 18);
+}
+.ll-respawn-card.ll-respawn-danger {
+    border-top-color: var(--hud-danger);
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--hud-danger) 38%, transparent),
+        0 calc(var(--hud-unit) * 24) calc(var(--hud-unit) * 56) rgb(0 0 0 / 68%);
+}
+.ll-respawn-title {
+    margin: 0;
+    font-size: calc(var(--hud-unit) * 44);
+    color: var(--hud-ink);
+}
+.ll-respawn-card.ll-respawn-danger .ll-respawn-title {
+    color: var(--hud-harm-ink);
+}
+.ll-respawn-line {
+    color: rgb(236 230 218 / 86%);
+}
+.ll-respawn-notice {
+    color: var(--hud-harm-ink);
+}
+.ll-respawn-hold {
+    pointer-events: auto;
+    touch-action: none;
+}
+.ll-respawn-button {
+    position: relative;
+    overflow: hidden;
+    min-height: calc(var(--hud-unit) * 68);
+    padding-inline: calc(var(--hud-unit) * 20);
+}
+.ll-respawn-button .ll-action-face {
+    position: relative;
+    z-index: 1;
+    gap: calc(var(--hud-unit) * 12);
+}
+/*  High-contrast soot surface with harm-red border and harm-ink words (AA
+    contrast ~5.5:1 to 5.9:1 on the card), keeping the circular SVG ring as
+    the sole hold progress indicator. */
+.ll-respawn-button.ll-respawn-button-danger {
+    background: color-mix(in srgb, var(--hud-danger) 16%, rgb(16 14 12 / 94%));
+    color: var(--hud-harm-ink);
+    border: 1px solid color-mix(in srgb, var(--hud-danger) 62%, transparent);
+}
+.ll-respawn-button.ll-respawn-button-danger:hover,
+.ll-respawn-button.ll-respawn-button-danger.ll-held {
+    background: color-mix(in srgb, var(--hud-danger) 24%, rgb(16 14 12 / 94%));
+    border-color: var(--hud-danger);
+}
+.ll-respawn-button.ll-respawn-button-danger .ll-key {
+    background: rgb(12 10 9 / 70%);
+    color: var(--hud-ink);
+    border-color: color-mix(in srgb, var(--hud-danger) 48%, transparent);
+}
+.ll-respawn-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--hud-unit) * 40);
+    height: calc(var(--hud-unit) * 40);
+    flex: none;
+}
+.ll-respawn-ring-svg {
+    width: 100%;
+    height: 100%;
+}
+.ll-respawn-ring-count {
+    position: absolute;
+    font-size: calc(var(--hud-unit) * 13);
+    font-weight: 800;
+    line-height: 1;
+}
+.ll-respawn-button-label {
+    font-size: calc(var(--hud-unit) * 21);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.ll-respawn-foot {
+    padding-top: calc(var(--hud-unit) * 4);
+}
+
+/*  Each of the hammer's keys fades out once learnt, src/home/hammerHints.ts. */
+.ll-hammer-key {
+    transition: opacity 0.6s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .ll-hammer-key {
+        transition: none;
+    }
+}
+
+/* Keep the bar in the same place when the game takes over from the
+   page shell. Both screens supply the same progress property. */
+:is(#spawnite-loading, .ll-loading) {
+    --ll-loading-left: max(
+        1.5rem,
+        6vw,
+        var(--game-inset-left, env(safe-area-inset-left, 0px))
+    );
+    --ll-loading-right: max(
+        1.5rem,
+        6vw,
+        var(--game-inset-right, env(safe-area-inset-right, 0px))
+    );
+    /*  Clear of the notice, which stands centred 1.5rem off the bottom. */
+    --ll-loading-bottom: max(
+        3.5rem,
+        calc(var(--game-inset-bottom, env(safe-area-inset-bottom, 0px)) + 2rem)
+    );
+    --ll-loading-bar-width: min(
+        30rem,
+        calc(100vw - var(--ll-loading-left) - var(--ll-loading-right))
+    );
+    --ll-loading-bar-height: 4px;
+    --ll-loading-gap: 0.625rem;
+    --ll-loading-words: 1.25rem;
+}
+
+:is(#spawnite-loading[data-loading-screen], .ll-loading) [data-loading-foot] {
+    padding-bottom: var(--ll-loading-bottom);
+}
+
+/*  The row keeps room for the bar and its gap above the words on both
+    screens, so the name and the tagline stay put at the handover. */
+:is(#spawnite-loading[data-loading-screen], .ll-loading) [data-loading-under] {
+    align-items: flex-end;
+    min-height: calc(
+        var(--ll-loading-bar-height) + var(--ll-loading-gap) +
+            var(--ll-loading-words)
+    );
+}
+
+:is(#spawnite-loading[data-loading-screen], .ll-loading) [data-loading-status] {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ll-loading-gap);
+}
+
+:is(#spawnite-loading[data-loading-screen], .ll-loading) [data-loading-words] {
+    line-height: var(--ll-loading-words);
+    white-space: nowrap;
+}
+
+:is(#spawnite-loading[data-loading-screen], .ll-loading) [data-loading-mark] {
+    width: var(--ll-loading-bar-width);
+    height: var(--ll-loading-bar-height);
+    margin: 0;
+    background: var(--color-loading-track);
+}
+
+:is(#spawnite-loading[data-loading-screen], .ll-loading)
+    [data-loading-mark]
+    > * {
+    display: none;
+}
+
+:is(#spawnite-loading[data-loading-screen], .ll-loading)
+    [data-loading-mark]::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--color-loading-bar);
+    transform-origin: left;
+    transform: scaleX(var(--loading-progress));
+}
+
+.ll-loading-join [data-loading-mark] {
+    display: none;
+}
+
+.ll-loading [data-loading-mark][data-failed] {
+    filter: grayscale(1);
+}
+
+/*  The engine sets its notice beside a game's own screen, centred at the
+    foot: the page's screen draws its copy there too, and the copy inside
+    the engine's screen goes, so one notice shows. */
+#spawnite-loading [data-loading-notice] {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 1.5rem;
+    text-align: center;
+}
+
+.ll-loading [data-loading-under] > p {
+    display: none;
+}

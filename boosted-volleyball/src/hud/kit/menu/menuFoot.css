@@ -1,0 +1,36 @@
+/*  A page's foot: the hint row and the Back button on one line. The page
+    places it. */
+.ss-k-foot {
+    display: flex;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: calc(12 * var(--ss-k));
+}
+
+.ss-home .ss-k-foot .ss-k-hints {
+    position: static;
+}
+
+/*  Select and Back keep the hint row's height, gap and words beside it. */
+.ss-k-foot-press {
+    --ss-k-label-compact: var(--ss-k-hint);
+    --ss-k-quiet-compact-height: calc(
+        var(--ss-k-cap-height) + 16 * var(--ss-k)
+    );
+}
+
+.ss-k-foot-press.ss-k-quiet.is-compact .ss-k-face {
+    gap: calc(8 * var(--ss-k));
+}
+
+/*  Select prints its key at rest too, as Back does, rather than only
+    under the focus as a row's confirm key does. It hides with the foot. */
+.ss-k-foot .ss-k-foot-select.ss-k-hit .ss-k-confirm,
+.ss-k-foot .ss-k-foot-select.ss-k-hit .ss-k-confirm > kbd {
+    visibility: inherit;
+}
+
+/*  A prompt in front takes the keys, so the foot hides with its hints. */
+:root:has(.ss-dialog[open]) .ss-home .ss-k-foot {
+    visibility: hidden;
+}
