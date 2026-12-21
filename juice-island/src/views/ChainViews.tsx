@@ -64,6 +64,8 @@ import { useIslandSeconds } from "./islandSeconds";
 import { useIsPastOpening } from "./opening";
 import { hashPoint } from "./scatter";
 import fruitStarts from "../fruitStarts.json";
+import { TapKind } from "../controls/tap";
+import { useHud } from "../hud/hudStore";
 import { formatClock } from "../hud/BoatOrderCard";
 import { calculateGrowthSeconds } from "../weather/weather";
 import {
@@ -589,6 +591,7 @@ export function GrowRing() {
     const height = grownCrownTop * scale + ringClearance;
     return (
         <Html
+            style={{ pointerEvents: "none" }}
             position={[0, height, 0]}
             center
             distanceFactor={ringScale}
@@ -862,6 +865,9 @@ export function ChainSounds() {
  *  holds any. */
 export function CrateCount() {
     const count = useTrait(useEntity(), IslandCrateTrait)?.count ?? 0;
+    useEffect(() => {
+        if (count === 0) useHud.getState().clearTarget(TapKind.Crate);
+    }, [count]);
     if (count === 0) return null;
     return (
         <Panel anchor={Anchor.Above}>

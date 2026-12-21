@@ -1,8 +1,10 @@
 import { useFrame } from "@react-three/fiber";
 import {
+    findEntityWorld,
     Sound,
     useQuery,
     useTrait,
+    useWorld,
     type Entity,
     type SoundHandle,
 } from "@spawnite/engine";
@@ -93,6 +95,7 @@ export function CarEngine({ car, isOwn }: CarEngineProps) {
 }
 
 function EngineLoops({ car, isOwn }: CarEngineProps) {
+    const world = useWorld();
     const tuning =
         useTrait(useQuery(TuningTrait)[0], TuningTrait) ?? tuningDefaults;
     const sound = useMemo(() => createEngineSound(), []);
@@ -198,6 +201,8 @@ function EngineLoops({ car, isOwn }: CarEngineProps) {
     }, [read, thrusters]);
     useLayoutEffect(() => () => stopBoosterPlays(read.plays), [read]);
     useFrame((_, frameSeconds) => {
+        //  A restart can reuse the car's slot before React unmounts its loops.
+        if (findEntityWorld(car) !== world) return;
         const state = car.get(CarTrait);
         if (!state) return;
         const { pedal, step, gainOptions } = read;

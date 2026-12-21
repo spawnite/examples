@@ -21,7 +21,10 @@ import {
 } from "../../../src/arena/surface";
 import { tuningDefaults } from "../../../src/tuning/defaults";
 import { readBoardTop } from "../../../src/views/court/boardRun";
-import { backPanel, buildEndStands } from "../../../src/views/court/EndStands";
+import {
+    backPanel,
+    buildEndStands,
+} from "../../../src/views/court/standGeometry";
 
 const numbers = readArenaNumbers(tuningDefaults);
 

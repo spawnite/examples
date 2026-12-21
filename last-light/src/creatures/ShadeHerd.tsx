@@ -98,8 +98,8 @@ import {
     motions,
     readDrawnMotion,
     readHerdMotion,
-} from "./shadeHerdMotions";
-import { mostShades, stride, createDraws } from "./shadeHerdDraws";
+} from "./herd/shadeHerdMotions";
+import { mostShades, stride, createDraws } from "./herd/shadeHerdDraws";
 import { listenAshenEmberKey } from "./ashenTell";
 import { shadeRecords } from "./shadeMaterials";
 import { KindTimeline } from "../weapons/cores";
@@ -110,10 +110,10 @@ import {
     readFrameLights,
     readEyesReturn,
     toCamera,
-} from "./shadeHerdWatch";
+} from "./herd/shadeHerdWatch";
 import { brandCharge, CasterCues } from "./casterCues";
 import { ShadeHitTrait, ThrowHitEvent } from "./flinch";
-import { readShove } from "./shadeHerdKnock";
+import { readShove } from "./herd/shadeHerdKnock";
 import { RunnerTrails } from "./runnerTrail";
 import { readSwell } from "./runnerSwell";
 import { playSwellToneStep, readToneStep } from "./runnerSwellTone";
@@ -128,22 +128,22 @@ import {
 //  The common's prefab, whose view is this herd's anchor, defined on every
 //  page that draws the herd.
 import "./ashenPrefab";
-import { clamp } from "./shadeHerdMath";
-import type { Drawn, Recorded } from "./shadeHerdDrawn";
+import { clamp } from "./herd/shadeHerdMath";
+import type { Drawn, Recorded } from "./herd/shadeHerdDrawn";
 import {
     raiseVoice,
     breathSeconds,
     breathe,
     asks,
     askVoice,
-} from "./shadeHerdVoice";
+} from "./herd/shadeHerdVoice";
 import {
     stepBlow,
     voiceWindUp,
     voiceWardBlow,
     measureWindUp,
     measureTell,
-} from "./shadeHerdBlow";
+} from "./herd/shadeHerdBlow";
 import {
     noticeSeconds,
     measureNotice,
@@ -151,39 +151,47 @@ import {
     readFeintSeconds,
     stepNotice,
     stepDrawnNotice,
-} from "./shadeHerdNotice";
+} from "./herd/shadeHerdNotice";
 import {
     isStumbleFollowed,
     isStumbleHeld,
     followStumble,
-} from "./shadeHerdStumble";
-import { findTellTarget, type View, findEyesPassed } from "./shadeHerdTellOver";
+} from "./herd/shadeHerdStumble";
+import {
+    findTellTarget,
+    type View,
+    findEyesPassed,
+} from "./herd/shadeHerdTellOver";
 import {
     clipRows,
     fadingRows,
     carry,
     readSpan,
     readFrames,
-} from "./shadeHerdCarry";
-import { readRunnerTrailFrame, readCueRead } from "./shadeHerdCues";
+} from "./herd/shadeHerdCarry";
+import { readRunnerTrailFrame, readCueRead } from "./herd/shadeHerdCues";
 
-export type { Drawn } from "./shadeHerdDrawn";
+export type { Drawn } from "./herd/shadeHerdDrawn";
 export {
     wardenRoarClip,
     readWardenTurn,
     readHerdMotion,
-} from "./shadeHerdMotions";
-export { measureEyesReturn } from "./shadeHerdWatch";
-export type { EyesReturnOptions } from "./shadeHerdWatch";
-export { isWardBlowLanding, measureWindUp, measureTell } from "./shadeHerdBlow";
-export type { WardBlowFrame } from "./shadeHerdBlow";
+} from "./herd/shadeHerdMotions";
+export { measureEyesReturn } from "./herd/shadeHerdWatch";
+export type { EyesReturnOptions } from "./herd/shadeHerdWatch";
+export {
+    isWardBlowLanding,
+    measureWindUp,
+    measureTell,
+} from "./herd/shadeHerdBlow";
+export type { WardBlowFrame } from "./herd/shadeHerdBlow";
 export {
     noticeSeconds,
     measureNotice,
     measureFeint,
     readFeintSeconds,
-} from "./shadeHerdNotice";
-export { tellOverReach } from "./shadeHerdTellOver";
+} from "./herd/shadeHerdNotice";
+export { tellOverReach } from "./herd/shadeHerdTellOver";
 
 //  Every creature of one kind a page draws, as four instanced draws a pass
 //  whatever the count: the core at each level of detail, the smoke, and

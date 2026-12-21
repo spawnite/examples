@@ -15,13 +15,15 @@ import {
 } from "../../../src/views/carEffects/skinAtlas";
 import {
     createSkinLayer,
-    readGround,
     skinBloomedGlow,
+} from "../../../src/views/carEffects/skinLayer";
+import {
+    readGround,
     stepAmount,
     stepPath,
     tideWater,
     type SkinFrame,
-} from "../../../src/views/carEffects/skinLayer";
+} from "../../../src/views/carEffects/skinTrails";
 
 //  A sold skin's own effects in the scene's shared layer: Night Tide's water
 //  beside its rear wheels and on the sand, Predator's heat on its tips and

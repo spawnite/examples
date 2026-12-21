@@ -15,15 +15,13 @@ import {
     readPaintGrid,
 } from "@spawnite/schema";
 import { describe, expect, it } from "vitest";
+import { isUnderWater, Landmark } from "../../src/forest/biome";
 import {
     readYoungModel,
     readYoungReachShare,
     youngModels,
-    createCanopy,
-    createFloorLight,
-    isUnderWater,
-    Landmark,
-} from "../../src/forest/biome";
+} from "../../src/forest/youngSpruce";
+import { createCanopy, createFloorLight } from "../../src/forest/floorLight";
 import {
     createTrunkIndex,
     listLandmarkGrowth,

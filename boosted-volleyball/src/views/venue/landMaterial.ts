@@ -733,8 +733,7 @@ export function createLandMaterial(
             );
             // A square meter of beach can be only a pixel high but
             // hundreds wide. Lay the smallest marks on rays from the
-            // fixed home eye, so they break up the wind rows and stay
-            // pinned as the live camera drifts.
+            // fixed home eye, so they break up the wind rows.
             const along = ray.x.add(ray.y.mul(0.16));
             const depth = ray.y.sub(ray.x.mul(0.16));
             const scatter = mix(

@@ -3,9 +3,9 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { requireAuthority, WorldProvider } from "@spawnite/engine";
 import { addPlayer } from "@spawnite/engine/testing";
-import { addCargo } from "@spawnite/engine/carrying";
-import { findSocket } from "../../src/juice/stations";
-import { lime } from "../../src/juice/cargo";
+import { addCargo, removeCargo } from "@spawnite/engine/carrying";
+import { findPressPart, findSocket } from "../../src/juice/stations";
+import { lime, limeJuice } from "../../src/juice/cargo";
 import { findHopper } from "../../src/juice/hoppers";
 import { handleSpot } from "../../src/land/layout";
 import { HopperSide, OrderKind } from "../../src/workers/helpers";
@@ -21,6 +21,7 @@ import {
     standAt,
     step,
     stepRendered,
+    wait,
 } from "../island";
 
 //  The bubble's worker line: the worker's mark as the island draws it, its
@@ -119,4 +120,67 @@ it("counts a held press's next bottle down inside its ring, from the room's end,
     });
     expect(line.querySelector(".island-grow-seconds")?.textContent).toBe("5");
     expect(line.querySelector("img.brightness-55")).not.toBeNull();
+    expect(screen.getByText("4 fruit left")).toBeTruthy();
+    expect(screen.getByText("0 ready")).toBeTruthy();
+    act(() => play(world, 5.2));
+    expect(screen.getByText("3 fruit left")).toBeTruthy();
+    expect(screen.getByText("1 ready")).toBeTruthy();
+    expect(screen.getByText("Sell after the batch")).toBeTruthy();
 }, 30_000);
+
+it("counts both hoppers through the final pour and clears the count on collection", async () => {
+    const { world } = await openIsland();
+    await stepRendered(world);
+    const authority = requireAuthority(world);
+    const spout = findPressPart(world, { part: "spout", press: 0 })!;
+    for (const side of [HopperSide.West, HopperSide.East])
+        addCargo(authority, findHopper(world, { press: 0, side })!, [
+            { cargo: lime },
+        ]);
+    step(world);
+    render(
+        <WorldProvider world={world}>
+            <WorkerLine target={{ kind: TapKind.Press, index: 0 }} />
+        </WorldProvider>,
+    );
+    expect(screen.getByText("2 fruit left")).toBeTruthy();
+    expect(screen.getByText("Next bottle in 15s")).toBeTruthy();
+    act(() => wait(world, 16));
+    expect(screen.getByText("1 fruit left")).toBeTruthy();
+    expect(screen.getByText("1 ready")).toBeTruthy();
+    expect(screen.getByText("Last bottle in 14s")).toBeTruthy();
+    act(() => wait(world, 15));
+    expect(screen.getByText("2 ready")).toBeTruthy();
+    expect(screen.queryByText(/bottle in/)).toBeNull();
+    act(() => {
+        removeCargo(authority, spout, { count: 2 });
+        step(world);
+    });
+    expect(screen.getByText("Press empty")).toBeTruthy();
+    expect(screen.queryByText("2 ready")).toBeNull();
+});
+
+it("explains why a full crate pauses the press with fruit left", async () => {
+    const { world } = await openIsland();
+    await stepRendered(world);
+    const authority = requireAuthority(world);
+    addCargo(
+        authority,
+        findHopper(world, { press: 0, side: HopperSide.West })!,
+        [{ cargo: lime }],
+    );
+    addCargo(
+        authority,
+        findPressPart(world, { part: "spout", press: 0 })!,
+        Array(20).fill({ cargo: limeJuice }),
+    );
+    step(world);
+    render(
+        <WorldProvider world={world}>
+            <WorkerLine target={{ kind: TapKind.Press, index: 0 }} />
+        </WorldProvider>,
+    );
+    expect(screen.getByText("Crate full")).toBeTruthy();
+    expect(screen.getByText("1 fruit left")).toBeTruthy();
+    expect(screen.queryByText(/bottle in/)).toBeNull();
+});

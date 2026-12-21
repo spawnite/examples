@@ -399,7 +399,7 @@ describe("the backs' gate", () => {
                     ),
                 );
             const shot = createLobbyShot();
-            placeStageShot(shot, 0);
+            placeStageShot(shot);
             const at = (point: Readonly<Vector3>) =>
                 [point.x, point.y, point.z] as const;
             expect(outside(at(shot.eye))).toBeGreaterThan(0);

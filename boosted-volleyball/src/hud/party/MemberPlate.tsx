@@ -1,5 +1,5 @@
 import { Button, ButtonVariant, Text, useSpeaking } from "@spawnite/engine";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import { cardWords } from "../../lobby/homeContent";
 import { canOpenMemberCard } from "../../lobby/memberCard";
 import { usePartyRole } from "../../lobby/partyRole";
@@ -8,6 +8,7 @@ import { PlateLine } from "../home/PlateLine";
 import { withModifiers } from "../home/modifiers";
 import { MemberCard } from "./MemberCard";
 import { useMemberCard } from "./memberCardStore";
+import { restoreStripFocus } from "./partyFocus";
 
 //  A party member's name tag on the home, which a press opens into the
 //  member's card: the name, the leader's crown, and one line with the
@@ -111,19 +112,21 @@ export function MemberPlate({ member }: { member: HomeMember }) {
         },
         [member.id],
     );
-    //  A tag that leaves the page, as on a match, another tab or the
-    //  member's leave, takes its open card with it, so the card never
-    //  opens by itself when the tag comes back.
-    useEffect(
-        () => () => {
-            if (useMemberCard.getState().openId === member.id)
-                useMemberCard.getState().close();
-        },
-        [member.id],
-    );
+    const canOpen =
+        !member.isAbsent && canOpenMemberCard({ role, isYou: member.isYou });
+    // The same tag stays on the beach when the last teammate leaves.
+    // Release its card even when only the button goes away.
+    useLayoutEffect(() => {
+        if (!canOpen) return;
+        return () => {
+            const { openId, opener, close } = useMemberCard.getState();
+            if (openId !== member.id) return;
+            close();
+            if (opener) queueMicrotask(() => restoreStripFocus(opener));
+        };
+    }, [member.id, canOpen]);
     //  A member in another room has nothing here for the card to act on.
-    if (member.isAbsent || !canOpenMemberCard({ role, isYou: member.isYou }))
-        return <PlateFace member={member} />;
+    if (!canOpen) return <PlateFace member={member} />;
     return (
         <>
             <Button

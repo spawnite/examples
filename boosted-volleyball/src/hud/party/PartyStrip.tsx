@@ -1,23 +1,30 @@
-import { Button, ButtonVariant, Text, useSpeaking } from "@spawnite/engine";
-import { useRef } from "react";
+import {
+    Button,
+    ButtonVariant,
+    InputType,
+    Text,
+    usePreferredInput,
+    useSpeaking,
+} from "@spawnite/engine";
 import { cardWords } from "../../lobby/homeContent";
 import { canOpenMemberCard } from "../../lobby/memberCard";
 import { partyWords } from "../../lobby/menuContent";
 import { usePartyRole } from "../../lobby/partyRole";
-import type { HomeMember, HomeModel } from "../../lobby/useHome";
+import {
+    HomeAction,
+    type HomeMember,
+    type HomeModel,
+} from "../../lobby/useHome";
 import { homeStage } from "../../views/lobby/lobbyStage";
 import { withModifiers } from "../home/modifiers";
 import { PressGlyph } from "../kit/glyphs";
-import { QuietButton } from "../kit/menu";
+import { MenuPress, menuPresses, QuietButton } from "../kit/menu";
 import { Crown } from "./MemberPlate";
 import { useMemberCard } from "./memberCardStore";
-import { partyPress } from "./partyFocus";
+import { usePartyButton, usePartyFocusKey } from "./partyFocus";
 
-//  The party at the bottom right of the home: how full it is, each member
-//  as a small mark, and Friends, the app's sheet of friends and invites.
-//  It holds the party where a friend's car is off the sand, and a mark
-//  opens the member's card, as the tag does. A player alone sees Friends
-//  alone, so the way to friends never leaves the home.
+// The count opens the roster. Party opens the app's friends and invites,
+// so a player alone can still start a group.
 
 /** The most a party holds: the stage's four spots. */
 const partyMost = homeStage.lineups.length;
@@ -38,7 +45,7 @@ function MemberMark({ member }: { member: HomeMember }) {
     const isSpeaking = useSpeaking(member.player);
     const isOpen = useMemberCard((state) => state.openId === member.id);
     const role = usePartyRole();
-    const markRef = useRef<HTMLButtonElement>(null);
+    const { button: markRef, ref } = usePartyButton();
     const name = member.card.name;
     const className = withModifiers("ss-party-mark", {
         you: member.isYou,
@@ -67,7 +74,7 @@ function MemberMark({ member }: { member: HomeMember }) {
         );
     return (
         <Button
-            ref={markRef}
+            ref={ref}
             variant={ButtonVariant.Plain}
             onPress={() => {
                 const store = useMemberCard.getState();
@@ -87,39 +94,51 @@ function MemberMark({ member }: { member: HomeMember }) {
     );
 }
 
-/** The props of the party strip. */
 export interface PartyStripProps {
-    home: Pick<HomeModel, "members">;
-    onFriends: () => void;
+    home: Pick<HomeModel, "members" | "press">;
 }
 
-/** The strip: the party's count and marks in a party of two or more, and
- *  Friends always. */
-export function PartyStrip({ home, onFriends }: PartyStripProps) {
+/** View moves through member marks and Party. The keyboard shortcut
+ *  belongs to the first button, including when the last friend leaves. */
+export function PartyStrip({ home }: PartyStripProps) {
     const isParty = home.members.length >= 2;
+    const size = partyWords.count(home.members.length, partyMost);
+    const count = usePartyButton();
+    const friends = usePartyButton();
+    const isPad = usePreferredInput() === InputType.Gamepad;
+    const openFriends = () => home.press(HomeAction.Friends);
+    const openParty = () => home.press(HomeAction.Party);
+    usePartyFocusKey(isParty ? openParty : openFriends);
     return (
         <Text as="div" className="ss-party-strip ss-k">
-            <Text className="ss-party-count">
-                <PressGlyph
-                    code={partyPress.code}
-                    pad={partyPress.pad}
-                    className="ss-k-cap"
-                />
-                {isParty
-                    ? partyWords.count(home.members.length, partyMost)
-                    : null}
-            </Text>
             {isParty ? (
-                <Text as="div" className="ss-party-marks">
-                    {home.members.map((member) => (
-                        <MemberMark key={member.id} member={member} />
-                    ))}
-                </Text>
+                <>
+                    <QuietButton
+                        ref={count.ref}
+                        label={size}
+                        spokenName={partyWords.manage(size)}
+                        isCompact
+                        shortcut={isPad ? undefined : MenuPress.Party}
+                        onPress={openParty}
+                        className="ss-party-count"
+                    />
+                    <Text as="div" className="ss-party-marks">
+                        <PressGlyph
+                            pad={menuPresses[MenuPress.Party].pad}
+                            className="ss-k-cap"
+                        />
+                        {home.members.map((member) => (
+                            <MemberMark key={member.id} member={member} />
+                        ))}
+                    </Text>
+                </>
             ) : null}
             <QuietButton
-                label={partyWords.friends}
+                ref={friends.ref}
+                label={partyWords.label}
                 isCompact
-                onPress={onFriends}
+                shortcut={isParty ? undefined : MenuPress.Party}
+                onPress={openFriends}
                 className="ss-party-friends"
             />
         </Text>

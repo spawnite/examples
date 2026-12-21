@@ -12,7 +12,7 @@ import {
     isKept,
     readLobbyPlacements,
     readStanding,
-} from "../../../src/views/venue/Venue";
+} from "../../../src/views/venue/seasideAssembly";
 import { readPlacementMatrix } from "../../../src/views/venue/venueGeometry";
 import {
     beamSweep,

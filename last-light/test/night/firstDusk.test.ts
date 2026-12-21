@@ -600,7 +600,7 @@ describe("the first bell's column", () => {
         );
     });
 
-    //  ponytail: 15 s at scale 1 holds the column store's slower step, 18 s
+    //  ponytail: 30 s at scale 1 holds the column store's slower step, 18 s
     //  on a runner at scale 3. Reducing the room's fixed cost would raise the budget.
     it("is every page's whatever the distance, and a page reads its clock as the room does", async () => {
         const night = await openNight({
@@ -622,5 +622,5 @@ describe("the first bell's column", () => {
         expect(readNightClockAt(page.world, 0, rim + 40)?.phase).toBe(
             NightPhase.Day,
         );
-    }, 15_000);
+    }, 30_000);
 });

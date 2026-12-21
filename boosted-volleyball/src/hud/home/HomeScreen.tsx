@@ -188,7 +188,7 @@ const shopArrows: Partial<Record<GamepadButton, string>> = {
 
 /** The open controls under the rail, top to bottom: the strip's, the
  *  column's or the destination's. The party strip in the corner is the
- *  party key's to walk, not the arrows'. */
+ *  View button's to walk. */
 function listRows(root: Element) {
     return [
         ...root.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
@@ -698,7 +698,8 @@ export function HomeScreen({
     }, [home.signInAttemptSeconds, home.endNotice, offersRanked, showToast]);
     useEffect(() => {
         if (home.endNotice && home.signInAttemptSeconds === undefined)
-            showToast(home.endNotice);
+            return showToast(home.endNotice);
+        return undefined;
     }, [home.endNotice, home.signInAttemptSeconds, showToast]);
     useEffect(() => {
         if (home.notice) showToast(home.notice);
@@ -848,10 +849,7 @@ export function HomeScreen({
                 )}
                 <Toasts toasts={toasts.list} />
                 {drawnTab === RailTab.Home && !isTraining ? (
-                    <PartyStrip
-                        home={home}
-                        onFriends={() => press(HomeAction.Friends)}
-                    />
+                    <PartyStrip home={home} />
                 ) : null}
             </MenuFrame>
             <FirstRunPrompt

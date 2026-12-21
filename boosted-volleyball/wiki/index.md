@@ -56,6 +56,24 @@ The following table gives one line for each folder under `src/`:
 
 At the root of `src/`, `main.tsx` is the page's entry, `game.ts` and `room.ts` declare the game and its room, `products.ts` holds the paid looks, and `styles.css` holds the styles. `npm run models` writes the `models.*` files from the models in `public/assets/` and the `models` field of `package.json`, and `npm run dev` runs it first, so never edit those files by hand. The tests under `test/` mirror the folders under `src/`, with shared helpers beside them and profile scenarios in `test/scenarios/`.
 
+To change the drive lesson, start with the ring positions in `src/practice/lessonPose.ts`. The room checks each ring in `src/practice/lessons.ts`, and `src/views/practice/LessonMarks.tsx` draws the same rings. The `drills` plugin in `src/practice/drills.ts` registers the lesson judge. Find the plugin in `src/game.ts`. Check the ring order in `test/practice/lessonSteps.test.ts`.
+
+Within `src/views/`, start with the part of the scene you want to change.
+
+| Folder        | What it draws                                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ball/`       | `BallViews.tsx` mounts the flight marks in `BallMarks.tsx` and the contact flash in `HitFlash.tsx`.                              |
+| `camera/`     | The view from the car, the ball camera and the cameras for the menus and match results.                                          |
+| `car/`        | The car body, paint, wheels and shadows.                                                                                         |
+| `carEffects/` | Boost and tyre effects. `skinTrails.ts` tracks each car's trails and `skinDrawing.ts` draws them.                                |
+| `court/`      | The floor, boards, glass, net and stands. Start with `CourtView.tsx` for the playing surface and `EndStands.tsx` for the stands. |
+| `effects/`    | Particle emitters in `courtEffects.ts`, their materials and fades in `particleLook.ts`, and the bursts at a point or a win.      |
+| `light/`      | The light and sky colors shared across the court and beach.                                                                      |
+| `lobby/`      | The beach and parked cars behind the menus.                                                                                      |
+| `practice/`   | Lesson marks, flight rings and landing pads. `CoursePadView.tsx` draws the pads and finish line.                                 |
+| `set/`        | The reach of a set and the cues for a lift.                                                                                      |
+| `venue/`      | The shore, rides and town. `seasideAssembly.ts` combines the scenery into meshes that `Venue.tsx` mounts.                        |
+
 ## What to copy
 
 Copy Boosted Volleyball's area layout, its one tuning table and its headless tests of the rules. Its large view files are dressing, not a size to aim for.

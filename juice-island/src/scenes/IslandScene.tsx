@@ -16,6 +16,7 @@ import {
 } from "@spawnite/engine";
 import { HelperGear } from "../views/HelperGear";
 import { ToolRackView } from "../views/ToolRackView";
+import { CoinPill } from "../hud/CoinPill";
 import { IslandHud } from "../hud/IslandHud";
 import { calculateIslandHour, islandDaySeconds } from "../weather/dayClock";
 import { islandLook } from "../views/look";
@@ -71,7 +72,7 @@ import { IslandFeature, isFeatureOpenAt } from "../land/levels";
 import { pavilion } from "../land/layout";
 import "../models";
 
-//  The island: its map, the chain's stations, each crew player's islander
+//  The island: its map, the chain's stations, each player's islander
 //  and the workers, the dressing, the HUD and the map camera.
 //  The room loads the island's records, board and settings
 //  from here.
@@ -221,7 +222,7 @@ export function IslandScene() {
                 <IslandRocks />
                 <MangroveTrail />
                 <HeldCrates />
-                <WarmFirstDraws level={level} />
+                <WarmFirstDraws />
                 <HelperGear />
                 <ToolRackView />
                 <IdleMarks />
@@ -234,6 +235,7 @@ export function IslandScene() {
                 <IslandHud />
                 <Particles effects={effects} />
             </Views>
+            <CoinPill />
         </Landscape>
     );
 }

@@ -307,8 +307,8 @@ export function readGoalWords(
             };
         case GuideStep.MeetHarbour:
             return {
-                //  A phone's plate is narrower than the word, so it breaks
-                //  there as "harbour-" over "master".
+                //  On a narrow phone the word is wider than the plate's
+                //  line, so it breaks there as "harbour-" over "master".
                 title: `Meet the harbour${softHyphen}master`,
                 gain: `${greeters[FarmMap.Harbour].name} says what the harbour needs`,
             };

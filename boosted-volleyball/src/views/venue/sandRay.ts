@@ -16,8 +16,8 @@ import { homeStage, practiceStep } from "../lobby/lobbyStage";
 import { beachView } from "../light/seasideLight";
 
 //  The beach's fine grain lies on rays from a fixed eye, so each mark is
-//  round on the screen and stays on its own sand as the camera drifts. A
-//  ray from any eye but the camera's own smears the marks into streaks.
+//  round on the screen at rest on either page. A ray from any other eye
+//  smears the marks into streaks.
 
 /** What the rays read of one pixel of sand. */
 export interface SandRayInput {
@@ -35,7 +35,7 @@ export interface SandRayInput {
 const knee = 0.5;
 
 /** Meters along x the camera moves at either page's mark before the rays'
- *  eye follows. The drift sways it by 2 mm. */
+ *  eye follows. */
 const slack = 0.05;
 
 /** The ray from `eye`, which looks along +x, to the sand at `at`. */
@@ -60,8 +60,7 @@ export function readSandRay({
 }: Partial<SandRayInput> = {}) {
     const home = vec3(...homeStage.eye.toArray());
     // Practice backs up past Home's mark. Take the rays' eye along in step
-    // with the camera. It rests on each page's own mark within `slack`, so
-    // the idle drift never moves a grain.
+    // with the camera. It rests on each page's own mark within `slack`.
     const retreat = clamp(
         home.x
             .sub(camera.x)

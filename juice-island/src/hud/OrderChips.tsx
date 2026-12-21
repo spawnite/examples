@@ -23,7 +23,7 @@ import { IslandPicture } from "./IslandPicture";
 
 /** A row of chips, as wide as its chips up to the sheet's pane, past
  *  which it wraps. */
-const chipRow = "w-max max-w-full flex-wrap";
+const chipRow = "flex w-full min-w-0 flex-wrap items-center gap-1.5";
 
 export interface OrderChipsProps {
     order: BoatOrderView;
@@ -49,15 +49,19 @@ export function OrderChips({
 }: OrderChipsProps) {
     const isAway = order.state === BoatState.Away;
     return (
-        <Stack gap={Gap.ExtraSmall} align={Align.Start}>
-            <Row gap={Gap.ExtraSmall} className={chipRow}>
+        <Stack
+            gap={Gap.ExtraSmall}
+            align={Align.Start}
+            className="w-full min-w-0"
+        >
+            <Text as="div" className={chipRow}>
                 {/*  A press shows the moored boat, as Hay Day's
                          help icon moves the view to its boat. */}
                 <Button
                     variant={ButtonVariant.Plain}
                     disabled={isAway}
                     onPress={onShowBoat}
-                    className="island-parchment island-chip min-w-0"
+                    className="island-parchment island-chip min-w-0 disabled:opacity-100!"
                 >
                     <Row gap={Gap.ExtraSmall}>
                         {/*  Its name starts the button's,
@@ -73,7 +77,7 @@ export function OrderChips({
                                 tabular
                                 className="island-ink flex items-center gap-0.5 text-[1.05em]"
                             >
-                                {`+${order.bonus}`}
+                                {`+${order.bonus}${order.isFull ? " on departure" : ""}`}
                                 <Coin className="size-[1.1em]" />
                             </Text>
                             {status !== null && (
@@ -134,25 +138,21 @@ export function OrderChips({
                         )}
                     </Text>
                 ))}
-                {weather && (
-                    <Text as="div" className="island-parchment island-chip">
-                        <IslandPicture
-                            picture={weather.picture}
-                            label=""
-                            className="size-[1.5em]"
-                        />
-                        <Text
-                            as="span"
-                            tabular
-                            className="island-ink text-[0.8em] whitespace-nowrap"
-                        >
-                            {weather.text}
-                        </Text>
+            </Text>
+            {weather && (
+                <Text as="div" className="island-parchment island-chip">
+                    <IslandPicture
+                        picture={weather.picture}
+                        label=""
+                        className="size-[1.5em]"
+                    />
+                    <Text as="span" tabular className="island-ink text-[0.9em]">
+                        {weather.text}
                     </Text>
-                )}
-            </Row>
+                </Text>
+            )}
             {(order.chosen || fair || findsLeft > 0) && (
-                <Row gap={Gap.ExtraSmall} className={chipRow}>
+                <Text as="div" className={chipRow}>
                     {order.chosen && (
                         <Text as="div" className="island-parchment island-chip">
                             <Text
@@ -161,14 +161,7 @@ export function OrderChips({
                             >
                                 {offerNames[order.chosen]}
                             </Text>
-                            <Button
-                                variant={ButtonVariant.Plain}
-                                label="Choose the next boat"
-                                onPress={onChoose}
-                                className="island-button island-button-go island-outlined px-2 py-0.5 text-[0.85em]"
-                            >
-                                Choose
-                            </Button>
+                            <ChooseBoat onChoose={onChoose} />
                         </Text>
                     )}
                     {fair && (
@@ -203,8 +196,21 @@ export function OrderChips({
                             </Text>
                         </Text>
                     )}
-                </Row>
+                </Text>
             )}
         </Stack>
+    );
+}
+
+export function ChooseBoat({ onChoose }: Pick<OrderChipsProps, "onChoose">) {
+    return (
+        <Button
+            variant={ButtonVariant.Plain}
+            label="Choose the next boat"
+            onPress={onChoose}
+            className="island-button island-button-go island-outlined px-2 py-0.5 text-[0.85em]"
+        >
+            Choose
+        </Button>
     );
 }

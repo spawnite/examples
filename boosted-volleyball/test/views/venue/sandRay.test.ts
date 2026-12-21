@@ -11,7 +11,7 @@ import {
     readHomeLensDegrees,
 } from "../../../src/views/camera/lobbyCamera";
 import { createLobbyShot } from "../../../src/views/camera/lobbyShot";
-import { homeStage, stageDrift } from "../../../src/views/lobby/lobbyStage";
+import { homeStage, practiceStep } from "../../../src/views/lobby/lobbyStage";
 import { readGrains } from "../../../src/views/court/sandGrain";
 import { readSandRay } from "../../../src/views/venue/sandRay";
 import { beachView } from "../../../src/views/light/seasideLight";
@@ -122,12 +122,11 @@ const points = [-0.9, -0.4, 0, 0.4, 0.9].flatMap((x) =>
     [-0.97, -0.8, -0.6, -0.45].map((y) => ({ x, y })),
 );
 
-/** The lobby's camera on `page`, settled, `seconds` into its drift. */
+/** The lobby's camera at rest on `page`. */
 function settle(
     world: Parameters<typeof placeLobbyCamera>[0],
     page: HomePage,
     aspect: number,
-    seconds = 0,
 ) {
     useHomePage.getState().setPage(page);
     const shot = createLobbyShot();
@@ -136,7 +135,6 @@ function settle(
         deltaSeconds: 1 / 60,
         isLeaverHome: false,
         isStill: false,
-        seconds,
     };
     placeLobbyCamera(world, createLobbyCameraHold(), lens, shot);
     return aim(shot.eye, shot.target, aspect);
@@ -216,18 +214,17 @@ describe("the beach grain's rays", () => {
     );
 
     worldTest.for([HomePage.Modes, HomePage.Training])(
-        "pins each grain to the sand as the %s page's camera drifts",
+        "pins each grain to the sand near the %s end of the Practice slide",
         (page, { createTestWorld }) => {
             const { world } = createTestWorld();
             world.spawn(LobbyTrait({ view: LobbyView.Menu }));
             const still = settle(world, page, 16 / 9);
-            for (const phase of [0.25, 0.5, 0.75]) {
-                const moved = settle(
-                    world,
-                    page,
-                    16 / 9,
-                    phase * stageDrift.acrossSeconds,
-                );
+            const direction = page === HomePage.Modes ? 1 : -1;
+            for (const share of [0.005, 0.01, 0.015]) {
+                const eye = still.position
+                    .clone()
+                    .addScaledVector(practiceStep, direction * share);
+                const moved = aim(eye, homeStage.target, 16 / 9);
                 for (const { x, y } of points) {
                     const at = readGround(still, x, y);
                     const before = readRay(at, still);

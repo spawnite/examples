@@ -18,7 +18,8 @@ import { useSiteCardHere } from "../map/campApproach";
 import { KeyChip } from "./Card";
 import { useMapScreen } from "../map/MapScreen";
 import { lanterns } from "../lantern/lanterns.plugin";
-import { readStarterObjectives, type StarterNote } from "./starterChain";
+import { readStarterObjectives } from "./starterChain";
+import type { StarterNote } from "./objectiveParts";
 import {
     SectionTracker,
     StepTracker,

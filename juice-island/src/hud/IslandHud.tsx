@@ -7,7 +7,6 @@ import { ArrivalPointers } from "./ArrivalPointers";
 import { BoatOffers } from "./BoatOffers";
 import { BoatPointer } from "./BoatPointer";
 import { BottleBook } from "./BottleBook";
-import { CoinPill } from "./CoinPill";
 import { BasketChip } from "./BasketChip";
 import { LevelChip } from "./LevelChip";
 import { useActiveTutorial } from "@spawnite/engine/tutorials";
@@ -87,7 +86,6 @@ export function IslandHud() {
     return (
         <>
             <Hud>
-                <CoinPill />
                 <LevelChip />
                 <BasketChip />
                 <KeepIslandLine />

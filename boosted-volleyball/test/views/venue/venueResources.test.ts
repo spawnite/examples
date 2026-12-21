@@ -7,8 +7,8 @@ import type { Node } from "three/webgpu";
 import { expect, it, vi } from "vitest";
 import { readArenaNumbers } from "../../../src/arena/dimensions";
 import { tuningDefaults } from "../../../src/tuning/defaults";
+import { composeSeaside } from "../../../src/views/venue/seasideAssembly";
 import {
-    composeSeaside,
     FlightLoader,
     useVenueResources,
 } from "../../../src/views/venue/Venue";

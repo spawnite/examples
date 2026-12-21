@@ -11,8 +11,7 @@ import { readIslandLevel } from "../juice/upgrades";
 import { readArrival } from "../land/shores";
 import { useJuicery } from "../views/ChainViews";
 
-//  Where each crew player's islander stands as it joins, the player's
-//  character, which the room spawns for whoever may spend the treasury.
+//  Where each player's islander stands on arrival.
 //  It alone wears the cream sun hat, over azure or a shop outfit; the ring
 //  at its feet, in the player's own colour, tells it from a crewmate's.
 

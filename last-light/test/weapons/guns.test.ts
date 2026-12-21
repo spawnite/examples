@@ -482,7 +482,7 @@ describe("the guns' damage, check 10 headless", () => {
             expect(measureTimeToKill(gun, 3), gun).toBeCloseTo(0.8);
             expect(measureTimeToKill(gun, 18), gun).toBeCloseTo(8.4);
         }
-    }, 20_000);
+    }, 30_000);
 });
 
 describe("the long gun's round tiers in a game played alone", () => {

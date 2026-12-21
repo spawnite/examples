@@ -40,7 +40,7 @@ it.each(answers)("answers %o with %s", (answer, sentence) => {
     expect(readInviteAnswer(answer)).toBe(sentence);
 });
 
-it("names the strip's Friends where the app did not count a press on it", () => {
+it("names the strip's Party button where the app did not count a press on it", () => {
     const noPress: WorldRequestResult = {
         outcome: WorldRequestOutcome.Refused,
         refusal: "no-press",
@@ -51,7 +51,7 @@ it("names the strip's Friends where the app did not count a press on it", () => 
             byPress: menuWords.friendsByPress,
             failed: menuWords.friendsFailed,
         }),
-    ).toBe("Open Friends with a click or a tap.");
+    ).toBe("Click or tap Party to open invites.");
 });
 
 //  The app's answer to any verb a press asks: a cancel in the app's own

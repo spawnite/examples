@@ -45,10 +45,11 @@ export const menuWords = {
     inviteFailed: "The invite sheet did not open. Try again.",
     /** Where the app did not count the press, as a gamepad's. */
     inviteByPress: "Open invites with a click, a tap or the I key.",
-    /** The same for the party strip's Friends, which the I key does not
-     *  press. */
-    friendsByPress: "Open Friends with a click or a tap.",
-    friendsFailed: "Couldn't open Friends. Try again.",
+    /** The Party button opens invites. In a group P opens the roster. */
+    friendsByPress: "Click or tap Party to open invites.",
+    friendsFailed: "Couldn't open invites. Try again.",
+    partyByPress: "Press P or select the count to manage your party.",
+    partyFailed: "Couldn't open party details. Try again.",
     goingHome: "Heading back to your lobby…",
     /** A refused return: the press asks the platform again, as its
      *  queues page says, and the menu's Leave stays the other way out. */
@@ -206,8 +207,7 @@ export const partyWords = {
     joined: (name: string) => `${name} joined the party`,
     left: (name: string) => `${name} left the party`,
     leads: (name: string) => `${name} leads the party now`,
-    /** The party strip's head, such as "Party 2 of 4". */
-    count: (size: number, most: number) => `Party ${size} of ${most}`,
-    /** The strip's way to the app's invite sheet: friends and invites. */
-    friends: "Friends",
+    count: (size: number, most: number) => `${size} of ${most}`,
+    manage: (count: string) => `Manage party, ${count}`,
+    label: "Party",
 };

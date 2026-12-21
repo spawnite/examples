@@ -225,7 +225,8 @@ it("points a visitor's taps at a ripe tree, stands down while the worker walks, 
     //  A second worker stays free, so only the order under way stands the
     //  pointer down.
     spawnWorker(world, 1, readHomeSpot(1));
-    const visitor = addPlayer(world, { name: "Bo" });
+    const { player: visitor } = join(world, { name: "Bo" });
+    setWorldStanding(world, visitor, WorldStanding.Visitor);
     step(world);
     expect(isEligible(visitor, OrderKind.Pick)).toBe(false);
 

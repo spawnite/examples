@@ -14,10 +14,8 @@ const findTree = (fruit: PlotCrop) =>
     );
 
 it("targets the lime tree's Buy and not the orange tree's", () => {
-    const lime = renderHook(() => usePlantTarget(findTree(PlotCrop.Lime), 1));
-    const orange = renderHook(() =>
-        usePlantTarget(findTree(PlotCrop.Orange), 1),
-    );
+    const lime = renderHook(() => usePlantTarget(findTree(PlotCrop.Lime)));
+    const orange = renderHook(() => usePlantTarget(findTree(PlotCrop.Orange)));
 
     expect(lime.result.current).toBeTypeOf("function");
     expect(orange.result.current).toBeUndefined();

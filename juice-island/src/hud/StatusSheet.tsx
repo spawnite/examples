@@ -23,7 +23,11 @@ export function StatusSheet() {
             onClose={close}
         >
             <CloseButton onPress={close} />
-            <Stack gap={Gap.Small} align={Align.Start}>
+            <Stack
+                gap={Gap.Small}
+                align={Align.Start}
+                className="w-[min(28em,75vw)] min-w-0"
+            >
                 <BoatOrderCard />
                 <RushCard />
                 <WorkersChip />

@@ -7,6 +7,8 @@ import { TutorialTarget, type Tutorial } from "@spawnite/engine/tutorials";
 import { PerspectiveCamera, Raycaster, Vector2, Vector3 } from "three";
 import { afterEach, expect, it, vi } from "vitest";
 import {
+    findIslandCrate,
+    IslandCrateTrait,
     findPressPart,
     findSocket,
     SocketTrait,
@@ -168,6 +170,12 @@ it("sends the carry step's order for a press in its hole that the crate in front
         [{ cargo: limeJuice }],
     );
     step(world);
+    setTrait(
+        requireAuthority(world),
+        findIslandCrate(world)!,
+        IslandCrateTrait,
+        { count: 1 },
+    );
     const { position } = readChoreHole(OrderKind.Carry, 0);
     aim(eye, new Vector3(...position));
     //  On the ground at the hut's front, inside the step's own sphere.

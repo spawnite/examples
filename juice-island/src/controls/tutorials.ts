@@ -130,9 +130,8 @@ export const lobbyIntroTutorial = defineTutorial("lobby-intro", {
     until: { page: true },
 });
 
-/** The first tree: the hand points at an empty lime plot, its bubble's
- *  Buy and the confirm's, and the player's own planting completes it,
- *  bought or from a cutting. */
+/** The hand points at the plot and then its price. The player completes
+ *  the step by planting, either with a purchase or from a cutting. */
 export const plantTutorial = defineTutorial("plant", {
     when: ({ world, player }) =>
         isTaughtHere(player) && canPlantLime(world, player),
@@ -231,8 +230,7 @@ function isWalkWaiting(world: World, player: PlayerEntity) {
 /** Tap to walk, right after the first tree: the hand points at the ground
  *  beside it, and the player's islander arriving there completes it, as
  *  mobile games teach a move with one pointed tap. A player who walks by
- *  the keys first is never shown it, and a visitor, who has no islander,
- *  never is. Every chore's tutorial waits for it. */
+ *  the keys first is never shown it. Every chore's tutorial waits for it. */
 export const walkTutorial = defineTutorial("walk", {
     when: ({ world, player }) =>
         isTaughtHere(player) && isWalkEligible(world, player),
@@ -244,8 +242,8 @@ const freeWorkerOptions = { where: isIslandWorker };
 
 /** Whether a tap of `player`'s would send the islander that teaches the
  *  player: the player's own, and never a worker in its place, as no
- *  tycoon's helper does a tutorial's step. A visitor, who has no
- *  islander, is taught by the worker a tap sends. */
+ *  tycoon's helper does a tutorial's step. A visitor on a private island
+ *  is taught by the worker a tap sends. */
 function hasFreeIslander(world: World, player: PlayerEntity) {
     const own = findCharacter(world, player);
     if (own?.has(WorkerTrait)) return isWorkerIdle(own);
@@ -411,9 +409,16 @@ const tapPoint = new Vector3();
 export function readChoreHoleCircle(
     chore: TeachableChore,
     index: number,
+    view: ChoreHoleView,
+): ChoreHoleCircle | null {
+    return projectTutorialHole(readChoreHole(chore, index), view);
+}
+
+/** The same projection for the plot, walk and chore targets. */
+export function projectTutorialHole(
+    { position, radius }: ChoreHole,
     { camera, size }: ChoreHoleView,
 ): ChoreHoleCircle | null {
-    const { position, radius } = readChoreHole(chore, index);
     holeMiddle.set(...position);
     const isAhead =
         holeView.copy(holeMiddle).applyMatrix4(camera.matrixWorldInverse).z < 0;

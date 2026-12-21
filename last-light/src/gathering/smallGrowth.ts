@@ -7,7 +7,7 @@ import {
     type World,
 } from "@spawnite/engine/core";
 import models from "../models.json";
-import { readCrownReachShare } from "../forest/biome";
+import { readCrownReachShare } from "../forest/youngSpruce";
 import { smallGrowth, type SmallGrowthKind } from "../forest/forestPlanting";
 import { readScenicStub, scenicStub } from "../deep/scenicStub";
 import { aimReach, measureShortAim } from "./aim";

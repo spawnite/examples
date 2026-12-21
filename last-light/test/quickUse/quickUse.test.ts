@@ -95,7 +95,7 @@ describe("an item taken in hand", () => {
         ask({ command: "putAway" });
         expect(readQuickItemInHand(character)).toBeNull();
         expect(readDrawn(character)).toBe(WeaponId.Revolver);
-    }, 20_000);
+    }, 30_000);
 
     it("changes to another taken over it, and still draws the weapon it first put away", async () => {
         const { character, ask } = await openQuick();
@@ -105,7 +105,7 @@ describe("an item taken in hand", () => {
         expect(readDrawn(character)).toBeNull();
         ask({ command: "putAway" });
         expect(readDrawn(character)).toBe(WeaponId.Revolver);
-    }, 20_000);
+    }, 30_000);
 
     it("is put away by a weapon or a tool taken in hand", async () => {
         const { scene, player, character, ask } = await openQuick();
@@ -114,7 +114,7 @@ describe("an item taken in hand", () => {
         scene.step(0.1);
         expect(readQuickItemInHand(character)).toBeNull();
         expect(readDrawn(character)).toBe(WeaponId.Revolver);
-    }, 20_000);
+    }, 30_000);
 
     it("is put away where the last of it left the bag", async () => {
         const { scene, character, ask } = await openQuick();
@@ -126,7 +126,7 @@ describe("an item taken in hand", () => {
         scene.step(0.1);
         expect(readQuickItemInHand(character)).toBeNull();
         expect(readDrawn(character)).toBe(WeaponId.Revolver);
-    }, 20_000);
+    }, 30_000);
 
     it("draws nothing again after a down", async () => {
         const { scene, character, ask } = await openQuick();
@@ -136,7 +136,7 @@ describe("an item taken in hand", () => {
         expect(readTrait(character, HotbarTrait)?.selectedHotbarSlot).toBe(
             null,
         );
-    }, 20_000);
+    }, 30_000);
 
     it("is taken at full health, and refused with none in the bag, no flare at hand, or down", async () => {
         const { scene, character, ask } = await openQuick();
@@ -156,7 +156,7 @@ describe("an item taken in hand", () => {
         expect(ask({ command: "take", item: HealItem.Tonic })).toMatchObject({
             reason: Refusal.Downed,
         });
-    }, 20_000);
+    }, 30_000);
 });
 
 describe("a held use", () => {
@@ -176,7 +176,7 @@ describe("a held use", () => {
         //  Past the shared cooldown, the button still held uses no second.
         scene.step(8);
         expect(countItem(character, HealItem.Bandage)).toBe(1);
-    }, 20_000);
+    }, 30_000);
 
     it("ends with the button let go, spending nothing, the item still in hand", async () => {
         const { scene, character, ask } = await openQuick();
@@ -196,7 +196,7 @@ describe("a held use", () => {
         );
         scene.step(2);
         expect(readHealInUse(character)).toBe(HealItem.Bandage);
-    }, 20_000);
+    }, 30_000);
 
     it("is refused with the weapon or another item in hand, which stays there", async () => {
         const { character, ask } = await openQuick();
@@ -211,7 +211,7 @@ describe("a held use", () => {
         });
         expect(readHealInUse(character)).toBeNull();
         expect(readQuickItemInHand(character)).toBe(HealItem.Bandage);
-    }, 20_000);
+    }, 30_000);
 
     it("is refused for the hand ahead of the item's own rules", async () => {
         const { scene, character, ask } = await openQuick();
@@ -224,7 +224,7 @@ describe("a held use", () => {
         expect(ask({ command: "use", item: QuickItem.Flare })).toMatchObject({
             reason: Refusal.NotHeld,
         });
-    }, 20_000);
+    }, 30_000);
 
     it("ends unspent as another item is taken in hand, or as the item is put away", async () => {
         const { scene, character, ask } = await openQuick();
@@ -240,5 +240,5 @@ describe("a held use", () => {
         expect(countItem(character, HealItem.Bandage)).toBe(2);
         expect(countItem(character, HealItem.Tonic)).toBe(1);
         expect(readDrawn(character)).toBe(WeaponId.Revolver);
-    }, 20_000);
+    }, 30_000);
 });

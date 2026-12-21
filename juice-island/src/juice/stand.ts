@@ -43,12 +43,12 @@ import {
     calculateBottlePrice,
     findPressPart,
     readJuicery,
-    TreasuryTrait,
+    createReceipt,
 } from "./stations";
 import { isFeatureOpen } from "./upgrades";
 import { countOpenPresses } from "./hoppers";
 import { countIslanders, isIslandPeopled } from "./stationUsers";
-import { readTreasury } from "./treasury";
+import { addSaleItem, creditTreasury, readTreasury } from "./treasury";
 import { IslandFeature } from "../land/levels";
 import { goldenRefusalLine, isGolden } from "./golden";
 import { beachHutZone, isInZone } from "../land/layout";
@@ -407,7 +407,7 @@ export function serveAtStand({
                 isWaiting(customer, now) &&
                 readPatienceShare(rush, customer, now) <= 0,
         );
-    let paid = 0;
+    const receipt = createReceipt();
     for (const item of items) {
         let chosen: Customer | undefined;
         for (const customer of customers)
@@ -432,7 +432,7 @@ export function serveAtStand({
         chosen.isServed = true;
         chosen.tip = tip;
         served++;
-        paid += price + tip;
+        addSaleItem(receipt, { cargo: item.cargo, price: price + tip });
     }
     removeCargo(writer, to, { count: items.length });
     const kept = editList(writer, to, RushTrait.fields.customers);
@@ -445,9 +445,7 @@ export function serveAtStand({
     const seller = carrier && findCreditedPlayer(world, carrier);
     if (seller)
         addContribution(writer, world, seller, { bottles: items.length });
-    setTrait(writer, held.treasury, TreasuryTrait, {
-        coins: held.coins + paid,
-    });
+    creditTreasury(writer, { held, receipt });
     return null;
 }
 

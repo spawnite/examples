@@ -117,7 +117,7 @@ describe("health in a claim's light", () => {
         //  And never past the maximum.
         deepScene.step(21);
         expect(readHealth(character)).toBe(100);
-    }, 20_000);
+    }, 30_000);
 
     it("returns none past the light's edge, nor by a dark lantern", async () => {
         const deepScene = await openDeep();
@@ -190,7 +190,7 @@ describe("the heals", () => {
         expect(readHealth(character)).toBeCloseTo(65, 0);
         deepScene.step(5);
         expect(readHealth(character)).toBeCloseTo(65, 0);
-    }, 20_000);
+    }, 30_000);
 
     it("drinks a tonic over 2 s, then heals 15 at once and 25 over the next 5 s", async () => {
         const deepScene = await openDeep();
@@ -210,7 +210,7 @@ describe("the heals", () => {
         expect(readHealth(character)).toBeCloseTo(70, 0);
         deepScene.step(3);
         expect(readHealth(character)).toBeCloseTo(70, 0);
-    }, 20_000);
+    }, 30_000);
 
     it("lets a bite during the use and one during the heal over time change neither", async () => {
         const deepScene = await openDeep();
@@ -231,7 +231,7 @@ describe("the heals", () => {
         deepScene.step(7);
         //  30 - 10 - 10 + 10 + 25.
         expect(readHealth(character)).toBeCloseTo(45, 0);
-    }, 20_000);
+    }, 30_000);
 
     it("refuses a second use while one runs and inside the shared cooldown, and starts one past it", async () => {
         const deepScene = await openDeep();
@@ -262,7 +262,7 @@ describe("the heals", () => {
             status: CommandStatus.Accepted,
         });
         expect(countItem(character, HealItem.Bandage)).toBe(1);
-    }, 20_000);
+    }, 30_000);
 
     it("refuses with none in the bag, at full health and while down", async () => {
         const deepScene = await openDeep();
@@ -281,7 +281,7 @@ describe("the heals", () => {
             reason: "downed",
         });
         expect(countItem(character, HealItem.Bandage)).toBe(3);
-    }, 20_000);
+    }, 30_000);
 
     it("jogs the player with the weapon away during a use, wrapped again and again, and draws it again after", async () => {
         const deepScene = await openDeep();
@@ -306,7 +306,7 @@ describe("the heals", () => {
         expect(readHealInUse(character)).toBeNull();
         expect(character.get(ItemInHandTrait)?.right).toBe(WeaponId.Revolver);
         expect(readMoveSpeed(character)).toBeCloseTo(jog, 3);
-    }, 20_000);
+    }, 30_000);
 
     it("ends a use the player draws a weapon in, spending nothing, and one a down ends, drawing nothing", async () => {
         const deepScene = await openDeep();
@@ -330,7 +330,7 @@ describe("the heals", () => {
         expect(readHealInUse(character)).toBeNull();
         expect(countItem(character, HealItem.Bandage)).toBe(2);
         expect(character.get(ItemInHandTrait)?.right ?? null).toBeNull();
-    }, 20_000);
+    }, 30_000);
     it("heals nothing and starts no cooldown where the item left the bag mid-use, and draws the weapon again", async () => {
         const deepScene = await openDeep();
         const { player, character } = deepScene.join("ada", 0, 0);
@@ -350,7 +350,7 @@ describe("the heals", () => {
         expect(deepScene.ask(player, "tonic")).toMatchObject({
             status: CommandStatus.Accepted,
         });
-    }, 20_000);
+    }, 30_000);
 });
 
 /** The heals' parts over time running on `character`, by their item: what

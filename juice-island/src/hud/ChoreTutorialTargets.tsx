@@ -1,5 +1,5 @@
 import { usePlayer, useWorldRead } from "@spawnite/engine";
-import { TutorialTarget } from "@spawnite/engine/tutorials";
+import { IslandTutorialTarget } from "./IslandTutorialTarget";
 import {
     OrderKind,
     teachableChores,
@@ -38,7 +38,7 @@ function ChoreTutorialTarget({ chore }: ChoreTutorialTargetProps) {
     if (index < 0) return null;
     const { position, radius } = readChoreHole(chore, index);
     return (
-        <TutorialTarget
+        <IslandTutorialTarget
             tutorial={choreTutorials[chore]}
             position={position}
             radius={radius}

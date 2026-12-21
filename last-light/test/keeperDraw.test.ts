@@ -569,7 +569,9 @@ beforeAll(async () => {
     };
     for (const gun of guns) reads.set(gun.id, await readDraw(gun, false));
     crouchedReads = await readDraw(guns[0], true);
-}, 600_000);
+    //  A limit only for a hang: every reading is taken here. They take 90 s
+    //  alone, and took over 10 minutes in a whole run on a busy machine.
+}, 1_800_000);
 afterAll(() => {
     keeper.body.undress();
     keeper.world.destroy();

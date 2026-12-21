@@ -35,6 +35,9 @@ import { PieceTrait, StoredPieceTrait } from "@spawnite/engine/building";
 import { palm } from "../../src/land/building";
 import {
     HelpersTrait,
+    HelperTraining,
+    readChoreBit,
+    OrderKind,
     mostWorkers,
     pickerPlots,
     readPlotName,
@@ -274,7 +277,7 @@ it("buys the faster handle on the Juicery tab and shows its card owned", async (
     expect(findCard("Faster handle").queryByRole("button")).toBeNull();
 });
 
-it("greys a card's button short of coins with its price alone, and writes no refusal", async () => {
+it("shows the price and missing coins on a worker the treasury cannot afford", async () => {
     await openShop(10);
     act(() => useHud.getState().setTab(ShopTab.Helpers));
 
@@ -283,10 +286,9 @@ it("greys a card's button short of coins with its price alone, and writes no ref
     });
     expect(button.hasAttribute("disabled")).toBe(true);
     expect(button.textContent).not.toContain("Not enough coins");
-    //  Read to a screen reader alone.
     expect(
-        findCard("Island worker").getByText("Not enough coins").className,
-    ).toContain("sr-only");
+        findCard("Island worker").getByText("140 more coins").className,
+    ).not.toContain("sr-only");
 });
 
 it("locks better gearing until the faster handle, naming it", async () => {
@@ -352,7 +354,7 @@ it("names each refused card's button by its item and reads the refusal beside it
     for (const name of ["West limes picker", "North-west oranges picker"]) {
         const button = screen.getByRole("button", { name: `Buy ${name}` });
         expect(button.hasAttribute("disabled")).toBe(true);
-        expect(findCard(name).getByText("Not enough coins")).not.toBeNull();
+        expect(findCard(name).getByText(/more coins$/)).not.toBeNull();
     }
 });
 
@@ -563,4 +565,84 @@ it("reads a lime tree's income at the stand at level 1, and pressed into bottles
         stepWorld(world);
     });
     expect(findCard("Lime tree").getByText("+12 / min")).not.toBeNull();
+});
+
+it("shows the balance after a purchase as the shared treasury changes", async () => {
+    const world = await openShop(100);
+    fireEvent.click(
+        findCard("Lime tree").getByRole("button", { name: "Buy Lime tree" }),
+    );
+    const buy = within(screen.getByTestId("actions")).getByRole("button", {
+        name: "Buy",
+    });
+    expect(screen.getByText("70 coins left")).toBeTruthy();
+    const setCoins = (coins: number) =>
+        act(() => {
+            setTrait(
+                requireAuthority(world),
+                findTreasury(world)!,
+                TreasuryTrait,
+                { coins },
+            );
+            stepWorld(world);
+        });
+    setCoins(26);
+    expect(screen.getByText("4 more coins")).toBeTruthy();
+    expect(buy.hasAttribute("disabled")).toBe(true);
+    setCoins(30);
+    expect(screen.getByText("0 coins left")).toBeTruthy();
+    expect(buy.hasAttribute("disabled")).toBe(false);
+});
+
+it("shows what the first worker knows before the island pays", async () => {
+    const world = await openShop(200);
+    const authority = requireAuthority(world);
+    const helpers = findHelpers(world)!;
+    act(() => {
+        setTrait(authority, helpers, HelpersTrait, {
+            taughtChores:
+                readChoreBit(OrderKind.Pick) | readChoreBit(OrderKind.Carry),
+        });
+        useHud.getState().setTab(ShopTab.Helpers);
+    });
+    fireEvent.click(
+        findCard("Island worker").getByRole("button", {
+            name: "Buy Island worker",
+        }),
+    );
+    expect(
+        screen.getByRole("status", { name: "Pick fruit, learned" }),
+    ).toBeTruthy();
+    expect(
+        screen.getByRole("status", { name: "Sell bottles, learned" }),
+    ).toBeTruthy();
+    expect(
+        screen.getByRole("status", { name: "Hold handle, teach" }),
+    ).toBeTruthy();
+    expect(
+        screen.getByRole("status", { name: "Load boat, teach" }),
+    ).toBeTruthy();
+    expect(screen.getByText("50 coins left")).toBeTruthy();
+    expect(screen.getByText(/rest when everyone leaves/)).toBeTruthy();
+});
+
+it("keeps shortfalls on purchases still for sale when the crew already owns an upgrade and training", async () => {
+    const world = await openShop(0);
+    const authority = requireAuthority(world);
+    act(() => {
+        setTrait(authority, findJuicery(world)!, JuiceryTrait, {
+            fasterHandle: true,
+        });
+        setTrait(authority, findHelpers(world)!, HelpersTrait, {
+            pressers: 1,
+            presserTraining: HelperTraining.BatchPrep,
+        });
+        useHud.getState().setTab(ShopTab.Juicery);
+    });
+    expect(findCard("Faster handle").getByText("Owned")).toBeTruthy();
+    expect(findCard("Faster handle").queryByText(/more coins/)).toBeNull();
+    act(() => useHud.getState().setTab(ShopTab.Helpers));
+    expect(findCard("Batch prep").getByText("Owned")).toBeTruthy();
+    expect(findCard("Batch prep").queryByText(/more coins/)).toBeNull();
+    expect(findCard("Island worker").getByText("150 more coins")).toBeTruthy();
 });

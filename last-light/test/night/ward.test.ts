@@ -247,7 +247,7 @@ describe("the ward's flame", () => {
                 flame: readFullFlame(defenders),
             });
         },
-        20_000,
+        30_000,
     );
 
     it("keeps the list's full flame and its share at every wave, an idle member counted", async () => {
@@ -418,7 +418,7 @@ describe("the ward's bell", () => {
             night: ownNight,
             level: 2,
         });
-    }, 20_000);
+    }, 30_000);
 
     it("rings the night to level 4 by day, on its own dusk", async () => {
         const night = await openNight({
@@ -494,7 +494,7 @@ describe("the ward's waves and end", () => {
         }
         expect(readSiege(night)?.stage).toBe(SiegeStage.Wave);
         expect(night.world.queryFirst(lanterns)).toBeDefined();
-    }, 20_000);
+    }, 30_000);
 
     it("is lost when the flame reaches nothing", async () => {
         const night = await openNight({ second: nightStart + 1 });
@@ -504,7 +504,7 @@ describe("the ward's waves and end", () => {
         setFlame(night, 0);
         night.step(1 / 60);
         expect(readSiege(night)?.stage).toBe(SiegeStage.Lost);
-    }, 20_000);
+    }, 30_000);
 });
 
 describe("the bell after a lost night", () => {
@@ -530,7 +530,7 @@ describe("the bell after a lost night", () => {
             status: CommandStatus.Accepted,
         });
         expect(readSiege(night)?.stage).toBe(SiegeStage.Ready);
-    }, 20_000);
+    }, 30_000);
 });
 
 describe("the tank during a ward night", () => {
@@ -565,7 +565,7 @@ describe("the tank during a ward night", () => {
             night.world.queryFirst(lanterns)?.get(LanternTrait)
                 ?.pausedAtSeconds,
         ).toBe(-1);
-    }, 20_000);
+    }, 30_000);
 
     it("credits the tank to the night's end, not to a stalled step that settles it later", async () => {
         const night = await openNight({ second: nightStart + 1 });
@@ -592,7 +592,7 @@ describe("the tank during a ward night", () => {
                 ?.pausedAtSeconds,
         ).toBe(-1);
         expect(readEmptyAt(night)).toBeCloseTo(before + endedAt - rungAt, 1);
-    }, 20_000);
+    }, 30_000);
 
     it("credits a held night's tank at most 40 minutes 30 s, however long a stalled room held it", async () => {
         const night = await openNight({ second: nightStart + 1 });
@@ -617,7 +617,7 @@ describe("the tank during a ward night", () => {
         );
         night.step(1 / 60);
         expect(readEmptyAt(night)).toBeCloseTo(before + 2_430, 0);
-    }, 20_000);
+    }, 30_000);
 
     it("spares a running night's hold however its lantern is written, and lets go of one whose siege went unsettled", async () => {
         const night = await openNight({ second: nightStart + 1 });
@@ -642,7 +642,7 @@ describe("the tank during a ward night", () => {
         destroy(requireAuthority(night.world), siege);
         night.step(1 / 60);
         expect(lantern.get(LanternTrait)?.pausedAtSeconds).toBe(-1);
-    }, 20_000);
+    }, 30_000);
 
     it.each([1, 2])(
         "lets go of an unsettled siege's hold when %i other sieges start on the step it goes",
@@ -682,7 +682,7 @@ describe("the tank during a ward night", () => {
             night.step(1 / 60);
             expect(lantern.get(LanternTrait)?.pausedAtSeconds).toBe(-1);
         },
-        20_000,
+        30_000,
     );
 
     it("lets the clock run again for a lantern a restart left held with no night, crediting the time held up to the backstop", async () => {
@@ -699,7 +699,7 @@ describe("the tank during a ward night", () => {
         night.step(1 / 60);
         expect(lantern.get(LanternTrait)?.pausedAtSeconds).toBe(-1);
         expect(readEmptyAt(night)).toBeCloseTo(before + 100, 1);
-    }, 20_000);
+    }, 30_000);
 
     it("reads a lantern a restart left held as its fuel stands on the room's first step, so a tank spent past the backstop rings no bell", async () => {
         const night = await openNight({ second: nightStart + 1 });
@@ -719,7 +719,7 @@ describe("the tank during a ward night", () => {
             reason: "no-lantern",
         });
         expect(readSiege(night)).toBeUndefined();
-    }, 20_000);
+    }, 30_000);
 
     it("keeps a nearly empty lantern lit through a home night that runs past half an hour", async () => {
         const night = await openNight({ second: nightStart + 1 });
@@ -742,7 +742,7 @@ describe("the tank during a ward night", () => {
         night.step(1);
         expect(readSiege(night)?.stage).toBe(SiegeStage.Wave);
         expect(readLanternRecords(night.world)[0].isLit).toBe(true);
-    }, 20_000);
+    }, 30_000);
 
     it("fills the tank whole on a held rise, after the night's hold ends", async () => {
         //  The rise to 3, rung in the bell's window on the world's

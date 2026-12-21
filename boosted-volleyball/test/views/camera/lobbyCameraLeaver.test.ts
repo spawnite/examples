@@ -22,7 +22,6 @@ describe("placeLobbyCamera for a private match's leaver", () => {
     const lens = {
         frameHeight: 1080,
         deltaSeconds: 1 / 60,
-        seconds: 0,
         isStill: false,
     };
 
@@ -66,12 +65,11 @@ describe("the stage's shot under Reduced motion", () => {
         const out = createLobbyShot();
         const still = {
             frameHeight: 1080,
-            deltaSeconds: 1 / 60,
             isLeaverHome: false,
             isStill: true,
         };
-        for (const seconds of [0, 4.2, 9.7]) {
-            placeLobbyCamera(world, hold, { ...still, seconds }, out);
+        for (const deltaSeconds of [1 / 60, 1 / 30, 1 / 120]) {
+            placeLobbyCamera(world, hold, { ...still, deltaSeconds }, out);
             expect(out.eye.distanceTo(homeStage.eye)).toBeLessThan(1e-6);
             expect(out.target.distanceTo(homeStage.target)).toBeLessThan(1e-6);
         }

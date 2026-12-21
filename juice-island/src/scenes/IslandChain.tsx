@@ -74,7 +74,8 @@ import {
     vatSpot,
     spoutSpot,
     type Fruit,
-    mooring,
+    stallScale,
+    stallTurn,
     westHopperTurn,
     pavilionCrateSpot,
 } from "../land/layout";
@@ -273,14 +274,6 @@ function Sockets() {
         </Entity>
     ));
 }
-
-/** The counter's stall faces the moored boat, down the beach to the
- *  dock's end. */
-const stallTurn = Math.atan2(
-    mooring.centre[0] - counterSpot[0],
-    mooring.centre[1] - counterSpot[2],
-);
-const stallScale = 1.8;
 
 /** A press: the two crates a basket walks into, its west and east
  *  hoppers, each drawn under its station so the carry guide lights it, the

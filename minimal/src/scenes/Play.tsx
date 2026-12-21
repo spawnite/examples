@@ -22,7 +22,7 @@ export { game } from "../game";
 export const spawnPosition: Position = [0, 0, 0];
 
 /** Metres a second at full speed: a jog, under the engine's run of 5. */
-const topSpeed = 3.5;
+export const topSpeed = 3.5;
 /** Gravity on the character over the world's: twice, so the default
  *  1.2 m jump is up and down in about 0.7 s rather than 1 s. */
 const gravityScale = 2;

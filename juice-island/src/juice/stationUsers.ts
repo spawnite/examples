@@ -4,6 +4,7 @@ import {
     defineTrait,
     findOverlappingTargets,
     findController,
+    findCharacterPlayer,
     readEach,
     readField,
     readTrait,
@@ -50,6 +51,7 @@ import {
     findPressPart,
     findSocket,
     readHelpers,
+    isTreasuryOpenTo,
 } from "./stations";
 import { handleReach } from "./recipes";
 import { countPlain } from "./harvest";
@@ -163,6 +165,13 @@ export function isPressPrepped(
 /** The characters a station meets that a player may take goods with. */
 const playerTargets: TargetFilter = [TargetKind.ControlledCharacters];
 
+/** Private island visitors can walk past a station without using it
+ *  or making a hired worker yield. */
+export function isVisitingCharacter(world: World, body: Entity) {
+    const player = findCharacterPlayer(world, body);
+    return player !== null && !isTreasuryOpenTo(world, player);
+}
+
 /** Whether a connected player's character reaches `station` by its body,
  *  as the station meets it, which a hire then leaves to the player. */
 function isPlayerAt(world: World, station: Entity, reach: number) {
@@ -171,7 +180,8 @@ function isPlayerAt(world: World, station: Entity, reach: number) {
         targets: playerTargets,
     })) {
         const player = findController(world, body);
-        if (player && isConnected(player)) return true;
+        if (player && isConnected(player) && !isVisitingCharacter(world, body))
+            return true;
     }
     return false;
 }
@@ -279,7 +289,8 @@ const stationUser = defineTargetRule(
         //  holding fruit, up to 18, where the crate holds both; a transfer
         //  check on the player's islander would close it once the crate
         //  order can leave with only what it took.
-        if (job === undefined)
+        if (job === undefined) {
+            if (isVisitingCharacter(world, candidate)) return false;
             return order
                 ? isOrderStation(order, station)
                 : !candidate.has(NpcTrait) &&
@@ -289,6 +300,7 @@ const stationUser = defineTargetRule(
                               readFruitKind(cargo),
                           )
                       );
+        }
         if (
             job === HelperJob.Bottler &&
             station.has(SpoutTrait) &&

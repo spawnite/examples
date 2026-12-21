@@ -1,9 +1,10 @@
 import { Button, ButtonVariant, Modal, Text } from "@spawnite/engine";
+import { WorkerJobs } from "./WorkerJobs";
+import { describeBalance } from "./purchaseBalance";
 import { Coin } from "./Coin";
 import { IslandPicture } from "./IslandPicture";
 import { islandModal } from "./islandModal";
 import { ShopItemKind, type ShopItem } from "./shopCatalog";
-import { usePlantTarget } from "./usePlantTarget";
 
 export interface PendingPurchase {
     item: ShopItem;
@@ -31,7 +32,8 @@ export function ConfirmPurchase({
 }: ConfirmPurchaseProps) {
     const share =
         pending && coins > 0 ? Math.round((pending.price / coins) * 100) : 0;
-    const plantTarget = usePlantTarget(pending?.item, 2);
+    // The dialog provides its own shade. A second spotlight over Buy
+    // would obscure the cost and block Not now.
     return (
         <Modal
             {...islandModal}
@@ -41,9 +43,9 @@ export function ConfirmPurchase({
             actions={
                 <>
                     <Button
-                        ref={plantTarget}
                         variant={ButtonVariant.Plain}
                         onPress={onBuy}
+                        disabled={!!pending && coins < pending.price}
                         className="island-button island-button-go island-outlined min-w-[7em] text-[1.4em]"
                     >
                         {pending?.action}
@@ -69,7 +71,11 @@ export function ConfirmPurchase({
                     <IslandPicture
                         picture={pending.item.picture}
                         label={pending.item.name}
-                        className="size-[min(7em,22vh)]"
+                        className={
+                            pending.item.kind === ShopItemKind.Worker
+                                ? "size-[min(4.5em,12vh)]"
+                                : "size-[min(7em,22vh)]"
+                        }
                     />
                     <Text as="span" className="flex items-center gap-2">
                         <Coin className="size-[2em]" />
@@ -81,10 +87,14 @@ export function ConfirmPurchase({
                             {pending.price.toLocaleString("en")}
                         </Text>
                     </Text>
-                    {pending.item.effect && (
-                        <Text className="island-ink-go">
-                            {pending.item.effect}
-                        </Text>
+                    {pending.item.kind === ShopItemKind.Worker ? (
+                        <WorkerJobs />
+                    ) : (
+                        pending.item.effect && (
+                            <Text className="island-ink-go">
+                                {pending.item.effect}
+                            </Text>
+                        )
                     )}
                     {pending.item.kind === ShopItemKind.Training && (
                         <Text className="text-[0.95em] island-ink">
@@ -92,8 +102,18 @@ export function ConfirmPurchase({
                             later
                         </Text>
                     )}
-                    <Text className="text-[0.95em] island-ink-sun">
-                        Spends {share}% of the treasury
+                    <Text
+                        as="div"
+                        className="flex flex-col items-center leading-tight"
+                    >
+                        <Text tabular className="island-ink text-[1.1em]">
+                            {describeBalance(coins, pending.price)}
+                        </Text>
+                        {pending.price <= coins && (
+                            <Text className="text-[0.9em] island-ink-sun">
+                                Spends {share}% of the treasury
+                            </Text>
+                        )}
                     </Text>
                 </Text>
             )}

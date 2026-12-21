@@ -239,9 +239,9 @@ export const bottomRightOrder = {
  *  4 px of border, and 6.25rem for its words. Those are the gaps between
  *  each picture and its count, a balance of four digits, a reputation of
  *  three and half a rem to spare. A word longer than the
- *  plate's line, as "harbourmaster" beside its picture is on a phone,
- *  breaks rather than run past the border, and every other word wraps
- *  whole. */
+ *  plate's line, as "harbourmaster" beside its picture is on a narrow
+ *  phone, breaks rather than run past the border, and every other word
+ *  wraps whole. */
 export const goalTrackerClass =
     "w-max max-w-[min(calc(200%+0.5rem),calc(300%_-_var(--hud-unit)_*_256_-_12px))] max-sm:max-w-[calc(300%-124px)] [@media(max-height:480px)]:max-w-[min(calc(200%+0.5rem),calc(300%_+_28px_-_var(--farm-button)_*_1.4375_-_6.25rem))] wrap-anywhere";
 

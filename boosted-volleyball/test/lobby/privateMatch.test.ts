@@ -91,6 +91,7 @@ import {
     TuningTrait,
 } from "../../src/tuning/tuning";
 import { holdControls } from "../car/driving";
+import { playShortMatchPoint, setMatchPoint } from "./matchPoint";
 
 const rooms: TestRoom[] = [];
 afterEach(async () => {
@@ -141,11 +142,7 @@ async function expectNoPublicSearch(room: TestRoom, leader: TestPage) {
 }
 
 async function winningPoint(room: TestRoom) {
-    await room.runAuthoritativeSystem((step) => {
-        const match = findMatchEntity(step.world);
-        if (!match) throw new Error("No match.");
-        setTrait(step, match, MatchTrait, { orange: 8, blue: 8 });
-    });
+    await setMatchPoint(room);
     await room.playUntil(
         () => readMatch(room.world)?.phase === MatchPhase.Over,
         { maxSeconds: 90 },
@@ -1105,7 +1102,10 @@ it("closes the board into the setup with its sides and bot skill on End, once, a
         await lobby.playUntil(
             () => matchRoom(lobby)?.phase === MatchRoomPhase.Playing,
         );
-        await winningPoint(lobby);
+        await playShortMatchPoint(lobby);
+        await lobby.playUntil(
+            () => readMatch(lobby.world)?.phase === MatchPhase.Over,
+        );
     };
     expect(
         (
@@ -1243,7 +1243,10 @@ it("lets a member who left from the board or the setup hold no side and no Start
     await lobby.playUntil(
         () => matchRoom(lobby)?.phase === MatchRoomPhase.Playing,
     );
-    await winningPoint(lobby);
+    await playShortMatchPoint(lobby);
+    await lobby.playUntil(
+        () => readMatch(lobby.world)?.phase === MatchPhase.Over,
+    );
 
     // Cy leaves the game from the board, as Leave party does.
     await cy.leave();

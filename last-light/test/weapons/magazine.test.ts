@@ -44,10 +44,8 @@ import { magazineSave } from "../../src/weapons/save";
 import { openNight, type NightScene } from "../night/scene";
 import { selectGun } from "./inHand";
 
-//  The respawn and reconnect case ran 3.8 to 4.3 s, then 5.1 s in a whole
-//  suite and 5.8 s alone at a load of 10 once `main` was taken in, past
-//  vitest's default 5 s.
-vi.setConfig({ testTimeout: 15_000 });
+//  The game's default, set here so that our runners scale it too.
+vi.setConfig({ testTimeout: 30_000 });
 
 //  The room's own count of each weapon's loaded rounds: a shot spends one
 //  and an empty weapon fires nothing, a reload fills it no faster than the

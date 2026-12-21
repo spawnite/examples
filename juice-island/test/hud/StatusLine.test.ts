@@ -63,3 +63,17 @@ it("names a takeover before a boat load that comes with it, and every chore take
             ?.line,
     ).toBe("Workers hold the handles and load the boat now");
 });
+
+it("introduces the first worker by its first automatic job", () => {
+    const after = {
+        ...calm,
+        workers: 1,
+        takenOver: readChoreBit(OrderKind.Carry),
+    };
+    expect(describeStatusChange(calm, after)).toEqual({
+        picture: "island-worker",
+        line: "Worker 1 is selling bottles",
+        isHeld: true,
+    });
+    expect(describeStatusChange(after, after)).toBeNull();
+});

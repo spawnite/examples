@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
+    sendCommand,
     requireAuthority,
     setTrait,
     stepWorld,
@@ -15,14 +22,22 @@ import {
     dockTasks,
     findDockBoard,
 } from "../../src/dock/dockBoard";
-import { HelpersTrait } from "../../src/workers/helpers";
+import { addCargo } from "@spawnite/engine/carrying";
+import { limeJuice, orangeJuice, citrusTwist } from "../../src/juice/cargo";
+import { findPressPart } from "../../src/juice/stations";
+import { workers } from "../../src/workers/workers";
+import {
+    HelpersTrait,
+    HelperTraining,
+    OrderKind,
+} from "../../src/workers/helpers";
 import { ArrivalPointers, Marker } from "../../src/hud/ArrivalPointers";
 import { markerHandSeconds } from "../../src/hud/MarkerHand";
 import { useHud } from "../../src/hud/hudStore";
 import { TapKind } from "../../src/controls/tap";
 import { WorldStanding } from "@spawnite/engine/core";
 import { setWorldStanding } from "@spawnite/engine/testing";
-import { join, plantOpening } from "../island";
+import { join, plantOpening, openIsland, renderIsland, step } from "../island";
 import { mountIsland, unmountIslands } from "./islandWorld";
 
 //  A visitor's markers as the page draws them: they follow the dock's
@@ -30,10 +45,14 @@ import { mountIsland, unmountIslands } from "./islandWorld";
 //  comes ready later, such as a tree whose fruit ripens.
 
 const seat = vi.hoisted(() => ({ player: undefined as Entity | undefined }));
-vi.mock("@spawnite/engine", async (original) => ({
-    ...(await original<typeof import("@spawnite/engine")>()),
-    usePlayer: () => seat.player,
-}));
+vi.mock("@spawnite/engine", async (original) => {
+    const engine = await original<typeof import("@spawnite/engine")>();
+    return {
+        ...engine,
+        usePlayer: () => seat.player,
+        sendCommand: vi.fn(engine.sendCommand),
+    };
+});
 //  drei's Html needs a canvas; its children stand in for it here.
 vi.mock("@react-three/drei", async (original) => ({
     ...(await original<typeof import("@react-three/drei")>()),
@@ -41,6 +60,7 @@ vi.mock("@react-three/drei", async (original) => ({
 }));
 
 afterEach(async () => {
+    vi.clearAllMocks();
     vi.useRealTimers();
     cleanup();
     useHud.setState(useHud.getInitialState(), true);
@@ -57,6 +77,66 @@ function choose(world: Island["world"], id: string, draw: number) {
         chosen: 0,
     });
 }
+
+it.each([
+    { task: "sell-orange", second: orangeJuice, index: 1 },
+    { task: "sell-blends", second: citrusTwist, index: 1 },
+    { task: "sell-bottles", second: orangeJuice, index: 0 },
+    { task: "sell-orange", second: citrusTwist, index: null },
+    { task: "sell-bottles", second: orangeJuice, index: 1, boat: true },
+    ...[
+        { task: "sell-orange", match: orangeJuice },
+        { task: "sell-blends", match: citrusTwist },
+    ].flatMap(({ task, match }) => [
+        { task, match, limes: 11, second: match, index: 0 },
+        { task, match, limes: 12, second: match, index: 1 },
+        { task, match, limes: 12, second: limeJuice, index: null },
+    ]),
+])("sells only for $task with limes then $second.name ($#)", async (sale) => {
+    const { task, second, index } = sale;
+    const { world } = await openIsland();
+    const { player } = join(world);
+    setWorldStanding(world, player, WorldStanding.Visitor);
+    seat.player = player;
+    const writer = requireAuthority(world);
+    step(world);
+    hireWorker(world);
+    choose(world, task, 0);
+    if ("match" in sale)
+        setTrait(writer, world.query(HelpersTrait)[0], HelpersTrait, {
+            bottlerTraining: HelperTraining.Capacity,
+        });
+    if ("boat" in sale && sale.boat)
+        setTrait(writer, findBoat(world)!, BoatTrait, {
+            state: BoatState.Moored,
+            asks: [4],
+            loaded: [1],
+        });
+    await renderIsland(world);
+    const first = findPressPart(world, { part: "spout", press: 0 })!;
+    const next = findPressPart(world, { part: "spout", press: 1 })!;
+    const limes = "limes" in sale ? sale.limes : 1;
+    addCargo(
+        writer,
+        first,
+        Array.from({ length: limes }, () => ({ cargo: limeJuice })),
+    );
+    if ("match" in sale) addCargo(writer, first, [{ cargo: sale.match }]);
+    addCargo(writer, next, [{ cargo: second }]);
+    render(
+        <WorldProvider world={world}>
+            <ArrivalPointers isHidden={false} />
+        </WorldProvider>,
+    );
+    fireEvent.click(screen.getByText("Sell"));
+    if (index === null) expect(sendCommand).not.toHaveBeenCalled();
+    else
+        expect(sendCommand).toHaveBeenCalledWith(
+            world,
+            workers.commands.sendOrder,
+            { kind: OrderKind.Carry, index },
+        );
+});
 
 it("follows a task chosen after the visitor arrived", async () => {
     const { world, ada } = await mountIsland({ isPublic: false });
@@ -171,7 +251,8 @@ it("shows a Pick marker once a tree of its fruit ripens", async () => {
 
     await act(async () => stepWorld(world));
 
-    expect(screen.queryByText("Pick")).not.toBeNull();
+    fireEvent.click(screen.getByText("Pick"));
+    expect(useHud.getState().selection?.kind).toBe(TapKind.Socket);
 });
 
 it("leaves the moored boat out of sight to the boat's own marker", async () => {
@@ -194,6 +275,28 @@ it("leaves the moored boat out of sight to the boat's own marker", async () => {
     act(() => useHud.getState().setBoatOutOfSight(true));
 
     expect(screen.queryByText("Load")).toBeNull();
+});
+
+it("releases a held Pick when the marker switches trees", () => {
+    const pick = vi.fn();
+    const tree = (index: number) => (
+        <Marker
+            position={[0, 0, 0]}
+            picture="lime-tree"
+            label="Pick"
+            target={{ kind: TapKind.Socket, index }}
+            onPress={() => pick(index)}
+        />
+    );
+    const { rerender } = render(tree(0));
+    const button = screen.getByRole("button");
+    button.focus();
+    fireEvent.keyDown(button, { key: " " });
+    rerender(tree(1));
+    fireEvent.click(button);
+    expect(pick).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button"));
+    expect(pick).toHaveBeenCalledWith(1);
 });
 
 it("starts the hand's wait again when the marker points at another place under the same word", () => {

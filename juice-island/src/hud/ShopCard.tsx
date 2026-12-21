@@ -6,7 +6,6 @@ import { IslandPicture } from "./IslandPicture";
 import { SunTag } from "./SunTag";
 import { ShopItemKind, type ShopItem } from "./shopCatalog";
 import { usePlantTarget } from "./usePlantTarget";
-import { notEnoughCoins } from "./usePurchase";
 
 export interface ShopCardProps {
     item: ShopItem;
@@ -68,10 +67,11 @@ export function ShopCard({
         observer.observe(cover.current);
         return () => observer.disconnect();
     }, [isRecommended]);
-    const plantTarget = usePlantTarget(item, 1);
+    const plantTarget = usePlantTarget(item);
     const isOpener =
         item.kind === ShopItemKind.RecipeBoard ||
         item.kind === ShopItemKind.Pavilion;
+    const hasAction = isOpener || (!isOwned && !isComingSoon && price !== null);
     //  An owned upgrade's effect is already the island's.
     const infoLines = isOwned
         ? []
@@ -90,7 +90,6 @@ export function ShopCard({
             </Text>
         </Text>
     );
-    const note = refusal === notEnoughCoins ? null : refusal;
     return (
         <Text
             as="div"
@@ -128,7 +127,7 @@ export function ShopCard({
                     </Button>
                     <Text
                         as="span"
-                        className={`island-parchment island-ink-go absolute top-full right-0 z-10 mt-1 w-[8em] flex-col px-2 py-1 text-[0.8em] group-hover:flex ${isInfoOpen ? "flex" : "hidden"}`}
+                        className={`island-parchment island-ink-go absolute top-full right-0 z-10 mt-1 w-[10.5em] flex-col px-2 py-1 text-[0.85em] leading-tight group-hover:flex ${isInfoOpen ? "flex" : "hidden"}`}
                     >
                         {infoLines.map((line) => (
                             <Text as="span" key={line}>
@@ -156,7 +155,7 @@ export function ShopCard({
                 >
                     Owned
                 </Text>
-            ) : !isOpener && (isComingSoon || price === null) ? (
+            ) : !hasAction ? (
                 <Text
                     as="span"
                     className={`island-wood text-[0.9em] ${footClass}`}
@@ -183,13 +182,7 @@ export function ShopCard({
                 as="span"
                 className="island-ink flex h-[2.2em] items-center text-center text-[0.75em] leading-tight"
             >
-                {note}
-                {/*  The greyed price says it to the eye alone. */}
-                {refusal === notEnoughCoins && (
-                    <Text as="span" className="sr-only">
-                        {refusal}
-                    </Text>
-                )}
+                {hasAction && refusal}
             </Text>
         </Text>
     );

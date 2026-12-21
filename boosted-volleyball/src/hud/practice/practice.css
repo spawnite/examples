@@ -225,16 +225,22 @@
 
 /*  ===== The left column =============================================== */
 
-.ss-practice-left {
-    position: absolute;
-    left: calc(
+:root {
+    --ss-practice-left: calc(
         var(--ss-gutter) +
             var(--game-inset-left, env(safe-area-inset-left, 0px))
     );
-    top: max(
+    --ss-practice-top: max(
         var(--ss-corner-bottom),
         var(--ss-top) + var(--game-inset-top, env(safe-area-inset-top, 0px))
     );
+    --ss-practice-touch-height: 44px;
+}
+
+.ss-practice-left {
+    position: absolute;
+    left: var(--ss-practice-left);
+    top: var(--ss-practice-top);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -322,6 +328,32 @@
     border-radius: 0;
     text-align: left;
     opacity: 1;
+}
+
+@media (pointer: coarse) {
+    /* Free play has no pack plate in the middle. Keep the menu beside
+       the engine controls and inside the safe edge of the frame. */
+    .ss-practice-left:not(.is-pack) {
+        left: max(
+            var(--ss-practice-left),
+            var(--ss-corner-end) + 8px - var(--ss-frame-inset)
+        );
+    }
+
+    .ss-practice-left:not(.is-pack) .ss-practice-keys {
+        padding-block: 0;
+    }
+
+    .ss-practice-left:not(.is-pack) .ss-practice-press {
+        min-height: var(--ss-practice-touch-height);
+    }
+
+    /* The lead can change while the menu button is still on screen. */
+    body:has(.ss-practice-left:not(.is-pack)) .ss-toasts.is-lead {
+        top: calc(
+            var(--ss-practice-top) + var(--ss-practice-touch-height) + 8px
+        );
+    }
 }
 
 /*  A word takes its row's size, past the text primitive's own. */

@@ -276,14 +276,11 @@ function Gangplank() {
     );
 }
 
-/** How the riding deckhand draws, which its warm copy draws too. */
-export const ridingDeckhand = { name: "deckhand", animation: "idle" } as const;
-
 /** The deckhand riding the boat in and out, standing at his spot. */
 function RidingDeckhand() {
     return (
         <group position={deckhandSpot} rotation-y={deckhandFacingRadians}>
-            <ModelView {...ridingDeckhand} />
+            <ModelView name="deckhand" animation="idle" />
         </group>
     );
 }

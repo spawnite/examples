@@ -24,6 +24,7 @@ import {
 } from "../carPreview/studioOpening";
 import { isDialogInFront } from "../home/dialog";
 import type { RailScreenProps } from "../home/railScreens";
+import { useCornerRowStyle } from "../home/useCornerRowEnd";
 import {
     HeadingRole,
     KeyHints,
@@ -81,6 +82,7 @@ export function TrainingPage({
     returnTo = null,
     notice,
 }: TrainingPageProps) {
+    const cornerStyle = useCornerRowStyle();
     const [lead, setLead] = useState<HTMLElement | null>(null);
     //  Each tile's element, so a closed tile's focus finds the lead's.
     const tileOfRef = useRef(new Map<Element, TileKind>());
@@ -129,7 +131,7 @@ export function TrainingPage({
         />
     );
     return (
-        <Text as="div" className="ss-train">
+        <Text as="div" className="ss-train" style={cornerStyle}>
             {/*  The pad keeps the home's own route, so its shoulders step
                  the rail, X cancels the search and B goes back. */}
             <TakenInput

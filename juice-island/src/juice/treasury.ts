@@ -17,6 +17,8 @@ import { IslandFeature } from "../land/levels";
 import {
     goldenMultiplier,
     TreasuryTrait,
+    type TreasuryReceipt,
+    TreasuryReceiptEvent,
     OpeningStep,
     openingStepReward,
     openingStepFields,
@@ -69,6 +71,43 @@ export function readTreasury(world: World) {
     const treasury = findTreasury(world);
     const coins = treasury && readField(treasury, TreasuryTrait, "coins");
     return treasury && coins !== undefined ? { treasury, coins } : null;
+}
+
+interface SaleItemOptions {
+    cargo: string;
+    price: number;
+}
+
+/** Keep a unit price only while every item sold for that price. */
+export function addSaleItem(
+    receipt: TreasuryReceipt,
+    { cargo, price }: SaleItemOptions,
+) {
+    if (receipt.count === 0) {
+        receipt.cargo = cargo;
+        receipt.unit = price;
+    }
+    if (receipt.cargo !== cargo) receipt.cargo = "";
+    if (!receipt.cargo || receipt.unit !== price) receipt.unit = 0;
+    receipt.coins += price;
+    receipt.count++;
+}
+
+interface CreditOptions {
+    held: NonNullable<ReturnType<typeof readTreasury>>;
+    receipt: TreasuryReceipt;
+}
+
+/** The same payment changes the balance and reaches every page, even
+ *  when a purchase lands in the same update. */
+export function creditTreasury(
+    writer: Authority,
+    { held, receipt }: CreditOptions,
+) {
+    setTrait(writer, held.treasury, TreasuryTrait, {
+        coins: held.coins + receipt.coins,
+    });
+    if (receipt.coins > 0) emitEvent(writer, TreasuryReceiptEvent, receipt);
 }
 
 /** Whether the fruit stand buys fruit now: while the island's level

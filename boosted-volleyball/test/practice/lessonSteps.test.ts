@@ -26,7 +26,7 @@ import {
     boostGate,
     driveRingRadius,
     driveRings,
-} from "../../src/practice/lessons";
+} from "../../src/practice/lessonPose";
 import { readTuning } from "../../src/tuning/tuning";
 import {
     driveInto,

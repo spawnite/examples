@@ -1,5 +1,5 @@
 import { useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import {
     MathUtils,
     PerspectiveCamera,
@@ -46,7 +46,7 @@ import {
     topLevel,
 } from "../land/levels";
 import { useJuicery } from "./ChainViews";
-import { readTapSpot } from "../controls/tap";
+import { isSocketPlanted, readTapSpot, TapKind } from "../controls/tap";
 import { useCameraSettings } from "./cameraSettings";
 import { LevelPullBack } from "./LevelPullBack";
 import { readIslandOutline } from "../land/shores";
@@ -561,6 +561,25 @@ const tradeTarget = new Vector3(
  *  top of a phone. */
 const bubbleBox = { halfWidth: 0.45, bottom: -0.55, top: 0 };
 
+/** Leave space for the price row above the soil and the hand below.
+ *  The row spans about 220 CSS pixels on a phone. Its panel also avoids
+ *  the HUD, including the menu at the lower right. */
+export function fitsPlantBubble(
+    seen: Pick<Vector3, "x" | "y">,
+    { width, height }: Pick<DOMRect, "width" | "height">,
+) {
+    const x = ((seen.x + 1) * width) / 2;
+    const y = ((1 - seen.y) * height) / 2;
+    const halfRow = 136;
+    return (
+        x >= halfRow &&
+        x <= width - halfRow &&
+        y >= 164 &&
+        y <= height - 70 &&
+        (x + halfRow <= width - 120 || y <= height - 196)
+    );
+}
+
 //  Written in place on a selection.
 const spot = new Vector3();
 
@@ -574,7 +593,6 @@ const followDeadZone = 0.5;
 const heldDeadZone = 0.95;
 
 export function IslandCamera() {
-    //  A visitor with no islander pans on the keys, as before.
     const islander = useCharacter();
     const isFollowing = useCameraSettings((state) => state.isFollowing);
     const setFollowing = useCameraSettings((state) => state.setFollowing);
@@ -655,6 +673,7 @@ export function IslandCamera() {
 /** Brings a tap's selection into view, a move of the game's that the
  *  player's input wins over, as `easeMapCamera` sends it. */
 function SelectionView() {
+    const size = useThree((state) => state.size);
     const rig = useQueryFirst(CameraTrait);
     const orbit = useTrait(rig, CameraTrait)?.orbit;
     const writer = useViewWriter();
@@ -662,7 +681,7 @@ function SelectionView() {
     //  its bubble shows: Hay Day's help icons move the view the same way.
     const selection = useHud((state) => state.selection);
     const isTradeView = useHud((state) => state.isTradeView);
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!orbit || !selection) return;
         //  A way to the boat, its marker or the boat card, brings the
         //  trade's middle in wherever the boat stands; a tap on the boat
@@ -674,12 +693,29 @@ function SelectionView() {
         const [x, y, z] = readTapSpot(selection);
         const seen = spot.set(x, y, z).project(orbit.camera);
         if (
+            selection.kind === TapKind.Socket &&
+            !isSocketPlanted(writer.world, selection.index)
+        ) {
+            if (fitsPlantBubble(seen, size)) return;
+            // Keep the hand on the plot until its price stops moving.
+            let current = true;
+            useHud.setState({ isFramingPlant: true });
+            void easeMapCamera(writer, { x, z }).then(() => {
+                if (current) useHud.setState({ isFramingPlant: false });
+            });
+            return () => {
+                current = false;
+                useHud.setState({ isFramingPlant: false });
+            };
+        }
+        if (
             Math.abs(seen.x) <= bubbleBox.halfWidth &&
             seen.y >= bubbleBox.bottom &&
             seen.y <= bubbleBox.top
         )
             return;
         void easeMapCamera(writer, { x, z });
-    }, [orbit, writer, selection, isTradeView]);
+        return undefined;
+    }, [orbit, writer, selection, isTradeView, size]);
     return null;
 }

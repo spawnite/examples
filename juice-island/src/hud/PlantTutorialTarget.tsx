@@ -1,5 +1,5 @@
 import { useWorldRead } from "@spawnite/engine";
-import { TutorialTarget } from "@spawnite/engine/tutorials";
+import { IslandTutorialTarget } from "./IslandTutorialTarget";
 import { plateau, PlotCrop, plotsMiddle, sockets } from "../land/layout";
 import { socketTapReach } from "../controls/tap";
 import { plantTutorial } from "../controls/tutorials";
@@ -18,7 +18,7 @@ export function PlantTutorialTarget() {
     if (socket === null) return null;
     const [x, z] = sockets[socket].spot;
     return (
-        <TutorialTarget
+        <IslandTutorialTarget
             tutorial={plantTutorial}
             position={[x, plateau, z]}
             radius={socketTapReach}

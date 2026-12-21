@@ -4,18 +4,14 @@ import {
     Panel,
     Slot,
     Text,
-    usePlayer,
     useWorldRead,
 } from "@spawnite/engine";
-import { readTrait } from "@spawnite/engine/core";
-import { TutorialsTrait } from "@spawnite/engine/tutorials";
 import { springs, useLiveReducedMotion } from "@spawnite/ui";
 import { domAnimation, LazyMotion, m } from "motion/react";
 import type { ReactNode } from "react";
 import { readCoins } from "../juice/treasury";
 import { readTapSpot, type TapTarget } from "../controls/tap";
-import { plantTutorial } from "../controls/tutorials";
-import { findSeated } from "./crew";
+import { useIsPointerDue } from "./useIsPointerDue";
 import { Marker } from "./ArrivalPointers";
 import {
     IncomeLimit,
@@ -314,28 +310,13 @@ function ProgressTag({ total, held, children }: ProgressTagProps) {
 export function NextMoveMarker() {
     const move = useBestMove();
     const step = useGuideStep();
-    const isPlantWaiting = useIsPlantStepWaiting();
+    if (useIsPointerDue()) return null;
     if (!move || isGuideMarkerShown(move, step)) return <OpeningGuideMarker />;
-    if (isPlantWaiting) return null;
     if (!isMoveReady(move)) return null;
     //  A hire or a training stands in the shop, which the button opens,
     //  and no place on the island; the guide's step is about another thing.
     if (typeof move.target === "string") return null;
     return <BuyMarker target={move.target} picture={move.item.picture} />;
-}
-
-/** Whether the planting step waits for the page's own player. Its hand
- *  points at the spot this marker's tag stands over, and the engine draws
- *  no step whose target a tappable element covers, as the tag does on a
- *  phone's nearer camera. The step's own `active` reads only once drawn,
- *  so the tag reads the room's eligible list instead. */
-function useIsPlantStepWaiting() {
-    const self = usePlayer();
-    return useWorldRead((world) => {
-        const player = findSeated(world, self);
-        const progress = player && readTrait(player, TutorialsTrait);
-        return !!progress?.eligible.includes(plantTutorial.name);
-    });
 }
 
 /** Metres over an empty tree spot its Buy marker stands: just over the

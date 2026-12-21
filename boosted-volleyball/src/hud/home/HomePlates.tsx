@@ -33,7 +33,6 @@ import { MenuPress, QuietButton } from "../kit/menu";
 import { isStudioOpening } from "../carPreview/studioOpening";
 import { MemberPlate } from "../party/MemberPlate";
 import { useMemberCard } from "../party/memberCardStore";
-import { usePartyFocusKey } from "../party/partyFocus";
 import { withModifiers } from "./modifiers";
 
 // Anchor the tags and free spots to the stage. The rear tag sits above
@@ -253,7 +252,6 @@ export function HomePlates({
     home: Pick<HomeModel, "members" | "invite">;
     onInvite: () => void;
 }) {
-    usePartyFocusKey();
     const parked = home.members.filter(
         (member) => !member.isPracticing && member.car,
     );

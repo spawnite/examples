@@ -4,6 +4,7 @@ import {
     addPlayer,
     dropPlayer,
     runStepForTest,
+    setWorldStanding,
     WorldRole,
     writePredictedForTest,
 } from "@spawnite/engine/testing";
@@ -19,6 +20,7 @@ import {
     requireAuthority,
     respawnCharacter,
     setTrait,
+    WorldStanding,
     writeCommand,
     type AuthoritativeStep,
     type Entity,
@@ -928,6 +930,24 @@ function callOff(world: World, character: Entity) {
     step(world);
     expect(readOrder(character)).toBeUndefined();
 }
+
+it("returns a load to the island crate when membership ends on arrival at the boat", async () => {
+    const { world, player, character, spout } = await carryFromSpout(
+        OrderKind.Load,
+    );
+    expect(readOrder(character)?.stage).toBe(OrderStage.Deliver);
+    setWorldStanding(world, player, WorldStanding.Member);
+    standAt(character, boatLoadSpot);
+    setWorldStanding(world, player, WorldStanding.Visitor);
+    step(world, 2);
+
+    expect(readTrait(findBoat(world)!, BoatTrait)?.loaded[0]).toBe(0);
+    expect(readContributions(world)).toEqual([]);
+    expect(readOrder(character)).toBeUndefined();
+    expect(countCargo(character)).toBe(0);
+    expect(countCargo(spout)).toBe(0);
+    expect(readRecovery(world)).toEqual([{ cargo: limeJuice.name, count: 4 }]);
+});
 
 it("puts a called-off load's bottles back in their spout, so a tap on the boat sends a loader again", async () => {
     const { world, player, character, spout } = await carryFromSpout(

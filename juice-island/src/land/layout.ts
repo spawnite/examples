@@ -611,6 +611,13 @@ export const fruitStandSpot: Spot = [
     fruitStandZone.centre[1],
 ];
 
+/** Both stalls use the same canopy. The counter turns to face the boat. */
+export const stallScale = 1.8;
+export const stallTurn = Math.atan2(
+    mooring.centre[0] - counterSpot[0],
+    mooring.centre[1] - counterSpot[2],
+);
+
 /** Where a worker sells fruit: on the stand's plot side, in its reach. */
 export const fruitStandStand: Spot = [
     fruitStandSpot[0] - 1,

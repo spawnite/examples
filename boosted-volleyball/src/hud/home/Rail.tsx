@@ -13,9 +13,8 @@ import {
     SettingsButton,
 } from "../kit/menu";
 import { RailTab } from "../../lobby/homeRail";
-import type { CSSProperties } from "react";
 import { withModifiers } from "./modifiers";
-import { useCornerRowEnd } from "./useCornerRowEnd";
+import { useCornerRowStyle } from "./useCornerRowEnd";
 import { shownRailTabs } from "./railScreens";
 
 //  The top rail: the game's name, the destinations, and Settings at the
@@ -46,17 +45,11 @@ export function Rail({
 }) {
     const showBumpers =
         usePreferredInput() === InputType.Gamepad && shownRailTabs.length > 1;
-    const cornerEnd = useCornerRowEnd();
+    const cornerStyle = useCornerRowStyle();
     return (
         <Text as="header" className="ss-rail ss-k">
             <Text as="div" className="ss-rail-inner">
-                <Text
-                    as="div"
-                    className="ss-rail-brand"
-                    style={
-                        { "--ss-corner-end": `${cornerEnd}px` } as CSSProperties
-                    }
-                >
+                <Text as="div" className="ss-rail-brand" style={cornerStyle}>
                     <Text className="ss-rail-title">{railWords.title}</Text>
                 </Text>
                 <Text as="nav" className="ss-rail-tabs">

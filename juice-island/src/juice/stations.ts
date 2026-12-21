@@ -266,6 +266,20 @@ export const TreasuryTrait = defineTrait(
     { types: { coins: "uint32" } },
 );
 
+/** A single payment to the island. A count of zero is the boat bonus.
+ *  A mixed sale has no common cargo or unit price. */
+export function createReceipt() {
+    return { coins: 0, count: 0, cargo: "", unit: 0 };
+}
+
+export type TreasuryReceipt = ReturnType<typeof createReceipt>;
+
+export const TreasuryReceiptEvent = defineEvent(
+    "treasuryReceipt",
+    createReceipt,
+    { scope: EventScope.Global, replication: EventReplication.Reliable },
+);
+
 /** A press started a batch, for its steam: a page hears it only as the
  *  batch starts, never from a record that loads. */
 export const PressStartedEvent = defineEvent(

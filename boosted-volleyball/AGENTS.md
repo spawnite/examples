@@ -10,7 +10,7 @@ A game on Spawnite, written by `spawnite create` from the boosted-volleyball tem
 - With the Spawnite MCP: `list_wiki`, `search_wiki`, `read_wiki`.
 - Run `pnpm run check` before you say a step is done: it runs `tsc` and Oxlint with the engine's rules. A type error fails it; each finding is a warning that names the engine export to use, so use it unless the game needs its own way.
 - [wiki/index.md](wiki/index.md) maps this game's folders: read it before you add a file, and keep it true when you add a folder.
-- `pnpm run test` runs the game's tests.
+- While you work, run the test files you changed with `pnpm run test <file>`. Before publishing, run all tests with `pnpm run test`, which can take many minutes for a large game.
 - A `ponytail:` comment marks a deliberate limit and names what would lift it. Write one where you leave a limit on purpose.
 - When an error comes from Spawnite rather than the game's code and no guide page explains it, read the guide page `learn/report-a-problem`. Search https://github.com/spawnite/feedback by the symptom and the error's text first, closed issues included, and show the creator anything you would post there, a report's complete draft, a comment or a reaction, and post it only once the creator approves. Private details go to creators@spawnite.com, never into a public report.
 - When a command or a tool's reply ends with a line saying a newer Spawnite is out, run `pnpm exec spawnite upgrade` before you build more: it moves every `@spawnite` package together and prints each name that changed and what to write instead.
@@ -44,6 +44,8 @@ When your session has no Spawnite tools, say so to the creator in one sentence b
 5. Stop after three tries that get no closer, and ask the creator. Show the shots, say what still differs, and offer choices.
 
 ## The store page
+
+In `package.json`, set `spawnite.store.name` to the title players see on the loading screen. It starts as the folder name. Set `spawnite.store.capture.file` to the image to show behind it.
 
 In `spawnite.store`, set `genre` and up to five ordered `tags` (at most one second genre) using exact ids from [Publishing](https://wiki.spawnite.com/platform/publishing/store-page/#pick-a-genre-and-tags). Pick what the player spends most of a full session doing. If two fit the same play, take the narrower one, and you may put the other in `tags`. On a tie, ask the creator.
 

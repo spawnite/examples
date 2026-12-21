@@ -10,15 +10,9 @@ import {
 } from "../../../src/views/camera/lobbyCamera";
 import { createLobbyShot } from "../../../src/views/camera/lobbyShot";
 
-// Keep the idle drift separate from the half-second move between menus.
-
 const frame = 1 / 60;
 
-/** The settled shot of the page open now, at `seconds` into its drift. */
-function readSettled(
-    world: Parameters<typeof placeLobbyCamera>[0],
-    seconds: number,
-) {
+function readSettled(world: Parameters<typeof placeLobbyCamera>[0]) {
     const shot = createLobbyShot();
     placeLobbyCamera(
         world,
@@ -28,7 +22,6 @@ function readSettled(
             deltaSeconds: frame,
             isLeaverHome: false,
             isStill: false,
-            seconds,
         },
         shot,
     );
@@ -48,9 +41,7 @@ describe("the lobby camera between Home and Practice", () => {
         world.spawn(LobbyTrait({ view: LobbyView.Menu }));
         const hold = createLobbyCameraHold();
         const out = createLobbyShot();
-        let seconds = 0;
         const step = () => {
-            seconds += frame;
             placeLobbyCamera(
                 world,
                 hold,
@@ -59,17 +50,14 @@ describe("the lobby camera between Home and Practice", () => {
                     deltaSeconds: frame,
                     isLeaverHome: false,
                     isStill: false,
-                    seconds,
                 },
                 out,
             );
         };
         const expectAt = (page: HomePage) => {
-            const settled = readSettled(world, seconds);
+            const settled = readSettled(world);
             expect(useHomePage.getState().page).toBe(page);
-            //  The eased camera trails its own idle drift by a few mm.
-            expect(out.eye.distanceTo(settled.eye)).toBeLessThan(0.01);
-            expect(out.target.distanceTo(settled.target)).toBeLessThan(0.01);
+            expect(out).toEqual(settled);
         };
         useHomePage.getState().setPage(HomePage.Modes);
         for (let index = 0; index < 120; index++) step();
@@ -77,7 +65,7 @@ describe("the lobby camera between Home and Practice", () => {
         const homeX = out.eye.x;
         useHomePage.getState().setPage(HomePage.Training);
         step();
-        const awayX = readSettled(world, seconds).eye.x;
+        const awayX = readSettled(world).eye.x;
         expect(homeX - awayX).toBeGreaterThan(1);
         expect(Math.abs(out.eye.x - homeX)).toBeLessThan(0.03);
         for (let index = 1; index < 15; index++) step();
@@ -109,7 +97,6 @@ describe("the lobby camera between Home and Practice", () => {
             deltaSeconds: frame,
             isLeaverHome: false,
             isStill: false,
-            seconds: 0,
         };
         useHomePage.getState().setPage(HomePage.Training);
         for (let index = 0; index < 60; index++)
@@ -118,8 +105,7 @@ describe("the lobby camera between Home and Practice", () => {
         placeLobbyCamera(world, hold, lens, out);
         for (let index = 0; index < 30; index++)
             placeLobbyCamera(world, hold, lens, out);
-        const home = readSettled(world, 0);
-        expect(out.eye.distanceTo(home.eye)).toBeLessThan(1e-3);
-        expect(out.target.distanceTo(home.target)).toBeLessThan(1e-3);
+        const home = readSettled(world);
+        expect(out).toEqual(home);
     });
 });

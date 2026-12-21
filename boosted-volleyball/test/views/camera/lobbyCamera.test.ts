@@ -1,91 +1,57 @@
 // @vitest-environment node
-import { MathUtils, Vector3 } from "three";
+import { it as worldTest } from "@spawnite/engine/testing";
+import { MathUtils } from "three";
 import { describe, expect, it } from "vitest";
 import {
     coverLobbyCamera,
     createLobbyCameraHold,
-    easeLobbyCamera,
+    placeLobbyCamera,
     readHomeLensDegrees,
     readShowroomLensDegrees,
 } from "../../../src/views/camera/lobbyCamera";
 import { createLobbyShot } from "../../../src/views/camera/lobbyShot";
+import { LobbyTrait, LobbyView } from "../../../src/lobby/lobby";
+import { homeStage } from "../../../src/views/lobby/lobbyStage";
 
-//  The Home shot's hold across frames: the framing on a fresh entry, and a
-//  cut to the current framing when a held shot, such as the showroom,
-//  gives the camera back.
+describe("the Home shot across frames", () => {
+    worldTest.for([
+        { from: "the court", covers: [false] },
+        { from: "the showroom", covers: [true, true] },
+        { from: "a covered menu after leaving it", covers: [true, false] },
+    ])(
+        "cuts to the current framing on return from $from",
+        ({ covers }, { createTestWorld }) => {
+            const { world } = createTestWorld();
+            world.spawn(LobbyTrait({ view: LobbyView.Menu }));
+            const hold = createLobbyCameraHold();
+            const shot = createLobbyShot();
+            const frame = (frameHeight: number) =>
+                placeLobbyCamera(
+                    world,
+                    hold,
+                    {
+                        frameHeight,
+                        deltaSeconds: 1 / 60,
+                        isLeaverHome: false,
+                        isStill: false,
+                    },
+                    shot,
+                );
+            expect(coverLobbyCamera(hold, true)).toBe(false);
+            frame(1080);
+            expect(shot.eye).toEqual(homeStage.eye);
+            expect(shot.target).toEqual(homeStage.target);
 
-function shotAt(eye: Vector3, target: Vector3) {
-    const shot = createLobbyShot();
-    shot.eye.copy(eye);
-    shot.target.copy(target);
-    return shot;
-}
-
-const frame = 1 / 60;
-
-describe("easeLobbyCamera", () => {
-    it("cuts to the shot on the page's first entry, the stage is already in place", () => {
-        const hold = createLobbyCameraHold();
-        const shot = shotAt(new Vector3(0, 1, 5), new Vector3(0, 0.5, 0));
-        easeLobbyCamera(hold, shot, frame);
-        expect(hold.isShown).toBe(true);
-        expect(hold.now.eye.toArray()).toEqual(shot.eye.toArray());
-        expect(hold.now.target.toArray()).toEqual(shot.target.toArray());
-    });
-
-    it("returns from the court without dragging the sand under the cars", () => {
-        const hold = createLobbyCameraHold();
-        const shot = shotAt(new Vector3(0, 1, 5), new Vector3(0, 0.5, 0));
-        easeLobbyCamera(hold, shot, frame);
-        //  A match took the lobby off its menu.
-        coverLobbyCamera(hold, false);
-        easeLobbyCamera(hold, shot, frame);
-        expect(hold.isShown).toBe(true);
-        expect(hold.now.eye.toArray()).toEqual(shot.eye.toArray());
-        expect(hold.now.target.toArray()).toEqual(shot.target.toArray());
-    });
-
-    it("cuts to the current framing when a held shot gives the camera back", () => {
-        const hold = createLobbyCameraHold();
-        easeLobbyCamera(
-            hold,
-            shotAt(new Vector3(0, 1, 5), new Vector3(0, 0.5, 0)),
-            frame,
-        );
-        //  The showroom holds the camera while the party changes.
-        coverLobbyCamera(hold, true);
-        const now = shotAt(new Vector3(4, 1, 9), new Vector3(2, 0.5, 0));
-        easeLobbyCamera(hold, now, frame);
-        expect(hold.now.eye.toArray()).toEqual(now.eye.toArray());
-        expect(hold.now.target.toArray()).toEqual(now.target.toArray());
-        expect(hold.isCovered).toBe(false);
-    });
-
-    it("returns to the current mark after leaving a covered menu", () => {
-        const hold = createLobbyCameraHold();
-        const shot = shotAt(new Vector3(0, 1, 5), new Vector3(0, 0.5, 0));
-        easeLobbyCamera(hold, shot, frame);
-        coverLobbyCamera(hold, true);
-        coverLobbyCamera(hold, false);
-        shot.eye.x += 3;
-        easeLobbyCamera(hold, shot, frame);
-        expect(hold.now.eye.toArray()).toEqual(shot.eye.toArray());
-    });
-});
-
-describe("coverLobbyCamera", () => {
-    it("answers whether the home held the camera the frame before", () => {
-        const hold = createLobbyCameraHold();
-        expect(coverLobbyCamera(hold, true)).toBe(false);
-        easeLobbyCamera(
-            hold,
-            shotAt(new Vector3(0, 1, 5), new Vector3(0, 0.5, 0)),
-            frame,
-        );
-        expect(coverLobbyCamera(hold, true)).toBe(true);
-        //  Already covered: the home did not hold the camera.
-        expect(coverLobbyCamera(hold, true)).toBe(false);
-    });
+            frame(360);
+            expect(shot.target.y).toBeLessThan(homeStage.target.y);
+            for (const [index, isHome] of covers.entries())
+                expect(coverLobbyCamera(hold, isHome)).toBe(index === 0);
+            frame(1080);
+            expect(shot.eye).toEqual(homeStage.eye);
+            expect(shot.target).toEqual(homeStage.target);
+            expect(hold.isCovered).toBe(false);
+        },
+    );
 });
 
 /** Three's \`fov\` for a field of view across 16:9, as the engine's camera

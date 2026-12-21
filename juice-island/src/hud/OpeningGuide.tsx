@@ -70,7 +70,9 @@ import {
     stationHeight,
     type ArrivalMarker,
 } from "./ArrivalPointers";
-import { findTapOrder, TapKind } from "../controls/tap";
+import { useWorkTap } from "../views/TapTargets";
+import { canSuggestLoad, readPressTap } from "./pressTap";
+import { TapKind } from "../controls/tap";
 import {
     isDropOffDue,
     isTeaching,
@@ -269,12 +271,18 @@ function readLoadWords(world: World) {
     return `${sum(order.loaded)} of ${sum(order.asks)}`;
 }
 
+interface LoadStepOptions {
+    player: PlayerEntity;
+    spend: SpendGuideStep | null;
+}
+
 /** The step that loads the moored boat while a spout holds a bottle it
  *  lacks and no worker loads it, or null. */
-function findLoadStep(world: World, spend: SpendGuideStep | null) {
+function findLoadStep(world: World, { player, spend }: LoadStepOptions) {
     const load = readLoadWords(world);
     if (
         !load ||
+        !canSuggestLoad(world, player) ||
         isOrdered(
             world,
             OrderKind.Load,
@@ -352,13 +360,6 @@ function findDepositStep(
     };
 }
 
-/** The order a tap on press `press` sends now, which a step that names
- *  the press says, so its line never names another. */
-function readPressTap(world: World, press: number, carrier: Entity | null) {
-    return findTapOrder(world, { kind: TapKind.Press, index: press }, carrier)
-        ?.kind;
-}
-
 /** The guide's step for `player` now, or null for none: for a player who
  *  may not spend the treasury, and once the opening's boats have sailed,
  *  but for a spend step. Each step names the tap that does it, and goes
@@ -371,7 +372,6 @@ export function findGuideStep(
     const self = findSeated(world, player);
     if (!self || !isTreasuryOpenTo(world, self)) return null;
     const spend = findSpendStep(world, self, options);
-    const own = findCharacter(world, self);
     const deposit = findDepositStep(world, self, spend);
     const dueDeposit = deposit?.isDue ? deposit.step : null;
     //  Past the opening, a full basket stays a step, and a boat to load
@@ -383,7 +383,7 @@ export function findGuideStep(
             spend ??
             (readGoalProgress(readJuicery(world))?.kind ===
             LevelGoal.BoatsLoaded
-                ? findLoadStep(world, null)
+                ? findLoadStep(world, { player: self, spend: null })
                 : null)
         );
     if (countPlantedTrees(world) === 0) {
@@ -405,15 +405,14 @@ export function findGuideStep(
         });
     }
     if (dueDeposit) return dueDeposit;
-    const load = findLoadStep(world, spend);
+    const load = findLoadStep(world, { player: self, spend });
     if (load) return load;
     const spout = findPress(world, ({ press }) => {
         const crate = findPressPart(world, { part: "spout", press });
         return (
             !!crate &&
             countCargo(crate) > 0 &&
-            !isOrdered(world, OrderKind.Carry, press) &&
-            readPressTap(world, press, own) === OrderKind.Carry
+            readPressTap(world, { press, player: self }) === OrderKind.Carry
         );
     });
     if (spout !== null)
@@ -432,7 +431,8 @@ export function findGuideStep(
         world,
         (press) =>
             press.startedAtSeconds > 0 &&
-            readPressTap(world, press.press, own) === OrderKind.Hold,
+            readPressTap(world, { press: press.press, player: self }) ===
+                OrderKind.Hold,
     );
     if (running !== null)
         return createWorkStep({
@@ -739,20 +739,32 @@ export function useSpendStepRecord({ step, isTeaching }: SpendRecordOptions) {
     }, [world, player, held, tutorial, offer, run, isShown]);
 }
 
+const guideOrders = {
+    [GuideAction.Plant]: null,
+    [GuideAction.Pick]: OrderKind.Pick,
+    [GuideAction.Deposit]: OrderKind.Deposit,
+    [GuideAction.Handle]: OrderKind.Hold,
+    [GuideAction.Take]: OrderKind.Carry,
+    [GuideAction.Load]: OrderKind.Load,
+};
+
 /** The step's marker over its place, held inside the screen's edge. A
  *  growing tree's step stands none: its grow ring times it, and nothing
  *  there takes a tap. */
 export function OpeningGuideMarker() {
+    const tapWork = useWorkTap();
     const step = useGuideStep();
     if (step?.kind !== GuideStepKind.Work) return null;
     if (step.action === GuideAction.Grow) return null;
     const { spot, height, picture, label, target } = step.marker;
+    const expected = guideOrders[step.action];
     return (
         <Marker
             position={[spot[0], spot[1] + height, spot[2]]}
             picture={picture}
             label={label}
             target={target}
+            onPress={() => tapWork({ ...target }, { expected })}
         />
     );
 }

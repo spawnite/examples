@@ -53,12 +53,13 @@ function startOpening(
     for (const sheet of enemySheets) useSpriteTexture.preload(sheet);
 }
 
-/** A phone or tablet starts at Medium, over the engine's Low: a current
- *  iPhone Pro holds the farm at High at 60 fps. Dynamic resolution, on
- *  where the pointer is a finger, lowers the pixels on a phone that falls
- *  behind. */
+/** A phone or tablet starts at Low, the engine's own start. Safari does not
+ *  tell a current iPhone Pro, which holds High, from an older iPhone, and
+ *  Medium draws the farm in more than twice Low's draws, which the main
+ *  thread pays for: a Galaxy S21 already spends 20 ms a frame there at Low.
+ *  A player can pick a higher level in Settings. */
 const quality: QualityOptions = {
-    start: { [DeviceClass.Touch]: QualityLevel.Medium },
+    start: { [DeviceClass.Touch]: QualityLevel.Low },
 };
 
 export const app = (

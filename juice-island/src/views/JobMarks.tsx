@@ -155,6 +155,7 @@ function JobMarkAt({
     const [x, y, z] = readTapSpot({ kind, index });
     return (
         <Html
+            style={{ pointerEvents: "none" }}
             position={[x, y + readBubbleHeight(kind), z]}
             center
             zIndexRange={[10, 0]}

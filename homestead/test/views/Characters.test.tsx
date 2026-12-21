@@ -267,6 +267,13 @@ it(
             return { ...drawnFrames };
         };
 
+        //  The page's clock held, as a notice shows for 2.5 s on it and a slow
+        //  machine can take longer to reach each read.
+        const now = vi
+            .spyOn(performance, "now")
+            .mockReturnValue(performance.now());
+        onTestFinished(() => now.mockRestore());
+
         const from = { ...readPosition(character) };
         await pressRide();
         await act(async () => {

@@ -4,6 +4,7 @@ import {
     Button,
     ButtonVariant,
     readTrait,
+    readUnixSeconds,
     Text,
     useWorldRead,
 } from "@spawnite/engine";
@@ -17,10 +18,10 @@ import {
     measureMenuButtons,
     useHoldClearOfMenu,
 } from "./ArrivalPointers";
-import { useHud } from "./hudStore";
+import { useHud, useIsBubbleOpen } from "./hudStore";
 import { MarkerHand } from "./MarkerHand";
 
-//  The moored boat's marker, held to the screen's edge while the boat's
+//  The first approach and the moored boat's marker, held to the screen's edge while the boat's
 //  side is off screen or under the menu stack, More over Shop, as Hay Day's helper icons
 //  and Fortnite's pings point the way; a tap on it brings the whole trade
 //  into view. A phone held upright cannot frame the orchards and the boat
@@ -70,14 +71,26 @@ export function isBoatHidden(
 }
 
 export function BoatPointer() {
-    const isMoored = useWorldRead((read) => {
-        const boat = findBoat(read);
-        return (boat && readTrait(boat, BoatTrait)?.state) === BoatState.Moored;
+    const isSelected = useIsBubbleOpen(boatMarker.target);
+    const isOutOfSight = useHud((state) => state.isBoatOutOfSight);
+    const label = useWorldRead((world) => {
+        const entity = findBoat(world);
+        const boat = entity && readTrait(entity, BoatTrait);
+        if (!boat) return null;
+        if (boat.state === BoatState.Moored)
+            return isOutOfSight ? "Boat" : null;
+        if (isSelected && !isOutOfSight) return null;
+        if (boat.sailed > 0 || !boat.arrivesAtSeconds) return null;
+        const seconds = Math.ceil(
+            boat.arrivesAtSeconds - readUnixSeconds(world),
+        );
+        return boat.state === BoatState.Arriving || seconds <= 0
+            ? "Sailing in"
+            : `First sail in ${seconds}s`;
     });
     const selectTrade = useHud((state) => state.selectTrade);
     const shopButton = useHud((state) => state.shopButton);
     const moreButton = useHud((state) => state.moreButton);
-    const isOutOfSight = useHud((state) => state.isBoatOutOfSight);
     const setOutOfSight = useHud((state) => state.setBoatOutOfSight);
     const markerRef = useRef<HTMLDivElement>(null);
     const holdClearOfMenu = useHoldClearOfMenu(markerRef);
@@ -94,7 +107,7 @@ export function BoatPointer() {
     //  Unmounted, as while placing, it shows the way nowhere, so the
     //  boat's other markers stand again.
     useEffect(() => () => setOutOfSight(false), [setOutOfSight]);
-    if (!isMoored || !isOutOfSight) return null;
+    if (!label) return null;
     return (
         <Html
             ref={markerRef}
@@ -116,13 +129,17 @@ export function BoatPointer() {
                 <Text as="div" className="relative">
                     <Button
                         variant={ButtonVariant.Plain}
-                        label="Show the boat"
+                        label={
+                            label === "Boat"
+                                ? "Show the boat"
+                                : `Show the boat, ${label}`
+                        }
                         className="pointer-events-auto"
                         //  A new selection each tap, so a second tap after a pan
                         //  away brings the trade into view again.
                         onPress={() => selectTrade({ ...boatMarker.target })}
                     >
-                        <MarkerTag picture={boatMarker.picture} label="Boat" />
+                        <MarkerTag picture={boatMarker.picture} label={label} />
                     </Button>
                     <MarkerHand />
                 </Text>

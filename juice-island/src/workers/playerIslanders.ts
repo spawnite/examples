@@ -7,6 +7,7 @@ import {
     defineTrait,
     editList,
     findCharacter,
+    findEntityWorld,
     isCharacterSpawnReady,
     isPlayer,
     list,
@@ -20,19 +21,19 @@ import {
     type AuthoritativeStep,
     type Entity,
     type EntityAuthority,
-    type PlayerEntity,
-    type World,
 } from "@spawnite/engine/core";
 import {
     CarrierTrait,
     findCargo,
     moveCargo,
     readCargo,
+    returnCargo,
     setCarryCapacity,
     type CargoTransferContext,
 } from "@spawnite/engine/carrying";
 import {
     addWorker,
+    endOrder,
     OrderEndedEvent,
     OrderEndReason,
     orders,
@@ -45,12 +46,8 @@ import { readFruitKind } from "../juice/hoppers";
 import { dropPicks } from "../juice/picking";
 import { IslandWorkerTrait, OrderKind, trainedCapacity } from "./helpers";
 
-//  Each player who may spend the island's treasury has an islander of
-//  their own, the player's character: the owner and the members on a
-//  private island, and everyone on a public one, where no player owns
-//  it. It walks where the player taps the ground or the keys send it,
-//  and a tap on work sends it first, as an order the workers take too.
-//  A visitor plays by taps alone, which send the workers.
+//  Every player has an islander. On a private island a visitor's taps
+//  send only hired workers until the owner promotes the visitor.
 
 /** Where a good a player's islander holds came from: its name, its data
  *  as JSON, and the press whose spout gave it, or -1 for anywhere else. */
@@ -205,32 +202,35 @@ function equipPlayerBaskets(step: AuthoritativeStep) {
     });
 }
 
-/** Whether `player` may have an islander. */
-function isIslanderAllowed(world: World, player: PlayerEntity) {
-    return isTreasuryOpenTo(world, player) && isCharacterSpawnReady(world);
-}
-
-/** Gives a visitor the owner made a member while on the island an
- *  islander at once, as the room learns the new standing. A standing
- *  that changes after the join, so the player's save has restored. */
-function giveNewMembersIslanders(step: AuthoritativeStep) {
+/** A change of standing keeps the same character and position. */
+function updateWorkRights(step: AuthoritativeStep) {
     for (const { record } of readEvents(step, WorldStandingChangedEvent)) {
         const { player } = record;
-        if (
-            isPlayer(player) &&
-            findCharacter(step.world, player) === null &&
-            isIslanderAllowed(step.world, player)
-        )
-            spawnCharacter(step, player);
+        if (!isPlayer(player)) continue;
+        const character = findCharacter(step.world, player);
+        if (!character) continue;
+        if (isTreasuryOpenTo(step.world, player)) {
+            if (!character.has(WorkerTrait)) addWorker(step, character);
+        } else if (character.has(WorkerTrait)) {
+            endOrder(step, character, { reason: OrderEndReason.Cancelled });
+            dropPicks(step, character);
+            returnCargo(step, character);
+            forgetCarriedSources(step, character);
+            removeTrait(step, character, WorkerTrait);
+        }
     }
 }
 
 export const playerIslanders = definePlugin(() => ({
     name: "player-islanders",
     onPlayerReady: ({ player, step }) => {
-        if (isIslanderAllowed(step.world, player)) spawnCharacter(step, player);
+        if (isCharacterSpawnReady(step.world)) spawnCharacter(step, player);
     },
-    onCharacterSpawn: ({ character, writer }) => addWorker(writer, character),
+    onCharacterSpawn: ({ character, player, writer }) => {
+        const world = findEntityWorld(character);
+        if (!player || (world && isTreasuryOpenTo(world, player)))
+            addWorker(writer, character);
+    },
     //  A respawn and a disconnect return the basket to the island crate
     //  past the transfer hook, so its goods' notes go with it.
     onCharacterRespawn: ({ character, writer }) =>
@@ -242,10 +242,13 @@ export const playerIslanders = definePlugin(() => ({
     systems: [
         defineSystem({
             name: "giveNewMembersIslanders",
-            phase: Phase.Rules,
+            // Cancel a departing member's work before this tick can move
+            // the character or transfer its goods at a station.
+            phase: Phase.Input,
+            before: [orders.systems.walkControlledWorkers],
             description:
-                "Gives a visitor made a member while on the island an islander at once.",
-            run: giveNewMembersIslanders,
+                "Lets an islander work while its player may spend the treasury.",
+            run: updateWorkRights,
         }),
         defineSystem({
             name: "equipPlayerBaskets",

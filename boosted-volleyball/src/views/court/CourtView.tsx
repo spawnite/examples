@@ -25,12 +25,9 @@ import {
 } from "three";
 import type { ArenaNumbers } from "../../arena/dimensions";
 import { Side } from "../../rules/sides";
-import {
-    courtColors,
-    createBoardMaterial,
-    createFloorMaterial,
-    createGlassMaterial,
-} from "./courtMaterials";
+import { courtColors, createFloorMaterial } from "./courtMaterials";
+import { createBoardMaterial } from "./boardMaterial";
+import { createGlassMaterial } from "./glassMaterial";
 import {
     ballAt,
     ballRadius,

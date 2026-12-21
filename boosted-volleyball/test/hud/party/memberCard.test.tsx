@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cardWords, privateWords } from "../../../src/lobby/homeContent";
 import { PartyRole } from "../../../src/lobby/partyRole";
-import type { HomeMember } from "../../../src/lobby/useHome";
+import { HomeAction, type HomeMember } from "../../../src/lobby/useHome";
 
 //  A member's plate on the home and the card a press on it opens, with
 //  the page's party, the voice and the app's answers the test's to set.
@@ -405,7 +405,7 @@ describe("the party strip's marks", () => {
         render(
             <>
                 <MemberPlate member={members[1]} />
-                <PartyStrip home={{ members }} onFriends={vi.fn()} />
+                <PartyStrip home={{ members, press: vi.fn() }} />
             </>,
         );
     }
@@ -426,6 +426,40 @@ describe("the party strip's marks", () => {
         });
         act(() => target.click());
     };
+
+    it("releases the open card and P when the last teammate leaves", async () => {
+        const members = parked();
+        const press = vi.fn();
+        const page = () => (
+            <>
+                <MemberPlate member={members[0]} />
+                <PartyStrip
+                    home={{
+                        members: members.slice(0, held.members.length),
+                        press,
+                    }}
+                />
+            </>
+        );
+        const { rerender } = render(page());
+        pressWithPointer(markOf("Me"));
+        expect(card()).not.toBeNull();
+        held.members = ["me"];
+        rerender(page());
+        expect(card()).toBeNull();
+        act(() => {
+            window.dispatchEvent(
+                new KeyboardEvent("keydown", { code: "KeyP", bubbles: true }),
+            );
+        });
+        expect(press).toHaveBeenCalledExactlyOnceWith(HomeAction.Friends);
+        expect(useMemberCard.getState().opener).toBeNull();
+        await Promise.resolve();
+        expect(screen.getByRole("button", { name: "Party" })).toHaveFocus();
+        held.members = ["me", "bo"];
+        rerender(page());
+        expect(card()).toBeNull();
+    });
 
     it("puts the card away on a second press of its mark", () => {
         home();

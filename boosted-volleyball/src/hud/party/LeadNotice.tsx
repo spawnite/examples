@@ -29,7 +29,8 @@ import {
     type PartyNoticeNow,
     type PartyNoticeSeen,
 } from "../../lobby/partyNotice";
-import { Toasts, useToasts } from "../home/Toasts";
+import { Toasts, useToasts, type ToastsProps } from "../home/Toasts";
+import { useCornerRowStyle } from "../home/useCornerRowEnd";
 
 /** The line for a lead that passed to `passedTo`, null for none: the new
  *  leader, `isYou`, hears that they lead, and the others who leads. */
@@ -134,11 +135,17 @@ export function LeadNotice() {
         );
         if (line !== null) toasts.show(line);
     }, [partyId, leaderId, leaderName, isYou, party.isMatchRoom, toasts]);
-    return toasts.list.length > 0 ? (
+    return toasts.list.length > 0 ? <LeadToasts toasts={toasts.list} /> : null;
+}
+
+/** Measure the corner only while a notice is on screen. */
+function LeadToasts({ toasts }: ToastsProps) {
+    const cornerStyle = useCornerRowStyle();
+    return (
         <Hud>
-            <Text as="div" className="ss-home">
-                <Toasts toasts={toasts.list} className="is-lead" />
+            <Text as="div" className="ss-home" style={cornerStyle}>
+                <Toasts toasts={toasts} className="is-lead" />
             </Text>
         </Hud>
-    ) : null;
+    );
 }

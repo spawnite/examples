@@ -3,7 +3,7 @@ import { create } from "zustand";
 import type { Entity, WorldId } from "@spawnite/engine";
 import type { IslandUpgrade } from "../juice/recipes";
 import { ShopTab, type ShopItem } from "./shopCatalog";
-import type { TapTarget } from "../controls/tap";
+import type { TapKind, TapTarget } from "../controls/tap";
 
 //  Which of the HUD's sheets is open, kept apart from the components so a
 //  socket's press in the world opens the shop as the crate does.
@@ -22,6 +22,7 @@ export enum Sheet {
     Fair = "fair",
     Brand = "brand",
     Status = "status",
+    Treasury = "treasury",
     More = "more",
 }
 
@@ -46,8 +47,10 @@ export interface LitWorker {
 
 interface HudState {
     sheet: Sheet;
-    /** Whether the tap bubble's purchase dialog stands over the island. */
+    /** Whether the bubble awaits confirmation or the room's planting reply. */
     isConfirming: boolean;
+    /** The price starts moving with its plot before the view settles. */
+    isFramingPlant: boolean;
     tab: ShopTab;
     /** The socket a press opened the shop at, which its tree takes. */
     socket: number | null;
@@ -78,6 +81,7 @@ interface HudState {
      *  a phone has no pointer between taps. */
     hovered: TapTarget | null;
     setHovered: (hovered: TapTarget | null) => void;
+    clearTarget: (kind: TapKind) => void;
     /** The taps that landed on each thing, by `readTapKey`, so each
      *  squashes once a tap: a count that only rises tells a new tap on it
      *  from a tap on something else. */
@@ -151,6 +155,7 @@ interface HudState {
     openFair: () => void;
     openBrand: () => void;
     openStatus: () => void;
+    openTreasury: () => void;
     /** Opens the More sheet, which holds the island's destinations. */
     openMore: () => void;
     close: () => void;
@@ -176,6 +181,7 @@ export function readTapKey(target: Pick<TapTarget, "kind" | "index">) {
 export const useHud = create<HudState>()((set, get) => ({
     sheet: Sheet.None,
     isConfirming: false,
+    isFramingPlant: false,
     tab: ShopTab.Orchard,
     socket: null,
     offer: null,
@@ -189,6 +195,12 @@ export const useHud = create<HudState>()((set, get) => ({
     selection: null,
     hovered: null,
     setHovered: (hovered) => set({ hovered }),
+    clearTarget: (kind) => {
+        const { selection, select, hovered, flash } = get();
+        if (selection?.kind === kind) select(null);
+        if (hovered?.kind === kind) set({ hovered: null });
+        if (flash?.kind === kind) set({ flash: null });
+    },
     taps: {},
     flash: null,
     answerTap: (target) => {
@@ -298,6 +310,7 @@ export const useHud = create<HudState>()((set, get) => ({
     openFair: () => set({ sheet: Sheet.Fair }),
     openBrand: () => set({ sheet: Sheet.Brand }),
     openStatus: () => set({ sheet: Sheet.Status }),
+    openTreasury: () => set({ sheet: Sheet.Treasury }),
     openMore: () => set({ sheet: Sheet.More }),
     close: () =>
         set({

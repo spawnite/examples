@@ -24,7 +24,12 @@ import { useHud } from "../../src/hud/hudStore";
 import { NextMoveMarker } from "../../src/hud/NextMove";
 import { sockets } from "../../src/land/layout";
 import { TapKind } from "../../src/controls/tap";
-import { plantTutorial } from "../../src/controls/tutorials";
+import {
+    plantTutorial,
+    walkTutorial,
+    choreTutorials,
+} from "../../src/controls/tutorials";
+import { OrderKind } from "../../src/workers/helpers";
 import { join, openBareIslandAt } from "../island";
 
 //  The next move's marker in the world: a hire or a training is bought in
@@ -98,23 +103,26 @@ it("marks the place of an affordable move on the island, such as the first lime 
     expect(container.textContent).toBe("Buy");
 });
 
-it("leaves the first lime tree's spot clear while the planting step waits, so its hand can point there", async () => {
-    const { world } = await openBareIslandAt(topLevel, null, 1_000_000);
-    seat.player = join(world).player;
-    const authority = requireAuthority(world);
-    setTrait(authority, findTreasury(world)!, TreasuryTrait, { coins: 30 });
-    editList(authority, seat.player, TutorialsTrait.fields.eligible).push(
-        plantTutorial.name,
-    );
+it.each([plantTutorial, walkTutorial, choreTutorials[OrderKind.Pick]])(
+    "keeps the $name target clear before the hand appears",
+    async (tutorial) => {
+        const { world } = await openBareIslandAt(topLevel, null, 1_000_000);
+        seat.player = join(world).player;
+        const authority = requireAuthority(world);
+        setTrait(authority, findTreasury(world)!, TreasuryTrait, { coins: 30 });
+        editList(authority, seat.player, TutorialsTrait.fields.eligible).push(
+            tutorial.name,
+        );
 
-    const { container } = render(
-        <WorldProvider world={world}>
-            <NextMoveMarker />
-        </WorldProvider>,
-    );
+        const { container } = render(
+            <WorldProvider world={world}>
+                <NextMoveMarker />
+            </WorldProvider>,
+        );
 
-    expect(container.textContent).toBe("");
-});
+        expect(container.textContent).toBe("");
+    },
+);
 
 it("opens the bubble of the spot its Buy tag marks when the tag is tapped", async () => {
     const { world } = await openBareIslandAt(topLevel, null, 1_000_000);

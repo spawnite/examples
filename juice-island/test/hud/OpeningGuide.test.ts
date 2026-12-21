@@ -1,4 +1,5 @@
-import { addCargo, hasCargoRoom } from "@spawnite/engine/carrying";
+import { readChoreMarkerSpot } from "../../src/hud/ChoreMarkers";
+import { addCargo, hasCargoRoom, removeCargo } from "@spawnite/engine/carrying";
 import { islandLevels, topLevel } from "../../src/land/levels";
 import {
     addTrait,
@@ -6,6 +7,7 @@ import {
     findEntity,
     createQuery,
     readUnixSeconds,
+    removeTrait,
     requireAuthority,
     setTrait,
     WorldStanding,
@@ -30,7 +32,11 @@ import { lime, limeJuice } from "../../src/juice/cargo";
 import { calculateTreePrice, JuiceryTrait } from "../../src/juice/upgrades";
 import { findHopper } from "../../src/juice/hoppers";
 import { findTreasury } from "../../src/juice/treasury";
-import { OrderTrait } from "@spawnite/engine/orders";
+import {
+    addWorker,
+    OrderQueueTrait,
+    OrderTrait,
+} from "@spawnite/engine/orders";
 import {
     HelperJob,
     HelpersTrait,
@@ -660,4 +666,69 @@ it("names the one purchase the next move names when two are affordable at once",
 
     expect(move?.item.kind).toBe(ShopItemKind.Tree);
     expect(guide?.action).toBe(GuideAction.PlantMore);
+});
+
+it("waits for a held handle to free the press before suggesting a sale", async () => {
+    const { world, player } = await openFresh();
+    plantAndGrow(world);
+    const authority = requireAuthority(world);
+    addCargo(authority, findPressPart(world, { part: "spout", press: 0 })!, [
+        { cargo: limeJuice },
+    ]);
+    const worker = spawnWorker(world, 0, handleSpot(0));
+    addTrait(authority, worker, OrderTrait, {
+        kind: OrderKind.Hold,
+        station: findPressPart(world, { part: "handle", press: 0 })!,
+        stage: OrderStage.Fetch,
+    });
+    expect(findGuideStep(world, player)?.action).not.toBe(GuideAction.Take);
+});
+
+it("marks the handle and finished bottles on their own sides of the press", () => {
+    expect(readChoreMarkerSpot(OrderKind.Hold, 0)).toEqual(handleSpot(0));
+    expect(readChoreMarkerSpot(OrderKind.Carry, 0)).toEqual(spoutSpot(0));
+});
+
+it("does not suggest tapping a press whose sale is already in the player's queue", async () => {
+    const { world, player } = await openFresh();
+    plantAndGrow(world);
+    const authority = requireAuthority(world);
+    const station = findPressPart(world, { part: "spout", press: 0 })!;
+    addCargo(authority, station, [{ cargo: limeJuice }]);
+    expect(findGuideStep(world, player)?.action).toBe(GuideAction.Take);
+    addTrait(authority, player, OrderQueueTrait, {
+        orders: [{ kind: OrderKind.Carry, station, hasStation: true, id: 1 }],
+    });
+    expect(findGuideStep(world, player)?.action).not.toBe(GuideAction.Take);
+});
+
+it("offers the boat again after a queued load is cancelled or an idle islander drops fruit", async () => {
+    const { world, player } = await openFresh();
+    plantAndGrow(world);
+    const authority = requireAuthority(world);
+    const own = findCharacter(world, player)!;
+    addWorker(authority, own);
+    completeTutorial(authority, player, choreTutorials[OrderKind.Pick]);
+    const station = findPressPart(world, { part: "spout", press: 0 })!;
+    addCargo(authority, station, [{ cargo: limeJuice }]);
+    setTrait(authority, findBoat(world)!, BoatTrait, {
+        state: BoatState.Moored,
+        asks: [4],
+        loaded: [0],
+    });
+    const next = () => findGuideStep(world, player)?.action;
+    expect(next()).toBe(GuideAction.Load);
+    addTrait(authority, player, OrderQueueTrait, {
+        orders: [{ kind: OrderKind.Load, station, hasStation: true, id: 1 }],
+    });
+    expect(next()).not.toBe(GuideAction.Load);
+    removeTrait(authority, player, OrderQueueTrait);
+    expect(next()).toBe(GuideAction.Load);
+    carry(world, player, 1);
+    expect(next()).not.toBe(GuideAction.Load);
+    removeCargo(authority, own, { count: 1 });
+    expect(next()).toBe(GuideAction.Load);
+    carry(world, player, 1);
+    spawnWorker(world, 0, handleSpot(0));
+    expect(next()).toBe(GuideAction.Load);
 });

@@ -92,6 +92,11 @@ import { Side } from "../../src/rules/sides";
 import { Court } from "../../src/scenes/Court";
 import { tuningDefaults } from "../../src/tuning/defaults";
 import { findTuningEntity, TuningTrait } from "../../src/tuning/tuning";
+import {
+    playShortMatchPoint,
+    setMatchPoint,
+    shortReturnSeconds,
+} from "./matchPoint";
 
 //  The trip through the queue: a party in its lobby presses Play Casual,
 //  the queue moves it to a match room, the room plays the match with each
@@ -107,6 +112,7 @@ const twoLobbyTimeout = 480_000;
 const link = { latencyMilliseconds: 60, jitterMilliseconds: 10 };
 const { countdownSeconds, serveClockSeconds, betweenPointsSeconds } =
     tuningDefaults;
+const toShortEnd = { maxSeconds: shortReturnSeconds };
 /** Room seconds for the match point to play out, the bots' rally of it
  *  included, its result to show and the room to send everyone home. */
 const toTheEnd = {
@@ -336,15 +342,6 @@ function readSeatOf(room: TestRoom, name: string) {
     return readSeatedCars(room.world).find((each) => each.car === car);
 }
 
-/** Sets the match's score to 8 all, so the next point wins it. */
-async function setMatchPoint(room: TestRoom) {
-    await room.runAuthoritativeSystem((step) => {
-        const entity = findMatchEntity(step.world);
-        if (!entity) throw new Error("No match.");
-        setTrait(step, entity, MatchTrait, { orange: 8, blue: 8 });
-    });
-}
-
 /** The names of `room`'s last `count` pages, sorted. */
 function readLastNames(room: TestRoom, count: number) {
     return room.pages
@@ -383,6 +380,7 @@ it(
         ).toEqual([BotRole.Back, BotRole.Front]);
         expect(seated.some((each) => each.isFiller)).toBe(false);
 
+        // Keep one full trip through the serve, the rally and the results timer.
         await setMatchPoint(match);
         await match.playUntil(
             () =>
@@ -432,14 +430,14 @@ it(
             () => readRoom(match)?.phase === MatchRoomPhase.Playing,
         );
 
-        await setMatchPoint(match);
+        await playShortMatchPoint(match);
         const readRecord = () => {
             const entity = findMatchEntity(match.world);
             return entity && readTrait(entity, MatchTrait);
         };
         await match.playUntil(
             () => readRecord()?.phase === MatchPhase.Over,
-            toTheEnd,
+            toShortEnd,
         );
         expect(readRecord()?.lineUpAtSeconds).toBe(
             readRecord()?.phaseAtSeconds,
@@ -496,14 +494,15 @@ it(
         if (!adaHere) throw new Error("Ada is not in the match.");
         //  The answer can be lost as Ada moves, so only a refusal fails.
         await pressResultHome(match, adaHere);
-        await match.playUntil(() => lobby.pages.length === 3);
+        await match.playUntil(() => lobby.pages.length === 3, toShortEnd);
+        expect(readRoom(match)?.phase).toBe(MatchRoomPhase.Playing);
         expect(readLastNames(lobby, 1)).toEqual(["Ada"]);
         expect(readRecord()?.phase).toBe(MatchPhase.Over);
         await match.playUntil(
             () =>
                 readRoom(match)?.phase === MatchRoomPhase.Home &&
                 lobby.pages.length === 4,
-            toTheEnd,
+            toShortEnd,
         );
         expect(readLastNames(lobby, 1)).toEqual(["Bo"]);
     },
@@ -576,13 +575,13 @@ it(
             },
         ]);
 
-        await setMatchPoint(match);
+        await playShortMatchPoint(match);
         await match.playUntil(
             () =>
                 readRoom(match)?.phase === MatchRoomPhase.Home &&
                 first.pages.length === 5 &&
                 second.pages.length === 2,
-            toTheEnd,
+            toShortEnd,
         );
         expect(readBots(match.world)).toEqual([]);
         //  One result, its winner the side with nine.
@@ -673,7 +672,7 @@ it(
         expect(readSeatedCars(match.world)).toHaveLength(3);
         expect(readBots(match.world)).toEqual([]);
 
-        await setMatchPoint(match);
+        await playShortMatchPoint(match);
         //  Ada leaves the scoreboard: home once the rated report settles,
         //  while the match still shows its end to the rest.
         await match.playUntil(() => {
@@ -682,12 +681,13 @@ it(
                 (entity && readTrait(entity, MatchTrait)?.phase) ===
                 MatchPhase.Over
             );
-        }, toTheEnd);
+        }, toShortEnd);
         const adaHere = match.pages.find((page) => page.name === "Ada");
         if (!adaHere) throw new Error("Ada is not in the match.");
         //  The answer can be lost as Ada moves, so only a refusal fails.
         await pressResultHome(match, adaHere);
-        await match.playUntil(() => first.pages.length === 3, toTheEnd);
+        await match.playUntil(() => first.pages.length === 3, toShortEnd);
+        expect(readRoom(match)?.phase).toBe(MatchRoomPhase.Playing);
         expect(readLastNames(first, 1)).toEqual(["Ada"]);
         expect(readRoom(match)?.resultState).not.toBe(ReportState.Pending);
         await match.playUntil(
@@ -695,7 +695,7 @@ it(
                 readRoom(match)?.phase === MatchRoomPhase.Home &&
                 first.pages.length === 4 &&
                 second.pages.length === 4,
-            toTheEnd,
+            toShortEnd,
         );
         expect(readRoom(match)?.resultRequest).toBeGreaterThan(0);
         //  The room service owns retries of the same request. A final
@@ -817,24 +817,15 @@ it(
             () => readRoom(match)?.phase === MatchRoomPhase.Playing,
         );
 
-        //  A short end, so Bo's seat is still held when the room goes home.
-        await match.runAuthoritativeSystem((step) => {
-            const record = findTuningEntity(step.world);
-            if (!record) throw new Error("No tuning.");
-            setTrait(step, record, TuningTrait, {
-                celebrationSeconds: 1,
-                resultSeconds: 3,
-            });
-        });
         const bo = match.pages.find((page) => page.name === "Bo");
         if (!bo) throw new Error("Bo is not in the match.");
         await bo.drop();
-        await setMatchPoint(match);
+        await playShortMatchPoint(match);
         await match.playUntil(
             () =>
                 readRoom(match)?.phase === MatchRoomPhase.Home &&
                 lobby.pages.length === 3,
-            toTheEnd,
+            toShortEnd,
         );
         const holder = match.world.queryFirst(MatchResultTrait);
         expect(
@@ -881,12 +872,12 @@ it(
         await match.playUntil(
             () => readRoom(match)?.phase === MatchRoomPhase.Playing,
         );
-        await setMatchPoint(match);
+        await playShortMatchPoint(match);
         await match.playUntil(
             () =>
                 readRoom(match)?.phase === MatchRoomPhase.Home &&
                 lobby.pages.length === 3,
-            toTheEnd,
+            toShortEnd,
         );
         expect(readLastNames(lobby, 1)).toEqual(["Ada"]);
 
@@ -928,12 +919,12 @@ it.each([
         await match.playUntil(
             () => readRoom(match)?.phase === MatchRoomPhase.Playing,
         );
-        await setMatchPoint(match);
+        await playShortMatchPoint(match);
         await match.playUntil(
             () =>
                 readRoom(match)?.phase === MatchRoomPhase.Home &&
                 lobby.pages.length === 3,
-            toTheEnd,
+            toShortEnd,
         );
         const bo = match.pages.find((page) => page.name === "Bo");
         if (!bo) throw new Error("Bo is not in the match.");

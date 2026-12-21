@@ -149,7 +149,7 @@ export function readBeachSand(
             const share = near.mul(where);
             // Past the tracks, break the larger slopes into smaller
             // crumbled lips. The normal follows the same fixed rays as
-            // the foreground grain, so the light stays put in a drift.
+            // the foreground grain.
             const middle = smoothstep(4, 6.4, eye);
             // Nearly square marks in the fixed eye replace the long
             // parallel marks from the ground tile on the middle slope.

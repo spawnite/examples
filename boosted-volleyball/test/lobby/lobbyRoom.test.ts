@@ -73,7 +73,7 @@ import {
     PrivateMatchTrait,
 } from "../../src/lobby/matchRoomRecord";
 import { tuningDefaults } from "../../src/tuning/defaults";
-import { findTuningEntity, TuningTrait } from "../../src/tuning/tuning";
+import { playShortMatchPoint, shortReturnSeconds } from "./matchPoint";
 
 /** A match's score before its first point: its countdown is the first
  *  serve's. */
@@ -126,16 +126,6 @@ async function openLobbyWithFriend() {
     const bo = await started.joinPage({ name: "Bo", link, seed: 2 });
     await started.play(0.5);
     return { started, ada, bo };
-}
-
-/** Sets the match's score to 8 all, so the next point wins it at the cap
- *  of 9, whichever side serves. */
-async function setMatchPoint(started: TestRoom) {
-    await started.runAuthoritativeSystem((step) => {
-        const match = findMatchEntity(step.world);
-        if (!match) throw new Error("No match.");
-        setTrait(step, match, MatchTrait, { orange: 8, blue: 8 });
-    });
 }
 
 it(
@@ -598,17 +588,11 @@ it(
             ),
         ).toEqual(placed);
 
-        //  The next point wins it, served by the bots or by the room's
-        //  timeout lob, and the bots may rally it a while.
-        await setMatchPoint(started);
-        const { countdownSeconds, serveClockSeconds } = tuningDefaults;
+        await playShortMatchPoint(started);
         await stepUntil(
             started,
             () => readMatch(started.world)?.phase === MatchPhase.Over,
-            countdownSeconds +
-                serveClockSeconds +
-                tuningDefaults.betweenPointsSeconds +
-                rallySeconds,
+            tuningDefaults.betweenPointsSeconds,
         );
         //  On the lobby's own court the leader takes the party back from
         //  the scoreboard, for everyone.
@@ -717,23 +701,11 @@ it(
                     ?.role,
         ).toBe(BotRole.Partner);
 
-        //  A partner of no skill beside an idle Ada loses the last point
-        //  soon, where three able bots could rally it past any bound.
-        await started.runAuthoritativeSystem((step) => {
-            const record = findTuningEntity(step.world);
-            if (!record) throw new Error("No tuning.");
-            //  A short end, so the menu comes back inside the bound.
-            setTrait(step, record, TuningTrait, {
-                botPartnerSkill: 0,
-                celebrationSeconds: 1,
-                resultSeconds: 3,
-            });
-        });
-        await setMatchPoint(started);
+        await playShortMatchPoint(started);
         await stepUntil(
             started,
             () => readLobby(started)?.view === LobbyView.Menu,
-            40,
+            shortReturnSeconds,
         );
         const holder = started.world.queryFirst(MatchResultTrait);
         expect(holder && readTrait(holder, MatchResultTrait)).toMatchObject({
@@ -942,21 +914,13 @@ it(
                 readMatch(started.world)?.phase !== MatchPhase.Off,
             5,
         );
-        await setMatchPoint(started);
-        await stepUntil(
-            started,
-            () => readMatch(started.world)?.winner != null,
-            tuningDefaults.countdownSeconds +
-                tuningDefaults.serveClockSeconds +
-                rallySeconds,
-        );
+        await playShortMatchPoint(started);
+        expect(Object.values(Side)).toContain(readMatch(started.world)?.winner);
         await bo.leave();
         await stepUntil(
             started,
             () => readLobby(started)?.view === LobbyView.Menu,
-            tuningDefaults.celebrationSeconds +
-                tuningDefaults.resultSeconds +
-                10,
+            shortReturnSeconds,
         );
         const holders = started.world.query(MatchResultTrait);
         expect(holders).toHaveLength(1);

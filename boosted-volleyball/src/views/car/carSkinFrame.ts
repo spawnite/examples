@@ -5,7 +5,7 @@ import type { CarModelParts } from "./CarModel";
 import { apexGt, CarSkin } from "../carEffects/carSkins";
 import { standInWheelRadius, standInWheelWidth } from "./drawnCar";
 import type { PlumeMeshes } from "../carEffects/Plumes";
-import type { SkinFrame } from "../carEffects/skinLayer";
+import type { SkinFrame } from "../carEffects/skinTrails";
 
 /** The twin mounts belong to this copy of the model, for as long as it is drawn. */
 export function useExhaustMounts(parts: CarModelParts | null) {

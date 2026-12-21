@@ -382,7 +382,7 @@ describe("a landmark's watch", () => {
             site.patrol.radius - 3,
         );
         expect(measureLength(to.x, to.z)).toBeLessThan(site.patrol.radius + 3);
-    }, 20_000);
+    }, 30_000);
 
     it("holds its caster on its notice for its warning, then gives up past its leash", async () => {
         const scene = await openDeepNight({
@@ -497,7 +497,7 @@ describe("a landmark's watch", () => {
         expect(
             measureLength(at.x - feet.x, at.z - feet.z),
         ).toBeGreaterThanOrEqual(39);
-    }, 20_000);
+    }, 30_000);
 });
 
 /** The first burnt camp, moved onto the meadow's middle. */

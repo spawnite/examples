@@ -6,6 +6,7 @@ import {
     CounterTrait,
     SoldTrait,
     TreasuryTrait,
+    createReceipt,
     TreePlantedEvent,
     OpeningStep,
     helpersQuery,
@@ -122,7 +123,13 @@ import { growTrees } from "./harvest";
 import { countOpenPresses, pickerSockets, findHopper } from "./hoppers";
 import { FruitStandTrait } from "./stationUsers";
 import { holdHandles, pressFruit } from "./presses";
-import { payOpeningStep, readTreasury, calculateStandPrice } from "./treasury";
+import {
+    addSaleItem,
+    creditTreasury,
+    payOpeningStep,
+    readTreasury,
+    calculateStandPrice,
+} from "./treasury";
 import { pickForHelpers, landPicks, countCrate } from "./picking";
 
 /** The plots the island buys before they stand, and the purchase that
@@ -622,22 +629,20 @@ export function sellAtFruitStand({
     const juicery = findJuicery(world);
     if (!held || !juicery)
         throw new Error("chain.ts: the island has no treasury to sell into.");
-    let paid = 0;
+    const receipt = createReceipt();
     for (const item of items) {
         const price = calculateStandPrice(world, item);
         //  checkAtFruitStand refused it before the transfer began.
         if (price === undefined)
             throw new Error(`chain.ts: the stand buys no ${item.cargo}.`);
-        paid += price;
+        addSaleItem(receipt, { cargo: item.cargo, price: price });
     }
     removeCargo(writer, to, { count: items.length });
     countLevelGoal(writer, world, {
         kind: LevelGoal.FruitSold,
         count: items.length,
     });
-    setTrait(writer, held.treasury, TreasuryTrait, {
-        coins: held.coins + paid,
-    });
+    creditTreasury(writer, { held, receipt });
     return null;
 }
 
@@ -679,14 +684,13 @@ export function sellAtCounter({
     const held = readTreasury(world);
     if (!held)
         throw new Error("chain.ts: the island has no treasury to sell into.");
-    const { treasury, coins } = held;
-    let paid = 0;
+    const receipt = createReceipt();
     for (const item of items) {
         const price = calculateBottlePrice(world, item);
         //  checkAtCounter refused it before the transfer began.
         if (price === undefined)
             throw new Error(`chain.ts: the counter buys no ${item.cargo}.`);
-        paid += price;
+        addSaleItem(receipt, { cargo: item.cargo, price: price });
     }
     removeCargo(writer, to, { count: items.length });
     setTrait(writer, to, CounterTrait, { sold: counter.sold + items.length });
@@ -698,13 +702,16 @@ export function sellAtCounter({
     const seller = carrier && findCreditedPlayer(world, carrier);
     if (seller)
         addContribution(writer, world, seller, { bottles: items.length });
-    setTrait(writer, treasury, TreasuryTrait, { coins: coins + paid });
+    creditTreasury(writer, { held, receipt });
     payOpeningStep(writer, world, OpeningStep.BottleSold);
     return null;
 }
 
 export const chain = definePlugin(() => ({
     name: "chain",
+    //  ponytail: the welcome omits replicated events. Refuse an older
+    //  page before its first unknown receipt until the engine checks them.
+    options: { treasuryReceipts: true },
     commands: {
         plantTree: defineCommand(
             {

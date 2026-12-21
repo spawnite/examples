@@ -10,7 +10,6 @@ import {
 } from "@spawnite/engine";
 import {
     measureLength,
-    readField,
     sendWalk,
     type PlayerEntity,
     type World,
@@ -20,7 +19,7 @@ import { useThree } from "@react-three/fiber";
 import type { ReactNode } from "react";
 import { type Ray, Vector3 } from "three";
 import type { Spot } from "../land/layout";
-import { OrderTrait } from "@spawnite/engine/orders";
+import { OrderTrait, WorkerTrait } from "@spawnite/engine/orders";
 import { readHelpers } from "../juice/stations";
 import { goldenRefusalLine } from "../juice/golden";
 import { OrderRefusal, workers } from "../workers/workers";
@@ -30,11 +29,8 @@ import { readRefusalLine } from "../hud/usePurchase";
 import { QueueFullLine } from "../hud/QueuedBadge";
 import { PictureLine } from "../hud/PictureLine";
 import { findQueued } from "../hud/QueueLine";
-import { readBoatOrder } from "../hud/BoatOrderCard";
-import { BoatState, BoatTrait, findBoat } from "../dock/boat";
 import {
     findTapOrder,
-    isSpoutWantedByBoat,
     findTapTarget,
     isRingShownTo,
     readOrderTarget,
@@ -105,7 +101,7 @@ const orderRefusalLines: Record<
 
 /** What the bubble says of a tap that found nobody free on an island
  *  with no worker yet: the player's own islander is at work, or the
- *  player is a visitor with none. */
+ *  player is a visitor who can send only hired workers. */
 function readNoWorkerLine(hasIslander: boolean) {
     return hasIslander ? (
         <PictureLine
@@ -123,53 +119,15 @@ function readNoWorkerLine(hasIslander: boolean) {
 }
 
 /** What the bubble says of a tap on a thing that has no work now, so a
- *  tap that sends nobody still answers: the boat says what it lacks.
+ *  tap that sends nobody still answers.
  *  None on a thing whose tap only opens its bubble, nor on an empty
  *  socket, whose bubble sells its tree. */
 function readNoWorkLine(world: World, { kind, index }: TapTarget) {
     if (!workTapKinds.has(kind)) return null;
-    if (kind === TapKind.Boat) {
-        const boat = findBoat(world);
-        return boat &&
-            readField(boat, BoatTrait, "state") === BoatState.Moored ? (
-            readBoatWantLine(world)
-        ) : (
-            <PictureLine
-                picture="boat"
-                value="At sea"
-                label="The boat is at sea"
-            />
-        );
-    }
+    // The selected berth and press read their changing cargo live.
+    if (kind === TapKind.Boat || kind === TapKind.Press) return null;
     if (kind === TapKind.Socket && !isSocketPlanted(world, index)) return null;
-    //  The boat loads its own bottles, so the press points at it.
-    if (kind === TapKind.Press && isSpoutWantedByBoat(world, index))
-        return (
-            <PictureLine
-                picture="boat"
-                value="Boat"
-                label="The boat wants these bottles: tap the boat to load them"
-            />
-        );
     return nothingToDoLine;
-}
-
-/** The moored boat's first juice it still lacks, as its picture and its
- *  load so far, "0 / 4", so a tap that finds no bottle to bring says what
- *  the boat waits for. */
-function readBoatWantLine(world: World) {
-    const row = readBoatOrder(world)?.rows.find(
-        ({ loaded, asked }) => loaded < asked,
-    );
-    if (!row) return nothingToDoLine;
-    const { picture, label, loaded, asked } = row;
-    return (
-        <PictureLine
-            picture={picture}
-            value={`${loaded} / ${asked}`}
-            label={`${loaded} of ${asked} ${label} loaded. No bottle the boat wants waits at a press yet`}
-        />
-    );
 }
 
 /** Opens the sheet a tap on a thing of `kind` opens. */
@@ -236,12 +194,17 @@ export function findStepTap(
         : { chore, hole, target: readOrderTarget(chore, hole) };
 }
 
-export function TapTargets() {
+interface WorkTapOptions {
+    /** A step has already checked which chore the hole points to. */
+    step?: OrderedIslanderOptions;
+    /** A tag must never start another job or cancel a queued one. */
+    expected?: OrderKind | null;
+}
+
+export function useWorkTap() {
     const world = useWorld();
     const islander = useCharacter();
     const self = usePlayer();
-    const activeTutorial = useActiveTutorial();
-    const readView = useThree((state) => state.get);
     /** Sends `order`, the tap on `target`'s, and says in `target`'s bubble
      *  why the room refused it. */
     function sendTapOrder(order: OrderedIslanderOptions, target: TapTarget) {
@@ -258,7 +221,7 @@ export function TapTargets() {
                             <QueueFullLine kind={order.kind} />
                         ) : result.reason === OrderRefusal.NoFreeWorker &&
                           !readHelpers(world)?.workers ? (
-                            readNoWorkerLine(!!islander)
+                            readNoWorkerLine(!!islander?.has(WorkerTrait))
                         ) : (
                             readRefusalLine(orderRefusalLines, result.reason)
                         ),
@@ -266,6 +229,77 @@ export function TapTargets() {
             },
         );
     }
+    return (target: TapTarget, { step, expected }: WorkTapOptions = {}) => {
+        const { answerTap, select, selectWork, setOrderLine, placing } =
+            useHud.getState();
+        if (placing !== Placing.None) return;
+        const order = step ?? findTapOrder(world, target, islander);
+        if (expected !== undefined && (order?.kind ?? null) !== expected)
+            return;
+        if (
+            expected === null &&
+            target.kind === TapKind.Socket &&
+            isSocketPlanted(world, target.index)
+        )
+            return;
+        answerTap(target);
+        const queued = findQueued(world, self, target);
+        if (queued) {
+            if (expected !== undefined) {
+                selectWork(target);
+                return;
+            }
+            select(null);
+            void sendCommand(world, workers.commands.cancelOrder, {
+                id: queued.id,
+            });
+            return;
+        }
+        selectWork(target);
+        if (step) {
+            sendTapOrder(step, target);
+            return;
+        }
+        //  A drop-off is the player's own, whoever else works there.
+        if (order?.kind === OrderKind.Deposit) {
+            sendTapOrder(order, target);
+            return;
+        }
+        //  Read before the order is sent, which may have no work left
+        //  while the worker on it still walks, such as a pavilion's
+        //  emptied spout.
+        const working = listTargetIslanders(world, target);
+        if (working.length >= readMostTapIslanders(target.kind)) {
+            useHud.getState().setLitWorkers(
+                working.map((worker) => {
+                    const order = readTrait(worker, OrderTrait);
+                    return {
+                        worker: worker.id(),
+                        kind: order?.kind ?? "",
+                        station: order?.station ?? null,
+                    };
+                }),
+            );
+            return;
+        }
+        if (!order) {
+            //  An islander already on it answers in the bubble's
+            //  worker line.
+            if (working.length === 0)
+                setOrderLine(readNoWorkLine(world, target));
+            return;
+        }
+        sendTapOrder(order, target);
+    };
+}
+
+export function TapTargets() {
+    const world = useWorld();
+    const islander = useCharacter();
+    const self = usePlayer();
+    const activeTutorial = useActiveTutorial();
+    const readView = useThree((state) => state.get);
+    const tapWork = useWorkTap();
     useCanvasTap({
         maxTravelPixels: tapTravelPixels,
         findTarget: (ray) =>
@@ -275,19 +309,7 @@ export function TapTargets() {
         onTap: ({ target, ray }) => {
             //  While a palm is placed, a tap sets it down: the build tool's.
             if (useHud.getState().placing !== Placing.None) return;
-            const { select, selectWork, setOrderLine, answerTap } =
-                useHud.getState();
-            //  A tap where the player's own order waits takes it back, as
-            //  the order's mark does, and sends nothing more.
-            const takeBack = (at: TapTarget) => {
-                const queued = findQueued(world, self, at);
-                if (!queued) return false;
-                select(null);
-                void sendCommand(world, workers.commands.cancelOrder, {
-                    id: queued.id,
-                });
-                return true;
-            };
+            const { select, answerTap } = useHud.getState();
             const { camera, size } = readView();
             const stepTap = findStepTap(world, ray, {
                 tutorial: activeTutorial,
@@ -303,60 +325,24 @@ export function TapTargets() {
                 return;
             }
             if (stepTap) {
-                answerTap(stepTap.target);
-                if (takeBack(stepTap.target)) return;
-                selectWork(stepTap.target);
-                sendTapOrder(
-                    { kind: stepTap.chore, index: stepTap.hole },
-                    stepTap.target,
-                );
+                tapWork(stepTap.target, {
+                    step: { kind: stepTap.chore, index: stepTap.hole },
+                });
                 return;
             }
-            if (target) answerTap(target);
             if (target && sheetKinds.has(target.kind)) {
+                answerTap(target);
                 select(null);
                 openSheet(target.kind);
                 return;
             }
-            if (!target) {
-                select(null);
-                const to = islander && findGroundHit(world, ray)?.point;
-                if (islander && to) sendWalk(world, islander, to);
+            if (target) {
+                tapWork(target);
                 return;
             }
-            if (takeBack(target)) return;
-            selectWork(target);
-            const order = findTapOrder(world, target, islander);
-            //  A drop-off is the player's own, whoever else works there.
-            if (order?.kind === OrderKind.Deposit) {
-                sendTapOrder(order, target);
-                return;
-            }
-            //  Read before the order is sent, which may have no work left
-            //  while the worker on it still walks, such as a pavilion's
-            //  emptied spout.
-            const working = listTargetIslanders(world, target);
-            if (working.length >= readMostTapIslanders(target.kind)) {
-                useHud.getState().setLitWorkers(
-                    working.map((worker) => {
-                        const order = readTrait(worker, OrderTrait);
-                        return {
-                            worker: worker.id(),
-                            kind: order?.kind ?? "",
-                            station: order?.station ?? null,
-                        };
-                    }),
-                );
-                return;
-            }
-            if (!order) {
-                //  An islander already on it answers in the bubble's
-                //  worker line.
-                if (working.length === 0)
-                    setOrderLine(readNoWorkLine(world, target));
-                return;
-            }
-            sendTapOrder(order, target);
+            select(null);
+            const to = islander && findGroundHit(world, ray)?.point;
+            if (islander && to) sendWalk(world, islander, to);
         },
     });
     return null;

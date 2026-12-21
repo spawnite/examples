@@ -1,12 +1,13 @@
 import {
     openInvites,
+    openParty,
     openPlayerCard,
     requirePlayerId,
     usePrivateRoomMenu,
     type WorldRequestResult,
 } from "@spawnite/engine";
-import { useCallback } from "react";
-import { readAppAnswer } from "../../lobby/invite";
+import { useCallback, useMemo } from "react";
+import { readAppAnswer, type AppAnswerWords } from "../../lobby/invite";
 import { menuWords } from "../../lobby/menuContent";
 
 /** Makes `playerId` the party's leader, the member card's Make leader,
@@ -28,19 +29,36 @@ export function openProfile(playerId: string): Promise<WorldRequestResult> {
     return openPlayerCard(requirePlayerId(playerId));
 }
 
-/** Opens the app's invite sheet, the strip's Friends, and answers the
- *  sentence to show where it could not, or null. Call it in the player's
- *  press. It opens for a player alone, in a search and in a full party,
- *  with the invites the player received, the player's friends and the
- *  lobby's link. The app's Party sheet holds only the party's members, so
- *  it is no way to friends. */
-export function useOpenFriends(): () => Promise<string | null> {
-    return useCallback(
-        async () =>
-            readAppAnswer(await openInvites(), {
-                byPress: menuWords.friendsByPress,
-                failed: menuWords.friendsFailed,
-            }),
-        [],
-    );
+/** The app checks for a live press. Ask immediately and share the reply
+ *  while a second press would open another sheet over the first. */
+export function usePartySheets() {
+    return useMemo(() => {
+        let pending: Promise<string | null> | null = null;
+        function ask(
+            open: () => Promise<WorldRequestResult>,
+            words: AppAnswerWords,
+        ) {
+            pending ??= open()
+                .then(
+                    (answer) => readAppAnswer(answer, words),
+                    () => words.failed,
+                )
+                .finally(() => {
+                    pending = null;
+                });
+            return pending;
+        }
+        return {
+            party: () =>
+                ask(openParty, {
+                    byPress: menuWords.partyByPress,
+                    failed: menuWords.partyFailed,
+                }),
+            friends: () =>
+                ask(openInvites, {
+                    byPress: menuWords.friendsByPress,
+                    failed: menuWords.friendsFailed,
+                }),
+        };
+    }, []);
 }

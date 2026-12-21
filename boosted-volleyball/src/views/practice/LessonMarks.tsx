@@ -41,7 +41,11 @@ import {
     RepOutcome,
     RepReason,
 } from "../../practice/activity";
-import { boostGate, driveRingRadius, driveRings } from "../../practice/lessons";
+import {
+    boostGate,
+    driveRingRadius,
+    driveRings,
+} from "../../practice/lessonPose";
 import { readTuning } from "../../tuning/tuning";
 import { useControlSettings } from "../../settings/controlSettings";
 

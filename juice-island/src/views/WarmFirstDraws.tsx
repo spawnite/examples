@@ -1,30 +1,22 @@
-import {
-    type ReactElement,
-    type ReactNode,
-    Suspense,
-    useEffect,
-    useState,
-} from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { InstancedMesh, Mesh, type Object3D } from "three";
 import {
-    type InstancePlacement,
+    GroundMark,
+    GroundMarkView,
     ModelView,
     readModel,
     readModelMaterial,
     readWornMaterials,
     useLoading,
     useModel,
+    walkToSettings,
     WarmCopies,
 } from "@spawnite/engine";
 import type { ModelName } from "@spawnite/engine/core";
 import { bottleCrate } from "../juice/cargo";
 import { PlotCrop } from "../land/layout";
-import { IslandFeature, isFeatureOpenAt } from "../land/levels";
 import { lobbySailboat } from "../lobby/LobbySailboat";
-import { pressFrameModels } from "./IslandStructures";
 import { bareSwayingTree, cropTrees } from "./orchardTrees";
-import { ridingDeckhand } from "./SailingBoat";
-import { ScatterBatch } from "./scatter";
 
 //  What the island first draws in play, held hidden so each one's colour
 //  and sun shadow programs build before it shows, and the frame that first
@@ -35,28 +27,7 @@ import { ScatterBatch } from "./scatter";
 //  copy stands here only for a first sight a profile caught building with
 //  the frame waiting.
 
-/** One copy, where the copies stand hidden. */
-const atOrigin: InstancePlacement[] = [{ position: [0, 0, 0] }];
-
-/** How long after the first playable frame the next level's copies
- *  start to mount, and the wait between two of them. Mounted at once, the
- *  press's frame queued ahead of the lobby's boat and a palm, which built
- *  in the frame in 3 of 4 desktop profiles, and in none of 3 with the
- *  delay. Mounted together, the copies held one frame of 120 to 201 ms
- *  for the models' setup and uploads. One model a step, the first holds
- *  77 to 99 ms and the rest at most 44 ms.
- *  ponytail: the engine gives in-play warm copies no order and no signal
- *  that a group has built, so a wall-clock wait stands in, tuned on a
- *  desktop; an engine order between groups would retire it. */
-const nextLevelDelayMs = 10_000;
-const nextLevelStepMs = 500;
-
-interface WarmFirstDrawsProps {
-    /** The island's level, which mounts what the next level shows. */
-    level: number;
-}
-
-export function WarmFirstDraws({ level }: WarmFirstDrawsProps) {
+export function WarmFirstDraws() {
     const isReady = useLoading((state) => state.ready);
     //  Held once the first lift is past: a later cover, such as the sail
     //  to the island, keeps the programs the copies hold.
@@ -64,60 +35,35 @@ export function WarmFirstDraws({ level }: WarmFirstDrawsProps) {
     useEffect(() => {
         if (isReady) setPlaying(true);
     }, [isReady]);
-    const [isAhead, setAhead] = useState(false);
-    useEffect(() => {
-        if (!isPlaying) return;
-        const timer = setTimeout(() => setAhead(true), nextLevelDelayMs);
-        return () => clearTimeout(timer);
-    }, [isPlaying]);
     if (!isPlaying) return null;
     return (
         <>
+            <WarmWalkMarker />
             <WarmAtFirstPlay />
-            {isAhead && <WarmNextLevel level={level} />}
         </>
     );
 }
 
-/** What the next level shows first, one model a step. */
-function WarmNextLevel({ level }: WarmFirstDrawsProps) {
-    const steps: ReactElement[] = [];
-    if (isFeatureOpenAt(level + 1, IslandFeature.Dock))
-        //  The skinned body that rides the first boat in.
-        steps.push(
-            <WarmStep key="deckhand">
-                <ModelView {...ridingDeckhand} />
-            </WarmStep>,
-        );
-    if (isFeatureOpenAt(level + 1, IslandFeature.Juicery))
-        //  The first press's frame, which rises with its hut.
-        for (const model of pressFrameModels)
-            steps.push(
-                <WarmStep key={model}>
-                    <ScatterBatch model={model} placements={atOrigin} />
-                </WarmStep>,
-            );
-    //  By key, so a step a level change adds joins the end of the queue
-    //  and a step already mounted stays mounted.
-    const keys = steps.map((step) => String(step.key));
-    const [mounted, setMounted] = useState(() => keys.slice(0, 1));
-    const next = keys.find((key) => !mounted.includes(key));
-    useEffect(() => {
-        if (next === undefined) return;
-        const timer = setTimeout(
-            () => setMounted((shown) => [...shown, next]),
-            nextLevelStepMs,
-        );
-        return () => clearTimeout(timer);
-    }, [next]);
-    return steps.filter((step) => mounted.includes(String(step.key)));
-}
-
-/** One step's copy, its own boundary so its load holds no other step. */
-function WarmStep({ children }: { children: ReactNode }) {
+/** The pulse that CharacterSpawn draws at the first walk after planting.
+ *  It stays on the ground, so it needs no character fade variants.
+ *  ponytail: a public destination marker preset would let this copy
+ *  share the engine's light settings. */
+function WarmWalkMarker() {
+    const placedAt = useRef(0);
     return (
-        <WarmCopies>
-            <Suspense fallback={null}>{children}</Suspense>
+        <WarmCopies characterFade={false}>
+            <GroundMarkView
+                ref={null}
+                shape={GroundMark.Pulse}
+                placedAt={placedAt}
+                light={{
+                    radius: walkToSettings.arrivalRadius,
+                    height: 1.6,
+                    opacity: 0.6,
+                    radialSegments: 12,
+                    color: 0x9fe8ff,
+                }}
+            />
         </WarmCopies>
     );
 }

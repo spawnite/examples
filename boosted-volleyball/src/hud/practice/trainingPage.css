@@ -193,6 +193,13 @@
     }
 }
 
+/* The heading sits below the touch rail and any second row of controls. */
+@media (pointer: coarse) {
+    .ss-train .ss-train-body {
+        top: max(var(--train-top), 72px, var(--ss-corner-row-bottom) + 8px);
+    }
+}
+
 /*  Why every drill is closed, beside the row's heading. */
 .ss-train .ss-train-head .ss-k-line {
     margin-left: calc(14 * var(--ss-k));

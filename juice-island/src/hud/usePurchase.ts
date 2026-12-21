@@ -47,6 +47,7 @@ import {
     nameTraining,
     trainingPrices,
 } from "../workers/helpers";
+import { describeBalance } from "./purchaseBalance";
 import type { PendingPurchase } from "./ConfirmPurchase";
 import { isVisitorBuilding, palmPrice } from "../land/building";
 import { useIsTreasuryOpen, useIsVisitor } from "./crew";
@@ -61,8 +62,7 @@ import {
     type ShopItem,
 } from "./shopCatalog";
 
-/** The refusal of a purchase the treasury cannot pay for. A button reads
- *  it to its screen reader and never writes it: its grey says it. */
+/** The room can refuse a purchase after another player spends. */
 export const notEnoughCoins = "Not enough coins";
 
 /** What a refused plant says on the shop's last line. */
@@ -210,6 +210,7 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
             findNextHire(read, HelperJob.Bottler),
         ),
     };
+    const [isPlanting, setPlanting] = useState(false);
     const [pending, setPending] = useState<PendingPurchase | null>(null);
     const [line, setLine] = useState<string | null>(null);
 
@@ -310,7 +311,8 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
             if (unlock && !isFruitOpen(juicery, item.fruit))
                 return `Needs ${readUpgradeName(unlock)}`;
         }
-        if (price !== null && coins < price) return notEnoughCoins;
+        if (price !== null && coins < price)
+            return describeBalance(coins, price);
         if (item.kind === ShopItemKind.Tree && treeSockets[item.fruit] === null)
             return "Orchard full";
         return null;
@@ -391,10 +393,12 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
         if (item.kind !== ShopItemKind.Tree) return;
         const treeSocket = treeSockets[item.fruit];
         if (treeSocket === null) return;
+        setPlanting(true);
         void sendCommand(world, chain.commands.plantTree, {
             socket: treeSocket,
             price,
         }).then((result) => {
+            setPlanting(false);
             if (result.status === CommandStatus.Accepted) onAccepted();
             else if (result.status === CommandStatus.Refused)
                 setLine(readRefusalLine(plantRefusalLines, result.reason));
@@ -443,6 +447,7 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
         readTrainingEffect,
         readRefusal,
         buy,
+        isPlanting,
         pending,
         setPending,
         line,

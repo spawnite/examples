@@ -8,8 +8,6 @@ import { heightfieldMapSchema } from "@spawnite/schema";
 import { describe, expect, it } from "vitest";
 import {
     createBiome,
-    createCanopy,
-    createFloorLight,
     floorByLight,
     StandKind,
     Substrate,
@@ -17,6 +15,7 @@ import {
     walkFeatures,
     WalkFeature,
 } from "../../src/forest/biome";
+import { createCanopy, createFloorLight } from "../../src/forest/floorLight";
 import map from "../../src/maps/forest-edge.json";
 import models from "../../src/models.json";
 import { forestEdge, forestEdgeBiome } from "../../src/maps/forestEdgeBiome";

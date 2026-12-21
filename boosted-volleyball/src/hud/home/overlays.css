@@ -17,64 +17,69 @@
     --radius-field: 0px;
 }
 
-dialog[data-engine-menu] > :is([role="dialog"], div:has(> .menu-item)) {
-    clip-path: polygon(
-        0 0,
-        100% 0,
-        100% calc(100% - 16px),
-        calc(100% - 16px) 100%,
-        0 100%
-    );
-}
+/*  The engine sets aside a page's plain rules on its Settings, so the
+    built-in panes' own look sits in a cascade layer after the engine's
+    utilities, which the Settings take. */
+@layer ss-menu {
+    dialog[data-engine-menu] > :is([role="dialog"], div:has(> .menu-item)) {
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% calc(100% - 16px),
+            calc(100% - 16px) 100%,
+            0 100%
+        );
+    }
 
-[data-engine-menu] :is(.menu-heading, .menu-item) {
-    font-stretch: 112%;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-}
+    [data-engine-menu] :is(.menu-heading, .menu-item) {
+        font-stretch: 112%;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+    }
 
-/* ponytail: The engine theme has no row size or note color yet.
-   Until it does, limit the overrides to the pause menu rows and hint. */
-[data-engine-menu] [data-menu-row] {
-    font-size: clamp(1.0625rem, 1.85vh, 1.25rem);
-    font-stretch: 105%;
-    letter-spacing: 0.01em;
-}
+    /* ponytail: The engine theme has no row size or note color yet.
+       Until it does, limit the overrides to the pause menu rows and hint. */
+    [data-engine-menu] [data-menu-row] {
+        font-size: clamp(1.0625rem, 1.85vh, 1.25rem);
+        font-stretch: 105%;
+        letter-spacing: 0.01em;
+    }
 
-[data-engine-menu] .menu-scroll:has(> [data-menu-row]) > p {
-    color: var(--ss-ink);
-    font-size: 0.875rem;
-    font-weight: 500;
-}
+    [data-engine-menu] .menu-scroll:has(> [data-menu-row]) > p {
+        color: var(--ss-ink);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
 
-/* ponytail: The white focus shadow has no theme token, and the pad
-   outline shares the text colour. Keep one accent edge until the
-   engine offers a separate focus style. */
-[data-engine-menu] :is(button, input, select, [tabindex]):focus-visible,
-[data-input="gamepad"]
-    [data-engine-menu]
-    :is(button, input, select, [tabindex]):focus {
-    outline: 3px solid var(--color-menu-accent);
-    outline-offset: -3px;
-    box-shadow: none;
-}
+    /* ponytail: The white focus shadow has no theme token, and the pad
+       outline shares the text colour. Keep one accent edge until the
+       engine offers a separate focus style. */
+    [data-engine-menu] :is(button, input, select, [tabindex]):focus-visible,
+    [data-input="gamepad"]
+        [data-engine-menu]
+        :is(button, input, select, [tabindex]):focus {
+        outline: 3px solid var(--color-menu-accent);
+        outline-offset: -3px;
+        box-shadow: none;
+    }
 
-/* Back and other primary actions outside the pause list are gold
-   even at rest. Leave a gap between that fill and the focus ring. */
-[data-engine-menu] button[data-menu-first]:not([data-menu-row]):focus {
-    outline-offset: 2px;
-}
+    /* Back and other primary actions outside the pause list are gold
+       even at rest. Leave a gap between that fill and the focus ring. */
+    [data-engine-menu] button[data-menu-first]:not([data-menu-row]):focus {
+        outline-offset: 2px;
+    }
 
-/* These sliders already mark the whole control. Keep the thumb’s
-   accent without a second focus ring around it. */
-:is(.ss-home, [data-engine-menu])
-    input.menu-slider:focus-visible::-webkit-slider-thumb {
-    box-shadow: none;
-}
+    /* These sliders already mark the whole control. Keep the thumb’s
+       accent without a second focus ring around it. */
+    :is(.ss-home, [data-engine-menu])
+        input.menu-slider:focus-visible::-webkit-slider-thumb {
+        box-shadow: none;
+    }
 
-:is(.ss-home, [data-engine-menu])
-    input.menu-slider:focus-visible::-moz-range-thumb {
-    box-shadow: none;
+    :is(.ss-home, [data-engine-menu])
+        input.menu-slider:focus-visible::-moz-range-thumb {
+        box-shadow: none;
+    }
 }
 
 .ss-chat-pane {
@@ -187,81 +192,85 @@ dialog[data-engine-menu] > :is([role="dialog"], div:has(> .menu-item)) {
     text-shadow: none;
 }
 
-/* Only Settings has a detail column.
-   ponytail: The engine hard-codes the chosen fill, pane and row wash.
-   Menu tokens for those colours would let us drop the overrides. */
-[data-engine-menu] [role="dialog"]:has([data-setting-detail]) {
-    & [role="radiogroup"] {
-        background: rgb(0 0 0 / 32%);
-    }
-
-    & [role="radio"] {
-        padding-inline: 7px;
-        font-stretch: 88%;
-        font-weight: 700;
-        color: var(--ss-ink-muted);
-    }
-
-    & [role="radio"][aria-checked="true"] {
-        background: var(--ss-ink);
-        color: var(--ss-glyph-ink);
-    }
-
-    /* Keep a transparent outline on the gold fill so forced colours
-       can still draw focus. */
-    & [role="radio"][aria-checked="true"]:focus-visible,
-    [data-input="gamepad"] & [role="radio"][aria-checked="true"]:focus {
-        background: var(--color-menu-accent);
-        color: var(--ss-glyph-ink);
-        outline-color: transparent;
-    }
-
-    /* Without fills, the underline distinguishes the saved choice. */
-    @media (forced-colors: active) {
-        & [role="radio"][aria-checked="true"] {
-            text-decoration: underline 2px;
-            text-underline-offset: 3px;
-        }
-    }
-
-    /* Leave a gap so the ring shows against a switch that is on. */
-    & [role="switch"]:focus-visible,
-    [data-input="gamepad"] & [role="switch"]:focus {
-        outline-offset: 2px;
-    }
-
-    & [data-setting-row]:has([role="switch"]:focus-visible),
-    [data-input="gamepad"] & [data-setting-row]:has([role="switch"]:focus) {
-        background: rgb(248 201 74 / 16%);
-    }
-
-    & [role="tab"][aria-selected="true"] [aria-hidden] {
-        background: var(--ss-ink);
-    }
-
-    /* Give longer groups the full row to keep the presets together. */
-    & [data-setting-row] :has(> [role="radiogroup"] > :nth-child(5)) {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* Touch screens keep the taller targets. */
-    @media (pointer: fine) {
-        & [data-setting-row] {
-            padding-block: 2px;
+@layer ss-menu {
+    /* Only Settings has a detail column.
+       ponytail: The engine hard-codes the chosen fill, pane and row wash.
+       Menu tokens for those colours would let us drop the overrides. */
+    [data-engine-menu] [role="dialog"]:has([data-setting-detail]) {
+        & [role="radiogroup"] {
+            background: rgb(0 0 0 / 32%);
         }
 
         & [role="radio"] {
-            height: var(--ss-k-segment-compact-height);
+            padding-inline: 7px;
+            font-stretch: 88%;
+            font-weight: 700;
+            color: var(--ss-ink-muted);
         }
-    }
 
-    &:has(:focus-visible) button[data-menu-first]:not([data-menu-row], :focus),
-    [data-input="gamepad"]
-        &:has(:focus)
-        button[data-menu-first]:not([data-menu-row], :focus) {
-        background: transparent;
-        color: var(--ss-ink);
-        box-shadow: inset 0 0 0 2px var(--ss-ink-muted);
+        & [role="radio"][aria-checked="true"] {
+            background: var(--ss-ink);
+            color: var(--ss-glyph-ink);
+        }
+
+        /* Keep a transparent outline on the gold fill so forced colours
+           can still draw focus. */
+        & [role="radio"][aria-checked="true"]:focus-visible,
+        [data-input="gamepad"] & [role="radio"][aria-checked="true"]:focus {
+            background: var(--color-menu-accent);
+            color: var(--ss-glyph-ink);
+            outline-color: transparent;
+        }
+
+        /* Without fills, the underline distinguishes the saved choice. */
+        @media (forced-colors: active) {
+            & [role="radio"][aria-checked="true"] {
+                text-decoration: underline 2px;
+                text-underline-offset: 3px;
+            }
+        }
+
+        /* Leave a gap so the ring shows against a switch that is on. */
+        & [role="switch"]:focus-visible,
+        [data-input="gamepad"] & [role="switch"]:focus {
+            outline-offset: 2px;
+        }
+
+        & [data-setting-row]:has([role="switch"]:focus-visible),
+        [data-input="gamepad"] & [data-setting-row]:has([role="switch"]:focus) {
+            background: rgb(248 201 74 / 16%);
+        }
+
+        & [role="tab"][aria-selected="true"] [aria-hidden] {
+            background: var(--ss-ink);
+        }
+
+        /* Give longer groups the full row to keep the presets together. */
+        & [data-setting-row] :has(> [role="radiogroup"] > :nth-child(5)) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        /* Touch screens keep the taller targets. */
+        @media (pointer: fine) {
+            & [data-setting-row] {
+                padding-block: 2px;
+            }
+
+            /*  A minimum, as the engine's own: a long option wraps. */
+            & [role="radio"] {
+                min-height: var(--ss-k-segment-compact-height);
+            }
+        }
+
+        &:has(:focus-visible)
+            button[data-menu-first]:not([data-menu-row], :focus),
+        [data-input="gamepad"]
+            &:has(:focus)
+            button[data-menu-first]:not([data-menu-row], :focus) {
+            background: transparent;
+            color: var(--ss-ink);
+            box-shadow: inset 0 0 0 2px var(--ss-ink-muted);
+        }
     }
 }
 

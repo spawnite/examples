@@ -27,6 +27,7 @@ import {
 } from "../../src/land/levels";
 import { readArrival, readLevelTerrain } from "../../src/land/shores";
 import {
+    fitsPlantBubble,
     frameIsland,
     isOnScreen,
     listFramedPoints,
@@ -35,6 +36,27 @@ import {
     readLevelFraming,
     readShadowDistance,
 } from "../../src/views/IslandCamera";
+
+it.each([
+    { width: 390, height: 844, x: 173, y: 386 },
+    { width: 1440, height: 900, x: 808, y: 385 },
+])("holds the view for the opening soil and price at $width px", (screen) => {
+    const { width, height, x, y } = screen;
+    expect(
+        fitsPlantBubble(
+            { x: (2 * x) / width - 1, y: 1 - (2 * y) / height },
+            screen,
+        ),
+    ).toBe(true);
+    for (const edge of [
+        { x: -0.96, y: 0 },
+        { x: 0.96, y: 0 },
+        { x: 0, y: 0.95 },
+        { x: 0, y: -0.96 },
+    ]) {
+        expect(fitsPlantBubble(edge, screen)).toBe(false);
+    }
+});
 
 //  Each level's opening view holds its working places on a phone held
 //  upright, each where it stands on the island, and on a wide screen

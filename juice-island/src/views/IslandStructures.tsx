@@ -123,11 +123,6 @@ function layPress(press: number): Scatter {
  *  draws a press. */
 const pressBatches = presses.map((_, press) => layPress(press));
 
-/** The models a press's frame draws, a batch each. */
-export const pressFrameModels = [
-    ...new Set(pressFrame.map(({ model }) => model)),
-];
-
 /** The height of the handle's hub over the plateau, and the wheel's
  *  scale: a capstan on the screw's head, just over a person's head, as
  *  the frame's press stands. */

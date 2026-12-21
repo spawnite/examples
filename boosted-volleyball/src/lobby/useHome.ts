@@ -54,7 +54,7 @@ import {
     type HomeFacts,
     type HomeRank,
 } from "./homeModes";
-import { useOpenFriends } from "../hud/party/partyVerbs";
+import { usePartySheets } from "../hud/party/partyVerbs";
 import { useInvite } from "./invite";
 import { noteMemberNames, readPartyRoster, RosterPlace } from "./partyRoster";
 import { lobbies, LobbyTrait } from "./lobby";
@@ -106,8 +106,10 @@ export enum HomeLink {
 /** A press on the home that is not a mode. */
 export enum HomeAction {
     Invite = "invite",
-    /** The party strip's Friends, the app's invite sheet. */
+    /** The Party button opens friends and invites. */
     Friends = "friends",
+    /** The count opens the current party's roster. */
+    Party = "party",
     CancelSearch = "cancel-search",
     /** The first-run prompt's primary: the lesson. */
     StartLesson = "start-lesson",
@@ -293,7 +295,7 @@ export function useHome(): HomeModel {
     const progress = useTrait(me, PracticeProgressTrait);
     const link = useRoom(readHomeLink);
     const invite = useInvite();
-    const openFriends = useOpenFriends();
+    const sheets = usePartySheets();
     const privateRoom = usePrivateRoom();
     //  The app's names for the party, away members' included.
     const appNames = usePrivateRoomMemberNames();
@@ -533,7 +535,10 @@ export function useHome(): HomeModel {
                     void invite().then(setNotice);
                     return;
                 case HomeAction.Friends:
-                    void openFriends().then(setNotice);
+                    void sheets.friends().then(setNotice);
+                    return;
+                case HomeAction.Party:
+                    void sheets.party().then(setNotice);
                     return;
                 case HomeAction.CancelSearch:
                     pressCancel();
@@ -562,7 +567,7 @@ export function useHome(): HomeModel {
                     return;
             }
         },
-        [world, invite, openFriends],
+        [world, invite, sheets],
     );
     return {
         facts,

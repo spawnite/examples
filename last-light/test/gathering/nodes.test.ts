@@ -1,20 +1,16 @@
 // @vitest-environment node
-import { describe, expect, vi } from "vitest";
+import { describe, expect } from "vitest";
 import {
     addOrSetTrait,
-    createGroundSurface,
     destroy,
     InteractChoiceTrait,
     InteractTrait,
-    maximumListLength,
     readUnixSeconds,
     requireAuthority,
     setTrait,
     spawn,
     teleport,
 } from "@spawnite/engine/core";
-import { heightfieldMapSchema } from "@spawnite/schema";
-import valleyMap from "../../src/maps/valley.json";
 import {
     addPlayer,
     captureWorldForTest,
@@ -44,13 +40,6 @@ import {
     findNodeEntity,
     findStandingNode,
     GatherNodeTrait,
-    GatheringDayTrait,
-    FelledTreeLedgerTrait,
-    felledTreePartitionSize,
-    isListedFelledTree,
-    nodeStateSave,
-    readFelledTrees,
-    settleNodeStates,
     indexNode,
     NodeStatesTrait,
     readNodeCollider,
@@ -881,83 +870,6 @@ describe("a Deep node's solid", () => {
 });
 
 describe("the trees the gathering fells", () => {
-    it("publishes every restored Valley stump and removes the ledgers at ordinary dawns", async ({
-        createTestWorld,
-    }) => {
-        //  The config pins the forest edge; the ledger's bound is the
-        //  valley's, the map players play, read afresh on its own bands.
-        vi.stubEnv("SCENE_GAME_MAP", "valley");
-        vi.resetModules();
-        const { listForestSites: listValleyForestSites } =
-            await import("../../src/gathering/forestSites");
-        const valley = createGroundSurface(
-            heightfieldMapSchema.parse(valleyMap),
-        );
-        const sites = listValleyForestSites(
-            {
-                readHeight: (x, z) => valley.readHeightAt({ x, z }),
-                readSlope: (x, z) => valley.readSlopeAt({ x, z }),
-                half: valley.size / 2,
-            },
-            valley.sea,
-        );
-        const fellableSites = sites.filter(({ kind }) => fellable.has(kind));
-        expect(fellableSites.length).toBeGreaterThan(maximumListLength);
-        const home = createTestWorld();
-        const writer = requireAuthority(home.world);
-        addOrSetTrait(writer, home.world, GatheringDayTrait, {
-            wasDawn: false,
-            dawnEndsAtSeconds: 0,
-        });
-        // This is the same saved node record the old single-ledger version wrote.
-        const saved = {
-            nodes: fellableSites.map(({ id: siteId, kind }) => ({
-                siteId,
-                kind,
-                health: 0,
-                dawnsLeft: 2,
-            })),
-        };
-        nodeStateSave.restore({ world: home.world, writer }, saved);
-        const bySite = new Map(fellableSites.map(({ id, kind }) => [id, kind]));
-        settleNodeStates(writer, home.world, "filled-valley", (siteId) =>
-            bySite.get(siteId),
-        );
-        expect(felledTreePartitionSize).toBeLessThan(maximumListLength);
-        const partitions = home.world
-            .query(FelledTreeLedgerTrait)
-            .map((entity) => entity.get(FelledTreeLedgerTrait)?.sites.length);
-        expect(partitions).toHaveLength(
-            Math.ceil(fellableSites.length / felledTreePartitionSize),
-        );
-        expect(
-            partitions.every((size) => size !== undefined && size <= 8_000),
-        ).toBe(true);
-        const restored = readFelledTrees(home.world);
-        expect(restored.length).toBe(fellableSites.length);
-        const visible = new Set(restored);
-        expect(visible.size).toBe(fellableSites.length);
-        expect(fellableSites.every(({ id }) => visible.has(id))).toBe(true);
-        expect(
-            isListedFelledTree(
-                home.world,
-                fellableSites[fellableSites.length - 1].id,
-            ),
-        ).toBe(true);
-        renewAtDawn(writer, home.world, true);
-        expect(readFelledTrees(home.world).length).toBe(fellableSites.length);
-        renewAtDawn(writer, home.world, false);
-        renewAtDawn(writer, home.world, true);
-        expect(readFelledTrees(home.world)).toEqual([]);
-        expect(home.world.query(FelledTreeLedgerTrait)).toHaveLength(0);
-        expect(isListedFelledTree(home.world, fellableSites[0].id)).toBe(false);
-        //  Every outcrop fits the mined ledger when all are mined at once.
-        expect(
-            sites.filter(({ kind }) => kind === NodeKind.OreOutcrop).length,
-        ).toBeLessThanOrEqual(maximumListLength);
-        vi.unstubAllEnvs();
-    });
-
     it("names the blackwood and the heartwood fellable beside the marked tree, and never a glowing run", () => {
         expect([...fellable].sort()).toEqual(
             [

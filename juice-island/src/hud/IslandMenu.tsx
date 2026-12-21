@@ -67,10 +67,10 @@ function MenuCrewRow({ member, bottles, isManaged, onChoose }: CrewRowProps) {
     return (
         <Text
             as="li"
-            className="island-parchment flex items-center gap-2 px-2 py-1.5"
+            className="island-parchment flex flex-wrap items-center gap-2 px-2 py-1.5"
         >
             <CrewAvatar member={member} onPress={onChoose} />
-            <Text as="div" className="flex min-w-0 flex-1 flex-col">
+            <Text as="div" className="flex min-w-[5em] flex-1 flex-col">
                 <Text as="span" className="island-ink truncate text-[1.1em]">
                     {member.name}
                 </Text>
@@ -90,7 +90,10 @@ function MenuCrewRow({ member, bottles, isManaged, onChoose }: CrewRowProps) {
                 {bottles}
             </Text>
             {isManaged && (
-                <Text as="div" className="flex gap-1">
+                <Text
+                    as="div"
+                    className="flex flex-wrap justify-end gap-1 max-sm:basis-full"
+                >
                     {/*  The world promotes a visitor in its room alone. */}
                     {member.standing === WorldStanding.Visitor &&
                         member.player !== null && (

@@ -13,16 +13,17 @@ import {
     Views,
 } from "@spawnite/engine";
 import { TutorialsTrait } from "@spawnite/engine/tutorials";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type Ref } from "react";
 import { toolNames } from "../scenes/ToolRack";
-import { choreTutorials } from "../controls/tutorials";
+import { useUpgradeArrow } from "./IslandTutorialTarget";
+import { choreStepNames } from "./useIsPointerDue";
 import { findSeated } from "./crew";
 import { findStand, isBellReady, tastingStand } from "../juice/stand";
 import { toolRack } from "../workers/tools";
 import { type IslandUpgrade } from "../juice/recipes";
 import { isRecipeBoardOpen } from "../juice/upgrades";
 import { saleSites } from "../land/forSale";
-import { IslandTool, teachableChores } from "../workers/helpers";
+import { IslandTool } from "../workers/helpers";
 import { sockets } from "../land/layout";
 import {
     isSocketPlanted,
@@ -30,6 +31,7 @@ import {
     TapKind,
     type TapTarget,
 } from "../controls/tap";
+import { BoatOrderLine } from "./BoatOrderCard";
 import { BubbleRow } from "./BubbleRow";
 import { QueueLine } from "./QueueLine";
 import { WorkerLine } from "./WorkerLine";
@@ -54,7 +56,7 @@ import { usePurchase } from "./usePurchase";
 //  opens over a tapped item: one row for the thing's own next upgrade, its
 //  coin and price on the button, and a second tap on the button buys
 //  through the shop's own price, refusal and send. A refused button
-//  greys, and any refusal but the shortfall stands under it. Hires and
+//  greys, and the reason stands under it. Hires and
 //  trainings are the shop's Helpers tab's alone, as Hay Day's and Clash of
 //  Clans' tapped buildings keep their staff to a menu of its own.
 
@@ -211,15 +213,17 @@ function findBubblePurchase(
 }
 
 interface UpgradeArrowProps {
+    ref?: Ref<HTMLButtonElement>;
     onPress: () => void;
 }
 
 /** The round wooden button with an up arrow that opens a station's
  *  upgrade, as Hay Day and Township mark a building with one to upgrade. */
-function UpgradeArrow({ onPress }: UpgradeArrowProps) {
+function UpgradeArrow({ onPress, ref }: UpgradeArrowProps) {
     return (
         <Button
             variant={ButtonVariant.Plain}
+            ref={ref}
             label="Upgrade"
             onPress={onPress}
             className="island-wood island-pop size-[2.6em] justify-center self-center rounded-full p-0"
@@ -233,6 +237,7 @@ function UpgradeArrow({ onPress }: UpgradeArrowProps) {
  *  treasury can pay for the upgrade, so the player sees one waits without
  *  a tap. */
 function UpgradeBadge({ target }: TapBubbleProps) {
+    const arrow = useUpgradeArrow();
     const move = useBestMove();
     const showUpgrade = useHud((state) => state.showUpgrade);
     const purchase = usePurchase({
@@ -258,8 +263,8 @@ function UpgradeBadge({ target }: TapBubbleProps) {
         return null;
     return (
         <group position-y={readBubbleHeight(target.kind)}>
-            <Panel anchor={Anchor.At} className="pointer-events-auto">
-                <UpgradeArrow onPress={() => showUpgrade(target)} />
+            <Panel anchor={Anchor.At}>
+                <UpgradeArrow ref={arrow} onPress={() => showUpgrade(target)} />
             </Panel>
         </group>
     );
@@ -268,10 +273,6 @@ function UpgradeBadge({ target }: TapBubbleProps) {
 function findUpgradeItem(upgrade: IslandUpgrade) {
     return findUpgradeCard(upgrade)?.item;
 }
-
-const choreStepNames = new Set<string>(
-    teachableChores.map((chore) => choreTutorials[chore].name),
-);
 
 /** Closes the bubble as a chore's step newly becomes the player's,
  *  unless the player used it. The bubble a step's tap left open stands over
@@ -333,9 +334,12 @@ function TapBubble({ target }: TapBubbleProps) {
         onPlace: () => undefined,
     });
     const { juicery, readPrice, readRefusal } = purchase;
-    //  Its dialog covers the island, as a sheet does, which the zoom hint
-    //  waits under.
-    const isConfirming = purchase.pending !== null;
+    const reply = orderLine ?? purchase.line;
+    // Keep the price out of the tutorial through the room's reply.
+    // Showing it again for a frame delays the walk after planting.
+    const isConfirming = purchase.pending !== null || purchase.isPlanting;
+    const isFraming = useHud((state) => state.isFramingPlant);
+    const isPriceReady = !isOnGround || (!isFraming && !isConfirming);
     useEffect(() => {
         if (!isConfirming) return;
         useHud.setState({ isConfirming: true });
@@ -359,18 +363,24 @@ function TapBubble({ target }: TapBubbleProps) {
             {/*  Kept off the corner's menu stack and the other slot
              Panels as the camera pans with the bubble open. */}
             <Panel
-                anchor={isOnGround ? Anchor.Above : Anchor.At}
+                anchor={
+                    isOnGround || kind === TapKind.Press
+                        ? Anchor.Above
+                        : Anchor.At
+                }
                 keepOnScreen
                 className={
                     isOnGround
-                        ? "island-tail pointer-events-auto relative gap-1.5"
-                        : "pointer-events-auto gap-1.5"
+                        ? "island-tail relative gap-1.5"
+                        : kind === TapKind.Press
+                          ? "-mt-8 gap-1.5"
+                          : "gap-1.5"
                 }
             >
                 {item && price !== null && isUpgradeHidden && (
                     <UpgradeArrow onPress={() => showUpgrade(target)} />
                 )}
-                {item && price !== null && !isUpgradeHidden && (
+                {isPriceReady && item && price !== null && !isUpgradeHidden && (
                     <BubbleRow
                         //  A new row for a new item, so its price never
                         //  rolls from the last one's.
@@ -424,14 +434,16 @@ function TapBubble({ target }: TapBubbleProps) {
                         </Button>
                     </Text>
                 )}
-                {(orderLine ?? purchase.line) ? (
+                {kind === TapKind.Boat && <BoatOrderLine />}
+                {reply && (
                     <Text
                         as="div"
                         className="island-parchment island-ink px-3 py-1 text-center text-[0.85em]"
                     >
-                        {orderLine ?? purchase.line}
+                        {reply}
                     </Text>
-                ) : (
+                )}
+                {(!reply || kind === TapKind.Press) && (
                     <WorkerLine target={target} />
                 )}
                 <QueueLine target={target} />

@@ -7,6 +7,7 @@ import {
 } from "@spawnite/engine";
 import {
     act,
+    cleanup,
     fireEvent,
     render,
     screen,
@@ -206,7 +207,7 @@ function readyRank() {
 }
 
 afterEach(() => {
-    document.body.replaceChildren();
+    cleanup();
     usePartyAsk.setState({ open: null, lock: null, context: null });
     useRailTab.setState({ tab: RailTab.Home });
     useHomePage.setState({ page: HomePage.Modes });
@@ -747,12 +748,22 @@ describe("HomeScreen", () => {
         (document.activeElement as HTMLElement | null)?.blur();
         expect(pressKey("KeyI")).toBe(false);
         expect(pressPad("north")).toBe(false);
+        expect(pressKey("KeyP")).toBe(false);
+        expect(pressPad("select")).toBe(false);
         expect(pressKey("KeyE")).toBe(false);
         expect(shown.press).not.toHaveBeenCalled();
         expect(useRailTab.getState().tab).toBe(RailTab.Home);
         act(() => usePartyAsk.getState().publish(null));
         expect(pressKey("KeyI")).toBe(true);
         expect(shown.press).toHaveBeenCalledWith(HomeAction.Invite);
+    });
+
+    it("moves View to Party alone without asking the app to open it", () => {
+        const shown = home();
+        render(<HomeScreen home={shown} />);
+        expect(pressPad("select")).toBe(true);
+        expect(screen.getByRole("button", { name: "Party" })).toHaveFocus();
+        expect(shown.press).not.toHaveBeenCalled();
     });
 
     const reconnecting = {
@@ -958,6 +969,18 @@ describe("HomeScreen", () => {
         render(<HomeScreen home={shown} />);
         button(modeWords.learn).click();
         expect(shown.pressMode).toHaveBeenCalledWith(HomeMode.Learn);
+    });
+
+    it("keeps Cancel focused while the searcher's party shortcut opens invites alone", () => {
+        const shown = home(
+            facts({ isSearching: true, canCancelSearch: true }),
+            { strip: searching },
+        );
+        render(<HomeScreen home={shown} />);
+        expect(button(stripWords.cancel)).toHaveFocus();
+        expect(pressKey("KeyP")).toBe(true);
+        expect(shown.press).toHaveBeenCalledExactlyOnceWith(HomeAction.Friends);
+        expect(button(stripWords.cancel)).toHaveFocus();
     });
 
     it("shows the search strip with Cancel on X and the pad's X, the queues closed (V-14)", () => {
@@ -2473,6 +2496,40 @@ function TrainingPageFixture({ home: shown, onBack }: RailScreenProps) {
 }
 
 describe("HomeScreen's Training page", () => {
+    it.each([
+        [HomeMode.Casual, "Quick Play", "Quick Play"],
+        [HomeMode.Ranked, "Play Ranked", "Ranked"],
+    ] as const)(
+        "clears the cancellation message when the pair restarts %s",
+        (searchMode, play, title) => {
+            const endNotice = stripWords.cancelledForFriend(play);
+            const ended = home(facts({ partySize: 2 }), { endNotice });
+            const { rerender, unmount } = render(
+                <HomeScreen home={ended} training={TrainingPageFixture} />,
+            );
+            expect(screen.getByText(endNotice)).toBeVisible();
+            const restarted = home(
+                facts({
+                    partySize: 2,
+                    isSearching: true,
+                    canCancelSearch: true,
+                    searchMode,
+                }),
+                { strip: { ...searching, title: stripWords.searching(title) } },
+            );
+            rerender(
+                <HomeScreen home={restarted} training={TrainingPageFixture} />,
+            );
+            expect(button(stripWords.cancel)).toBeVisible();
+            expect(screen.queryByText(endNotice)).toBeNull();
+            act(() => button(modeWords.practice).click());
+            expect(button(hintWords.back)).toBeVisible();
+            expect(button(stripWords.cancel)).toBeVisible();
+            expect(screen.queryByText(endNotice)).toBeNull();
+            unmount();
+        },
+    );
+
     it("dismisses the Ranked sign-in toast on Practice and only shows a fresh refusal on return", () => {
         const refused = home(facts(), {
             endNotice: stripWords.rankedSignIn,

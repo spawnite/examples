@@ -84,8 +84,7 @@ export const game = defineGame({
     },
     plugins: [
         cameras(),
-        //  The game spawns each crew player's character itself, the
-        //  player's islander, and none for a visitor on a private island.
+        //  The game spawns each islander when its player is ready.
         characters({
             //  Each player's islander in the outfit its player wears.
             view: IslanderView,

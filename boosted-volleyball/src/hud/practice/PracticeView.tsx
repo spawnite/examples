@@ -11,6 +11,7 @@ import { drillWords, menuWords } from "../../lobby/menuContent";
 import { DrillKind, drills } from "../../practice/drills";
 import { drillShots, readPackShots } from "../../practice/drillShots";
 import { useHudClass } from "../hudClass";
+import { useCornerRowStyle } from "../home/useCornerRowEnd";
 import { InputGlyph } from "../kit/glyphs";
 import {
     isLaunchedOnInput,
@@ -91,6 +92,7 @@ export function readPracticeNotices({
 
 export function PracticeView(props: PracticeViewProps) {
     const hudClass = useHudClass();
+    const cornerStyle = useCornerRowStyle();
     const isTouch = usePreferredInput() === InputType.Touch;
     const { shown } = props;
     const notices = readPracticeNotices(props);
@@ -98,7 +100,11 @@ export function PracticeView(props: PracticeViewProps) {
     const isFading = !isTouch && (props.isHintFading ?? true);
     const isWaiting = (props.isBallWaiting ?? false) && !end;
     return (
-        <Text as="div" className={`${hudClass} ss-practice-frame`}>
+        <Text
+            as="div"
+            className={`${hudClass} ss-practice-frame`}
+            style={cornerStyle}
+        >
             {/*  The end plate names the pack and holds its pips: the plate
                  and its lines leave under it. */}
             {shown.kind === "pack" && !end ? (

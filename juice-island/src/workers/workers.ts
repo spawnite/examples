@@ -62,7 +62,11 @@ import { fruitFilter, socketReach } from "../juice/recipes";
 import { isFeatureOpen } from "../juice/upgrades";
 import { countPickable, shakeTree } from "../juice/harvest";
 import { isPressRunning, readFruitKind } from "../juice/hoppers";
-import { isIslandPeopled, FruitStandTrait } from "../juice/stationUsers";
+import {
+    isIslandPeopled,
+    FruitStandTrait,
+    isVisitingCharacter,
+} from "../juice/stationUsers";
 import { readTreasury, isFruitStandOpen } from "../juice/treasury";
 import { IslandFeature } from "../land/levels";
 import { BoatSailedEvent, BoatTrait } from "../dock/boat";
@@ -286,7 +290,7 @@ function chooseIslander(
 /** Why the room refuses `player`'s order of `kind` before it queues: the
  *  player's own islander stands free with hands that do not take it, and
  *  no worker could go in its place. Null where the order may go on. */
-function findHandsRefusal(
+export function findHandsRefusal(
     world: World,
     player: PlayerEntity,
     kind: OrderKind,
@@ -445,8 +449,8 @@ function cancelOrders(step: AuthoritativeStep) {
 }
 
 /** The player `islander`'s chore teaches: the player it is credited to,
- *  where `islander` is that player's own character or the player has
- *  none, as a visitor. A worker a crew player sent teaches nobody, so no
+ *  where `islander` is that player's own character or only a hired
+ *  worker can do the chore. A worker a crew player sent teaches nobody, so no
  *  worker does a tutorial's step in the player's place. */
 export function findTaughtPlayer(
     world: World,
@@ -455,7 +459,7 @@ export function findTaughtPlayer(
     const player = findCreditedPlayer(world, islander);
     if (!player) return null;
     const own = findCharacter(world, player);
-    return !own || own === islander ? player : null;
+    return !own?.has(WorkerTrait) || own === islander ? player : null;
 }
 
 /** Marks `chore` done by `player`, whose tutorial for it ends on that,
@@ -597,7 +601,10 @@ const workerDelivery = defineTargetRule(
         //  The player's own islander on an order delivers only where the
         //  order walks it, as a worker does.
         if (!candidate.has(IslandWorkerTrait) && !order)
-            return !candidate.has(NpcTrait);
+            return (
+                !candidate.has(NpcTrait) &&
+                !isVisitingCharacter(world, candidate)
+            );
         if (order?.stage !== OrderStage.Deliver) return false;
         const kind = station.has(BoatTrait)
             ? OrderKind.Load

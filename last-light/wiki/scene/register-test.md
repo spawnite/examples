@@ -7,7 +7,7 @@ RegisterTest is a one-day style test of Last Light in a painted register. The sc
 ## What is in it
 
 - The map `register-test`: 200 m across, its middle 120 m painted in flat colours by cover. Duff, moss, lawn and soil each multiply one 512 px painted-noise texture, blended softly, with short flat grass in the lawn alone.
-- A stand of sixty spruces of soft painted tiers in three sizes, a sapling, a valley spruce and an old growth with a lifted crown, each with a far level. A treeline of far levels stands round the map's edge. They are built by `models/register_kit.py`.
+- A stand of sixty spruces of soft painted tiers in three sizes, a sapling, a valley spruce and an old growth with a lifted crown, each with a far level. A treeline of far levels stands round the map's edge.
 - Six rounded rocks, seventy ferns of three flat fronds, and a lantern on a post at the map's middle.
 - The woodsman in the lantern's pool, his materials swapped for flat painted colours with a gradient.
 - By day, a warm low sun and blue-grey shade, with blue air over the far rows at Medium and High.

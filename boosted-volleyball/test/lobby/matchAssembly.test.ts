@@ -31,12 +31,6 @@ import { startTestRoom, type TestRoom } from "@spawnite/room/testing";
 import { z } from "@spawnite/schema";
 import { afterEach, expect, it, vi } from "vitest";
 import {
-    findBall,
-    launchBall,
-    RallyPhase,
-    RallyTrait,
-} from "../../src/ball/ball";
-import {
     CarLookTrait,
     PaintKey,
     readCarNumber,
@@ -73,6 +67,7 @@ import {
     TeamColorTrait,
 } from "../../src/rules/sides";
 import { holdControls } from "../car/driving";
+import { advancePhase } from "./matchPoint";
 
 //  The engine holds assembly for counted joins. Control that signal
 //  separately from pages reporting that they have drawn the court.
@@ -439,43 +434,6 @@ function fullMatch(queueName: "casual" | "ranked"): MatchRecord {
         },
         groups: [first, { ...second, members: [...second.members, fourth] }],
     };
-}
-
-// Skip idle clock time. The room still serves, awards the point and sets up the next serve.
-async function advancePhase(room: TestRoom, phase: MatchPhase) {
-    const match = findMatchEntity(room.world);
-    const ball = findBall(room.world);
-    if (!match || !ball) throw new Error("Missing match or ball");
-    if (phase === MatchPhase.Playing) {
-        await room.runAuthoritativeSystem((step) =>
-            launchBall(step, {
-                position: { x: 8, y: 1.2, z: 2 },
-                velocity: { x: 0, y: -8, z: 0 },
-            }),
-        );
-        await room.playUntil(
-            () => readMatch(room.world)?.phase === MatchPhase.Point,
-        );
-        return;
-    }
-    await room.runAuthoritativeSystem((step) =>
-        setTrait(step, match, MatchTrait, { phaseAtSeconds: -10 }),
-    );
-    if (phase === MatchPhase.Point) {
-        await room.playUntil(
-            () => readMatch(room.world)?.phase === MatchPhase.Countdown,
-        );
-        return;
-    }
-    await room.playUntil(
-        () => ball.get(RallyTrait)?.phase === RallyPhase.Serving,
-    );
-    await room.runAuthoritativeSystem((step) =>
-        setTrait(step, ball, RallyTrait, { phaseAtSeconds: -10 }),
-    );
-    await room.playUntil(
-        () => ball.get(RallyTrait)?.phase === RallyPhase.Rally,
-    );
 }
 
 const drivers = ["Ada", "Bo", "Cy", "Dee"];

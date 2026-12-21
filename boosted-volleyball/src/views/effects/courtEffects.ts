@@ -1,41 +1,22 @@
-import {
-    setExposureWeight,
-    type StretchedBillboardSettings,
-} from "@spawnite/engine";
-import {
-    AdditiveBlending,
-    CustomBlending,
-    MeshBasicMaterial,
-    OneFactor,
-    OneMinusSrcAlphaFactor,
-    MeshStandardMaterial,
-    type Camera,
-    type Material,
-    type Texture,
-} from "three";
+import type { Camera } from "three";
 import {
     ApplyForce,
     Bezier,
     ColorOverLife,
     ConeEmitter,
-    ConstantColor,
     ConstantValue,
     Gradient,
     IntervalValue,
     ParticleSystem,
     PiecewiseBezier,
     RenderMode,
-    SizeOverLife,
     SphereEmitter,
     CircleEmitter,
     Vector3,
-    Vector4,
     type ParticleEmitter,
 } from "three.quarks";
 import { tuningDefaults } from "../../tuning/defaults";
 import { BoostStreak } from "../carEffects/boostTrail";
-import { readGreyFireLick } from "../carEffects/carFireSprite";
-import { readPuff, readSoftDot } from "./effectSprites";
 import {
     bloomBeadLife,
     bloomBurstLife,
@@ -44,6 +25,20 @@ import {
     VelocitySwirl,
 } from "./pearlBloom";
 import { createFanLimit, fanFlight, SpeedHold } from "./sandFan";
+import {
+    readSparkMaterial,
+    readHitSparkMaterial,
+    readFlameMaterial,
+    burnOut,
+    fadeOut,
+    alphaOut,
+    sizeOver,
+    stretched,
+    burstOf,
+    readSandMaterial,
+    kickedTone,
+    liftedSand,
+} from "./particleLook";
 
 //  The court's particle effects, built in code from three.quarks'
 //  constructors, as Depthfield's sparks are. The glowing ones are white and
@@ -52,157 +47,6 @@ import { createFanLimit, fanFlight, SpeedHold } from "./sandFan";
 //  the same under any hour the court is lit for. Each is built at its first
 //  read, which a page makes and a room never does: its sprite is painted
 //  on a canvas.
-
-/** Additive and held through the exposure, so a particle fades as its
- *  colour falls to black and glows as authored at any hour. */
-function glowMaterial(map: Texture): Material {
-    const material = new MeshBasicMaterial({
-        map,
-        transparent: true,
-        depthWrite: false,
-        blending: AdditiveBlending,
-        toneMapped: false,
-    });
-    setExposureWeight(material, 0);
-    return material;
-}
-
-let sparkMaterial: Material | undefined;
-let hitSparkMaterial: MeshBasicMaterial | undefined;
-let flameMaterial: Material | undefined;
-
-/** The one material every spark effect draws with, so their particles
- *  share one batch and one draw. */
-function readSparkMaterial() {
-    sparkMaterial ??= glowMaterial(readSoftDot());
-    return sparkMaterial;
-}
-
-/** A hit's sparks: blended, so hot metal's orange holds over the pale sand
- *  and the ball's white panels, where an added glow would be white. */
-function readHitSparkMaterial() {
-    if (!hitSparkMaterial) {
-        hitSparkMaterial = new MeshBasicMaterial({
-            map: readSoftDot(),
-            transparent: true,
-            depthWrite: false,
-            toneMapped: false,
-        });
-        setExposureWeight(hitSparkMaterial, 0);
-    }
-    return hitSparkMaterial;
-}
-
-/** The flame puffs' material: the car's lick of fire, so each puff has the
- *  fire's white core and torn edge. Drawn over what is behind it with its
- *  colour premultiplied by its cover, whole where the lick is whole, so it
- *  keeps its orange over the sand where an added glow alone pales to a
- *  peach, and its colour past 1 still glows. Held through the exposure, as
- *  the glows are. */
-function readFlameMaterial() {
-    if (!flameMaterial) {
-        const made = new MeshBasicMaterial({
-            map: readGreyFireLick(),
-            transparent: true,
-            depthWrite: false,
-            blending: CustomBlending,
-            blendSrc: OneFactor,
-            blendDst: OneMinusSrcAlphaFactor,
-            toneMapped: false,
-        });
-        setExposureWeight(made, 0);
-        flameMaterial = made;
-    }
-    return flameMaterial;
-}
-
-/** Colour and cover from whole to none over a particle's life after
- *  `hold`, together, as a premultiplied flame goes out: one that went to
- *  black and kept its cover would darken what is behind it. */
-function burnOut(hold: number) {
-    return new ColorOverLife(
-        new Gradient(
-            [
-                [new Vector3(1, 1, 1), 0],
-                [new Vector3(1, 1, 1), hold],
-                [new Vector3(0, 0, 0), 1],
-            ],
-            [
-                [1, 0],
-                [1, hold],
-                [0, 1],
-            ],
-        ),
-    );
-}
-
-/** White to black over a particle's life after `hold` of it, its alpha
- *  held: an additive particle's colour times this fades it out. */
-function fadeOut(hold: number) {
-    return new ColorOverLife(
-        new Gradient(
-            [
-                [new Vector3(1, 1, 1), 0],
-                [new Vector3(1, 1, 1), hold],
-                [new Vector3(0, 0, 0), 1],
-            ],
-            [
-                [1, 0],
-                [1, 1],
-            ],
-        ),
-    );
-}
-
-/** Alpha from whole to none over a particle's life after `hold`, its
- *  colour held: a blended particle's fade. */
-function alphaOut(hold: number) {
-    return new ColorOverLife(
-        new Gradient(
-            [
-                [new Vector3(1, 1, 1), 0],
-                [new Vector3(1, 1, 1), 1],
-            ],
-            [
-                [1, 0],
-                [1, hold],
-                [0, 1],
-            ],
-        ),
-    );
-}
-
-/** Size from `start` to `end` of the start size over a particle's life. */
-function sizeOver(start: number, end: number) {
-    const step = (end - start) / 3;
-    return new SizeOverLife(
-        new PiecewiseBezier([
-            [new Bezier(start, start + step, start + 2 * step, end), 0],
-        ]),
-    );
-}
-
-/** A stretched spark `lengthFactor` widths long along its flight, and
- *  at least 2 across the view, so one flying at the camera keeps a streak. */
-function stretched(
-    speedFactor: number,
-    lengthFactor: number,
-): StretchedBillboardSettings {
-    return { speedFactor, lengthFactor, minLengthFactor: 2 };
-}
-
-/** One burst at the effect's start of `count` particles. */
-function burstOf(count: number) {
-    return [
-        {
-            time: 0,
-            count: new ConstantValue(count),
-            cycle: 1,
-            interval: 1,
-            probability: 1,
-        },
-    ];
-}
 
 /** The batch checks only its emitter's own visibility. Follow the mounted
  *  jet's parents while the ball camera hides a passing car. Keep stepping
@@ -345,36 +189,6 @@ function buildEndConfetti(): ParticleEmitter {
     });
     emitter.name = "end-confetti";
     return emitter;
-}
-
-let sandMaterial: Material | undefined;
-
-/** The sand a car throws, lit by the court's lights as the floor is: one
- *  material, so every spray and puff of it shares one draw. */
-function readSandMaterial() {
-    sandMaterial ??= new MeshStandardMaterial({
-        map: readPuff(),
-        color: "#f4d9ae",
-        transparent: true,
-        depthWrite: false,
-        roughness: 1,
-    });
-    return sandMaterial;
-}
-
-/** The sand a car lifts, a share of the material's pale one: a step
- *  lighter than the floor, so it shows over it. */
-const liftedTone = [1, 0.74, 0.39] as const;
-/** The sand a landing kicks up: paler and whiter than the lifted sand,
- *  so it stands off the floor in the car's own shadow. */
-const kickedTone = [1.4, 1.22, 0.95] as const;
-
-/** Sand of `tone`, at `alpha` of its cover. */
-function liftedSand(
-    alpha: number,
-    tone: readonly [red: number, green: number, blue: number] = liftedTone,
-) {
-    return new ConstantColor(new Vector4(...tone, alpha));
 }
 
 /** The sand a driven tyre throws: a low fan back along its mount's +z that

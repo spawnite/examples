@@ -14,6 +14,7 @@ import { Lobby } from "../scenes/Lobby";
 import { Platforms } from "../scenes/Platforms";
 import { Run } from "../scenes/Run";
 import { preloadRunSounds } from "../views/RunFeedback";
+import { RoomScene } from "./RoomScene";
 
 //  The start scene's map and what its Landscape waits on, before the
 //  canvas: one call, for the lobby's map, which the run and the platforms
@@ -42,6 +43,7 @@ export const app = (
         <Scene name="lobby" component={Lobby} />
         <Scene name="run" component={Run} preload={preloadRunSounds} />
         <Scene name="platforms" component={Platforms} />
+        <RoomScene />
         <Readout />
     </Game>
 );

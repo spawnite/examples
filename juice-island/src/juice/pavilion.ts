@@ -44,11 +44,12 @@ import {
     calculateBottlePrice,
     isTreasuryOpenTo,
     TreasuryTrait,
+    createReceipt,
     readJuicery,
 } from "./stations";
 import { fruits } from "./recipes";
 import { isFeatureOpen } from "./upgrades";
-import { readTreasury } from "./treasury";
+import { addSaleItem, creditTreasury, readTreasury } from "./treasury";
 import { IslandFeature } from "../land/levels";
 import { goldenRefusalLine, isGolden } from "./golden";
 import {
@@ -385,19 +386,17 @@ function sellAtBar(
         throw new Error(
             "pavilion.ts: the island has no treasury to sell into.",
         );
-    let paid = 0;
+    const receipt = createReceipt();
     for (const item of items) {
         const price = calculateBottlePrice(world, item);
         if (price === undefined)
             throw new Error(`pavilion.ts: the bar buys no ${item.cargo}.`);
-        paid += price + barMarkup;
+        addSaleItem(receipt, { cargo: item.cargo, price: price + barMarkup });
     }
     const sold = readTrait(bar, PavilionTrait)!.sold;
     setTrait(writer, bar, PavilionTrait, { sold: sold + items.length });
     if (carrier) countSale(writer, world, { carrier, count: items.length });
-    setTrait(writer, held.treasury, TreasuryTrait, {
-        coins: held.coins + paid,
-    });
+    creditTreasury(writer, { held, receipt });
 }
 
 /** Why the room refuses a stage the pavilion's sheet paid for. */

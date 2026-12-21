@@ -3,7 +3,7 @@ import type { DataTexture } from "three";
 import { DataUtils } from "three";
 import { afterEach, expect, it, vi } from "vitest";
 import { createSeededRandom, type CanopyOptions } from "@spawnite/engine";
-import { createCanopy } from "../../src/forest/biome";
+import { createCanopy } from "../../src/forest/floorLight";
 import type { CanopySource } from "../../src/forest/forestCanopy";
 import { handCrowns } from "../../src/maps/forestEdgeBiome";
 

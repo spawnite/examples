@@ -3,14 +3,14 @@ import {
     Panel,
     Slot,
     Text,
-    useLoading,
     useWorldRead,
     type World,
 } from "@spawnite/engine";
+import { useIsIslandCovered } from "./useIsIslandCovered";
 import { readBrand } from "../brand/brandRecord";
 import { readHelpers } from "../juice/stations";
 import { describeFair } from "./FestivalSheet";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { playIslandName } from "../lobby/lobbyIslands";
 import { useLobby } from "../lobby/lobbyStore";
 import {
@@ -28,6 +28,10 @@ import { findWindowOn, nameFruit, Weather, weathers } from "../weather/weather";
 /** Seconds the card stands before it goes. */
 export const arrivalCardSeconds = 5;
 
+/** The id of the world a room under `spawnite dev` or a playtest holds,
+ *  where nobody has a standing. */
+const developmentIslandId = "dev";
+
 /** What the card says on an island: welcome home, or whose island the
  *  visitor is on and what a visitor does there, which the arrival markers
  *  then point at. */
@@ -42,7 +46,13 @@ function describeArrival(island: Island, hasWorkers: boolean) {
             lines: [],
         };
     if (!island.isVisiting)
-        return { title: `Welcome back to ${island.name}`, lines: [] };
+        return {
+            title:
+                island.id === developmentIslandId
+                    ? "Welcome home"
+                    : `Welcome back to ${island.name}`,
+            lines: [],
+        };
     return {
         title: `Visiting ${island.name}`,
         lines: island.isPublic
@@ -92,7 +102,7 @@ export function describeDockTask(world: World) {
 export function ArrivalCard() {
     const island = useIsland();
     const isSeated = useSelfId() !== null;
-    const isCovered = useLoading((state) => state.covered);
+    const isCovered = useIsIslandCovered();
     //  The card waits for the lobby, so it greets the island the player
     //  stays on.
     const isLobbyOpen = useLobby((state) => state.isOpen);
@@ -104,17 +114,28 @@ export function ArrivalCard() {
     const fairLine = useWorldRead(describeFair);
     const brandName = useWorldRead((world) => readBrand(world)?.name ?? "");
     const doneId = useHud((state) => state.greeted);
-    const id =
-        isSeated && !isCovered && !isLobbyOpen ? (island?.id ?? null) : null;
+    const id = isSeated && !isLobbyOpen ? (island?.id ?? null) : null;
+    const shown = useRef<typeof id>(null);
+    const isTitleOnly =
+        !island?.isVisiting && !dockLine && !fairLine && !brandName;
     useEffect(() => {
-        if (id === null) return;
+        if (id === null || doneId === id) return;
+        // Let the hand retire a welcome the owner already saw. A card
+        // with instructions needs a full reading after the interruption.
+        if (isCovered) {
+            if (isTitleOnly && shown.current === id)
+                useHud.setState({ greeted: id });
+            return;
+        }
+        shown.current = id;
         const timer = setTimeout(
             () => useHud.setState({ greeted: id }),
             arrivalCardSeconds * 1000,
         );
         return () => clearTimeout(timer);
-    }, [id]);
-    if (island === null || id === null || doneId === id) return null;
+    }, [id, doneId, isCovered, isTitleOnly]);
+    if (isCovered || island === null || id === null || doneId === id)
+        return null;
     const arrival = describeArrival(island, hasWorkers);
     const { title } = arrival;
     //  A visitor learns what the weather does here; the crew has the boat

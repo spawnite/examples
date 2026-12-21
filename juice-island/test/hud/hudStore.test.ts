@@ -47,6 +47,28 @@ describe("readLitTarget", () => {
     });
 });
 
+it("clears an emptied crate without disturbing a later selection", () => {
+    const hud = useHud.getState();
+    const crate = { kind: TapKind.Crate, index: 0 };
+    hud.select(crate);
+    hud.setHovered(crate);
+    hud.answerTap(crate);
+    hud.clearTarget(TapKind.Crate);
+    expect(useHud.getState()).toMatchObject({
+        selection: null,
+        hovered: null,
+        flash: null,
+    });
+    hud.select(tree);
+    hud.setHovered(press);
+    hud.clearTarget(TapKind.Crate);
+    expect(useHud.getState()).toMatchObject({
+        selection: tree,
+        hovered: press,
+    });
+    useHud.setState(useHud.getInitialState(), true);
+});
+
 describe("the tap flash", () => {
     afterEach(() => {
         vi.useRealTimers();

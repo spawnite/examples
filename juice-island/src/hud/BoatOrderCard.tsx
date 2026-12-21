@@ -1,4 +1,5 @@
 import {
+    Text,
     readTrait,
     readUnixSeconds,
     useWorldRead,
@@ -13,6 +14,7 @@ import {
     calculateOrder,
     findBoat,
     isOpeningBoat,
+    isLoaded,
     isTimedOrder,
     readBonusShare,
     type BoatOffer,
@@ -37,7 +39,8 @@ import { countFindsLeft, readTrail } from "../trail/trail";
 import { TapKind } from "../controls/tap";
 import { useHud } from "./hudStore";
 import { describeFair } from "./FestivalSheet";
-import { OrderChips } from "./OrderChips";
+import { PictureLine } from "./PictureLine";
+import { ChooseBoat, OrderChips } from "./OrderChips";
 
 //  Under the goal: the dock's boat order, as Hay Day's boat shows each
 //  crate's item and count: each juice it asks for with the bottles
@@ -60,6 +63,10 @@ export interface BoatOrderRow {
 /** The order as the chips show it, in whole seconds. */
 export interface BoatOrderView {
     state: BoatState;
+    isFull: boolean;
+    sailed: number;
+    /** The boat keeps its load until the next one starts sailing in. */
+    departureBonus: number | null;
     rows: BoatOrderRow[];
     /** Seconds left: of a later boat's wait while moored, or until the next
      *  boat while none is in; null with no clock. */
@@ -88,6 +95,7 @@ export function readBoatOrder(world: World): BoatOrderView | null {
     const boat = entity && readTrait(entity, BoatTrait);
     if (!boat) return null;
     const away = Math.ceil(boat.arrivesAtSeconds - readUnixSeconds(world));
+    const isFull = boat.state === BoatState.Moored && isLoaded(boat);
     const isAway = boat.state === BoatState.Away;
     const isChoosing = isChoosingBoat(world);
     const asks = !isAway
@@ -100,6 +108,12 @@ export function readBoatOrder(world: World): BoatOrderView | null {
     const hotJuice = heat && fruits[heat.fruit].juice.name;
     return {
         state: boat.state,
+        isFull,
+        sailed: boat.sailed,
+        departureBonus:
+            isAway && boat.sailed > 0 && isLoaded(boat)
+                ? calculateBonus(boat.asks, readBonusShare(boat.sailed - 1))
+                : null,
         rows: boatRows.flatMap(({ picture, label, juice }, row) =>
             asks[row]
                 ? [
@@ -118,7 +132,9 @@ export function readBoatOrder(world: World): BoatOrderView | null {
                 ? boat.arrivesAtSeconds > 0
                     ? Math.max(0, away)
                     : null
-                : boat.state === BoatState.Moored && isTimedOrder(boat)
+                : boat.state === BoatState.Moored &&
+                    !isFull &&
+                    isTimedOrder(boat)
                   ? boat.waitLeftSeconds
                   : null,
         bonus: calculateBonus(asks, readBonusShare(boat.sailed)),
@@ -144,11 +160,67 @@ export function formatClock(seconds: number) {
 /** The boat chip's line under its bonus: when the next boat comes, that
  *  it is sailing in, or how long it waits; null for a boat that waits with
  *  no clock, which the chip leaves unsaid. */
-function readStatus({ state, secondsLeft }: BoatOrderView): string | null {
+function readStatus({
+    state,
+    secondsLeft,
+    isFull,
+}: BoatOrderView): string | null {
+    if (isFull) return "Crew stacking crates";
+    if (state === BoatState.Moored && secondsLeft === 0) return "Casting off";
     if (state === BoatState.Arriving) return "Sailing in";
     if (secondsLeft === null)
         return state === BoatState.Away ? "Next soon" : null;
     return `${state === BoatState.Away ? "Next in" : "Sails in"} ${formatClock(secondsLeft)}`;
+}
+
+export function describeLoadedBoat(bonus: number) {
+    return `Loaded · +${bonus} on departure`;
+}
+
+/** A tap selects the berth, which can stay open across several orders. */
+export function BoatOrderLine() {
+    const order = useWorldRead(readBoatOrder);
+    const openOffers = useHud((state) => state.openOffers);
+    if (!order) return null;
+    const row =
+        order.state === BoatState.Moored && order.secondsLeft !== 0
+            ? order.rows.find(({ loaded, asked }) => loaded < asked)
+            : undefined;
+    const first =
+        order.sailed === 0 && !order.isFull ? order.rows[0] : undefined;
+    const status = readStatus(order);
+    return (
+        <Text
+            as="div"
+            className="island-hud island-parchment island-ink px-3 py-1 text-center"
+        >
+            {row ? (
+                <PictureLine
+                    picture={row.picture}
+                    value={`${row.loaded} / ${row.asked}`}
+                    label={`${row.loaded} of ${row.asked} ${row.label} loaded`}
+                />
+            ) : order.isFull ? (
+                <Text as="div" className="island-ink-go">
+                    {describeLoadedBoat(order.bonus)}
+                </Text>
+            ) : null}
+            {first && (
+                <>
+                    {!row && <Text as="div">{first.asked} lime bottles</Text>}
+                    <Text as="div" className="island-ink-go">
+                        +{order.bonus} for a full boat
+                    </Text>
+                </>
+            )}
+            {status && (
+                <Text as="div" tabular className="island-ink">
+                    {status}
+                </Text>
+            )}
+            {order.chosen && <ChooseBoat onChoose={openOffers} />}
+        </Text>
+    );
 }
 
 export function BoatOrderCard() {

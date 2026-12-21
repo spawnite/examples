@@ -8,7 +8,7 @@ import type { World } from "@spawnite/engine/core";
 import { Material } from "../../src/gathering/kinds";
 import type { KeyInput } from "../../src/hud/Card";
 import { StarterObjectives } from "../../src/hud/StarterObjectives";
-import type { StarterObjective } from "../../src/hud/starterChain";
+import type { StarterObjective } from "../../src/hud/objectiveParts";
 import { StepPlace } from "../../src/hud/stepPlace";
 import { stubPictures } from "../items/pictureStubs";
 

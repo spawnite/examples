@@ -61,7 +61,7 @@ it.each([
         deviceClass: DeviceClass.Touch,
         renderer: "Apple GPU",
         coarsePointer: true,
-        level: QualityLevel.Medium,
+        level: QualityLevel.Low,
         pixelRatio: 1,
     },
     {

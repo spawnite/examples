@@ -40,7 +40,7 @@ import { Palette } from "../../src/brand/palettes";
 import { IslandAction, readIslandLog } from "../../src/records/islandRecord";
 import { namePlaqueCrew } from "../../src/hud/FestivalSheet";
 import { boatLoadSpot } from "../../src/land/layout";
-import { setWorldStanding } from "@spawnite/engine/testing";
+import { setHeldWorld, setWorldStanding } from "@spawnite/engine/testing";
 import { WorldStanding } from "@spawnite/engine/core";
 import {
     checkpoint,
@@ -407,6 +407,7 @@ it("counts the fairs of a palette's theme the crew took, one a plaque", () => {
 
 it("names visitors after the crew, refuses a visitor's hide, and a hide of a plaque that changed", async () => {
     const { world } = await openFairIsland();
+    setHeldWorld(world, { isCreatorOwned: true });
     const visitor = join(world, { name: "Vic" });
     setWorldStanding(world, visitor.player, WorldStanding.Visitor);
     load(world, visitor.character, 10 * standard);

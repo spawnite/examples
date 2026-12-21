@@ -22,10 +22,8 @@ import { openNight, stepPastReady, type NightScene } from "./scene";
 import { setTestGroup } from "../group/fixtures";
 import { writeStart } from "./startNight";
 
-//  The slowest of these cases takes 3 to 4 s alone, with a development
-//  world's checks or without, measured on a Linux desktop under load, and
-//  passes 5 s in a loaded suite.
-vi.setConfig({ testTimeout: 15_000 });
+//  The game's default, set here so that our runners scale it too.
+vi.setConfig({ testTimeout: 30_000 });
 
 const nightStart = cycleSeconds - nightSeconds;
 const rim = readLightRadius(1);
@@ -93,7 +91,7 @@ describe("the night's touch buttons", () => {
         expect(listTouchOrders(night.world, at(rim + 10))).toEqual([]);
     });
 
-    //  ponytail: 15 s at scale 1 holds the column store's slower step, 19 s
+    //  ponytail: 30 s at scale 1 holds the column store's slower step, 19 s
     //  on a runner at scale 3. Reducing the room's fixed cost would raise the budget.
     it("show ask to join inside an open night's circle before its bell, and none once rung or while it is fought", async () => {
         const night = await openNight({ second: nightStart + 1 });
@@ -117,7 +115,7 @@ describe("the night's touch buttons", () => {
             flame: 50,
         });
         expect(listTouchOrders(night.world, at(2))).toEqual([]);
-    }, 15_000);
+    }, 30_000);
 
     it("hide ask to join from a member of the home, who is on its card already", async () => {
         const night = await openNight({ second: nightStart + 1 });

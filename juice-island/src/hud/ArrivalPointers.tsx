@@ -3,18 +3,18 @@ import {
     Button,
     ButtonVariant,
     createQuery,
-    findCharacter,
     measureLength,
     readEach,
     readTrait,
     Text,
+    useCharacter,
     usePlayer,
     useWorld,
     useWorldRead,
     type Entity,
     type World,
 } from "@spawnite/engine";
-import { hasCargoRoom } from "@spawnite/engine/carrying";
+import { hasCargoRoom, readCargo } from "@spawnite/engine/carrying";
 import {
     useEffect,
     useRef,
@@ -31,6 +31,7 @@ import {
     readHelpers,
     readJuicery,
 } from "../juice/stations";
+import { basketCapacity } from "../juice/cargo";
 import { isPressOpen } from "../juice/upgrades";
 import { DockAction, findDockTaskRow, readChosenTask } from "../dock/dockBoard";
 import {
@@ -43,9 +44,13 @@ import {
     type Spot,
     plotsMiddle,
 } from "../land/layout";
-import { findSeated, useIsVisitor } from "./crew";
+import { useIsTreasuryOpen, useIsVisitor } from "./crew";
 import { readTapKey, useHud, useIsBubbleOpen } from "./hudStore";
-import { TapKind, type TapTarget } from "../controls/tap";
+import { useWorkTap } from "../views/TapTargets";
+import { findQueued } from "./QueueLine";
+import { findOrderedIslander } from "../workers/orderState";
+import { OrderKind } from "../workers/helpers";
+import { findTapOrder, TapKind, type TapTarget } from "../controls/tap";
 import type { PageBox } from "./BoatPointer";
 import { IslandPicture } from "./IslandPicture";
 import { MarkerHand } from "./MarkerHand";
@@ -145,7 +150,15 @@ export function useHoldClearOfMenu(
         const tops = measureMenuButtons([moreButton, shopButton]).map(
             (box) => box.top - canvasTop,
         );
-        return [x, holdAbove({ y, height: element.offsetHeight, tops })];
+        // The first boat's countdown can be wider than the edge allowance.
+        const inset = Math.min(
+            size.width / 2,
+            element.offsetWidth / 2 + menuGap,
+        );
+        return [
+            MathUtils.clamp(x, inset, size.width - inset),
+            holdAbove({ y, height: element.offsetHeight, tops }),
+        ];
     };
 }
 
@@ -196,6 +209,8 @@ export function Marker({
     const markerRef = useRef<HTMLDivElement>(null);
     const holdClearOfMenu = useHoldClearOfMenu(markerRef);
     if (isCovered || isBoatOutOfSight) return null;
+    // A held key or pointer belongs to the job the player pressed.
+    const job = `${readTapKey(target)}:${label}:${picture}`;
     return (
         <Html
             ref={markerRef}
@@ -206,12 +221,11 @@ export function Marker({
             //  holds to the edge instead.
             onOcclude={() => undefined}
             zIndexRange={[20, 0]}
-            //  A marker only shows the way: a tap on it lands on the place
-            //  under it, and a tutorial step pointing there sees it clear.
-            //  drei's own pointerEvents prop holds only with transform.
+            // Only the button takes a tap. The hand and padding let it through.
+            // drei's own pointerEvents prop holds only with transform.
             style={{ pointerEvents: "none" }}
         >
-            <Text as="div" className="relative">
+            <Text key={job} as="div" className="relative">
                 {onPress ? (
                     //  A tag far over its place, seen from a low camera, stands
                     //  over other ground, so it answers a tap itself.
@@ -225,8 +239,7 @@ export function Marker({
                 ) : (
                     <MarkerTag picture={picture} label={label} />
                 )}
-                {/* A new cue starts its own wait for the hand. */}
-                <MarkerHand key={`${readTapKey(target)}:${label}`} />
+                <MarkerHand />
             </Text>
         </Html>
     );
@@ -402,8 +415,10 @@ interface ArrivalPointersProps {
 export function ArrivalPointers({ isHidden }: ArrivalPointersProps) {
     const world = useWorld();
     const player = usePlayer();
+    const tapWork = useWorkTap();
+    const islander = useCharacter();
     const isVisitor = useIsVisitor(player);
-    //  With no character, the arrival reads from the plots' middle, and
+    //  The arrival reads from the plots' middle, and
     //  the visitor's first tap anywhere is the visitor finding the way.
     const at = isVisitor ? plotsMiddle : null;
     const selection = useHud((state) => state.selection);
@@ -418,13 +433,10 @@ export function ArrivalPointers({ isHidden }: ArrivalPointersProps) {
     const task = useWorldRead(readChosenKey);
     //  Whether a tap of the visitor's sends anyone: the visitor's own
     //  islander, as on a public island, or a worker the island hired.
-    const hasWorkers = useWorldRead((read) => {
-        const seated = findSeated(read, player);
-        return (
-            (!!seated && findCharacter(read, seated) !== null) ||
-            (readHelpers(read)?.workers ?? 0) > 0
-        );
-    });
+    const hasHiredWorkers = useWorldRead(
+        (read) => (readHelpers(read)?.workers ?? 0) > 0,
+    );
+    const hasWorkers = useIsTreasuryOpen(player) || hasHiredWorkers;
     const [arrival, setArrival] = useState<Arrival | null>(null);
     const isOver = useHud((state) => state.areArrivalMarkersOver);
     const hasArrived = arrival !== null;
@@ -465,6 +477,51 @@ export function ArrivalPointers({ isHidden }: ArrivalPointersProps) {
         return () => clearTimeout(timer);
     }, [hasArrived]);
     if (!arrival || isOver || isHidden) return null;
+    function tapArrival(target: TapTarget) {
+        // The task marks the counter. Its bottles leave from a press.
+        if (arrival?.task !== readChosenKey(world)) return;
+        if (target.kind === TapKind.Counter) {
+            const chosen = readChosenTask(world);
+            const row = chosen && findDockTaskRow(chosen.task);
+            if (row?.action !== DockAction.Sell) return;
+            let source: TapTarget | undefined;
+            readEach(world, pressQuery, ([{ press }]) => {
+                if (source) return;
+                const at = { kind: TapKind.Press, index: press };
+                const order = findTapOrder(world, at, islander);
+                if (
+                    order?.kind !== OrderKind.Carry ||
+                    findOrderedIslander(world, order) ||
+                    findQueued(world, player, at)
+                )
+                    return;
+                const spout = findPressPart(world, { part: "spout", press });
+                const { counts } = row;
+                if (
+                    !counts ||
+                    (spout &&
+                        // The room may send a worker with a standard basket.
+                        readCargo(spout).some(
+                            ({ cargo }, index) =>
+                                index < basketCapacity &&
+                                counts.some(({ name }) => name === cargo),
+                        ))
+                )
+                    source = at;
+            });
+            if (source) {
+                tapWork(source, { expected: OrderKind.Carry });
+                return;
+            }
+        }
+        const order = findTapOrder(world, target, islander);
+        // The Press tag invites a drop-off or a hold, never a sale.
+        if (target.kind === TapKind.Press && order?.kind === OrderKind.Carry) {
+            useHud.getState().selectWork(target);
+            return;
+        }
+        tapWork({ ...target }, { expected: order?.kind ?? null });
+    }
     return (
         <>
             {arrival.markers.map(
@@ -472,7 +529,7 @@ export function ArrivalPointers({ isHidden }: ArrivalPointersProps) {
                     !arrival.reached[index] &&
                     (!marker.isBoat || isBoatMoored) && (
                         <Marker
-                            key={marker.label}
+                            key={`${arrival.task}:${marker.label}`}
                             position={[
                                 marker.spot[0],
                                 marker.spot[1] + marker.height,
@@ -481,6 +538,7 @@ export function ArrivalPointers({ isHidden }: ArrivalPointersProps) {
                             picture={marker.picture}
                             label={marker.label}
                             target={marker.target}
+                            onPress={() => tapArrival(marker.target)}
                         />
                     ),
             )}

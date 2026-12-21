@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, render } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { Vector3 } from "three";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { WorldProvider } from "@spawnite/engine";
 import {
@@ -9,6 +10,8 @@ import {
     setTrait,
     spawn,
 } from "@spawnite/engine/core";
+import { useObjectivePlace } from "../../src/hud/objectivePlaces";
+import { StepPlace } from "../../src/hud/stepPlace";
 import { bandOneFort } from "../../src/landmarks/sites";
 import { SiteSignalsTrait } from "../../src/map/signals.plugin";
 import { CompassStrip } from "../../src/map/CompassStrip";
@@ -17,6 +20,8 @@ import { SiegeStage, SiegeTrait } from "../../src/night/siege";
 import { PineEventTrait } from "../../src/pine/eventTrait";
 import { useMapScreen } from "../../src/map/MapScreen";
 import { useMapMarks } from "../../src/map/mapMarks";
+import { spawnTestLantern } from "../group/fixtures";
+import { joinKeeper } from "../join";
 import { openNight } from "../night/scene";
 
 //  The compass on the HUD: the waypoint and the Pine's event ride on it,
@@ -32,6 +37,7 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
 afterEach(() => {
     useMapScreen.setState({ isOpen: false, showsClaims: false });
     useMapMarks.getState().clearWaypoint();
+    useObjectivePlace.setState({ shown: null });
 });
 
 //  The meadow mounted in jsdom takes seconds on a cold worker.
@@ -134,5 +140,36 @@ it(
                 `[data-compass-marker='landmark-${bandOneFort.id}']`,
             ),
         ).toBeNull();
+    },
+);
+
+it(
+    "carries the home and the objective with no error from React",
+    { timeout },
+    async () => {
+        const night = await openNight({ second: 300, lanterns: [] });
+        joinKeeper(night.world, { name: "ada", position: new Vector3() });
+        spawnTestLantern(night.world, {
+            position: [60, 0, 0],
+            planter: "ada",
+        });
+        useObjectivePlace.setState({
+            shown: { place: StepPlace.Pine, x: 0, y: 0, z: -80 },
+        });
+        const reported = vi
+            .spyOn(console, "error")
+            .mockImplementation(() => undefined);
+        onTestFinished(() => reported.mockRestore());
+        const view = render(
+            <WorldProvider world={night.world}>
+                <CompassStrip />
+            </WorldProvider>,
+        );
+        onTestFinished(view.unmount);
+        for (const id of ["home", "objective"])
+            expect(
+                document.querySelector(`[data-compass-marker='${id}'] g path`),
+            ).not.toBeNull();
+        expect(reported.mock.calls).toEqual([]);
     },
 );

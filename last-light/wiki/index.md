@@ -6,52 +6,59 @@ Gather wood and ore by day, build a home inside your lantern's light and defend 
 
 In a copy made with `spawnite create <folder> --template last-light`, run `npm run dev` from the game folder to start the page and its room. Run `npm test` for the tests or `npm run typecheck` to check the types.
 
+`npm test` leaves out the slowest test files, which `test/slow.json` lists. Run `npm test test/` for every file. To run one file, slow or not, name it, such as `npm test test/night/ward.test.ts`.
+
 Start with `src/main.tsx`. It renders the app in `src/app/app.tsx`. Follow the two scene files that connect a player to the world.
 
 - **Page.** `src/scenes/Valley.tsx` opens the valley. It uses `ForestEdge` to draw the forest on the valley map.
 - **Room.** `src/scenes/GameMap.tsx` selects the same world for the simulation. It defaults to `Valley` and can select the smaller `ForestEdge` map for a test.
 
-Both use the plugins and saves in `src/game.ts`. To see how a mechanic works, follow the `lanterns` plugin to `src/lantern/lanterns.plugin.ts`, then look at the save migrations in `src/lantern/save.ts` and the headless tests in `test/lantern/`. Reuse this pattern in a smaller game and keep each file focused on one task.
+Both use the plugins and saves in `src/game.ts`. The lantern's save migrations live in `src/lantern/save.ts`.
+
+To change where a player can plant a lantern, start with `judgePlanting` in `src/lantern/claims.ts`. The preview in `src/lantern/PlantTool.tsx` and the plant command in `src/lantern/lanterns.plugin.ts` check the same rule. The game registers the `lanterns` plugin in `src/game.ts`. Test the rule in `test/lantern/claims.test.ts`.
+
+For a smaller game, copy the way the page and room share a planting rule and leave out the benchmark scenes.
 
 The other scenes let you isolate a mechanic, inspect a model or measure load. The CLI finds scenes by filename in `src/scenes/`. The benchmark switches in `src/game.ts` let a test configure the same plugins on the page and in the room before either starts. Leave them unset for normal play.
 
 Use this map to find a feature under `src/`.
 
-| Folder       | What to look for                                                                |
-| ------------ | ------------------------------------------------------------------------------- |
-| `app/`       | The scene list, quality settings and entry point for developer panels.          |
-| `board/`     | Scores, player totals and rewards still due.                                    |
-| `border/`    | The edge of the playable world and its warning effects.                         |
-| `camera/`    | Camera distance and field of view.                                              |
-| `content/`   | Model definitions and the surfaces that shots hit.                              |
-| `creatures/` | The Ashen, their movement, reactions and attacks.                               |
-| `deep/`      | The Deep, healing and knockouts.                                                |
-| `devtools/`  | Playtest actions, fixture data and the voice benchmark.                         |
-| `effects/`   | Footsteps, hit effects, embers and light.                                       |
-| `forest/`    | Tree placement, the canopy, ground cover and the worker that plants the forest. |
-| `gathering/` | Resource nodes, tools, yields and materials.                                    |
-| `group/`     | Membership, invites and who hears voice chat.                                   |
-| `home/`      | Building pieces, placement, storage and the kiln.                               |
-| `hud/`       | On-screen panels, controls, lessons and the loading screen.                     |
-| `inventory/` | The bag, hotbar, item selection and shared storage rules.                       |
-| `items/`     | Item icons and pictures.                                                        |
-| `landmarks/` | Camps, forts, guardians and chests.                                             |
-| `lantern/`   | Claims, fuel, level costs and crafting.                                         |
-| `map/`       | The map screen, compass, signals and markers.                                   |
-| `maps/`      | Terrain data and home plots.                                                    |
-| `movement/`  | Keeper speed, sprinting and collision shape.                                    |
-| `night/`     | The day cycle, home sieges and load tests for large battles.                    |
-| `outfits/`   | The keeper's appearance and outfit previews.                                    |
-| `particles/` | Particle effects and their sprites.                                             |
-| `pine/`      | The fort defense and the Warden fight.                                          |
-| `pvp/`       | Combat between players and dropped cargo.                                       |
-| `quickUse/`  | The quick item wheel, heals and flares.                                         |
-| `register/`  | The isolated lighting and art study in `register-test`.                         |
-| `rules/`     | Damage rules, expiration, daily limits and room timers.                         |
-| `scenes/`    | The page and room scenes, test setups and benchmarks.                           |
-| `sound/`     | Audio cues for movement, combat and the world.                                  |
-| `weapons/`   | Guns, aiming, firing and reloads.                                               |
-| `woodsman/`  | The keeper's body, animations, pack and held tools.                             |
+| Folder            | What to look for                                                                 |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `app/`            | The scene list, quality settings and entry point for developer panels.           |
+| `board/`          | Scores, player totals and rewards still due.                                     |
+| `border/`         | The edge of the playable world and its warning effects.                          |
+| `camera/`         | Camera distance and field of view.                                               |
+| `content/`        | Model definitions and the surfaces that shots hit.                               |
+| `creatures/`      | The Ashen, their movement, reactions and attacks.                                |
+| `creatures/herd/` | How the page draws groups of Ashen and times their movement, attacks and sounds. |
+| `deep/`           | The Deep, healing and knockouts.                                                 |
+| `devtools/`       | Playtest actions, fixture data and the voice benchmark.                          |
+| `effects/`        | Footsteps, hit effects, embers and light.                                        |
+| `forest/`         | Tree placement, region coordinates, canopy light and the planting worker.        |
+| `gathering/`      | Resource nodes, tools, yields and materials.                                     |
+| `group/`          | Membership, invites and who hears voice chat.                                    |
+| `home/`           | Building pieces, placement, storage and the kiln.                                |
+| `hud/`            | On-screen panels, controls, lessons, starter objectives and the loading screen.  |
+| `inventory/`      | The bag, hotbar, item selection and shared storage rules.                        |
+| `items/`          | Item icons and pictures.                                                         |
+| `landmarks/`      | Camps, forts, guardians and chests.                                              |
+| `lantern/`        | Claims, fuel, level costs and crafting.                                          |
+| `map/`            | The map screen, label placement, compass, signals and markers.                   |
+| `maps/`           | Terrain data and home plots.                                                     |
+| `movement/`       | Keeper speed, sprinting and collision shape.                                     |
+| `night/`          | The day cycle, home sieges and load tests for large battles.                     |
+| `outfits/`        | The keeper's appearance and outfit previews.                                     |
+| `particles/`      | Particle effects and their sprites.                                              |
+| `pine/`           | The fort defense and the Warden fight.                                           |
+| `pvp/`            | Combat between players and dropped cargo.                                        |
+| `quickUse/`       | The quick item wheel, heals and flares.                                          |
+| `register/`       | The isolated lighting and art study in `register-test`.                          |
+| `rules/`          | Damage rules, expiration, daily limits and room timers.                          |
+| `scenes/`         | The page and room scenes, test setups and benchmarks.                            |
+| `sound/`          | Audio cues for movement, combat and the world.                                   |
+| `weapons/`        | Guns, aiming, firing and reloads.                                                |
+| `woodsman/`       | The keeper's body, animations, pack and held tools.                              |
 
 ## Scene guide
 

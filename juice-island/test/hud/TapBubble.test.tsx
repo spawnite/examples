@@ -14,27 +14,56 @@ import {
     stepWorld,
     WorldProvider,
 } from "@spawnite/engine";
-import { addTrait, editList } from "@spawnite/engine/core";
+import { addTrait, editList, removeTrait } from "@spawnite/engine/core";
+import { addCargo } from "@spawnite/engine/carrying";
+import { spawnWorker, wait } from "../island";
+import { findHopper } from "../../src/juice/hoppers";
+import { lime, limeJuice } from "../../src/juice/cargo";
 import { OrderQueueTrait } from "@spawnite/engine/orders";
-import { TutorialsTrait } from "@spawnite/engine/tutorials";
+import { PerspectiveCamera, Vector3 } from "three";
+import { useFrame } from "@react-three/fiber";
+import { skipTutorials, TutorialsTrait } from "@spawnite/engine/tutorials";
 import {
     findJuicery,
+    findPressPart,
     findSocket,
     SocketTrait,
     TreasuryTrait,
 } from "../../src/juice/stations";
 import { IslandUpgrade } from "../../src/juice/recipes";
 import { JuiceryTrait, type Juicery } from "../../src/juice/upgrades";
+import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
 import { findTreasury } from "../../src/juice/treasury";
 import { saleSites } from "../../src/land/forSale";
-import { OrderKind, type TeachableChore } from "../../src/workers/helpers";
-import { choreTutorials } from "../../src/controls/tutorials";
+import {
+    HopperSide,
+    OrderKind,
+    type TeachableChore,
+} from "../../src/workers/helpers";
+import { choreTutorials, plantTutorial } from "../../src/controls/tutorials";
 import { useHud } from "../../src/hud/hudStore";
 import { TapBubbleAt } from "../../src/hud/TapBubble";
 import { QueueFullLine } from "../../src/hud/QueuedBadge";
-import { sockets } from "../../src/land/layout";
+import { PlantTutorialTarget } from "../../src/hud/PlantTutorialTarget";
+import { findNearestEmptySocket } from "../../src/juice/chain";
+import {
+    handleSpot,
+    plateau,
+    PlotCrop,
+    plotsMiddle,
+    sockets,
+} from "../../src/land/layout";
 import { TapKind, type TapTarget } from "../../src/controls/tap";
 import { mountIsland, unmountIslands, type Visiting } from "./islandWorld";
+
+vi.mock("@react-three/fiber", async (original) => ({
+    ...(await original<typeof import("@react-three/fiber")>()),
+    useFrame: vi.fn(),
+}));
+vi.mock("@spawnite/engine/tutorials", async (original) => ({
+    ...(await original<typeof import("@spawnite/engine/tutorials")>()),
+    TutorialTarget: () => null,
+}));
 
 //  The bubble a tap opens over an island with no room: each purchase's
 //  coin and price, a refusal under its button, and the
@@ -87,6 +116,38 @@ it("offers an empty socket's tree with its coin and price, and asks before a pur
     expect(buy.className).toContain("min-h-12");
     fireEvent.click(buy);
     expect(screen.getByText("Spends 100% of the treasury")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Buy Lime tree" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    expect(screen.getByRole("button", { name: "Buy Lime tree" })).toBeDefined();
+});
+
+it("waits for a moving plot to settle before showing its price", async () => {
+    useHud.setState({ isFramingPlant: true });
+    await openBubble(30, { kind: TapKind.Socket, index: limeSocket });
+    const button = { name: "Buy Lime tree" };
+    expect(screen.queryByRole("button", button)).toBeNull();
+    act(() => useHud.setState({ isFramingPlant: false }));
+    expect(screen.getByRole("button", button)).toBeDefined();
+});
+
+it("keeps the price out of the tutorial until the room answers Buy", async () => {
+    const { world } = await openBubble(30, {
+        kind: TapKind.Socket,
+        index: limeSocket,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Buy Lime tree" }));
+    fireEvent.click(
+        within(screen.getByTestId("actions")).getByRole("button", {
+            name: "Buy",
+        }),
+    );
+    expect(screen.queryByRole("button", { name: "Buy Lime tree" })).toBeNull();
+    await act(async () => {
+        stepWorld(world);
+        stepWorld(world);
+        await Promise.resolve();
+    });
+    expect(useHud.getState().isConfirming).toBe(false);
 });
 
 it("gives the tap's line way to a buy in the bubble, whose refusal stands there next", async () => {
@@ -112,14 +173,15 @@ it("shows a tap the full queue refused as the queued mark and one word, named in
     expect(line.querySelector(".island-queued")).not.toBeNull();
 });
 
-it("greys the button short of coins with its price alone, and writes no refusal", async () => {
+it("keeps the tree price above the missing coins", async () => {
     await openBubble(10, { kind: TapKind.Socket, index: limeSocket });
     const buy = screen.getByRole("button", { name: "Buy Lime tree" });
 
     expect(buy.hasAttribute("disabled")).toBe(true);
     expect(buy.textContent).toBe("30");
-    //  Read to a screen reader alone.
-    expect(screen.getByText("Not enough coins").className).toContain("sr-only");
+    expect(screen.getByText("20 more coins").className).not.toContain(
+        "sr-only",
+    );
 });
 
 it("writes any other refusal under the button, outside it", async () => {
@@ -441,6 +503,89 @@ it("stands an arrow over a station whose upgrade the treasury can pay, which ope
     expect(useHud.getState().isUpgradeHidden).toBe(false);
 });
 
+it("keeps an affordable arrow clear of the lesson as the camera moves", async () => {
+    const { world, ada } = await openBubble(5000, westPress);
+    act(() => useHud.getState().select(null));
+    const arrow = screen.getByRole("button", { name: "Upgrade" });
+    // The arrow starts clear of the plot at the centre of this canvas.
+    const box = vi
+        .spyOn(arrow, "getBoundingClientRect")
+        .mockReturnValue(new DOMRect(40, 40, 42, 42));
+    const socket = findNearestEmptySocket(world, {
+        from: plotsMiddle,
+        fruit: PlotCrop.Lime,
+    })!;
+    const [x, z] = sockets[socket].spot;
+    const camera = new PerspectiveCamera(40, 1, 0.1, 1000);
+    camera.position.set(x, plateau + 40, z + 40);
+    camera.lookAt(new Vector3(x, plateau, z));
+    camera.updateMatrixWorld();
+    const frame = () => {
+        const draw = vi.mocked(useFrame).mock.lastCall?.[0];
+        // Only the camera and canvas bounds come from the renderer.
+        if (draw)
+            draw(
+                {
+                    camera,
+                    size: { left: 0, top: 0, width: 600, height: 600 },
+                } as Parameters<typeof draw>[0],
+                0,
+            );
+    };
+    render(
+        <WorldProvider world={world}>
+            <PlantTutorialTarget />
+        </WorldProvider>,
+    );
+    const setDue = (due: boolean) =>
+        act(async () => {
+            const eligible = editList(
+                requireAuthority(world),
+                ada,
+                TutorialsTrait.fields.eligible,
+            );
+            if (due) eligible.push(plantTutorial.name);
+            else eligible.remove(eligible.items.indexOf(plantTutorial.name));
+            await Promise.resolve();
+        });
+    await setDue(true);
+    frame();
+    expect(screen.queryByRole("button", { name: "Upgrade" })).toBe(arrow);
+    box.mockReturnValue(new DOMRect(279, 279, 42, 42));
+    frame();
+    expect(screen.queryByRole("button", { name: "Upgrade" })).toBeNull();
+    // Offscreen, the edge hand checks the canvas centre each frame.
+    // Include the button's shift when measuring its next frame.
+    box.mockImplementation(
+        () =>
+            new DOMRect(
+                279 + (parseFloat(arrow.style.translate) || 0),
+                279,
+                42,
+                42,
+            ),
+    );
+    camera.position.x += 100;
+    camera.updateMatrixWorld();
+    for (let index = 0; index < 4; index++) {
+        frame();
+        expect(screen.queryByRole("button", { name: "Upgrade" })).toBe(arrow);
+        expect(arrow.getBoundingClientRect().left).toBeGreaterThan(300);
+    }
+    camera.position.x -= 100;
+    camera.updateMatrixWorld();
+    frame();
+    expect(arrow.getBoundingClientRect().left).toBe(279);
+    expect(screen.queryByRole("button", { name: "Upgrade" })).toBeNull();
+    box.mockReturnValue(new DOMRect(40, 40, 42, 42));
+    frame();
+    expect(screen.queryByRole("button", { name: "Upgrade" })).toBe(arrow);
+    box.mockReturnValue(new DOMRect(279, 279, 42, 42));
+    await setDue(false);
+    frame();
+    expect(screen.queryByRole("button", { name: "Upgrade" })).toBe(arrow);
+});
+
 it("stands no arrow over a station whose upgrade the treasury cannot pay", async () => {
     await openBubble(0, { kind: TapKind.Press, index: 0 });
     act(() => useHud.getState().select(null));
@@ -484,3 +629,157 @@ it("stands no arrow over a station while another thing's bubble is open", async 
 
     expect(screen.queryByRole("button", { name: "Upgrade" })).toBeNull();
 });
+
+it("keeps a selected berth live through arrival, loading and cast-off without a second tap", async () => {
+    const { world } = await openBubble(30, { kind: TapKind.Boat, index: 0 });
+    const boat = findBoat(world)!;
+    await act(async () =>
+        setTrait(requireAuthority(world), boat, BoatTrait, {
+            state: BoatState.Arriving,
+            asks: [4],
+            loaded: [0],
+        }),
+    );
+    expect(screen.getByText("Sailing in")).toBeTruthy();
+    await act(async () =>
+        setTrait(requireAuthority(world), boat, BoatTrait, {
+            state: BoatState.Moored,
+            loaded: [1],
+        }),
+    );
+    expect(
+        screen.getByRole("status", { name: /1 of 4 Lime juice/ }),
+    ).toBeTruthy();
+    await act(async () =>
+        setTrait(requireAuthority(world), boat, BoatTrait, { loaded: [4] }),
+    );
+    expect(await screen.findByText(/Loaded.*\+12 on departure/)).toBeTruthy();
+    await act(async () =>
+        setTrait(requireAuthority(world), boat, BoatTrait, {
+            state: BoatState.Away,
+            sailed: 1,
+        }),
+    );
+    expect(screen.queryByText(/Loaded.*\+12 on departure/)).toBeNull();
+    expect(await screen.findByText("Next soon")).toBeTruthy();
+});
+
+it("points at the boat only while it wants the selected press's bottles", async () => {
+    const { world, ada } = await openBubble(30, westPress);
+    const authority = requireAuthority(world);
+    const boat = findBoat(world)!;
+    act(() => {
+        skipTutorials(requireAuthority(world), ada);
+        spawnWorker(world, 0, handleSpot(0));
+        addCargo(
+            authority,
+            findPressPart(world, { part: "spout", press: 0 })!,
+            [{ cargo: limeJuice }],
+        );
+        setTrait(authority, boat, BoatTrait, {
+            state: BoatState.Moored,
+            asks: [4],
+            loaded: [0],
+        });
+        stepWorld(world);
+    });
+    expect(await screen.findByText("Tap the boat to load")).toBeTruthy();
+    act(() => {
+        addTrait(requireAuthority(world), ada, OrderQueueTrait, {
+            orders: [
+                {
+                    kind: OrderKind.Load,
+                    station: findPressPart(world, { part: "spout", press: 0 })!,
+                    hasStation: true,
+                    id: 2,
+                },
+            ],
+        });
+    });
+    expect(await screen.findByText("For the boat")).toBeTruthy();
+    expect(screen.queryByText("Tap the boat to load")).toBeNull();
+    expect(screen.queryByText("Tap the press to sell")).toBeNull();
+    act(() => {
+        removeTrait(requireAuthority(world), ada, OrderQueueTrait);
+    });
+    expect(await screen.findByText("Tap the boat to load")).toBeTruthy();
+    act(() => {
+        setTrait(authority, boat, BoatTrait, { loaded: [4] });
+        stepWorld(world);
+    });
+    expect(screen.queryByText("Tap the boat to load")).toBeNull();
+    expect(screen.getByText("1 ready")).toBeTruthy();
+    expect(screen.getByText("Tap the press to sell")).toBeTruthy();
+    act(() => {
+        addTrait(requireAuthority(world), ada, OrderQueueTrait, {
+            orders: [
+                {
+                    kind: OrderKind.Carry,
+                    station: findPressPart(world, { part: "spout", press: 0 })!,
+                    hasStation: true,
+                    id: 3,
+                },
+            ],
+        });
+    });
+    expect(
+        await screen.findByRole("status", { name: "Number 1 in your queue" }),
+    ).toBeTruthy();
+    expect(screen.queryByText("Tap the press to sell")).toBeNull();
+});
+
+it("keeps the selected batch counting through a refused order", async () => {
+    const { world, ada } = await openBubble(30, westPress);
+    act(() => {
+        skipTutorials(requireAuthority(world), ada);
+        spawnWorker(world, 0, handleSpot(0));
+        const hopper = findHopper(world, { press: 0, side: HopperSide.West })!;
+        addCargo(requireAuthority(world), hopper, [{ cargo: lime }]);
+        stepWorld(world);
+        useHud.setState({ orderLine: <QueueFullLine kind={OrderKind.Hold} /> });
+    });
+    expect(
+        screen.getByRole("status", { name: "Your queue is full" }),
+    ).toBeTruthy();
+    expect(screen.getByText("1 fruit left")).toBeTruthy();
+    act(() => wait(world, 16));
+    expect(
+        screen.getByRole("status", { name: "Your queue is full" }),
+    ).toBeTruthy();
+    expect(screen.getByText("1 ready")).toBeTruthy();
+    expect(screen.getByText("Tap the press to sell")).toBeTruthy();
+});
+
+it.each([false, true])(
+    "offers a visitor work only when someone can go, with boat demand %s",
+    async (isWanted) => {
+        const { world } = await openBubble(30, westPress, { isPublic: false });
+        expect(screen.getByText("Press empty")).toBeTruthy();
+        act(() => {
+            const authority = requireAuthority(world);
+            addCargo(
+                authority,
+                findPressPart(world, { part: "spout", press: 0 })!,
+                [{ cargo: limeJuice }],
+            );
+            if (isWanted)
+                setTrait(authority, findBoat(world)!, BoatTrait, {
+                    state: BoatState.Moored,
+                    asks: [4],
+                    loaded: [0],
+                });
+            stepWorld(world);
+        });
+        expect(screen.getByText("1 ready")).toBeTruthy();
+        expect(screen.queryByText(/Tap the (boat|press)/)).toBeNull();
+        if (isWanted) expect(screen.getByText("For the boat")).toBeTruthy();
+        await act(async () => {
+            spawnWorker(world, 0, handleSpot(0));
+        });
+        expect(
+            screen.getByText(
+                isWanted ? "Tap the boat to load" : "Tap the press to sell",
+            ),
+        ).toBeTruthy();
+    },
+);

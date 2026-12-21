@@ -8,11 +8,13 @@ afterEach(() => document.body.replaceChildren());
 
 it("keeps confirm on the preview while the pointer crosses another choice", () => {
     const sheet = document.createElement("style");
-    // jsdom has no pointer hit test. Mark the hovered button explicitly.
+    // jsdom has no pointer hit test and can leave the hover color unresolved.
     sheet.textContent = readFileSync(
         join(import.meta.dirname, "../../../../src/hud/kit/menu/menu.css"),
         "utf8",
-    ).replaceAll(":hover", "[data-hover]");
+    )
+        .replaceAll(":hover", "[data-hover]")
+        .replaceAll("var(--ss-k-face-hover)", "#010203");
     const list = document.createElement("div");
     list.className = "ss-k-click-focus";
     const choice = () => {
@@ -37,9 +39,8 @@ it("keeps confirm on the preview while the pointer crosses another choice", () =
         expect(getComputedStyle(other.querySelector("kbd")!).visibility).toBe(
             "hidden",
         );
-        expect(
-            getComputedStyle(other.querySelector(".ss-k-face")!).background,
-        ).toBe("var(--ss-k-face-hover)");
+        const face = other.querySelector(".ss-k-face")!;
+        expect(getComputedStyle(face).backgroundColor).toBe("rgb(1, 2, 3)");
     } finally {
         stop();
     }

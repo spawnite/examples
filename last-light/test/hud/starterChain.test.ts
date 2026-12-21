@@ -73,8 +73,8 @@ import {
     laterForts,
 } from "../../src/landmarks/sites";
 import { Band } from "../../src/gathering/bands";
+import { buildObjectiveParts } from "../../src/hud/objectiveParts";
 import {
-    buildObjectiveParts,
     findCurrentStep,
     readLeadRecipe,
     readStarterObjectives,

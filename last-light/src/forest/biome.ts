@@ -1,12 +1,19 @@
 import {
-    arcCosine,
     cosine,
     hashNumbers,
     measureLength,
     sine,
 } from "@spawnite/engine/core";
 import { MathUtils, type Vector3 } from "three";
-import models from "../models.json";
+import { isYoungClearOfTrack } from "./youngSpruce";
+import {
+    bearing,
+    fromRegion,
+    toRegion,
+    type Ellipse,
+    type MapPoint,
+    type RegionAnchor,
+} from "./region";
 import { readLogScale, readLogSpan, type PropSpot } from "./fallenLog";
 
 //  The forest edge's biome: the rules that stand its trees, rocks, dead
@@ -56,39 +63,6 @@ export function sampleNoise(x: number, z: number, size: number) {
         across,
     );
     return MathUtils.lerp(top, bottom, along);
-}
-
-/** `Math.atan2(across, along)` on the engine's exact arc cosine, which a
- *  game's lint asks for: radians from +along toward +across, 0 at the
- *  origin. */
-function measureAngle(across: number, along: number) {
-    const length = measureLength(across, along);
-    if (length === 0) return 0;
-    return (
-        (across < 0 ? -1 : 1) *
-        arcCosine(MathUtils.clamp(along / length, -1, 1))
-    );
-}
-/** Degrees right of straight ahead in the spawn view, from the spot. */
-export const bearing = (right: number, ahead: number) =>
-    (measureAngle(right, ahead) * 180) / Math.PI;
-
-/** A map point, x and z in metres. */
-export type MapPoint = readonly [x: number, z: number];
-
-/** Where an authored region stands: its anchor on the map and the turn of
- *  its own axes, radians left of the map's +z, so its shape reads as
- *  metres right of the anchor and ahead of it. */
-export interface RegionAnchor {
-    anchor: MapPoint;
-    yawRadians: number;
-}
-
-/** An ellipse round its anchor: metres across, right and left, and along,
- *  ahead and behind. */
-export interface Ellipse extends RegionAnchor {
-    across: number;
-    along: number;
 }
 
 /** The noises the rules read, each its own field. */
@@ -225,45 +199,6 @@ export interface BiomeOptions {
     crowns: { young: number; old: number };
 }
 
-/** Each turn's cosine and sine, as `cosine` and `sine` give them: the
- *  dressing's placement turns a map point into a region's axes hundreds of
- *  thousands of times over a few turns, and the exact trigonometry took
- *  about 0.2 s of its 1.1 s (measured 2026-10-21). */
-const turnAxes = new Map<number, readonly [cosine: number, sine: number]>();
-function readTurnAxes(turn: number) {
-    let axes = turnAxes.get(turn);
-    if (axes === undefined) {
-        axes = [cosine(turn), sine(turn)];
-        turnAxes.set(turn, axes);
-    }
-    return axes;
-}
-
-/** A map point in an anchor's axes: metres right of it and ahead of it. */
-export function toRegion(
-    { anchor, yawRadians: turn }: RegionAnchor,
-    x: number,
-    z: number,
-): [number, number] {
-    const dx = x - anchor[0];
-    const dz = z - anchor[1];
-    const [turnCosine, turnSine] = readTurnAxes(turn);
-    return [-dx * turnCosine + dz * turnSine, dx * turnSine + dz * turnCosine];
-}
-
-/** A point in an anchor's axes as the map's x and z. */
-export function fromRegion(
-    { anchor, yawRadians: turn }: RegionAnchor,
-    right: number,
-    ahead: number,
-): [number, number] {
-    const [turnCosine, turnSine] = readTurnAxes(turn);
-    return [
-        anchor[0] - right * turnCosine + ahead * turnSine,
-        anchor[1] + right * turnSine + ahead * turnCosine,
-    ];
-}
-
 /** The openness field: groves some 60 to 120 m across, broken by meadows
  *  with ragged 10 m edges. */
 const openness = { from: 0.62, to: 0.72 };
@@ -339,106 +274,6 @@ export function readCrownCover(
             crown.radius * canopy.drip,
         )
     );
-}
-
-/** The canopy the crowns cast. Overlapping crowns add, clamped to 1, so
- *  two crowns' drip lines meeting shade their ground as one crown's heart
- *  does. */
-export function createCanopy(crowns: CanopyCrown[], half: number): CanopyRead {
-    const size = Math.ceil(2 * half);
-    const cover = new Float32Array(size * size);
-    for (const tree of crowns) {
-        const { radius } = tree;
-        const outer = radius * canopy.drip;
-        const fromColumn = Math.max(0, Math.floor(tree.x + half - outer));
-        const toColumn = Math.min(size - 1, Math.ceil(tree.x + half + outer));
-        const fromRow = Math.max(0, Math.floor(tree.z + half - outer));
-        const toRow = Math.min(size - 1, Math.ceil(tree.z + half + outer));
-        for (let row = fromRow; row <= toRow; row++)
-            for (let column = fromColumn; column <= toColumn; column++) {
-                const value = readCrownCover(
-                    tree,
-                    column + 0.5 - half,
-                    row + 0.5 - half,
-                );
-                const index = row * size + column;
-                cover[index] = Math.min(cover[index] + value, 1);
-            }
-    }
-    return (x, z) => {
-        const column = Math.floor(x + half);
-        const row = Math.floor(z + half);
-        if (column < 0 || row < 0 || column >= size || row >= size) return 0;
-        return cover[row * size + column];
-    };
-}
-
-/** The light that reaches the floor, 0 under a closed crown to 1 in the
- *  open: the crown over a point, or the stand round it within `reach`
- *  metres, `shade` times its mean cover, whichever shades more. A gap of a
- *  crown or two between tall spruces stays in their shade most of the day;
- *  a gap some 20 m across takes the sun at its heart, a sun pool. */
-export const floorLight = { reach: 8, shade: 2 };
-
-/** The floor's light over the whole map on the canopy's 1 m grid, read
- *  by map point: 1 past the map's edge. */
-export function createFloorLight(
-    readCanopy: CanopyRead,
-    half: number,
-): CanopyRead {
-    const size = Math.ceil(2 * half);
-    const cover = new Float32Array(size * size);
-    for (let row = 0; row < size; row++)
-        for (let column = 0; column < size; column++)
-            cover[row * size + column] = readCanopy(
-                column + 0.5 - half,
-                row + 0.5 - half,
-            );
-    //  The stand's mean cover within the reach, a box blurred along the
-    //  rows and then the columns.
-    const blurLine = (from: Float32Array, isRow: boolean) => {
-        const to = new Float32Array(size * size);
-        const reach = floorLight.reach;
-        for (let line = 0; line < size; line++) {
-            const at = (index: number) =>
-                isRow ? line * size + index : index * size + line;
-            let sum = 0;
-            let count = 0;
-            for (let index = 0; index <= reach && index < size; index++) {
-                sum += from[at(index)];
-                count++;
-            }
-            for (let index = 0; index < size; index++) {
-                to[at(index)] = sum / count;
-                const enter = index + reach + 1;
-                const leave = index - reach;
-                if (enter < size) {
-                    sum += from[at(enter)];
-                    count++;
-                }
-                if (leave >= 0) {
-                    sum -= from[at(leave)];
-                    count--;
-                }
-            }
-        }
-        return to;
-    };
-    const stand = blurLine(blurLine(cover, true), false);
-    return (x, z) => {
-        const column = Math.floor(x + half);
-        const row = Math.floor(z + half);
-        if (column < 0 || row < 0 || column >= size || row >= size) return 1;
-        const at = row * size + column;
-        return (
-            1 -
-            MathUtils.clamp(
-                Math.max(cover[at], floorLight.shade * stand[at]),
-                0,
-                1,
-            )
-        );
-    };
 }
 
 /** What a walk through the stand meets about every thirty seconds, some
@@ -751,63 +586,6 @@ export const regeneration = {
     limbedFrom: 9.7,
     reservedCrownShare: 0.3,
 };
-
-/** A young spruce's crown keeps `trackClear` metres off the track's
- *  middle, so a player on the track walks past young growth and never
- *  through it. Only saplings carry boughs low, sparse and off the paths,
- *  as PUBG's and Rust's undergrowth keeps off their trails. */
-export const youngClearance = { trackClear: 2 };
-
-/** The young spruce models, short to tall: the two fuller shapes. A bare
- *  stick of a young spruce reads as a pole, not a tree, so none is drawn. */
-export const youngModels = ["spruce-young-b-v2", "spruce-young-c-v2"] as const;
-export type YoungModel = (typeof youngModels)[number];
-
-/** Metres under which a young tree draws either young model by its seeded
- *  `pick`, scaled down to its height, so the short growth keeps full boughs
- *  and neither shape clumps. */
-const shortYoungHeight = 2;
-
-/** The young spruce model a young tree `height` metres tall draws: the
- *  nearest in height from 2 m, so its sprays keep a young shoot's size,
- *  and under it either by the tree's seeded `pick`, from 0 to 1. */
-export const readYoungModel = (height: number, pick: number): YoungModel =>
-    height < shortYoungHeight
-        ? youngModels[Math.min(Math.floor(pick * 2), 1)]
-        : height < 3.4
-          ? youngModels[0]
-          : youngModels[1];
-
-/** How far a model's crown reaches from its axis as a share of its height:
- *  the farthest corner of its bounds across x and z, which encloses every
- *  bough at any turn, as the map's props are checked. Its baked capsule
- *  is fitted inside the crown and reaches short of its farthest needles. */
-export function readCrownReachShare(name: keyof typeof models) {
-    const { min, max } = models[name].bounds;
-    const reach = Math.max(
-        ...[min[0], max[0]].flatMap((x) =>
-            [min[2], max[2]].map((z) => measureLength(x, z)),
-        ),
-    );
-    return reach / max[1];
-}
-
-/** The share of its height a young tree `height` metres tall may reach
- *  with its crown: the widest of the young models its height may draw. */
-export const readYoungReachShare = (height: number) =>
-    height < shortYoungHeight
-        ? Math.max(...youngModels.map(readCrownReachShare))
-        : readCrownReachShare(readYoungModel(height, 0));
-
-/** Whether a young spruce `height` metres tall, `distance` metres from the
- *  track's middle, keeps its crown off the track, its crown reaching
- *  `crownShare` of its height: by default the widest reach of the young
- *  models a tree of its height may draw. */
-export const isYoungClearOfTrack = (
-    distance: number,
-    height: number,
-    crownShare = readYoungReachShare(height),
-) => distance - crownShare * height > youngClearance.trackClear;
 
 /** The bowl's understory, as set E's lock draws it: young pines with their
  *  boughs to the ground in clumps between the adults' trunks. An adult over `adultFrom` metres tall,

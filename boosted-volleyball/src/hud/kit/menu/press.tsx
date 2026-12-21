@@ -20,6 +20,7 @@ export enum MenuPress {
     Settings = "settings",
     SwitchSide = "switch-side",
     Invite = "invite",
+    Party = "party",
     CancelSearch = "cancel-search",
     PreviousTab = "previous-tab",
     NextTab = "next-tab",
@@ -40,6 +41,7 @@ export const menuPresses: Readonly<Record<MenuPress, MenuPressControl>> = {
     [MenuPress.Back]: { code: "Backspace", pad: GamepadButton.East },
     [MenuPress.SwitchSide]: { code: "KeyS", pad: GamepadButton.West },
     [MenuPress.Invite]: { code: "KeyI", pad: GamepadButton.North },
+    [MenuPress.Party]: { code: "KeyP", pad: GamepadButton.Select },
     [MenuPress.CancelSearch]: { code: "KeyX", pad: GamepadButton.West },
     [MenuPress.PreviousTab]: {
         code: "KeyQ",
@@ -116,6 +118,12 @@ function focusHovered(event: PointerEvent) {
         return;
     const button = event.target.closest<HTMLButtonElement>("button.ss-k-hit");
     if (!button || button.disabled || button === document.activeElement) return;
+    // Crossing the strip while writing in Chat must leave Enter with Chat.
+    if (
+        document.activeElement?.closest("input, textarea, [contenteditable]") &&
+        button.closest(".ss-party-strip")
+    )
+        return;
     // A list with a separate Equip button keeps its choice while the
     // pointer crosses other items on the way to that button.
     if (button.closest(".ss-k-click-focus")) return;

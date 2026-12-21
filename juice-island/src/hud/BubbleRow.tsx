@@ -3,7 +3,6 @@ import { Coin } from "./Coin";
 import { IslandPicture } from "./IslandPicture";
 import type { ShopItem } from "./shopCatalog";
 import { usePlantTarget } from "./usePlantTarget";
-import { notEnoughCoins } from "./usePurchase";
 
 export interface BubbleRowProps {
     item: ShopItem;
@@ -14,12 +13,12 @@ export interface BubbleRowProps {
 
 /** One purchase in the bubble: its picture and name, and a button at
  *  least 48 px tall, Android's touch target, carrying the coin and the
- *  price alone, as a shop card's does. A refused button greys, and any
- *  refusal but the treasury's shortfall stands in small text under it.
+ *  price alone, as a shop card's does. A refused button greys, and its
+ *  reason stands in small text under it.
  *  The bubble's heights are marked important, over the HUD's 44 px floor
  *  for every button on a touch screen. */
 export function BubbleRow({ item, price, refusal, onBuy }: BubbleRowProps) {
-    const plantTarget = usePlantTarget(item, 1);
+    const plantTarget = usePlantTarget(item);
     return (
         <Text
             as="div"
@@ -51,14 +50,8 @@ export function BubbleRow({ item, price, refusal, onBuy }: BubbleRowProps) {
                         </Text>
                     </Text>
                 </Button>
-                {refusal && refusal !== notEnoughCoins && (
-                    <Text as="span" className="island-ink text-[0.7em]">
-                        {refusal}
-                    </Text>
-                )}
-                {/*  The greyed price says it to the eye alone. */}
-                {refusal === notEnoughCoins && (
-                    <Text as="span" className="sr-only">
+                {refusal && (
+                    <Text as="span" className="island-ink text-[0.85em]">
                         {refusal}
                     </Text>
                 )}

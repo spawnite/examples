@@ -1,6 +1,8 @@
 import type { Ref } from "react";
 import { Button, ButtonVariant, Panel, Slot, Text } from "@spawnite/engine";
-import { useHud } from "./hudStore";
+import { useLayoutEffect } from "react";
+import { useActiveTutorial } from "@spawnite/engine/tutorials";
+import { Sheet, useHud } from "./hudStore";
 import { useIsRecipesNew } from "./MoreSheet";
 import { SunTag } from "./SunTag";
 
@@ -11,6 +13,19 @@ export function MoreButton() {
     const openMore = useHud((state) => state.openMore);
     const setMoreButton = useHud((state) => state.setMoreButton);
     const isNew = useIsRecipesNew();
+    const button = useHud((state) => state.moreButton);
+    const isClear = useHud(
+        (state) => state.sheet === Sheet.None && !state.isConfirming,
+    );
+    const isTeaching = useActiveTutorial() !== null;
+    useLayoutEffect(() => {
+        if (!button || !isClear || !isTeaching) return;
+        // ponytail: engine 0.2.0 exempts only its menu from the tap block.
+        // Remove this when games can name their own controls. Keep the
+        // attribute off More in dialogs, where the engine copies its menu.
+        button.setAttribute("data-menu-button", "");
+        return () => button.removeAttribute("data-menu-button");
+    }, [button, isClear, isTeaching]);
     return <MorePlank ref={setMoreButton} isNew={isNew} onPress={openMore} />;
 }
 

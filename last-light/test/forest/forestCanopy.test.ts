@@ -1,12 +1,7 @@
 // @vitest-environment node
 import { DataTexture } from "three";
 import { expect, it, vi } from "vitest";
-import {
-    fillForestCanopy,
-    writeForestCanopy,
-    type CanopySource,
-    type ForestCanopy,
-} from "../../src/forest/forestCanopy";
+import type { CanopySource, ForestCanopy } from "../../src/forest/forestCanopy";
 
 /** A canopy whose writer records each planting it was handed. */
 const createCanopy = (): ForestCanopy => ({
@@ -28,7 +23,13 @@ const source: CanopySource = {
     readFloorCanopy: () => 1,
 };
 
-it("writes nothing and keeps no planting before a page fills the slot, then writes a hot update's canopy from the last planting", () => {
+it("writes nothing and keeps no planting before a page fills the slot, then writes a hot update's canopy from the last planting", async () => {
+    //  The module as a room loads it: another file's import of the page's
+    //  canopy leaves the slot filled.
+    vi.resetModules();
+    const { fillForestCanopy, writeForestCanopy } =
+        await import("../../src/forest/forestCanopy");
+
     //  A room's slot: the dressing's planting is dropped, so a later fill
     //  has nothing to write.
     writeForestCanopy(source);

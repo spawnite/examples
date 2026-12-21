@@ -1,7 +1,7 @@
 import type { World } from "@spawnite/engine";
 import { MathUtils } from "three";
 import { readPageLobbyView, LobbyView } from "../../lobby/lobbyRecord";
-import { createLobbyShot, type LobbyShot } from "./lobbyShot";
+import type { LobbyShot } from "./lobbyShot";
 import { isPracticeShot } from "./heldShot";
 import {
     homeStage,
@@ -10,7 +10,7 @@ import {
     stageFrame,
 } from "../lobby/lobbyStage";
 
-const driftRate = 3.5;
+const resizeRate = 3.5;
 const practiceMoveSeconds = 0.5;
 
 /** The Home's lift on a short screen, in 1080p pixels, at most: what the
@@ -41,7 +41,7 @@ export interface LobbyCameraHold {
     isCovered: boolean;
     /** From Home (0) to Practice (1), reversible even mid-move. */
     practice: number;
-    now: LobbyShot;
+    lift: number;
 }
 
 export function createLobbyCameraHold(): LobbyCameraHold {
@@ -49,7 +49,7 @@ export function createLobbyCameraHold(): LobbyCameraHold {
         isShown: false,
         isCovered: false,
         practice: 0,
-        now: createLobbyShot(),
+        lift: 0,
     };
 }
 
@@ -62,10 +62,6 @@ export function coverLobbyCamera(hold: LobbyCameraHold, isHome: boolean) {
     hold.isCovered = hold.isShown;
     return wasHome;
 }
-
-//  Scratch, written in place each frame.
-const shot = createLobbyShot();
-const axes = ["x", "y", "z"] as const;
 
 //  The stage reads whether the home shows through the lobby's own code,
 //  from the world it draws.
@@ -101,9 +97,8 @@ export function placeLobbyCamera(
     lens: {
         frameHeight: number;
         deltaSeconds: number;
-        seconds: number;
         isLeaverHome: boolean;
-        /** Reduced motion: the shot cuts in and holds, with no drift. */
+        /** Reduced motion skips the slide and resize easing. */
         isStill: boolean;
     },
     out: LobbyShot,
@@ -115,8 +110,15 @@ export function placeLobbyCamera(
         return false;
     }
     const destination = isPracticeShot() ? 1 : 0;
+    // The tag and the party strip need 80 CSS pixels together at their
+    // minimum font size. The full shot leaves 94 at 1080p. Aim lower on
+    // small screens to lift the whole lineup without moving the sand.
+    const unit = lens.frameHeight / 1080;
+    const extra = MathUtils.clamp(80 / unit - 94, 0, mostLift);
+    const lift = extra * pixelAtTarget;
     if (lens.isStill || !hold.isShown || hold.isCovered) {
         hold.practice = destination;
+        hold.lift = lift;
     } else {
         const step = lens.deltaSeconds / practiceMoveSeconds;
         hold.practice = MathUtils.clamp(
@@ -124,57 +126,24 @@ export function placeLobbyCamera(
             0,
             1,
         );
+        if (hold.lift !== lift)
+            hold.lift = MathUtils.damp(
+                hold.lift,
+                lift,
+                resizeRate,
+                lens.deltaSeconds,
+            );
     }
-    placeStageShot(shot, lens.isStill ? 0 : lens.seconds);
-    // The tag and the party strip need 80 CSS pixels together at their
-    // minimum font size. The full shot leaves 94 at 1080p. Aim lower on
-    // small screens to lift the whole lineup without moving the sand.
-    const unit = lens.frameHeight / 1080;
-    const extra = MathUtils.clamp(80 / unit - 94, 0, mostLift);
-    shot.target.y -= extra * pixelAtTarget;
-    if (lens.isStill) {
-        hold.now.eye.copy(shot.eye);
-        hold.now.target.copy(shot.target);
-        hold.isShown = true;
-        hold.isCovered = false;
-    } else easeLobbyCamera(hold, shot, lens.deltaSeconds);
-    out.eye.copy(hold.now.eye);
-    out.target.copy(hold.now.target);
-    // Ease the page move separately from the drift so neither endpoint
-    // trails the cards. The sand projection uses the same line of travel.
+    hold.isShown = true;
+    hold.isCovered = false;
+    placeStageShot(out);
+    out.target.y -= hold.lift;
+    // The sand projection follows the same line of travel.
     const share = easePracticeMove(hold.practice);
     out.eye.addScaledVector(practiceStep, share);
     out.target.y = MathUtils.lerp(out.target.y, 4.33, share);
     out.target.z = MathUtils.lerp(out.target.z, -46.24, share);
     return true;
-}
-
-/** Cut straight to the current view on entry or return. */
-export function easeLobbyCamera(
-    hold: LobbyCameraHold,
-    shot: Readonly<LobbyShot>,
-    deltaSeconds: number,
-) {
-    if (!hold.isShown || hold.isCovered) {
-        hold.isShown = true;
-        hold.now.eye.copy(shot.eye);
-        hold.now.target.copy(shot.target);
-    }
-    hold.isCovered = false;
-    for (const axis of axes) {
-        hold.now.eye[axis] = MathUtils.damp(
-            hold.now.eye[axis],
-            shot.eye[axis],
-            driftRate,
-            deltaSeconds,
-        );
-        hold.now.target[axis] = MathUtils.damp(
-            hold.now.target[axis],
-            shot.target[axis],
-            driftRate,
-            deltaSeconds,
-        );
-    }
 }
 
 /** The screen shape the home's menus and stage are composed for. */

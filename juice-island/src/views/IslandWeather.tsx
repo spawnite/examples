@@ -84,6 +84,7 @@ function PlotRainBadges() {
         const { centre } = plots[plot];
         return (
             <Html
+                style={{ pointerEvents: "none" }}
                 key={plot}
                 position={[centre[0], plateau + badgeHeight, centre[1]]}
                 center

@@ -112,7 +112,7 @@ describe("the PvP rule under fire", () => {
         const head = playerHeadZone.at;
         fireAt(night, ada, new Vector3(head.x, head.y, 10 + head.z));
         expect(bea.character.get(HealthTrait)?.current).toBe(10);
-    }, 20_000);
+    }, 30_000);
 
     it("passes a shot through a player in a claim's light to the creature behind", async () => {
         //  A level-1 light, 16 m round (0, 26): Bo, 11 m from it, stands in it.

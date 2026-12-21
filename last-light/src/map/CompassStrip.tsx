@@ -97,6 +97,10 @@ function isObjectiveSite(
     );
 }
 
+/** Shrinks a 24-unit glyph about its middle. In the transform itself, since
+ *  React's types name no `transformOrigin` on an SVG element. */
+const glyphShrink = "translate(12 12) scale(0.85) translate(-12 -12)";
+
 //  ponytail: the engine's Compass writes its heading's degrees into a box
 //  sized by its text, so each new degree lays out the page round it; the
 //  game sizes the box and contains it. The engine's own heading would lift
@@ -178,7 +182,7 @@ function ReaderCompass() {
                             clampToEdge
                             className={objectiveClass}
                         >
-                            <g transform="scale(0.85)" transform-origin="12 12">
+                            <g transform={glyphShrink}>
                                 <HomeGlyph
                                     lantern={picture.home}
                                     color="currentColor"
@@ -314,7 +318,7 @@ function ReaderCompass() {
                             clampToEdge
                             className={objectiveClass}
                         >
-                            <g transform="scale(0.85)" transform-origin="12 12">
+                            <g transform={glyphShrink}>
                                 <PlaceIcon place={objective.place} />
                             </g>
                         </CompassMarker>

@@ -9,23 +9,19 @@ import {
     usePlayer,
     usePreferredInput,
     useTrait,
-    useLoading,
-    useMenu,
     useWorld,
     type World,
 } from "@spawnite/engine";
 import {
     TutorialsTrait,
-    useActiveTutorial,
     useCompleteTutorial,
 } from "@spawnite/engine/tutorials";
 import { useLiveReducedMotion } from "@spawnite/ui";
 import { domAnimation, LazyMotion, m } from "motion/react";
 import { useEffect, useState } from "react";
-import { useStore } from "zustand";
+import { useIsIslandCovered } from "./useIsIslandCovered";
 import { zoomTutorial } from "../controls/tutorials";
 import { useIslandSeconds } from "../views/islandSeconds";
-import { Sheet, useHud } from "./hudStore";
 
 //  The zoom hint: a pinch on a touch screen, a mouse's wheel with a
 //  pointer, beside a magnifier's plus, over the island's lower middle.
@@ -52,7 +48,7 @@ const gestureSeconds = 1.6;
 export function ZoomHint() {
     const world = useWorld();
     const progress = useTrait(usePlayer(), TutorialsTrait);
-    const isTeaching = useActiveTutorial() !== null;
+    const isCovered = useIsIslandCovered();
     const complete = useCompleteTutorial(zoomTutorial);
     const run = progress?.run ?? 0;
     const [end, setEnd] = useState<HintEnd | null>(null);
@@ -62,17 +58,7 @@ export function ZoomHint() {
     //  The room says the hint is due, which holds a player who skipped the
     //  tutorials or zoomed on an earlier visit out.
     const isDue = !!progress?.eligible.includes(zoomTutorial.name) && !isEnded;
-    //  Not under the loading cover, a sheet, a purchase's dialog or the
-    //  engine's menu, so the time it shows is time the player can see it.
-    //  ponytail: each cover named, since a game cannot read the engine's
-    //  stack of open modals; reading that stack would cover every dialog.
-    const isCovered = useLoading((state) => state.covered);
-    const isSheetOpen = useHud(
-        (state) => state.sheet !== Sheet.None || state.isConfirming,
-    );
-    const isMenuOpen = useStore(useMenu, (state) => state.open);
-    const isShown =
-        isDue && !isTeaching && !isCovered && !isSheetOpen && !isMenuOpen;
+    const isShown = isDue && !isCovered;
     //  Heard while the hint is due, behind another tutorial's hand too, so
     //  a player who zooms first is never shown it.
     useMapCameraPlayerMove(({ move }) => {

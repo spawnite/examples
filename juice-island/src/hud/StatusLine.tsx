@@ -10,7 +10,9 @@ import {
 import { domAnimation, LazyMotion, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { BoatState } from "../dock/boat";
-import { readHelpers } from "../juice/stations";
+import { readGoalProgress } from "../juice/chain";
+import { LevelGoal } from "../land/levels";
+import { readHelpers, readJuicery } from "../juice/stations";
 import {
     IslandWorkerTrait,
     HeldToolTrait,
@@ -21,7 +23,9 @@ import {
     type TeachableChore,
 } from "../workers/helpers";
 import { toolNames } from "../scenes/ToolRack";
-import { readBoatOrder } from "./BoatOrderCard";
+import { describeLoadedBoat, readBoatOrder } from "./BoatOrderCard";
+import { ChooseBoat } from "./OrderChips";
+import { useHud } from "./hudStore";
 import { IslandPicture } from "./IslandPicture";
 import { readRushView } from "./RushCard";
 import { toastSeconds } from "./useFreshLogLines";
@@ -38,9 +42,14 @@ import { toastSeconds } from "./useFreshLogLines";
  *  tool the workers hold, and the bits of the chores they took over. */
 export interface StatusReads {
     boat: string | null;
+    loaded?: string;
+    sailed?: number;
+    departure?: string;
+    canChoose?: boolean;
     rush: string | null;
     tool: IslandTool | null;
     takenOver: number;
+    workers?: number;
 }
 
 /** What the workers do of each chore, which the line names as they take
@@ -52,6 +61,13 @@ const takeoverPhrases: Record<TeachableChore, string> = {
     [OrderKind.Load]: "load the boat",
 };
 
+const firstJobs: Record<TeachableChore, string> = {
+    [OrderKind.Pick]: "picking fruit",
+    [OrderKind.Hold]: "holding the handle",
+    [OrderKind.Carry]: "selling bottles",
+    [OrderKind.Load]: "loading the boat",
+};
+
 /** The line a change shows: its picture under `assets/ui` and its words. */
 export interface StatusChange {
     picture: string;
@@ -60,10 +76,11 @@ export interface StatusChange {
      *  takeover, which is named once, against a boat or a rush that comes
      *  again. */
     isHeld?: boolean;
+    canChoose?: boolean;
 }
 
 /** The line for the change from `before` to `after`, or null for none: a
- *  read that went away, such as a boat that sailed, is no news. */
+ *  read that went away without a result is no news. */
 export function describeStatusChange(
     before: StatusReads,
     after: StatusReads,
@@ -74,12 +91,31 @@ export function describeStatusChange(
         (chore) =>
             (after.takenOver & ~before.takenOver & readChoreBit(chore)) !== 0,
     );
+    if (after.workers === 1 && before.takenOver === 0 && taken.length === 1)
+        return {
+            picture: "island-worker",
+            line: `Worker 1 is ${firstJobs[taken[0]]}`,
+            isHeld: true,
+        };
     if (taken.length > 0)
         return {
             picture: "island-worker",
             line: `Workers ${taken.map((chore) => takeoverPhrases[chore]).join(" and ")} now`,
             isHeld: true,
         };
+    if (
+        before.sailed !== undefined &&
+        after.sailed !== before.sailed &&
+        after.departure
+    )
+        return {
+            picture: "boat",
+            line: after.departure,
+            isHeld: true,
+            canChoose: after.canChoose,
+        };
+    if (after.loaded && after.loaded !== before.loaded)
+        return { picture: "boat", line: after.loaded };
     if (after.boat !== null && after.boat !== before.boat)
         return { picture: "boat", line: `Boat ${after.boat}` };
     if (after.rush !== null && after.rush !== before.rush)
@@ -103,19 +139,36 @@ function readStatus(world: World, worker: ReturnType<typeof useQueryFirst>) {
     const rush = readRushView(world);
     const sum = (counts: readonly number[]) =>
         counts.reduce((total, count) => total + count, 0);
+    const goal = readGoalProgress(readJuicery(world));
+    const progress =
+        goal?.kind === LevelGoal.BoatsLoaded
+            ? `${goal.done}/${goal.count} boats`
+            : "Boat sailed";
+    const helpers = readHelpers(world);
     const reads: StatusReads = {
+        sailed: order?.sailed,
+        canChoose: !!order?.chosen,
+        loaded: order?.isFull ? describeLoadedBoat(order.bonus) : undefined,
+        departure:
+            order?.state === BoatState.Away
+                ? order.departureBonus
+                    ? `${progress} · +${order.departureBonus}`
+                    : "Boat sailed"
+                : undefined,
         boat:
             order?.state === BoatState.Moored
                 ? `${sum(order.rows.map((row) => row.loaded))}/${sum(order.rows.map((row) => row.asked))}`
                 : null,
         rush: rush && `${rush.served}/${rush.customers}`,
         tool: (worker && readTrait(worker, HeldToolTrait)?.tool) ?? null,
-        takenOver: readHelpers(world)?.takenOverChores ?? 0,
+        takenOver: helpers?.takenOverChores ?? 0,
+        workers: helpers?.workers ?? 0,
     };
     return JSON.stringify(reads);
 }
 
 export function StatusLine() {
+    const openOffers = useHud((state) => state.openOffers);
     const worker = useQueryFirst(IslandWorkerTrait);
     const status = useWorldRead((world) => readStatus(world, worker));
     //  What the player found, so a state already on shows nothing.
@@ -170,6 +223,7 @@ export function StatusLine() {
                     <Text as="span" tabular>
                         {shown.line}
                     </Text>
+                    {shown.canChoose && <ChooseBoat onChoose={openOffers} />}
                 </m.output>
             </LazyMotion>
         </Panel>

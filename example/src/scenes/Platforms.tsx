@@ -124,6 +124,7 @@ function SummitResult() {
     return (
         <Modal
             title="You made it!"
+            activationDelaySeconds={0.5}
             open
             pause
             actions={

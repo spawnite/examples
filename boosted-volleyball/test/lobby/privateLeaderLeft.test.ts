@@ -54,6 +54,7 @@ import {
 } from "../../src/rules/match";
 import { readOtherSide, Side, SideTrait } from "../../src/rules/sides";
 import { tuningDefaults } from "../../src/tuning/defaults";
+import { playShortMatchPoint, shortEnd } from "./matchPoint";
 
 //  A private match's leader who leaves the contest keeps one screen, the
 //  results with Rematch and End, once the members who stayed finish, so
@@ -118,16 +119,12 @@ async function leaveThenFinish(lobby: TestRoom, ada: TestPage) {
         sendCommand(ada.world, lobbies.commands.leaveMatch, {}),
     );
     await lobby.play(0.5);
-    await lobby.runAuthoritativeSystem((step) => {
-        const match = findMatchEntity(step.world);
-        if (!match) throw new Error("No match.");
-        setTrait(step, match, MatchTrait, { orange: 8, blue: 8 });
-    });
+    await playShortMatchPoint(lobby);
     await lobby.playUntil(
         () => readMatch(lobby.world)?.phase === MatchPhase.Over,
         { maxSeconds: 90 },
     );
-    await lobby.play(readEndSeconds(tuningDefaults) + 1);
+    await lobby.play(readEndSeconds(shortEnd) + 1);
 }
 
 /** What `page` draws: whether the results show, by the gate MatchEnd

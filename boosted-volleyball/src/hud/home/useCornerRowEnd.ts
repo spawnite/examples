@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, type CSSProperties } from "react";
 
 //  ponytail: the engine draws its voice button and frame counter at the top
 //  left, and gives a game no inset for them, so this reads the row itself. A
@@ -8,34 +8,42 @@ import { useLayoutEffect, useState } from "react";
 const rowSelector = "[data-corner-row]";
 const slotSelector = '[data-slot="top-left"]';
 
-/** Where the engine's top-left row ends, in CSS pixels from the left, and 0
- *  while it shows nothing. A ping that loses a digit keeps the end where it
- *  was, so nothing beside the row twitches. A new window size measures it
- *  again, since the row's size follows the window's. */
-export function useCornerRowEnd() {
+/** The right and bottom edges of the engine controls in screen pixels.
+ *  Keep the width when the ping loses a digit so the title stays still. */
+export function useCornerRowStyle() {
     const [end, setEnd] = useState(0);
+    const [bottom, setBottom] = useState(0);
     useLayoutEffect(() => {
-        const read = () => {
-            const box = document
-                .querySelector(rowSelector)
-                ?.getBoundingClientRect();
-            return box && box.width > 0 ? Math.ceil(box.right) : 0;
+        const rows = () => document.querySelectorAll(rowSelector);
+        const update = (growOnly: boolean) => {
+            // On touch the badge and the buttons stack in separate rows.
+            const stacked = window.matchMedia?.("(pointer: coarse)").matches;
+            let right = 0;
+            let lower = 0;
+            for (const row of rows()) {
+                const box = row.getBoundingClientRect();
+                if (box.width > 0) {
+                    right = Math.max(right, box.right);
+                    lower = Math.max(lower, box.bottom);
+                }
+                if (!stacked) break;
+            }
+            const now = Math.ceil(right);
+            setEnd((before) =>
+                growOnly && now > 0 ? Math.max(before, now) : now,
+            );
+            setBottom(Math.ceil(lower));
         };
-        const measure = () => setEnd(read());
-        const grow = () => {
-            const now = read();
-            setEnd((before) => (now === 0 ? 0 : Math.max(before, now)));
-        };
+        const measure = () => update(false);
         measure();
         window.addEventListener("resize", measure);
         //  jsdom, where the tests run, measures nothing.
         if (typeof ResizeObserver !== "function")
             return () => window.removeEventListener("resize", measure);
-        const sizes = new ResizeObserver(grow);
+        const sizes = new ResizeObserver(() => update(true));
         const observe = () => {
             sizes.disconnect();
-            const row = document.querySelector(rowSelector);
-            if (row) sizes.observe(row);
+            for (const row of rows()) sizes.observe(row);
             measure();
         };
         const joins = new MutationObserver(observe);
@@ -48,5 +56,9 @@ export function useCornerRowEnd() {
             joins.disconnect();
         };
     }, []);
-    return end;
+    // React's CSSProperties omits custom properties.
+    return {
+        "--ss-corner-end": `${end}px`,
+        "--ss-corner-row-bottom": `${bottom}px`,
+    } as CSSProperties;
 }

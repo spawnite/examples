@@ -2,7 +2,7 @@
 
 Last Light's cards are soot-black plates lit along their top edge, as iron is by a flame. Text is bone ink. The lantern's amber marks the light and what the player chooses. Numbers and icons come before sentences, and the lantern's level shows in its seal on every lantern screen.
 
-The frames in `wiki/ui/frames/` show every screen drawn this way over the game, exported at 1600 pixels wide. The built window differs from its `lantern-window-*` frames where the decisions made on them say so:
+Each screen was drawn this way over the game in a set of frames before it was built. The built window differs from its `lantern-window-*` frames where the decisions made on them say so:
 
 - A player puts in and takes back in their own spot alone.
 - The bag is drawn as its own screen draws it, six cells across.
@@ -70,7 +70,7 @@ Space held starts the night in the lantern's window, Space continues, and Backsp
 
 ## The HUD in play
 
-The frames are at rest (`wiki/ui/frames/hud.webp`), the item in hand (`wiki/ui/frames/hud-in-hand.webp`), a heal in use (`wiki/ui/frames/hud-heal.webp`) and the wheel (`wiki/ui/frames/hud-wheel.webp`). The game draws the hammer on 5 beside their two tools. It draws no lamp mark and no voice mark: the engine draws voice, as [the group page](../mechanics/group.md#voice) says.
+The frames are at rest, the item in hand, a heal in use and the wheel. The game draws the hammer on 5 beside their two tools. It draws no lamp mark and no voice mark: the engine draws voice, as [the group page](../mechanics/group.md#voice) says.
 
 - **Bottom right, the weapon bar:** the quick item's card over three tool tiles, and beside them a card for each weapon. A slot keeps its place, and the one in hand takes the amber edge and the full ink. `src/weapons/WeaponBar.tsx` draws it.
 - **The weapon cards:** each names its gun with its picture, the rounds loaded and the reserve, so the second weapon's rounds read without a swap.
@@ -179,7 +179,7 @@ The reference frames name the flame-biter. While the runner is the creature that
 
 ## The lantern's levels
 
-A full screen over the dimmed play, in two frames: the next level open (`wiki/ui/frames/lantern-levels-next.webp`) and a later level open (`wiki/ui/frames/lantern-levels-later.webp`). The approach is decided, and each part is provisional until review of the built screen.
+A full screen over the dimmed play, in two frames: the next level open and a later level open. The approach is decided, and each part is provisional until review of the built screen.
 
 - **The track** holds the 12 levels on one line, under the ground each stretch opens. Each has its seal and one or two pictures of what it gives. A reached level is solid amber, the next is dashed amber, and one beyond it is dashed grey with its pictures grey.
 - **The open level** stands in an amber tab with a pointer to its panel. A level beyond the next keeps its grey when opened, tab and panel, so it reads as locked. The home's own level is marked "You are here".
@@ -202,4 +202,4 @@ The frames differ from the game in these ways:
 - Get-ups are words and pips, "1 get-up left", with a hollow pip for one spent.
 - The up-arrow means only "unlocked".
 - Items are painted pictures of the thing, lit by the lantern's amber, in cells of 64 HUD units. A home's piece is rendered from its model the same way. A weapon's upgrade shows as amber pips on its cell.
-- A gun's picture wears the gun finish the local player wears, in the bag, a chest, the bench and the weapon bar, as [the gun finishes](../mechanics/outfits.md#gun-finishes) say. `scripts/items/icons.ts` renders each plain picture with `spawnite model icon`, which cannot draw a finish. One command renders every tier in every finish, and each finish's card and "Front" still in the shop, in the game's own renderer. From the game's folder, run `node ../../scripts/gpu.mjs run --slots 3 -- pnpm dlx vite-node@6.0.0 scripts/items/finishIcons.ts`.
+- A gun's picture wears the gun finish the local player wears, in the bag, a chest, the bench and the weapon bar, as [the gun finishes](../mechanics/outfits.md#gun-finishes) say. `spawnite model icon` renders a plain picture and cannot draw a finish, so each tier's picture in a finish, and each finish's card and "Front" still in the shop, is rendered in the game's own renderer.

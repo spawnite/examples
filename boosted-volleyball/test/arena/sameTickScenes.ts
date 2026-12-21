@@ -76,7 +76,7 @@ import {
     PracticePhase,
     PracticeRepResolvedEvent,
 } from "../../src/practice/activity";
-import { driveRings } from "../../src/practice/lessons";
+import { driveRings } from "../../src/practice/lessonPose";
 import { LitBallStrength } from "../../src/practice/litBall";
 import { findCourse } from "../../src/practice/courses";
 import { DrillKind, drills } from "../../src/practice/drills";

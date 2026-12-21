@@ -1129,7 +1129,6 @@
 
 /*  One keycap geometry for every glyph of the menus: a flat white cap
     with dark letters, and a dark cap with gold letters on a gold face. */
-[data-engine-menu] kbd:not([data-gamepad-glyph]),
 .ss-hud.ss-chat-hint kbd.ss-glyph,
 .ss-k kbd.ss-glyph.ss-k-cap.is-wide,
 .ss-k kbd.ss-glyph.ss-k-cap {
@@ -1155,6 +1154,36 @@
     background: var(--ss-k-cap-fill);
     box-shadow: none;
     opacity: 1;
+}
+
+/*  The engine's menus wear the same caps. The engine sets aside a page's
+    plain rules on its Settings, so this one sits in a cascade layer after
+    the engine's utilities, which the Settings take. */
+@layer ss-menu {
+    [data-engine-menu] kbd:not([data-gamepad-glyph]) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-width: var(--ss-k-cap-min-width);
+        height: var(--ss-k-cap-height);
+        min-height: 0;
+        margin: 0;
+        padding: 0 var(--ss-k-cap-padding);
+        border: none;
+        border-radius: var(--ss-k-cap-radius);
+        font-family: var(--ss-k-face);
+        font-size: var(--ss-k-cap);
+        font-weight: var(--ss-k-tag-weight);
+        font-stretch: 100%;
+        letter-spacing: 0;
+        line-height: 1;
+        text-transform: none;
+        color: var(--ss-k-cap-ink);
+        background: var(--ss-k-cap-fill);
+        box-shadow: none;
+        opacity: 1;
+    }
 }
 
 /*  The HUD gives glyph paths dark ink. Menu caps change ink on focus,

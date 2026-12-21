@@ -32,9 +32,10 @@ import { measureGround } from "../../../src/arena/coast";
 import {
     addStageSway,
     deckHeight,
+    followPracticeCamera,
     homeStage,
+    isRearPlacement,
     placeOnSlot,
-    placeStageShot,
     readCourtPose,
     readLineup,
     readPracticeOffset,
@@ -42,7 +43,6 @@ import {
     readStageInvite,
     readStageInvites,
     readStageMatrix,
-    stageDrift,
     type StageSlot,
 } from "../../../src/views/lobby/lobbyStage";
 import { buildParkingBays } from "../../../src/views/lobby/ParkingBays";
@@ -176,7 +176,7 @@ describe("the home stage", () => {
         { width: 1920, height: 720 },
         { width: 3840, height: 1080 },
     ])(
-        "clears the menu and separates tires through the drift at $width by $height",
+        "clears the menu and separates tires at $width by $height",
         ({ width, height }, { createTestWorld }) => {
             const { world } = createTestWorld();
             world.spawn(LobbyTrait({ view: LobbyView.Menu }));
@@ -190,81 +190,63 @@ describe("the home stage", () => {
             const unit = Math.min(width / 1920, height / 1080);
             const menuEdge = width / 2 - (960 - 48 - 500) * unit;
             const pixel = (ndc: number) => ((ndc + 1) * width) / 2;
-            for (const seconds of [
-                100,
-                stageDrift.upSeconds / 4,
-                0,
-                stageDrift.acrossSeconds / 4,
-                stageDrift.acrossSeconds * 0.75,
-            ]) {
-                placeLobbyCamera(
-                    world,
-                    createLobbyCameraHold(),
-                    {
-                        frameHeight: unit * 1080,
-                        deltaSeconds: 1 / 60,
-                        isLeaverHome: false,
-                        isStill: false,
-                        seconds,
-                    },
-                    shot,
+            placeLobbyCamera(
+                world,
+                createLobbyCameraHold(),
+                {
+                    frameHeight: unit * 1080,
+                    deltaSeconds: 1 / 60,
+                    isLeaverHome: false,
+                    isStill: false,
+                },
+                shot,
+            );
+            camera.position.copy(shot.eye);
+            camera.lookAt(shot.target);
+            camera.updateMatrixWorld();
+            let nearEdge = 0;
+            let left = width;
+            let right = 0;
+            for (let vertex = 0; vertex < positions.count; vertex++) {
+                point.fromBufferAttribute(positions, vertex).project(camera);
+                if (
+                    positions.getX(vertex) < four[0].x + 1 &&
+                    positions.getY(vertex) >= 0
+                ) {
+                    nearEdge = Math.max(nearEdge, ((1 - point.y) * height) / 2);
+                }
+                left = Math.min(left, pixel(point.x));
+                right = Math.max(right, pixel(point.x));
+            }
+            expect(left).toBeGreaterThan(menuEdge);
+            expect(right).toBeLessThan(width);
+            const boxes = four.map((slot) => readScreenBox(slot, camera));
+            const outlines = four.map((slot) => readOutline(slot, camera));
+            // Clear the entire front tire.
+            for (const box of boxes) {
+                expect(pixel(box.min.x) - menuEdge).toBeGreaterThanOrEqual(12);
+                expect(pixel(box.max.x)).toBeLessThan(width);
+                expect(((1 - box.max.y) * height) / 2).toBeGreaterThan(
+                    72 * unit,
                 );
-                camera.position.copy(shot.eye);
-                camera.lookAt(shot.target);
-                camera.updateMatrixWorld();
-                let nearEdge = 0;
-                let left = width;
-                let right = 0;
-                for (let vertex = 0; vertex < positions.count; vertex++) {
-                    point
-                        .fromBufferAttribute(positions, vertex)
-                        .project(camera);
-                    if (
-                        positions.getX(vertex) < four[0].x + 1 &&
-                        positions.getY(vertex) >= 0
-                    ) {
-                        nearEdge = Math.max(
-                            nearEdge,
-                            ((1 - point.y) * height) / 2,
-                        );
-                    }
-                    left = Math.min(left, pixel(point.x));
-                    right = Math.max(right, pixel(point.x));
-                }
-                expect(left).toBeGreaterThan(menuEdge);
-                expect(right).toBeLessThan(width);
-                const boxes = four.map((slot) => readScreenBox(slot, camera));
-                const outlines = four.map((slot) => readOutline(slot, camera));
-                // Clear the entire front tire, including the camera sway.
-                for (const box of boxes) {
-                    expect(pixel(box.min.x) - menuEdge).toBeGreaterThanOrEqual(
-                        12,
-                    );
-                    expect(pixel(box.max.x)).toBeLessThan(width);
-                    expect(((1 - box.max.y) * height) / 2).toBeGreaterThan(
-                        72 * unit,
-                    );
-                }
-                const tags = four.map((slot) => readTagBox(slot, camera));
-                // Both the tag text and party marks have a minimum pixel
-                // size. Leave room for the whole tag above the bottom row.
-                const stripTop =
-                    height / 2 +
-                    (540 - 44 - 24) * unit -
-                    Math.max(28, 34 * unit);
-                const tagFoot = ((1 - tags[0].max.y) * height) / 2;
-                expect(tagFoot).toBeGreaterThan(nearEdge);
-                expect(tagFoot + Math.max(42, 50 * unit)).toBeLessThan(
-                    stripTop - 5,
-                );
-                for (const [i, outline] of outlines.entries()) {
-                    for (const other of outlines.slice(i + 1))
-                        expect(areApart(outline, other)).toBe(true);
-                    const tag = tags[i];
-                    expect(pixel(tag.min.x)).toBeGreaterThan(menuEdge);
-                    for (const other of tags.slice(i + 1))
-                        expect(tag.intersectsBox(other)).toBe(false);
-                }
+            }
+            const tags = four.map((slot) => readTagBox(slot, camera));
+            // Both the tag text and party marks have a minimum pixel
+            // size. Leave room for the whole tag above the bottom row.
+            const stripTop =
+                height / 2 + (540 - 44 - 24) * unit - Math.max(28, 34 * unit);
+            const tagFoot = ((1 - tags[0].max.y) * height) / 2;
+            expect(tagFoot).toBeGreaterThan(nearEdge);
+            expect(tagFoot + Math.max(42, 50 * unit)).toBeLessThan(
+                stripTop - 5,
+            );
+            for (const [i, outline] of outlines.entries()) {
+                for (const other of outlines.slice(i + 1))
+                    expect(areApart(outline, other)).toBe(true);
+                const tag = tags[i];
+                expect(pixel(tag.min.x)).toBeGreaterThan(menuEdge);
+                for (const other of tags.slice(i + 1))
+                    expect(tag.intersectsBox(other)).toBe(false);
             }
             bays.dispose();
         },
@@ -309,52 +291,35 @@ describe("the home stage", () => {
             const barBottom = Math.max(64, 72 * unit);
             const toPixels = (point: Vector3) =>
                 ((1 - point.project(camera).y) * height) / 2;
-            for (const seconds of [
-                0,
-                stageDrift.upSeconds / 4,
-                stageDrift.upSeconds * 0.75,
-                stageDrift.acrossSeconds / 4,
-                // Near the lowest tag position where both sways peak.
-                123.3,
-            ]) {
-                placeLobbyCamera(
-                    world,
-                    createLobbyCameraHold(),
-                    {
-                        frameHeight: unit * 1080,
-                        deltaSeconds: 1 / 60,
-                        isLeaverHome: false,
-                        isStill: false,
-                        seconds,
-                    },
-                    shot,
-                );
-                camera.position.copy(shot.eye);
-                camera.lookAt(shot.target);
-                camera.updateMatrixWorld();
-                const tagTop =
-                    ((1 - readTagBox(lineup[0], camera).max.y) * height) / 2;
-                expect(stripTop - (tagTop + tagHeight)).toBeGreaterThan(4);
-                const rearFoot = readTagFoot(lineup[3], {
-                    eye: homeStage.eye,
-                    out: new Vector3(),
-                    rear: true,
-                });
-                expect(
-                    toPixels(rearFoot) - tagHeight - barBottom,
-                ).toBeGreaterThan(8);
-                const practiceSpot = new Vector3(
-                    lineup[3].x,
-                    0.03,
-                    lineup[3].z,
-                );
-                expect(
-                    toPixels(practiceSpot) -
-                        practiceRise -
-                        tagHeight -
-                        barBottom,
-                ).toBeGreaterThan(8);
-            }
+            placeLobbyCamera(
+                world,
+                createLobbyCameraHold(),
+                {
+                    frameHeight: unit * 1080,
+                    deltaSeconds: 1 / 60,
+                    isLeaverHome: false,
+                    isStill: false,
+                },
+                shot,
+            );
+            camera.position.copy(shot.eye);
+            camera.lookAt(shot.target);
+            camera.updateMatrixWorld();
+            const tagTop =
+                ((1 - readTagBox(lineup[0], camera).max.y) * height) / 2;
+            expect(stripTop - (tagTop + tagHeight)).toBeGreaterThan(4);
+            const rearFoot = readTagFoot(lineup[3], {
+                eye: homeStage.eye,
+                out: new Vector3(),
+                rear: true,
+            });
+            expect(toPixels(rearFoot) - tagHeight - barBottom).toBeGreaterThan(
+                8,
+            );
+            const practiceSpot = new Vector3(lineup[3].x, 0.03, lineup[3].z);
+            expect(
+                toPixels(practiceSpot) - practiceRise - tagHeight - barBottom,
+            ).toBeGreaterThan(8);
         },
     );
 
@@ -373,7 +338,6 @@ describe("the home stage", () => {
                         deltaSeconds: 1 / 60,
                         isLeaverHome: false,
                         isStill: true,
-                        seconds: 0,
                     },
                     shot,
                 );
@@ -413,7 +377,6 @@ describe("the home stage", () => {
                 deltaSeconds: 1 / 60,
                 isLeaverHome: false,
                 isStill: true,
-                seconds: 0,
             };
             const hold = createLobbyCameraHold();
             const home = createLobbyShot();
@@ -479,7 +442,6 @@ describe("the home stage", () => {
                 view.updateMatrixWorld();
                 return new Box3().setFromPoints(readOutline(own, view));
             };
-            let seconds = 0;
             try {
                 for (const destination of [
                     HomePage.Modes,
@@ -488,7 +450,6 @@ describe("the home stage", () => {
                 ]) {
                     useHomePage.getState().setPage(destination);
                     for (let frame = 0; frame <= 30; frame++) {
-                        seconds += 1 / 60;
                         placeLobbyCamera(
                             world,
                             hold,
@@ -497,7 +458,6 @@ describe("the home stage", () => {
                                 deltaSeconds: 1 / 60,
                                 isLeaverHome: false,
                                 isStill: false,
-                                seconds,
                             },
                             shot,
                         );
@@ -518,7 +478,7 @@ describe("the home stage", () => {
     );
 
     worldTest(
-        "keeps the four banners clear of the right car through the camera drift",
+        "keeps the four banners clear of the right car on Home and Practice",
         ({ createTestWorld }) => {
             const { world } = createTestWorld();
             world.spawn(LobbyTrait({ view: LobbyView.Menu }));
@@ -528,33 +488,30 @@ describe("the home stage", () => {
             try {
                 for (const page of [HomePage.Modes, HomePage.Training]) {
                     useHomePage.getState().setPage(page);
-                    for (const phase of [0, 0.25, 0.75]) {
-                        placeLobbyCamera(
-                            world,
-                            createLobbyCameraHold(),
-                            {
-                                frameHeight: 1080,
-                                deltaSeconds: 1 / 60,
-                                isLeaverHome: false,
-                                isStill: false,
-                                seconds: phase * stageDrift.acrossSeconds,
-                            },
-                            shot,
-                        );
-                        camera.position.copy(shot.eye);
-                        camera.lookAt(shot.target);
-                        camera.updateMatrixWorld();
-                        let right = -1;
-                        for (let i = 0; i < flagFeet.length; i += 3) {
-                            point.fromArray(flagFeet, i).project(camera);
-                            right = Math.max(right, point.x);
-                        }
-                        const rightCar = readScreenBox(
-                            readLineup(4, camera.aspect)[2],
-                            camera,
-                        );
-                        expect(right).toBeLessThan(rightCar.min.x);
+                    placeLobbyCamera(
+                        world,
+                        createLobbyCameraHold(),
+                        {
+                            frameHeight: 1080,
+                            deltaSeconds: 1 / 60,
+                            isLeaverHome: false,
+                            isStill: false,
+                        },
+                        shot,
+                    );
+                    camera.position.copy(shot.eye);
+                    camera.lookAt(shot.target);
+                    camera.updateMatrixWorld();
+                    let right = -1;
+                    for (let i = 0; i < flagFeet.length; i += 3) {
+                        point.fromArray(flagFeet, i).project(camera);
+                        right = Math.max(right, point.x);
                     }
+                    const rightCar = readScreenBox(
+                        readLineup(4, camera.aspect)[2],
+                        camera,
+                    );
+                    expect(right).toBeLessThan(rightCar.min.x);
                 }
             } finally {
                 useHomePage.getState().setPage(HomePage.Modes);
@@ -658,6 +615,66 @@ describe("the home stage", () => {
                 expect(readStageInvites(world, 1, aspect)).toEqual(
                     readLineup(4, aspect).slice(size),
                 );
+            } finally {
+                page.own = undefined;
+            }
+        },
+    );
+
+    // A held playtest keeps one clock time while the page joins the room
+    // again, so the player's car can arrive or change within a frame.
+    worldTest(
+        "moves the player's car to the nearest deck when the page learns which car it is on a held frame",
+        ({ createTestWorld }) => {
+            const { world } = createTestWorld();
+            world.spawn(LobbyTrait({ view: LobbyView.Menu }));
+            const aspect = 16 / 9;
+            const lineup = readLineup(4, aspect);
+            const cars = lineup.map((_, index) =>
+                world.spawn(
+                    CarTrait(),
+                    TransformTrait(
+                        createTransform({
+                            position: new Vector3(-12, 0.17, index * 3),
+                        }),
+                    ),
+                ),
+            );
+            const readStage = (car: Entity) => {
+                const stage = readStageMatrix(world, car, 9, aspect);
+                if (!stage) throw new Error("No car in the slot.");
+                return stage;
+            };
+            /** Each car's slot in the lineup, by where it is drawn. */
+            const readSlots = () =>
+                cars.map((car) => {
+                    const stage = readStage(car);
+                    const at = readTrait(car, TransformTrait);
+                    if (!at) throw new Error("The car has no pose.");
+                    const stood = at.position.clone().applyMatrix4(stage);
+                    const slot = lineup.findIndex(
+                        ({ x, z }) =>
+                            Math.hypot(stood.x - x, stood.z - z) < 1e-6,
+                    );
+                    expect(isRearPlacement(stage)).toBe(slot === 3);
+                    return slot;
+                });
+            try {
+                // No car is the player's yet: the nearest deck waits, so
+                // the fourth car has no deck.
+                expect(readStageMatrix(world, cars[3], 9, aspect)).toBeNull();
+                page.own = cars[2];
+                expect(readSlots()).toEqual([1, 2, 0, 3]);
+                page.own = cars[0];
+                expect(readSlots()).toEqual([0, 1, 2, 3]);
+
+                // The tag reads the matrix its car was drawn with, the
+                // Practice camera's shift included.
+                const friend = readStage(cars[1]);
+                const homeZ = friend.elements[14];
+                followPracticeCamera(friend, homeStage.eye.x + practiceStep.x);
+                expect(readStage(cars[1])).toBe(friend);
+                expect(friend.elements[14]).toBeCloseTo(homeZ - 0.64);
             } finally {
                 page.own = undefined;
             }
@@ -780,18 +797,53 @@ describe("the home stage", () => {
         expect(readWheelTravel(drawn, court, [])).not.toEqual(court0);
     });
 
-    it("drifts the eye by a few centimetres and keeps the target still", () => {
-        const shot = createLobbyShot();
-        for (let seconds = 0; seconds < 60; seconds += 0.7) {
-            placeStageShot(shot, seconds);
-            expect(shot.target.equals(homeStage.target)).toBe(true);
-            expect(shot.eye.distanceTo(homeStage.eye)).toBeLessThanOrEqual(
-                Math.hypot(stageDrift.across, stageDrift.up) + 1e-9,
+    worldTest.for([HomePage.Modes, HomePage.Training])(
+        "holds the shot and deck projections for 26 seconds on %s with motion enabled",
+        (destination, { createTestWorld }) => {
+            const { world } = createTestWorld();
+            world.spawn(LobbyTrait({ view: LobbyView.Menu }));
+            const camera = readLens();
+            const hold = createLobbyCameraHold();
+            const shot = createLobbyShot();
+            const decks = readLineup(4, camera.aspect).map(
+                ({ x, z }) => new Vector3(x, deckHeight, z),
             );
-        }
-        placeStageShot(shot, stageDrift.acrossSeconds / 4);
-        expect(shot.eye.distanceTo(homeStage.eye)).toBeGreaterThan(0.04);
-    });
+            const readFrame = () => {
+                placeLobbyCamera(
+                    world,
+                    hold,
+                    {
+                        frameHeight: 1080,
+                        deltaSeconds: 1 / 60,
+                        isLeaverHome: false,
+                        isStill: false,
+                    },
+                    shot,
+                );
+                camera.position.copy(shot.eye);
+                camera.lookAt(shot.target);
+                camera.updateMatrixWorld();
+                return {
+                    eye: shot.eye.clone(),
+                    target: shot.target.clone(),
+                    points: decks.map((point) => point.clone().project(camera)),
+                };
+            };
+            try {
+                useHomePage.getState().setPage(destination);
+                const initial = readFrame();
+                const eye = homeStage.eye.clone();
+                if (destination === HomePage.Training) eye.add(practiceStep);
+                expect(initial.eye).toEqual(eye);
+                if (destination === HomePage.Modes)
+                    expect(initial.target).toEqual(homeStage.target);
+                for (let frame = 1; frame <= 26 * 60; frame++)
+                    expect(readFrame()).toEqual(initial);
+            } finally {
+                useHomePage.getState().setPage(HomePage.Modes);
+            }
+        },
+    );
 
     it("sways a car by under a quarter degree, each car on its own phase", () => {
         const most = Math.PI / 720;

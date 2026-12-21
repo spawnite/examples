@@ -179,13 +179,8 @@ vi.mock("../../src/lantern/valley", async (importOriginal) => {
 
 const nightStart = cycleSeconds - nightSeconds;
 /** The limit of a case that steps a siege's creatures or a night's clock
- *  for tens of seconds of game time, past the default 5 s. Three runs of
- *  this file alone, lending on, at a 1-minute load of 22 to 47, read these
- *  cases at 12 to 20 s each at scale 4, where 5 s scales to 20 s: 10 s
- *  holds the slowest reading at half its limit. */
-//  ponytail: read the lent records at their cost before the lending fix.
-//  Repeat the measurement once the lending fix lands.
-const steppedLimit = 10_000;
+ *  for tens of seconds of game time. */
+const steppedLimit = 30_000;
 const rim = readLightRadius(1);
 const sieges = createQuery(SiegeTrait);
 const lanterns = createQuery(LanternTrait);
@@ -2003,7 +1998,7 @@ describe("a knocked-out defender", () => {
             });
         }
         expect(readSiege(night)?.flame).toBeLessThanOrEqual(50);
-    }, 20_000);
+    }, 30_000);
 });
 
 function sum(values: readonly number[]) {

@@ -8,6 +8,7 @@ import {
     teachableChores,
     type TeachableChore,
 } from "../workers/helpers";
+import { handleSpot, spoutSpot } from "../land/layout";
 import { readOrderTarget, readTapSpot } from "../controls/tap";
 import {
     choreTutorials,
@@ -38,7 +39,7 @@ export interface ChoreMarkerProps {
 /** A wordless marker over where `chore` is done whenever its own pointer
  *  is not drawn: the pointer's thing behind another tutorial's step, or a
  *  thing a worker works. It takes
- *  no tap, as the arrival markers do, and shows until the player
+ *  no tap and shows until the player
  *  completes or skips the chore's tutorial. */
 function ChoreMarker({ chore }: ChoreMarkerProps) {
     const self = usePlayer();
@@ -56,7 +57,7 @@ function ChoreMarker({ chore }: ChoreMarkerProps) {
     });
     if (index < 0 || active === tutorial) return null;
     const target = readOrderTarget(chore, index);
-    const [x, y, z] = readTapSpot(target);
+    const [x, y, z] = readChoreMarkerSpot(chore, index);
     return (
         <Marker
             position={[x, y + markerHeights[chore], z]}
@@ -76,4 +77,10 @@ export function ChoreMarkers() {
             ))}
         </>
     );
+}
+
+export function readChoreMarkerSpot(chore: TeachableChore, index: number) {
+    if (chore === OrderKind.Hold) return handleSpot(index);
+    if (chore === OrderKind.Carry) return spoutSpot(index);
+    return readTapSpot(readOrderTarget(chore, index));
 }

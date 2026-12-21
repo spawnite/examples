@@ -80,8 +80,7 @@ export const homeStage = {
 /** Back up and tilt to frame the local car beside the Practice cards. */
 export const practiceStep = new Vector3(-2.87, -0.095, -1.18);
 
-/** Only the Practice shot moves west of Home while the beach shows.
- * Ignore the millimeters the eye drifts along x at either end. */
+/** Only the Practice shot moves west of Home while the beach shows. */
 export function readDeckPresence(eyeX: number) {
     const travel = (eyeX - homeStage.eye.x) / practiceStep.x;
     return MathUtils.clamp((0.99 - travel) / 0.98, 0, 1);
@@ -134,6 +133,7 @@ const spare: Matrix4[] = [];
 let readFrame = -1;
 let readAspect = 0;
 let readWorld: World | null = null;
+let readOwn: Entity | undefined;
 let isShown = false;
 let partyCount = 0;
 const toOrigin = new Matrix4();
@@ -193,9 +193,8 @@ export function readLineup(size: number, aspect: number): readonly StageSlot[] {
 }
 
 /** The room parks cars along z in join order. Reserve the nearest deck
- *  for this page even while its car loads. */
-function readParkingOrder(world: World) {
-    const own = findViewTargetEntity(world);
+ *  for this page's `own` car even while it loads. */
+function readParkingOrder(world: World, own: Entity | undefined) {
     found.length = 0;
     cars ??= queryCars();
     readEach(world, cars, (_, entity) => {
@@ -213,16 +212,25 @@ function readParkingOrder(world: World) {
 /** The rear tag needs its alignment as soon as it mounts, before the
  *  first frame places its anchor. */
 export function findRearCar(world: World) {
-    const parked = readParkingOrder(world);
+    const parked = readParkingOrder(world, findViewTargetEntity(world));
     return parked.length < slots.length
         ? undefined
         : parked.find((car) => car.slot === 3)?.entity;
 }
 
-/** Builds each car's transform once a frame. */
+/** Builds each car's transform once a frame, and again when the page learns
+ *  which car is its own: a paused playtest's frame time stands still while
+ *  the page joins the room again. */
 function refresh(world: World, frame: number, aspect: number) {
-    if (frame === readFrame && world === readWorld && aspect === readAspect)
+    const own = findViewTargetEntity(world);
+    if (
+        frame === readFrame &&
+        world === readWorld &&
+        aspect === readAspect &&
+        own === readOwn
+    )
         return;
+    readOwn = own;
     readAspect = aspect;
     readFrame = frame;
     readWorld = world;
@@ -233,7 +241,7 @@ function refresh(world: World, frame: number, aspect: number) {
     partyCount = 0;
     isShown = stageFrame.isShownIn?.(world) ?? false;
     if (!isShown) return;
-    const parked = readParkingOrder(world);
+    const parked = readParkingOrder(world, own);
     partyCount = parked.length;
     const lineup = readLineup(partyCount, aspect);
     for (const { entity, spot, slot: index } of parked) {
@@ -311,19 +319,6 @@ export function readStageInvite(
     return readStageInvites(world, frame, aspect)[0] ?? null;
 }
 
-/** The camera's slow drift: centimetres it sways each way, and the
- *  seconds of each sway, apart so the path never repeats soon. A held
- *  camera reads as a still; Rocket League's and Fortnite's lobby cameras
- *  breathe the same way. Estimates for the look check. */
-export const stageDrift = {
-    across: 0.042,
-    acrossSeconds: 26,
-    up: 0.011,
-    upSeconds: 17,
-};
-
-const across = new Vector3();
-
 const stageSubjects: Readonly<Vector3>[] = [];
 
 /** The subjects the stage's shot keeps in frame, for the rig's report:
@@ -336,22 +331,9 @@ export function readStageSubjects(
     return stageSubjects;
 }
 
-/** Writes the stage's shot at `seconds` into `out`: the fixed shot with
- *  the eye on its drift. */
-export function placeStageShot(out: LobbyShot, seconds: number) {
-    const { eye, target } = homeStage;
-    across.set(target.z - eye.z, 0, eye.x - target.x).normalize();
-    const turn = Math.PI * 2;
-    out.eye
-        .copy(eye)
-        .addScaledVector(
-            across,
-            stageDrift.across *
-                Math.sin((seconds / stageDrift.acrossSeconds) * turn),
-        );
-    out.eye.y +=
-        stageDrift.up * Math.sin((seconds / stageDrift.upSeconds) * turn);
-    out.target.copy(target);
+export function placeStageShot(out: LobbyShot) {
+    out.eye.copy(homeStage.eye);
+    out.target.copy(homeStage.target);
 }
 
 /** The car's idle sway on the stage, radians: a slow roll and pitch on

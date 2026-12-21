@@ -31,7 +31,11 @@ import {
     isPressRunning,
     readFruitKind,
 } from "../juice/hoppers";
-import { isIslandPeopled, FruitStandTrait } from "../juice/stationUsers";
+import {
+    isIslandPeopled,
+    FruitStandTrait,
+    isVisitingCharacter,
+} from "../juice/stationUsers";
 import { isFruitStandOpen } from "../juice/treasury";
 import {
     IslandWorkerTrait,
@@ -82,7 +86,11 @@ import {
 const workerFinder = defineTargetRule(
     "workerFinder",
     (world, station, candidate) => {
-        if (!candidate.has(IslandWorkerTrait)) return !candidate.has(NpcTrait);
+        if (!candidate.has(IslandWorkerTrait))
+            return (
+                !candidate.has(NpcTrait) &&
+                !isVisitingCharacter(world, candidate)
+            );
         const order = readWorkerOrder(candidate);
         if (order?.kind !== OrderKind.Search || !isIslandPeopled(world))
             return false;

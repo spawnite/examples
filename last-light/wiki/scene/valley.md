@@ -4,7 +4,7 @@ The world is a circle 1,200 m in radius round the Pine, `designMapValley.radius`
 
 ## Reached from
 
-A page with nothing in its address opens it, and `pnpm room:last-light` steps it, as `spawnite play start` does. A rooms file names `./src/scenes/Valley.tsx`, as `bench/valley.json` does.
+A page with nothing in its address opens it, and `npm run dev` starts the room that steps it, as `spawnite play start` does. A rooms file names `./src/scenes/Valley.tsx`.
 
 The rules read one valley a load: the line, the depths, the roads, the plaza and the wedge, `gameValley` in `src/lantern/valley.ts`. The page's `?gameMap=` and the room's `SCENE_GAME_MAP` name its map. Where neither does, the rules read the map of the scene the load runs: a room's `ROOM_GAME` file, or the page's `?scene=` where the engine opens it, on a dev page and one opened with `?profile`. The valley's scene and the start read the valley's, and every other scene the forest edge's. A map with no valley is refused with the ones that have one.
 

@@ -36,6 +36,7 @@ function IdleMark({ entity }: IdleMarkProps) {
     if (!at) return null;
     return (
         <Html
+            style={{ pointerEvents: "none" }}
             position={[at.x, at.y + markHeight, at.z]}
             center
             zIndexRange={[10, 0]}

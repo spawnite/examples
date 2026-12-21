@@ -4,7 +4,8 @@ import {
     readWorkerOrder,
     readWorkerProgress,
 } from "../workers/orderState";
-import { listTargetIslanders, type TapTarget } from "../controls/tap";
+import { PressLine } from "./PressLine";
+import { listTargetIslanders, TapKind, type TapTarget } from "../controls/tap";
 import { readIslanderName, readIslanderTag, readSenderColour } from "./crew";
 import { JobBadge, readJobRing, readSecondsWords } from "./JobBadge";
 import { jobPictures } from "./QueuedBadge";
@@ -70,34 +71,41 @@ export function WorkerLine({ target }: WorkerLineProps) {
             ringSeconds: ring?.seconds,
         };
     });
-    if (!line) return null;
-    const { words, tag, phase, seconds } = line;
-    return (
+    const mark = line && (
         <Text
             as="output"
-            aria-label={words}
+            aria-label={line.words}
             className="island-worker-line island-parchment island-ink flex w-fit items-center gap-1.5 self-center px-2 py-0.5"
         >
-            <SpokenAs words={words}>
+            <SpokenAs words={line.words}>
                 <Text as="div" className="island-queued-mark">
                     <JobBadge
                         picture={line.picture}
                         colour={line.colour}
                         share={line.share}
                         seconds={
-                            phase === WorkerPhase.Walking
-                                ? seconds
+                            line.phase === WorkerPhase.Walking
+                                ? line.seconds
                                 : line.ringSeconds
                         }
                     />
                     <Text as="span" className="island-queue-place">
-                        {tag}
+                        {line.tag}
                     </Text>
                 </Text>
-                {phase === WorkerPhase.Leaving && (
+                {line.phase === WorkerPhase.Leaving && (
                     <Icon name="arrow-big-right" className="size-[1.6em]" />
                 )}
             </SpokenAs>
         </Text>
+    );
+    if (target.kind !== TapKind.Press) return mark;
+    return (
+        <PressLine
+            press={target.index}
+            isHolding={line?.ringSeconds !== undefined}
+        >
+            {mark}
+        </PressLine>
     );
 }

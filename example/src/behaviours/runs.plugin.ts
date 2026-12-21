@@ -1,13 +1,18 @@
 import {
     addOrSetTrait,
+    boolean,
     core,
     createQuery,
+    defineCommand,
     defineEvent,
     definePlugin,
+    defineTrait,
     emitEvent,
     measureLength,
     pageAction,
     PreviousTransformTrait,
+    Reach,
+    readCommands,
     requireMatch,
     setTrait,
     teleport,
@@ -32,6 +37,14 @@ import { RingTrait, ringRadius } from "../entities/Ring";
 import { RollMachine } from "./Roll";
 
 export const RingScoredEvent = defineEvent("ringScored", { at: new Vector3() });
+
+//  The live player survives a reload. A new seat starts in the lobby
+//  even when its player has a save or the room is mid-round.
+export const RunSceneTrait = defineTrait(
+    "runScene",
+    { isPlaying: false },
+    { reach: Reach.Owner },
+);
 
 const rings = createQuery(RingTrait, TransformTrait);
 /** Metres from the ball's spot. Even the outside rings are closer. */
@@ -117,6 +130,9 @@ export function countRunsWon(authority: Authority, world: World) {
 export const runs = definePlugin(() => ({
     name: "runs",
     description: "Scores each ring and counts each run the player wins.",
+    commands: {
+        setPlaying: defineCommand({ isPlaying: boolean() }),
+    },
     actions: {
         play: pageAction({
             keys: ["Digit1"],
@@ -128,6 +144,27 @@ export const runs = definePlugin(() => ({
         }),
     },
     systems: [
+        defineSystem({
+            name: "rememberScene",
+            phase: Phase.Rules,
+            answers: ["setPlaying"],
+            description:
+                "Keeps the sender's scene while the room holds their seat.",
+            run: (step) => {
+                for (const command of readCommands(
+                    step,
+                    runs.commands.setPlaying,
+                )) {
+                    addOrSetTrait(
+                        step,
+                        command.player,
+                        RunSceneTrait,
+                        command.payload,
+                    );
+                    command.accept();
+                }
+            },
+        }),
         defineSystem({
             name: "scoreRun",
             phase: Phase.Physics,

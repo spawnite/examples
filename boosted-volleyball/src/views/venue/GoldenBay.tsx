@@ -50,7 +50,7 @@ import { showParkedReflections } from "../car/carReflection";
 // the water so the real waves obscure it. The home and Training cameras
 // see the same island behind the pier, including during the reveal.
 // At 2.4:1 the extreme rays of the Home and Practice shots reach
-// z = -321 and +246, including the reveal and drift.
+// z = -321 and +246, including the reveal.
 const bayCenter = -38;
 // Blend the painting into the dome before wider shots reach its edges.
 const bay = new PlaneGeometry(800, 680)
@@ -104,8 +104,7 @@ function gull() {
 const bayWithGull = mergeGeometries([bay, gull()]);
 
 // One crossing between the wheel and the tower. Two wing beats
-// interrupt the glide. At 98 m the wings clear the pink cloud
-// throughout the camera's slow sway.
+// interrupt the glide. At 98 m the wings clear the pink cloud.
 function crossBay(sky: MeshBasicNodeMaterial) {
     const t = gameTime.mod(94);
     const crossing = smoothstep(8, 12, t).mul(smoothstep(24, 29, t).oneMinus());

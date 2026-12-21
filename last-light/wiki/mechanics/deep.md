@@ -63,8 +63,6 @@ The Deep's room-wide bound counts living walkers, guards and guardians from the 
 - **One pass late:** the walkers' pass runs before the sites' passes in a step, since those read the hits and falls the step's reap writes after it. So a site that wakes in a full room asks one pass of 0.5 s after the walkers took the room, waits that pass, and stands once the room frees.
 - **Nothing in a fight** is taken away for the bound: only an idle walker camp goes, so a fight under way never loses a creature to it.
 
-`test/deep/bound.extended.test.ts` stands the valley's full rows by night with 1, 20 and 100 players and checks the bound holds.
-
 ## The knockout
 
 A player has the engine's 100 health. At none, the player is knocked out, never killed: the character lies where it fell for three minutes and does nothing. While the player is down, the engine refuses the player's Interact presses and builds `downed`, and the game refuses its own commands the same way, all but Give up and the gun's draw. An Interact press the room took before the knockout, in the same step, still acts, though a swing lands no hit once its swinger is down. The engine's respawn keeps the wait, `knockoutRespawn` in `src/deep/knockout.ts`, which the scene's `<CharacterSpawn>` takes. It also holds the character in the `downed` clip, lying on its front, on every page until the player stands.
@@ -77,7 +75,7 @@ E on a downed friend comes ahead of any other prompt in reach, through a room sy
 
 On a home night a defender's down waits in its arena, as [the night's downs](night.md#the-downs) say. A fall in the Pine's fight stands at the Pine 10 s after the bleed-out or the give-up, at 50 health, and no touch answers that body but `nobody-down`, as [the Pine's page](pine.md#a-death-at-the-pine) says.
 
-While the player lies down, and through the first second of a touch's get-up, the player's own camera stands back 1.55 times its distance, so the whole body shows in the frame, at 16:9 and at 21:9. It cuts out and back in, since the engine cuts a fixed distance that changes. The values are provisional for the play check; the code is `src/camera/playLens.tsx`, and the clip's keys are `scripts/woodsman/getUp.py`.
+While the player lies down, and through the first second of a touch's get-up, the player's own camera stands back 1.55 times its distance, so the whole body shows in the frame, at 16:9 and at 21:9. It cuts out and back in, since the engine cuts a fixed distance that changes. The values are provisional for the play check; the code is `src/camera/playLens.tsx`.
 
 The home lantern is read as the player goes down: the group's burning home lantern, or the Pine while that home burns no light or the group keeps none. A player in no group stands at the scene's spawn. At a lit home, the respawn stands the player at the edge of the light, facing the lantern, `resolveHomeStandDestination` in `src/deep/homeRing.ts`. It tries 12 spots on a strip 1.5 m past the edge, where no piece of the group may stand, and picks one at random among the clear ones, so two members do not stack. A spot must be lit, inside the valley's line, dry, clear of colliders and 1 m from other characters and from other downed players' reserved spots.
 

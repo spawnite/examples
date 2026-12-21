@@ -7,13 +7,12 @@ import {
     forestEdgeValley,
     type Valley,
 } from "../../src/lantern/valley";
+import { isLandmarkShown, isRoundMap } from "../../src/map/MapLayers";
 import {
-    isLandmarkShown,
-    isRoundMap,
     placeBandNames,
     placeMapDepthNames,
     readPvpZoneShape,
-} from "../../src/map/MapLayers";
+} from "../../src/map/mapLabelLayout";
 import {
     bandOneFort,
     burntCamps,

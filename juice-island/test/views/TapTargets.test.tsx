@@ -14,8 +14,6 @@ import {
 } from "@spawnite/engine/core";
 import { Ray, Vector3 } from "three";
 import { afterEach, expect, it, vi } from "vitest";
-import type { ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { addCargo } from "@spawnite/engine/carrying";
 import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
 import { findPressPart } from "../../src/juice/stations";
@@ -114,21 +112,6 @@ const walkSpot: Spot = [-12, plateau, 0];
 /** The core frame's eye, which the island's camera opens on. */
 const eye = new Vector3(1, 51, 68);
 
-/** A bubble line as it renders: what a screen reader hears, and its
- *  picture and value. */
-function readLine(line: ReactNode) {
-    const markup = renderToStaticMarkup(<>{line}</>);
-    //  The picture and the value count only drawn hidden from a reader.
-    const drawn =
-        /aria-hidden="true"[^>]*>(.*)<\/span><\/output>$/.exec(markup)?.[1] ??
-        "";
-    return {
-        spoken: /sr-only">([^<]*)</.exec(markup)?.[1],
-        picture: /assets\/ui\/([a-z-]+)\.webp/.exec(drawn)?.[1],
-        value: drawn.replace(/<[^>]*>/g, ""),
-    };
-}
-
 /** The ray from the core frame's eye through `point`. */
 function rayThrough(point: Vector3) {
     return new Ray(eye.clone(), point.clone().sub(eye).normalize());
@@ -225,7 +208,7 @@ it("walks the walk step's tap to the spot its hand points at, though the tap mee
     }
 });
 
-it("says why a tap on a thing with no work sends nobody: the boat at sea, short of bottles or full, a press whose bottles are the boat's, the empty crate, and nothing on the counter", async () => {
+it("says why a tap on a thing with no work sends nobody: the boat at sea, short of bottles or full, a press whose bottles are the boat's, and nothing on the counter", async () => {
     const world = createGameWorld(game);
     const scene = await mountHeadlessScene(
         () => (
@@ -245,11 +228,7 @@ it("says why a tap on a thing with no work sends nobody: the boat at sea, short 
             return useHud.getState().orderLine;
         }
 
-        expect(readLine(tap({ kind: TapKind.Boat, index: 0 }))).toEqual({
-            spoken: "The boat is at sea",
-            picture: "boat",
-            value: "At sea",
-        });
+        expect(tap({ kind: TapKind.Boat, index: 0 })).toBeNull();
         setTrait(requireAuthority(world), findBoat(world)!, BoatTrait, {
             state: BoatState.Moored,
             sailed: 0,
@@ -258,11 +237,7 @@ it("says why a tap on a thing with no work sends nobody: the boat at sea, short 
             asks: [4, 0, 0, 0],
             loaded: [0, 0, 0, 0],
         });
-        expect(readLine(tap({ kind: TapKind.Boat, index: 0 }))).toEqual({
-            spoken: "0 of 4 Lime juice loaded. No bottle the boat wants waits at a press yet",
-            picture: "lime-labels",
-            value: "0 / 4",
-        });
+        expect(tap({ kind: TapKind.Boat, index: 0 })).toBeNull();
         //  A press holding bottles the boat wants points at the boat, whose
         //  bottles they are, at the level whose press stands.
         settleAtLevel(world, 3);
@@ -272,17 +247,12 @@ it("says why a tap on a thing with no work sends nobody: the boat at sea, short 
             findPressPart(world, { part: "spout", press: 0 })!,
             [{ cargo: limeJuice }],
         );
-        expect(readLine(tap({ kind: TapKind.Press, index: 0 }))).toEqual({
-            spoken: "The boat wants these bottles: tap the boat to load them",
-            picture: "boat",
-            value: "Boat",
-        });
-        //  A boat whose every row is loaded still answers.
+        expect(tap({ kind: TapKind.Press, index: 0 })).toBeNull();
+        //  The bubble reads the live order, so no answer sticks at full.
         setTrait(requireAuthority(world), findBoat(world)!, BoatTrait, {
             loaded: [4, 0, 0, 0],
         });
-        expect(tap({ kind: TapKind.Boat, index: 0 })).toBe("Nothing to do");
-        expect(tap({ kind: TapKind.Crate, index: 0 })).toBe("Nothing to do");
+        expect(tap({ kind: TapKind.Boat, index: 0 })).toBeNull();
         //  An empty socket's bubble sells its tree, and the counter's opens
         //  its sheets.
         expect(tap({ kind: TapKind.Socket, index: 0 })).toBeNull();

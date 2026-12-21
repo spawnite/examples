@@ -342,7 +342,6 @@ export function CarCamera() {
             {
                 frameHeight: Math.min(size.height, size.width * (9 / 16)),
                 deltaSeconds,
-                seconds: clock.elapsedTime,
                 isLeaverHome: isLeaverHomeRef.current,
                 isStill: isMotionReduced(useSettings.getState()),
             },

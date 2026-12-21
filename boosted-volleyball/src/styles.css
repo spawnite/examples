@@ -440,14 +440,9 @@
     /*  1/1080 of the height, or 1/1920 of the width where the screen is
         narrower than 16:9, so the frame never runs off the sides. */
     --u: min(calc(100vh / 1080), calc(100vw / 1920));
-    /* Drop below the app's controls if they leave less than 400 design
-       units (at least 280 px) free on the left half of the screen. */
-    --ss-rail-under: max(
-        0,
-        sign(
-            var(--ss-corner-width) - max(0px, 50vw - max(280px, 400 * var(--u)))
-        )
-    );
+    /* Leave 400 design units (at least 280 px) free on the left half. */
+    --ss-rail-room: max(0px, 50vw - max(280px, 400 * var(--u)));
+    --ss-rail-under: max(0, sign(var(--ss-corner-width) - var(--ss-rail-room)));
     --ss-rail-top: calc(var(--ss-rail-under) * var(--ss-corner-bottom));
     position: absolute;
     inset: 0;
@@ -610,6 +605,14 @@
     }
     .ss-rail-brand {
         width: auto;
+    }
+
+    @media (pointer: coarse) {
+        /* The compact tabs and controls need about 380 px together.
+           The wordmark already yields space before the rail must drop. */
+        .ss-home {
+            --ss-rail-room: max(0px, 100vw - var(--ss-frame-inset) - 420px);
+        }
     }
 }
 
@@ -1046,7 +1049,7 @@
 }
 
 /*  The party strip at the bottom right of the home's frame: one slim
-    row, the count and a mark for each member in a party, and Friends.
+    row, the count and a mark for each member in a group, and Party.
     On a window taller than 16:9 it drops by the gap under the frame, so
     it keeps to the screen's bottom as Chat's corner does. */
 .ss-party-strip {
@@ -1055,9 +1058,9 @@
     bottom: calc(44 * var(--u) - (100vh - min(100vh, 100vw * 9 / 16)) / 2);
     display: flex;
     align-items: center;
-    gap: calc(14 * var(--u));
-    padding: calc(14 * var(--u)) calc(10 * var(--u)) calc(10 * var(--u))
-        calc(14 * var(--u));
+    gap: max(8px, calc(14 * var(--u)));
+    padding: max(10px, 14 * var(--u)) max(6px, 10 * var(--u))
+        max(6px, 10 * var(--u)) max(6px, 14 * var(--u));
     background: rgb(9 13 26 / 72%);
     clip-path: polygon(
         0 0,
@@ -1069,32 +1072,33 @@
     pointer-events: auto;
 }
 
-/*  The party key's cap: the top bar's quiet outline, not a filled cap. */
-.ss-party-strip.ss-k kbd.ss-glyph.ss-k-cap {
-    min-width: max(14px, 18 * var(--ss-k));
-    height: max(14px, 18 * var(--ss-k));
-    padding-inline: calc(4 * var(--ss-k));
-    border: max(1px, 1.25 * var(--ss-k)) solid currentcolor;
-    border-radius: calc(4 * var(--ss-k));
-    background: transparent;
-    font-size: max(10px, 11 * var(--ss-k));
-    font-weight: 700;
-    color: inherit;
-    opacity: 0.7;
+/* ponytail: Button scales on hover and press together. Until the game
+   can opt out, keep the hit area still and light the face on press. */
+.ss-party-strip button {
+    transform: none !important;
 }
 
-.ss-party-count {
-    display: inline-flex;
-    align-items: center;
-    gap: calc(8 * var(--u));
-    font-size: max(14px, calc(16 * var(--u)));
-    font-weight: 600;
-    white-space: nowrap;
+.ss-party-strip button:enabled:is(:active:hover, [data-ss-held]) .ss-k-face,
+.ss-party-strip button.ss-party-mark:enabled:is(:active:hover, [data-ss-held]) {
+    background-color: color-mix(in srgb, var(--ss-k-face-hover), white 14%);
+}
+
+.ss-party-strip.ss-k kbd.ss-glyph.ss-k-cap {
+    min-width: max(18px, 22 * var(--ss-k));
+    height: max(18px, 22 * var(--ss-k));
+    padding-inline: calc(4 * var(--ss-k));
+    font-size: max(12px, 14 * var(--ss-k));
+}
+
+.ss-party-strip .ss-k-quiet.is-compact .ss-k-face {
+    gap: max(5px, 6 * var(--ss-k));
+    padding-inline: max(8px, 14 * var(--ss-k));
 }
 
 .ss-party-marks {
+    align-items: center;
     display: flex;
-    gap: calc(6 * var(--u));
+    gap: max(4px, 6 * var(--u));
 }
 
 .ss-party-mark {
@@ -1276,6 +1280,42 @@
     right: auto;
     left: calc(48 * var(--u));
     align-items: flex-start;
+}
+
+@media (pointer: coarse) {
+    .ss-toasts.is-lead {
+        top: max(68px, var(--ss-corner-bottom), 88 * var(--u));
+        left: max(48 * var(--u), var(--ss-corner-end) + 8px);
+        pointer-events: none;
+    }
+
+    /* Party changes can show several notices together. Leave the modes,
+       rear tag and Practice tiles clear as the stack grows. */
+    body:has(.ss-modes, .ss-train) .ss-toasts.is-lead {
+        left: auto;
+        right: calc(48 * var(--u));
+        max-width: calc(30vw - 8px);
+        align-items: flex-end;
+        overflow-wrap: anywhere;
+    }
+
+    /* A friend joining can end the search. Keep the explanation below
+       the rail and on the right half of the lineup. */
+    .ss-frame:has(.ss-modes, .ss-train) > .ss-toasts {
+        top: max(68px, 88 * var(--u));
+        max-width: 42%;
+        pointer-events: none;
+    }
+
+    /* Leave a two-line message or Practice's search and Cancel above
+       the party notices. Home's search stays in the middle. */
+    body:has(.ss-modes, .ss-train):has(.ss-frame > .ss-toasts > .ss-toast)
+        .ss-toasts.is-lead,
+    body:has(.ss-train):has(.ss-frame > .ss-strip) .ss-toasts.is-lead {
+        top: max(120px, var(--ss-corner-bottom), 168 * var(--u));
+        /* Only the search feedback is inside the centered 16:9 frame. */
+        margin-top: calc((100vh - 1080 * var(--u)) / 2);
+    }
 }
 
 .ss-toast {

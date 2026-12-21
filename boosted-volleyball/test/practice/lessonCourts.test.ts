@@ -39,7 +39,7 @@ import { CarTrait } from "../../src/car/car";
 import { findCourtBall } from "../../src/ball/ball";
 import { balls } from "../../src/ball/balls";
 import { readBots, removeBot } from "../../src/bots/botDrivers";
-import { driveRings } from "../../src/practice/lessons";
+import { driveRings } from "../../src/practice/lessonPose";
 import { placeCar } from "../ball/hitRoom";
 import { placeMoving, readBallAt } from "./lessonWorld";
 import { practiceAtOnce } from "./practiceRoom";

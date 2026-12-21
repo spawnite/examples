@@ -15,23 +15,23 @@
     },
     "dependencies": {
         "@pixiv/three-vrm": "3.6.1",
-        "@spawnite/assets": "0.2.0",
-        "@spawnite/engine": "0.2.0",
-        "@spawnite/schema": "0.2.0",
-        "@spawnite/ui": "0.2.0",
+        "@spawnite/assets": "0.2.1",
+        "@spawnite/engine": "0.2.1",
+        "@spawnite/schema": "0.2.1",
+        "@spawnite/ui": "0.2.1",
         "@react-three/drei": "10.7.9",
         "@react-three/fiber": "9.8.2",
-        "three": "npm:@spawnite/three@0.187.0-spawnite.13",
+        "three": "npm:@spawnite/three@0.187.0-spawnite.14",
         "zustand": "5.1.0",
         "three.quarks": "0.18.0",
         "react": "19.3.1",
         "react-dom": "19.3.1"
     },
     "devDependencies": {
-        "@spawnite/bake": "0.2.0",
-        "@spawnite/devtools": "0.2.0",
-        "@spawnite/testing": "0.2.0",
-        "@spawnite/dev-server": "0.2.0",
+        "@spawnite/bake": "0.2.1",
+        "@spawnite/devtools": "0.2.1",
+        "@spawnite/testing": "0.2.1",
+        "@spawnite/dev-server": "0.2.1",
         "typescript": "~6.0.3",
         "oxlint": "1.97.0",
         "vite": "^8.4.1",
@@ -47,7 +47,7 @@
         "@testing-library/dom": "10.4.2",
         "@testing-library/jest-dom": "7.0.1",
         "@react-three/test-renderer": "9.1.1",
-        "@spawnite/cli": "0.2.0"
+        "@spawnite/cli": "0.2.1"
     },
     "models": {
         "hitZoneFit": false,
@@ -61,7 +61,7 @@
         "vitest": {
             "vitest": "~5.1.2"
         },
-        "three": "npm:@spawnite/three@0.187.0-spawnite.13"
+        "three": "npm:@spawnite/three@0.187.0-spawnite.14"
     },
     "allowScripts": {
         "esbuild": false,
@@ -72,9 +72,12 @@
             "phone",
             "tablet",
             "desktop"
-        ]
+        ],
+        "store": {
+            "name": "example"
+        }
     },
     "resolutions": {
-        "three": "npm:@spawnite/three@0.187.0-spawnite.13"
+        "three": "npm:@spawnite/three@0.187.0-spawnite.14"
     }
 }

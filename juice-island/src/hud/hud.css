@@ -331,6 +331,50 @@
     box-shadow: 0 0.15em 0 rgb(0 0 0 / 25%);
 }
 
+/* ponytail: 0.2.0 slides the hand in from a full hand's width away.
+   Retire this entrance when the tutorial accepts distance and fade. */
+@media (prefers-reduced-motion: no-preference) {
+    [data-tutorial-hand] {
+        animation: island-hand-enter 0.32s ease-out;
+    }
+}
+@keyframes island-hand-enter {
+    from {
+        opacity: 0;
+        transform: translate(5px, 9px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(0, 0);
+    }
+}
+
+.island-walk-point {
+    display: block;
+    width: 34px;
+    height: 22px;
+    border: 3px solid white;
+    border-radius: 50%;
+    background: var(--island-sun-light);
+    outline: 2px solid var(--island-wood-edge);
+    box-shadow: inset 0 -3px var(--island-sun-edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .island-walk-point {
+        animation: island-walk-pulse 0.75s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes island-walk-pulse {
+    to {
+        scale: 1.15;
+        box-shadow:
+            0 0 0 5px rgb(255 255 255 / 50%),
+            inset 0 -3px var(--island-sun-edge);
+    }
+}
+
 /*  A marker that bobs over the place it shows, as Hay Day's delivery
     marker does, still for a player who asks for less motion. */
 .island-bob {

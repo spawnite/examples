@@ -27,7 +27,7 @@ import { drills } from "../../src/practice/drills";
 import { atStart, readCurrentStep } from "../../src/practice/lessonScreen";
 import { readMissLine, type LessonLine } from "../../src/practice/lessonWords";
 import { tuningDefaults } from "../../src/tuning/defaults";
-import { boostGate, driveRings } from "../../src/practice/lessons";
+import { boostGate, driveRings } from "../../src/practice/lessonPose";
 import { Onboarding, PracticeProgressTrait } from "../../src/practice/progress";
 import { findMatchEntity, RefereeTrait } from "../../src/rules/matchState";
 import { Side, SideTrait } from "../../src/rules/sides";

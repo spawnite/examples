@@ -13,7 +13,7 @@ import { DockBoardTrait, findDockBoard } from "../../src/dock/dockBoard";
 import { HelpersTrait } from "../../src/workers/helpers";
 import { ArrivalCard, arrivalCardSeconds } from "../../src/hud/ArrivalCard";
 import { CoinPill } from "../../src/hud/CoinPill";
-import { Placing, useHud } from "../../src/hud/hudStore";
+import { Placing, Sheet, useHud } from "../../src/hud/hudStore";
 import type { Island } from "../../src/hud/islandIdentity";
 import { useLobby } from "../../src/lobby/lobbyStore";
 import {
@@ -33,7 +33,14 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
     ...(await import("@spawnite/testing/hud")).fakeHud(),
 }));
 
-const held = vi.hoisted(() => ({ island: null as Island | null }));
+const held = vi.hoisted(() => ({
+    island: null as Island | null,
+    pointing: false,
+}));
+vi.mock("@spawnite/engine/tutorials", async (original) => ({
+    ...(await original<typeof import("@spawnite/engine/tutorials")>()),
+    useActiveTutorial: () => (held.pointing ? {} : null),
+}));
 vi.mock("../../src/hud/islandIdentity", async (importOriginal) => ({
     ...(await importOriginal<typeof import("../../src/hud/islandIdentity")>()),
     useIsland: () => held.island,
@@ -61,6 +68,7 @@ beforeEach(() => useLobby.setState({ isOpen: false }));
 afterEach(async () => {
     await unmountIslands();
     held.island = null;
+    held.pointing = false;
     useHud.setState(useHud.getInitialState(), true);
     useLobby.setState(useLobby.getInitialState(), true);
     document.body.replaceChildren();
@@ -147,6 +155,39 @@ it("welcomes a new owner home with no name until the game has named the island P
     expect(screen.getByText("Welcome home to Ada's Island")).not.toBeNull();
 });
 
+it("welcomes the player home in the development world, whose name is no island's", async () => {
+    const { world } = await mountIsland();
+    //  The island as `useIsland` reads it in a room `spawnite dev` or a
+    //  playtest starts: the creator's world, where nobody has a standing.
+    held.island = {
+        ...bensIsland,
+        id: "dev" as WorldId,
+        name: "Development world",
+        ownerName: null,
+        isPublic: true,
+        isVisiting: false,
+    };
+    render(
+        <WorldProvider world={world}>
+            <ArrivalCard />
+        </WorldProvider>,
+    );
+
+    expect(screen.getByRole("status").textContent).toBe("Welcome home");
+});
+
+it("welcomes a returning member back to the island by its name", async () => {
+    const { world } = await mountIsland();
+    held.island = { ...bensIsland, isVisiting: false };
+    render(
+        <WorldProvider world={world}>
+            <ArrivalCard />
+        </WorldProvider>,
+    );
+
+    expect(screen.getByText("Welcome back to Ben's Island")).not.toBeNull();
+});
+
 it("names the dock's chosen task and the next step on arrival", async () => {
     const { world } = await mountIsland();
     setTrait(requireAuthority(world), findDockBoard(world)!, DockBoardTrait, {
@@ -220,6 +261,69 @@ it("keeps a visitor's Visiting word in the treasury while a piece is placed", as
     act(() => useHud.getState().place(Placing.Palm));
     expect(screen.getByText("Visiting")).not.toBeNull();
 });
+
+it("keeps a welcome already shown to the owner from popping back over Walk", async () => {
+    const { world } = await mountIsland();
+    held.island = { ...bensIsland, isOwner: true, isVisiting: false };
+    const card = () => (
+        <WorldProvider world={world}>
+            <ArrivalCard />
+        </WorldProvider>
+    );
+    const { rerender } = render(card());
+    expect(screen.getByText(/Welcome home/)).not.toBeNull();
+    held.pointing = true;
+    rerender(card());
+    held.pointing = false;
+    rerender(card());
+    expect(screen.queryByText(/Welcome home/)).toBeNull();
+});
+
+it("does not spend a visitor's greeting behind More", async () => {
+    const { world } = await mountIsland();
+    held.island = bensIsland;
+    useHud.setState({ sheet: Sheet.More });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    onTestFinished(() => void vi.useRealTimers());
+    render(
+        <WorldProvider world={world}>
+            <ArrivalCard />
+        </WorldProvider>,
+    );
+    act(() => void vi.advanceTimersByTime(arrivalCardSeconds * 1000));
+    act(() => useHud.getState().close());
+    expect(screen.getByText("Visiting Ben's Island")).not.toBeNull();
+});
+
+it.each([true, false])(
+    "waits to greet while a hand covers the card, pointing at arrival: %s",
+    async (pointing) => {
+        const { world } = await mountIsland();
+        held.island = bensIsland;
+        held.pointing = pointing;
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+        onTestFinished(() => void vi.useRealTimers());
+        const card = () => (
+            <WorldProvider world={world}>
+                <ArrivalCard />
+            </WorldProvider>
+        );
+        const { rerender } = render(card());
+        if (!pointing) {
+            expect(screen.getByText("Visiting Ben's Island")).not.toBeNull();
+            act(() => void vi.advanceTimersByTime(1000));
+            held.pointing = true;
+            rerender(card());
+        }
+        expect(screen.queryByText("Visiting Ben's Island")).toBeNull();
+        act(() => void vi.advanceTimersByTime(arrivalCardSeconds * 1000));
+        held.pointing = false;
+        rerender(card());
+        expect(screen.getByText("Visiting Ben's Island")).not.toBeNull();
+        act(() => void vi.advanceTimersByTime(arrivalCardSeconds * 1000));
+        expect(screen.queryByText("Visiting Ben's Island")).toBeNull();
+    },
+);
 
 it("greets once, so closing Other islands brings no card back", async () => {
     const { world } = await mountIsland();

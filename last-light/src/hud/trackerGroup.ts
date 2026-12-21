@@ -6,7 +6,7 @@ import type {
     StarterSection,
     StarterStep,
     StepTip,
-} from "./starterChain";
+} from "./objectiveParts";
 import type { StepCount, StepIcon, StepLine } from "./StepTracker";
 import type { StepPlace } from "./stepPlace";
 

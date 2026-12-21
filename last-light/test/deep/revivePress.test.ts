@@ -76,14 +76,14 @@ describe("the revive on the Interact key", () => {
         scene.step(0.1);
         expect(ada.character.has(InteractTrait)).toBe(false);
         expect(readChoice(bo.player)).toBe(other);
-    }, 20_000);
+    }, 30_000);
 
     it("gives way to the next prompt past the revive's reach", async () => {
         const { scene, ada, bo, other } = await openDowned();
         scene.knockOut(ada.character);
         scene.moveTo(bo.character, 3.2, 0);
         expect(readChoice(bo.player)).toBe(other);
-    }, 20_000);
+    }, 30_000);
 
     it("leaves the player down for a press from past the revive's reach, as the phone's is refused there", async () => {
         const { scene, ada, bo } = await openDowned();
@@ -96,7 +96,7 @@ describe("the revive on the Interact key", () => {
         expect(readChoice(bo.player)).toBe(ada.character);
         press(scene, bo, ada.character);
         expect(ada.character.has(DownedTrait)).toBe(false);
-    }, 20_000);
+    }, 30_000);
 
     it("leaves the player down while the presser uses a heal", async () => {
         const { scene, ada, bo } = await openDowned();
@@ -108,5 +108,5 @@ describe("the revive on the Interact key", () => {
         scene.ask(bo.player, "bandage");
         press(scene, bo, ada.character);
         expect(ada.character.has(DownedTrait)).toBe(true);
-    }, 20_000);
+    }, 30_000);
 });

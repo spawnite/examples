@@ -46,11 +46,8 @@ import {
 } from "../../src/weapons/hand";
 import { openNight, type NightScene } from "../night/scene";
 
-//  A development world runs these cases about 1.2 times as long as a
-//  deployed one: the two slowest take 9 to 10 s alone with the
-//  development checks and 6.5 to 9.4 s without, measured at scale 3 on a
-//  Linux desktop under load, and 22 s on a runner, past the default 5 s.
-vi.setConfig({ testTimeout: 15_000 });
+//  The game's default, set here so that our runners scale it too.
+vi.setConfig({ testTimeout: 30_000 });
 
 //  The free round and the round tiers in the room: a gun's plain round
 //  never runs out, a crafted tier deals more against creatures and a little

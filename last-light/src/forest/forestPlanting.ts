@@ -22,17 +22,9 @@ import {
 } from "@spawnite/engine/core";
 import {
     type BiomeGround,
-    isYoungClearOfTrack,
-    readCrownReachShare,
-    readYoungModel,
-    readYoungReachShare,
-    type YoungModel,
-    youngModels,
-    createCanopy,
     Landmark,
     regeneration,
     oldGrowthWiden,
-    bearing,
     sampleNoise,
     type GranitePiece,
     type SolidTrunk,
@@ -40,6 +32,16 @@ import {
     type LandmarkPiece,
     isUnderWater,
 } from "./biome";
+import {
+    isYoungClearOfTrack,
+    readCrownReachShare,
+    readYoungModel,
+    readYoungReachShare,
+    type YoungModel,
+    youngModels,
+} from "./youngSpruce";
+import { bearing } from "./region";
+import { createCanopy } from "./floorLight";
 import { forestEdge, handCrowns, handTrees } from "../maps/forestEdgeBiome";
 import { pineCrown } from "./pineShape";
 import type { CanopySource } from "./forestCanopy";

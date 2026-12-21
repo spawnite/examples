@@ -46,7 +46,7 @@ The Pine stands at (60, 90), on the lake's south-east shore, 108 m from the spaw
 
 ## Pick ground on the map
 
-M, the Map row of the Escape menu, or the Map button on a phone opens the valley's map as its own screen: it hides the world and the HUD. The world runs on behind it, and the keys still walk, crouch and jump, while the mouse belongs to the map. M or Backspace closes it. A blow on the player's character flashes the map's edges red. The frame is `wiki/ui/frames/map.webp`.
+M, the Map row of the Escape menu, or the Map button on a phone opens the valley's map as its own screen: it hides the world and the HUD. The world runs on behind it, and the keys still walk, crouch and jump, while the mouse belongs to the map. M or Backspace closes it. A blow on the player's character flashes the map's edges red.
 
 It opens centred on the player, at a span that takes in their home and the place they chose, their waypoint or the tracker's, or else the nearest known landmark. The span runs from 1,600 m down the screen, two thirds of the valley, to its whole circle, 2,400 m. Where only the whole circle takes them in, as for a player at the rim with the home across the valley, it opens on the valley's middle. The forest edge's square map opens from 400 m to its whole 600 m square, its corners shown, on its middle where only all of it takes them in. The player's mark is the one violet disc, the largest mark, and a ring closes on it as the map opens and at C. The player's home is filled where every other home is an outline, and no filter hides it. A route shows only to a waypoint.
 
@@ -395,7 +395,7 @@ Version 5 of the lantern's save adds `pausedAtSeconds`, and a lantern from befor
 
 Version 6 drops each lantern's kind, place and dark cause: every lantern is a home, dark only when its tank runs dry. No published world holds an outpost, and a record saved as one loads as a lantern of its group. Version 5 of `groupRosterSave` drops an outpost's planting and put-out from the group's log.
 
-Each piece built on a lantern's land carries `LanternPieceTrait`, which names its lantern, and `lanternPieceSave` keeps that link. `listLanternPieces(world, lantern)` finds a lantern's pieces. The game lists both saves on `defineGame`'s `worldSaves`, as `lanterns` and `lanternPieces`, in `src/game.ts`. `test/world/restart.test.tsx` restarts a room and finds the lantern's fuel less the hours it was closed.
+Each piece built on a lantern's land carries `LanternPieceTrait`, which names its lantern, and `lanternPieceSave` keeps that link. `listLanternPieces(world, lantern)` finds a lantern's pieces. The game lists both saves on `defineGame`'s `worldSaves`, as `lanterns` and `lanternPieces`, in `src/game.ts`. A room that restarts finds the lantern's fuel less the hours it was closed.
 
 A home keeps its land until it packs, as [the pack](#the-pack) says. A checkpoint reads the whole world at one tick, as [the engine's saves page](https://wiki.spawnite.com/engine/structure/saves/when-saves-are-written/) says, and a pack runs in one step. So a world's record holds the home with its pieces or its packed lantern, never pieces gone with no record holding them. `test/lantern/save.test.ts` restarts a room on each side of a pack.
 

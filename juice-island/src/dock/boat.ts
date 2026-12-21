@@ -45,7 +45,7 @@ import {
     findJuicery,
     readJuicery,
     SocketTrait,
-    TreasuryTrait,
+    createReceipt,
 } from "../juice/stations";
 import { basketCapacity } from "../juice/cargo";
 import {
@@ -64,7 +64,7 @@ import {
 } from "../juice/upgrades";
 import { countOpenPresses } from "../juice/hoppers";
 import { isIslandPeopled } from "../juice/stationUsers";
-import { readTreasury } from "../juice/treasury";
+import { addSaleItem, creditTreasury, readTreasury } from "../juice/treasury";
 import { PlotCrop, type Fruit } from "../land/layout";
 import { IslandFeature, LevelGoal } from "../land/levels";
 import type { CargoHandle } from "@spawnite/engine/carrying";
@@ -604,7 +604,7 @@ export function loadBoat({
         throw new Error("boat.ts: the island has no treasury to pay into.");
     const loaded = boatRows.map((_, row) => boat.loaded[row] ?? 0);
     const loose = boatRows.map((_, row) => boat.loose[row] ?? 0);
-    let paid = 0;
+    const receipt = createReceipt();
     for (const item of items) {
         const row = boatRows.findIndex(
             ({ juice }) => juice.name === item.cargo,
@@ -615,7 +615,7 @@ export function loadBoat({
             throw new Error(`boat.ts: the boat takes no ${item.cargo}.`);
         loaded[row]++;
         loose[row]++;
-        paid += price;
+        addSaleItem(receipt, { cargo: item.cargo, price: price });
     }
     removeCargo(writer, to, { count: items.length });
     editList(writer, to, BoatTrait.fields.loaded).copyFrom(loaded);
@@ -627,9 +627,7 @@ export function loadBoat({
         addContribution(writer, world, loader, { bottles: items.length });
         stampPassport(writer, world, loader);
     }
-    setTrait(writer, held.treasury, TreasuryTrait, {
-        coins: held.coins + paid,
-    });
+    creditTreasury(writer, { held, receipt });
     return null;
 }
 
@@ -670,12 +668,14 @@ export function castOff(step: AuthoritativeStep, entity: Entity, boat: Boat) {
     const isFull = isLoaded(boat);
     if (isFull) {
         const held = readTreasury(step.world);
-        if (held)
-            setTrait(step, held.treasury, TreasuryTrait, {
-                coins:
-                    held.coins +
-                    calculateBonus(boat.asks, readBonusShare(boat.sailed)),
-            });
+        if (held) {
+            const receipt = createReceipt();
+            receipt.coins = calculateBonus(
+                boat.asks,
+                readBonusShare(boat.sailed),
+            );
+            creditTreasury(step, { held, receipt });
+        }
     }
     const isFullContract =
         isFull &&

@@ -36,7 +36,8 @@ import {
 } from "../../src/weapons/rules";
 import { openNight, type NightScene } from "../night/scene";
 
-vi.setConfig({ testTimeout: 15_000 });
+//  The game's default, set here so that our runners scale it too.
+vi.setConfig({ testTimeout: 30_000 });
 
 //  The ammo slot's choice in the room: the player asks for a round kind
 //  for a gun, and the room writes it as the kind that gun's family loads

@@ -15,6 +15,8 @@ import { Box3, Plane, Vector3, type Ray } from "three";
 import { IslandFeature, LevelGoal } from "../land/levels";
 import { isPlotOpen, isSocketOpen } from "../juice/chain";
 import {
+    findIslandCrate,
+    IslandCrateTrait,
     findPressPart,
     findSocket,
     isTreasuryOpenTo,
@@ -23,6 +25,7 @@ import {
 } from "../juice/stations";
 import { isFeatureOpen, isPressOpen } from "../juice/upgrades";
 import { isSiteOnSale, saleSites } from "../land/forSale";
+import models from "../models.json";
 import { readTreeScale } from "../views/treeGrowth";
 import { isDepositAvailable } from "../workers/workers";
 import { isGoldenOnly, isWanted } from "../workers/workplaces";
@@ -43,8 +46,12 @@ import {
     boatLoadSpot,
     bookShelfSpot,
     counterSpot,
+    counterZone,
+    fruitStandZone,
     dockBoardSpot,
     fruitStandSpot,
+    stallScale,
+    stallTurn,
     fairStallSpot,
     pavilionCrateSpot,
     plateau,
@@ -291,6 +298,36 @@ export function isSocketPlanted(world: World, socket: number) {
     return !!tree && readField(tree, SocketTrait, "planted") === true;
 }
 
+/** The two slopes of stall-green, from its eaves to its ridge. The
+ *  ground behind the canopy belongs to the crate and the lamp. */
+function layCanopy(turn: number) {
+    const up = new Vector3(0, 1, 0);
+    const centre = new Vector3(...counterSpot);
+    const [halfWidth, ridge, halfDepth] = models["stall-green"].bounds.max;
+    const eave = 0.89;
+    const roof = (side: number, end: number) =>
+        new Vector3(
+            halfWidth * side,
+            side === 0 ? ridge : eave,
+            halfDepth * end,
+        )
+            .multiplyScalar(stallScale)
+            .applyAxisAngle(up, turn)
+            .add(centre);
+    return [-1, 1].flatMap((side) => [
+        [roof(0, -1), roof(side, -1), roof(side, 1)],
+        [roof(0, -1), roof(side, 1), roof(0, 1)],
+    ]);
+}
+
+const standCanopy = layCanopy(0);
+const counterCanopy = layCanopy(stallTurn);
+
+function hasCrateGoods(world: World) {
+    const crate = findIslandCrate(world);
+    return !!crate && (readField(crate, IslandCrateTrait, "count") ?? 0) > 0;
+}
+
 const hut = new Box3();
 
 /** The standing press whose hut or speed tiers `ray` passes through,
@@ -363,6 +400,17 @@ export function findTapTarget(
     if (ringed >= 0)
         return { kind: TapKind.Socket, index: crown >= 0 ? crown : ringed };
     if (drawn >= 0) return { kind: TapKind.Socket, index: drawn };
+    const isStand = isFeatureOpen(readJuicery(world), IslandFeature.FruitStand);
+    const canopy = isStand ? standCanopy : counterCanopy;
+    if (
+        canopy.some(([a, b, c]) =>
+            ray.intersectTriangle(a, b, c, false, hutHit),
+        )
+    )
+        return {
+            kind: isStand ? TapKind.FruitStand : TapKind.Counter,
+            index: 0,
+        };
     const press = findTappedPress(world, ray);
     if (press >= 0) return { kind: TapKind.Press, index: press };
     const target = isOnGround ? findGroundTarget(world, groundHit) : null;
@@ -425,15 +473,15 @@ export function findGroundTarget(
     if (press >= 0) return { kind: TapKind.Press, index: press };
     if (
         isFeatureOpen(juicery, IslandFeature.FruitStand) &&
-        isNear(fruitStandSpot, point, stationTapReach)
+        isInZone(fruitStandZone, point.x, point.z)
     )
         return { kind: TapKind.FruitStand, index: 0 };
     if (
         isFeatureOpen(juicery, IslandFeature.Juicery) &&
-        isNear(counterSpot, point, stationTapReach)
+        isInZone(counterZone, point.x, point.z)
     )
         return { kind: TapKind.Counter, index: 0 };
-    if (isNear(crateSpot, point, stationTapReach))
+    if (isNear(crateSpot, point, stationTapReach) && hasCrateGoods(world))
         return { kind: TapKind.Crate, index: 0 };
     //  The rest stand from the level that opens each: the dock's from
     //  the dock's, the rack from the workers', the shore's from its own.
@@ -499,6 +547,11 @@ export function findTapOrder(
     //  free to hold.
     if (kind === TapKind.Press && isSpoutWantedByBoat(world, index))
         return null;
+    // The room alone holds recovery cargo. Pages receive the crate's count.
+    if (kind === TapKind.Crate)
+        return hasCrateGoods(world)
+            ? { kind: OrderKind.Crate, index: 0 }
+            : null;
     const orders: { kind: OrderKind; index: number }[] =
         kind === TapKind.Socket
             ? [{ kind: OrderKind.Pick, index }]
@@ -509,15 +562,13 @@ export function findTapOrder(
                 ]
               : kind === TapKind.Boat
                 ? [{ kind: OrderKind.Load, index: 0 }]
-                : kind === TapKind.Crate
-                  ? [{ kind: OrderKind.Crate, index: 0 }]
-                  : kind === TapKind.Pavilion
-                    ? [{ kind: OrderKind.Deliver, index: 0 }]
-                    : kind === TapKind.Stand
-                      ? [{ kind: OrderKind.Serve, index: 0 }]
-                      : kind === TapKind.Trail
-                        ? [{ kind: OrderKind.Search, index }]
-                        : [];
+                : kind === TapKind.Pavilion
+                  ? [{ kind: OrderKind.Deliver, index: 0 }]
+                  : kind === TapKind.Stand
+                    ? [{ kind: OrderKind.Serve, index: 0 }]
+                    : kind === TapKind.Trail
+                      ? [{ kind: OrderKind.Search, index }]
+                      : [];
     return (
         orders.find(
             (order) =>

@@ -5,6 +5,8 @@ import { PerspectiveCamera, Ray, Vector3 } from "three";
 import { requireAuthority, setTrait } from "@spawnite/engine/core";
 import { isSocketOpen } from "../../src/juice/chain";
 import {
+    findIslandCrate,
+    IslandCrateTrait,
     findJuicery,
     findSocket,
     readJuicery,
@@ -15,9 +17,16 @@ import { JuiceryTrait } from "../../src/juice/upgrades";
 import { calculateGrowthSeconds } from "../../src/weather/weather";
 import { saleSites } from "../../src/land/forSale";
 import { findTrailIndex } from "../../src/workers/trailStops";
-import { plateau, sockets } from "../../src/land/layout";
+import {
+    counterLampFoot,
+    crateSpot,
+    fruitStandSpot,
+    plateau,
+    sockets,
+} from "../../src/land/layout";
 import {
     findGroundTarget,
+    findTapOrder,
     findTapTarget,
     listHiddenSockets,
     readTapSpot,
@@ -26,6 +35,7 @@ import {
     socketRingWidth,
     TapKind,
 } from "../../src/controls/tap";
+import { OrderKind } from "../../src/workers/helpers";
 import { WildTree } from "../../src/trail/trail";
 import { aimIslandLens, readLevelCamera } from "../../src/views/IslandCamera";
 import { cupolas, hutRidge, readHutCentre } from "../../src/views/pressHut";
@@ -42,6 +52,42 @@ const eye = new Vector3(1, 51, 68);
 function rayThrough(point: Vector3) {
     return new Ray(eye.clone(), point.clone().sub(eye).normalize());
 }
+
+it("offers recovery only for the count a page receives from the room", async () => {
+    const { world } = await openBareIsland();
+    const ray = new Ray(
+        new Vector3(...crateSpot).setY(50),
+        new Vector3(0, -1, 0),
+    );
+    const target = { kind: TapKind.Crate, index: 0 };
+    expect(findTapTarget(world, ray)).toBeNull();
+    expect(findTapOrder(world, target)).toBeNull();
+    const crate = findIslandCrate(world)!;
+    setTrait(requireAuthority(world), crate, IslandCrateTrait, { count: 2 });
+    expect(findTapTarget(world, ray)).toEqual(target);
+    expect(findTapOrder(world, target)).toEqual({
+        kind: OrderKind.Crate,
+        index: 0,
+    });
+    setTrait(requireAuthority(world), crate, IslandCrateTrait, { count: 0 });
+    expect(findTapTarget(world, ray)).toBeNull();
+});
+
+it("leaves a tap at the base of the lamp to the ground", async () => {
+    const { world } = await openBareIsland();
+    const [x, z] = counterLampFoot;
+    expect(findGroundTarget(world, { x, z })).toBeNull();
+});
+
+it("takes a tap on the stand roof above the recovery crate", async () => {
+    const { world } = await openBareIsland();
+    const [x, y, z] = fruitStandSpot;
+    const roof = rayThrough(new Vector3(x, y + 2.2, z - 0.45));
+    expect(findTapTarget(world, roof)).toEqual({
+        kind: TapKind.FruitStand,
+        index: 0,
+    });
+});
 
 it("takes a planted tree tapped on its crown, not the socket a row behind where the ray meets the ground", async () => {
     const { world } = await openBareIsland();
