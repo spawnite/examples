@@ -23,6 +23,16 @@ export enum EndBeat {
     Board = "board",
 }
 
+/** Seconds from the winning point to the winners: the default point
+ *  effect is over by 1.1 s, and past 1.5 s the page shows bare sand. */
+const winningPointSeconds = 1.5;
+/** Seconds the winning point's effect paces itself by, long enough that
+ *  the Pearl Bloom keeps its burst and its dust. */
+const winningEffectSeconds = 2;
+/** Seconds before the board that the camera starts in on the winners:
+ *  0.8 s to move, then a moment on their cars and names alone. */
+const closeUpLeadSeconds = 1.5;
+
 /** Leave time for the last impact before cutting to the winners.
  *  A shorter point pause still wins. */
 export function readPointSeconds(
@@ -31,7 +41,26 @@ export function readPointSeconds(
 ) {
     return winner === null
         ? tuning.betweenPointsSeconds
-        : Math.min(2, tuning.betweenPointsSeconds);
+        : Math.min(winningPointSeconds, tuning.betweenPointsSeconds);
+}
+
+/** The seconds a point's effect has: the pause until the next serve. No
+ *  serve follows the winning point, so its effect never hurries for the
+ *  shorter wait before the winners, whose shot cuts away from it. */
+export function readPointEffectSeconds(
+    winner: Side | null,
+    tuning: Pick<Tuning, "betweenPointsSeconds">,
+) {
+    return winner === null
+        ? tuning.betweenPointsSeconds
+        : Math.min(winningEffectSeconds, tuning.betweenPointsSeconds);
+}
+
+/** Seconds from the win until the camera moves in on the winners, by
+ *  when their last move has landed. A line-up shorter than the move and
+ *  the names opens on it at once. */
+export function readCloseUpSeconds(tuning: Pick<Tuning, "celebrationSeconds">) {
+    return Math.max(0, tuning.celebrationSeconds - closeUpLeadSeconds);
 }
 
 /** Where the match's end stands `since` seconds after it was won: the

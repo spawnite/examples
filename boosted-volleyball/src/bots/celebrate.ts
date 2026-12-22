@@ -4,7 +4,7 @@ import {
     type World,
 } from "@spawnite/engine/core";
 import { restingControls, type CarControls } from "../car/inputs";
-import { EndBeat, readEndBeat } from "../rules/celebration";
+import { EndBeat, readCloseUpSeconds, readEndBeat } from "../rules/celebration";
 import { readMatch } from "../rules/match";
 import { SideTrait } from "../rules/sides";
 import type { Tuning } from "../tuning/defaults";
@@ -45,11 +45,12 @@ export const celebration = {
 
 /** The move a winning car in `seat` makes `since` seconds after the
  *  line-up placed the cars, and its seconds into it, or null before the
- *  first or when no move has time to land. */
+ *  first or when no move has time to land in `moveSeconds`, after which
+ *  the camera moves in on cars at rest. */
 export function readCelebrationMove(
     since: number,
     seat: number,
-    lineUpSeconds: number,
+    moveSeconds: number,
 ) {
     const {
         startSeconds,
@@ -61,7 +62,7 @@ export function readCelebrationMove(
     // Judge a move by its start so a key never cuts off mid-jump.
     while (start <= since) {
         for (const move of moves) {
-            const remaining = lineUpSeconds - start;
+            const remaining = moveSeconds - start;
             if (remaining < landingSeconds[CelebrationMove.Jump]) return null;
             const seconds = since - start;
             const duration = Math.max(minimumBeatSeconds, landingSeconds[move]);
@@ -77,6 +78,18 @@ export function readCelebrationMove(
         }
     }
     return null;
+}
+
+/** Whether a line-up with `moveSeconds` for its moves fits a double jump,
+ *  whose rise the wide shot then leaves room for. */
+export function hasDoubleJump(moveSeconds: number) {
+    const { startSeconds, minimumBeatSeconds, landingSeconds } = celebration;
+    return (
+        startSeconds +
+            minimumBeatSeconds +
+            landingSeconds[CelebrationMove.DoubleJump] <=
+        moveSeconds
+    );
 }
 
 /** Writes into `controls` the keys of `move`, `seconds` into it, over
@@ -127,7 +140,7 @@ export function readWinnerControls(
             ? readCelebrationMove(
                   now - lineUpAt,
                   seat.seat,
-                  record.phaseAtSeconds + tuning.celebrationSeconds - lineUpAt,
+                  record.phaseAtSeconds + readCloseUpSeconds(tuning) - lineUpAt,
               )
             : null;
     if (move) writeCelebrationControls(controls, move);

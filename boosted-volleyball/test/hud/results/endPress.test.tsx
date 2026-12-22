@@ -2,13 +2,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { WorldProvider } from "@spawnite/engine";
 import { createGameWorld, readLocalPlayer } from "@spawnite/engine/core";
-import { addPlayer } from "@spawnite/engine/testing";
+import { addPlayer, addTraitForTest } from "@spawnite/engine/testing";
 import { holdKey } from "@spawnite/engine/testing/page";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CarTrait } from "../../../src/car/car";
 import { game } from "../../../src/game";
 import { MatchEnd } from "../../../src/hud/MatchEnd";
+import { ArrivalTrait } from "../../../src/lobby/matchRoom";
+import { PartyReturn } from "../../../src/lobby/partyLeader";
 import { ResultsView } from "../../../src/hud/results/ResultsBoard";
 import { readRankCard } from "../../../src/hud/results/rankCard";
 import {
@@ -172,6 +174,19 @@ it("shows the verdict plate and final score together over the winners", () => {
     const { container } = render(<MatchEnd />, { wrapper: Court });
     expect(container.querySelector(".ss-res-verdict-slab")).not.toBeNull();
     expect(container.querySelector(".ss-res-score")?.textContent).toBe("7 – 5");
+});
+
+it("says who takes a member home while the winners still show", () => {
+    const member = addPlayer(world, { name: "Jamie" });
+    addTraitForTest(member, ArrivalTrait, {
+        partyReturn: PartyReturn.TakenAlong,
+        partyLeaderName: "Ada",
+    });
+    vi.mocked(readLocalPlayer).mockReturnValue(member);
+    const { container } = render(<MatchEnd />, { wrapper: Court });
+    expect(container.querySelector(".ss-res-verdict-slab")).not.toBeNull();
+    expect(container.querySelector(".ss-res-actions")).toBeNull();
+    screen.getByText("Ada is taking the party back to the lobby.");
 });
 
 it("keeps the early skip for a fresh press after the input hold", () => {

@@ -114,7 +114,7 @@ export async function dressKeeper({ tickRate }: { tickRate?: TickRate } = {}) {
         world.destroy();
         throw error;
     });
-    //  ponytail: the aim offset reads a character's input in place of its
+    //  The aim offset reads a character's input in place of its
     //  pose's pitch, so a body nobody steers draws every pitch level;
     //  with no input it draws the pose's aim, as the player's
     //  own does from the camera. Lifted when the stage falls back.

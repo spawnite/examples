@@ -6,6 +6,7 @@ import {
     defineEvent,
     definePlugin,
     emitEvent,
+    GamepadButton,
     readInput,
     TransformTrait,
     type PredictedStep,
@@ -41,10 +42,11 @@ export const BallKickedEvent = defineEvent("ballKicked", { at: new Vector3() });
 
 export const kicks = definePlugin(() => ({
     name: "kicks",
-    description: "Kicks a ball within reach on F.",
+    description: "Kicks a ball within reach on F or the gamepad's east button.",
     inputs: {
         kick: buttonInput({
             keys: ["KeyF"],
+            gamepad: [GamepadButton.East],
             touch: { label: "Kick" },
             description: "Kick the ball",
         }),

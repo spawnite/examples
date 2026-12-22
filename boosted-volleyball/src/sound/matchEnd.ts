@@ -2,7 +2,7 @@ import type { Side } from "../rules/sides";
 
 //  The match's end as a page hears it, from the room's phase and the
 //  tuning's celebration alone. Each page hears its result as the room ends
-//  the match, by default 2 s after the winning point. The plate waits for
+//  the match, by default 1.5 s after the winning point. The plate waits for
 //  the drawn cars. The music follows 2 s after the win. A crowd swells
 //  in with the win and falls away as the board opens. A winner hears
 //  the crowd near, a loser hears the loss phrase and a spectator hears

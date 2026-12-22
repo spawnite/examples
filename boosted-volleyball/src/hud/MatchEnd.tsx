@@ -39,6 +39,7 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { lobbies, LobbyTrait } from "../lobby/lobby";
 import { ArrivalTrait, MatchRoomTrait } from "../lobby/matchRoom";
 import { useLobbyParty } from "../lobby/party";
+import { PartyReturn } from "../lobby/partyLeader";
 import { useIsPartyMember } from "../lobby/partyRole";
 import { PartyAskKind, usePartyAsk } from "./party/partyAsk";
 import { useIsLinked } from "./party/useIsLinked";
@@ -72,6 +73,7 @@ import { useHudClass } from "./hudClass";
 import { sideNames } from "./teams";
 import {
     EndButton,
+    endWords,
     PrivateEndRole,
     type EndAction,
     type EndSearchAction,
@@ -415,6 +417,7 @@ export function useResultsFooter(): EndActionsProps {
         actions.playAgain?.state === MatchSearchState.Searching,
     );
     const localId = me && isPlayer(me) ? readPlayerId(me) : null;
+    const arrival = useTrait(me ?? undefined, ArrivalTrait);
     return {
         ...actions,
         isInPlace: room?.isInPlace,
@@ -424,6 +427,8 @@ export function useResultsFooter(): EndActionsProps {
         modeName: room ? modeNames[room.mode] : "",
         searchSeconds,
         takenBackBy: isLobbyCourt && !canLeave ? leaderName : null,
+        partyReturn: arrival?.partyReturn,
+        partyLeaderName: arrival?.partyLeaderName,
     };
 }
 
@@ -499,6 +504,13 @@ export function MatchEnd() {
                         {record.isForfeit && (
                             <Text className="ss-verdict-note">
                                 {words.left(readOtherSide(record.winner))}
+                            </Text>
+                        )}
+                        {footer.partyReturn === PartyReturn.TakenAlong && (
+                            <Text className="ss-res-countdown">
+                                {endWords.takenAlong(
+                                    footer.partyLeaderName ?? "",
+                                )}
                             </Text>
                         )}
                     </Text>

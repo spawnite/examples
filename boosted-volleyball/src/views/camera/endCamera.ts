@@ -17,8 +17,9 @@ import {
     measureShell,
 } from "../../arena/surface";
 import { readCarStance } from "../../car/car";
+import { hasDoubleJump } from "../../bots/celebrate";
 import { boardLeftShare } from "../../hud/endBoard";
-import { EndBeat } from "../../rules/celebration";
+import { EndBeat, readCloseUpSeconds } from "../../rules/celebration";
 import {
     MatchPhase,
     readCelebrationSpot,
@@ -53,18 +54,37 @@ const mostShift = 6;
 const mostPull = 6;
 const leastBack = 2;
 
-/** The double jump rises 3.87 m with the shipped tuning. Measure it
- *  again after a jump or gravity change, including the second lift. */
-export const celebrationRise = 3.9;
-/** Metres the wide shot pulls back and aims above the resting eye. */
-const celebrationPull = 3.6;
-const celebrationAimRise = 1.8;
+/** A wide shot of the winners' moves: how far they rise, the metres it
+ *  pulls back and aims above the resting eye, and its least half extents
+ *  at unit depth. */
+interface WideShot {
+    rise: number;
+    pull: number;
+    aimRise: number;
+    minHalfHeight: number;
+    minHalfWidth: number;
+}
+
+/** The jump rises 0.78 m and the double jump 3.87 m with the shipped
+ *  tuning. Measure them again after a jump or gravity change, including
+ *  the second lift. The wider view clears the action row and, on a tall
+ *  screen, the board if the player skips the jump. */
+const jumpShot: WideShot = {
+    rise: 0.8,
+    pull: 2.4,
+    aimRise: 0.4,
+    minHalfHeight: 0.4,
+    minHalfWidth: 0.95,
+};
+const doubleJumpShot: WideShot = {
+    rise: 3.9,
+    pull: 3.6,
+    aimRise: 1.8,
+    minHalfHeight: 0.695,
+    minHalfWidth: 0.96,
+};
 /** Leave room above the rise for the turning roof below the score. */
-const celebrationHalfHeight = celebrationRise + 0.34;
-/** Half extents at unit depth. The wide view clears the action row
- *  and, on a tall screen, the board if the player skips the jump. */
-const minWideHalfHeight = 0.695;
-const minWideHalfWidth = 0.96;
+const roofRoom = 0.34;
 const closeHalfWidth = 0.62;
 
 /** Both views of the same marks, solved once for this match. */
@@ -203,7 +223,10 @@ export function readEndFrames(winner: Side, tuning: Readonly<Tuning>) {
         }),
         rest,
     );
-    const pull = findFarthest(0, celebrationPull, (distance) =>
+    const shot = hasDoubleJump(readCloseUpSeconds(tuning))
+        ? doubleJumpShot
+        : jumpShot;
+    const pull = findFarthest(0, shot.pull, (distance) =>
         rest.isClear({
             ...rest.eye,
             x: rest.eye.x - rest.heading.x * distance,
@@ -213,7 +236,7 @@ export function readEndFrames(winner: Side, tuning: Readonly<Tuning>) {
         Math.min(...marks.map((mark) => Math.abs(mark.x - rest.eye.x))) + pull;
     const wide = placeGroupFraming(
         {
-            pitchRadians: -Math.atan(celebrationAimRise / depth),
+            pitchRadians: -Math.atan(shot.aimRise / depth),
             shift: 0,
             pull,
         },
@@ -223,9 +246,10 @@ export function readEndFrames(winner: Side, tuning: Readonly<Tuning>) {
         wide,
         close,
         wideHalfHeight: Math.max(
-            minWideHalfHeight,
-            celebrationHalfHeight / depth,
+            shot.minHalfHeight,
+            (shot.rise + roofRoom) / depth,
         ),
+        wideHalfWidth: shot.minHalfWidth,
     };
 }
 
@@ -261,7 +285,10 @@ export function frameResults(
     // A tall window has room for the jump at a narrower horizontal angle.
     // Stop where the pair would reach the board during an early skip.
     const aspect = Math.min(16 / 9, camera.aspect);
-    const wideHalfWidth = Math.max(minWideHalfWidth, wideHalfHeight * aspect);
+    const wideHalfWidth = Math.max(
+        frames.wideHalfWidth,
+        wideHalfHeight * aspect,
+    );
     const width = MathUtils.lerp(wideHalfWidth, closeHalfWidth, push);
     const height = width / aspect;
     setEndLens(camera, {

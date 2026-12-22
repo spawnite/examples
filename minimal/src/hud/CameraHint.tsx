@@ -2,9 +2,11 @@ import {
     CameraTrait,
     engineActions,
     InputPrompt,
+    InputType,
     readBoundKeys,
     Text,
     useCoarsePointer,
+    usePreferredInput,
     useWorldRead,
 } from "@spawnite/engine";
 import { HintRow } from "./HintPanel";
@@ -12,6 +14,10 @@ import { HintRow } from "./HintPanel";
 /** The default camera's gestures and lock shortcut. */
 export function CameraHint() {
     const isTouch = useCoarsePointer();
+    const isGamepad = usePreferredInput() === InputType.Gamepad;
+    //  A gamepad has no camera lock, and no zoom until controls({ gamepad })
+    //  gives it buttons.
+    if (isGamepad) return <HintRow label="Look">Right stick</HintRow>;
     if (isTouch)
         return (
             <>

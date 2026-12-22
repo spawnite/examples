@@ -21,6 +21,11 @@ export const roomKinds = {
     match: { maxPlayers: 4, noun: "match", listed: false },
 } as const;
 
+/** What every ticket says beside its players: the leader's number, as
+ *  `readLeaderMark` gives it, so the match room knows whose Back to lobby
+ *  takes the party. No queue matches on it. */
+const partyTicket = { leader: "number" } as const;
+
 /** The casual 2v2 queue. No teams: a team holds at least one player, so
  *  a lone player could never start against bots. A group is one side at
  *  most, two players: the match room seats each group on one side
@@ -32,6 +37,7 @@ export const casualQueue = {
     label: "Casual",
     minPlayers: 1,
     maxGroupSize: 2,
+    attributes: partyTicket,
     waitForFullSeconds: casualWaitSeconds,
 } satisfies QueueSettings;
 
@@ -45,6 +51,7 @@ export const rankedQueue = {
     label: "Ranked",
     minPlayers: 4,
     maxGroupSize: 2,
+    attributes: partyTicket,
     guests: false,
     skill: { rating: "ranked" },
     teams: { orange: { maxPlayers: 2 }, blue: { maxPlayers: 2 } },

@@ -1,12 +1,14 @@
 import { useRef, type ReactNode } from "react";
 import { useStore } from "zustand";
 import {
+    InputType,
     menuPane,
     Panel,
     Slot,
     Text,
     useCoarsePointer,
     useLoading,
+    usePreferredInput,
     useTime,
 } from "@spawnite/engine";
 
@@ -84,15 +86,19 @@ interface HintRowProps {
     children: ReactNode;
 }
 
-/** Add or remove a row inside HintPanel in the scene. On a phone the
- *  prompt already names the control, so it stands alone. */
+/** Add or remove a row inside HintPanel in the scene. On a phone a
+ *  touch prompt already names the control, so it stands alone. A gamepad's
+ *  button names nothing, so its label stays. */
 export function HintRow({ label, children }: HintRowProps) {
+    const isGamepad = usePreferredInput() === InputType.Gamepad;
     return (
         <Text
             as="div"
             className="flex items-center justify-between gap-2 font-medium"
         >
-            <Text className="text-menu-ink/75 pointer-coarse:hidden">
+            <Text
+                className={`text-menu-ink/75 ${isGamepad ? "" : "pointer-coarse:hidden"}`}
+            >
                 {label}
             </Text>
             {children}

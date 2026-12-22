@@ -1,7 +1,17 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { products, pointEffectSlot } from "../../../src/products";
+import {
+    readPointEffectSeconds,
+    readPointSeconds,
+} from "../../../src/rules/celebration";
 import { pointEffectProductKeys } from "../../../src/rules/pointEffect";
+import { Side } from "../../../src/rules/sides";
+import { tuningDefaults } from "../../../src/tuning/defaults";
+import {
+    bloomTiming,
+    readBloomPace,
+} from "../../../src/views/effects/pearlBloom";
 import {
     isHeardPointShown,
     PointEffectName,
@@ -100,5 +110,20 @@ describe("the point's effects", () => {
                 keepsBall,
             ),
         ).toBeNull();
+    });
+
+    it("have played their hit well before the winning point cuts to the winners", () => {
+        const cutAt = readPointSeconds(Side.Orange, tuningDefaults);
+        const pace = readBloomPace(
+            readPointEffectSeconds(Side.Orange, tuningDefaults),
+        );
+        //  When each effect's last beat has landed, seconds after the point.
+        const landedAt: Record<PointEffectName, number> = {
+            [PointEffectName.SandFan]:
+                pointEffects[PointEffectName.SandFan].seconds,
+            [PointEffectName.PearlBloom]: bloomTiming.burstSeconds / pace,
+        };
+        for (const name of Object.values(PointEffectName))
+            expect(cutAt - landedAt[name]).toBeGreaterThan(0.35);
     });
 });

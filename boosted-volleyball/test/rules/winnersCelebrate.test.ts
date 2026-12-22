@@ -60,12 +60,15 @@ const readCar = (world: World, player: Entity | undefined) => {
 
 /** Follows one car: its rises off the sand, how high and how far it goes
  *  from where the line-up set it, and the boosters it fires. */
-function watchCar(read: () => ReturnType<typeof readCar>) {
-    const from = read().centre.clone();
+function watchCar(
+    read: () => ReturnType<typeof readCar>,
+    from = read().centre.clone(),
+) {
     const seen = { jumps: 0, far: 0, high: 0, boosts: false };
     let isUp = false;
     return {
         seen,
+        from,
         look() {
             const { centre, isBoosting } = read();
             const rise = centre.y - from.y;
@@ -188,12 +191,18 @@ it.each(cases)(
             isWinner: index < half,
             watch: watchCar(() => readCar(world, player)),
         }));
-        //  Each person's own page, once it holds the line-up.
+        //  Each person's own page, once it holds the line-up. The jump can
+        //  have begun by then, so its rise is measured from the room's mark.
         await opened.play(latency / 1000 + 0.05);
         const own = pages.map((page, index) => ({
             isWinner: index < half,
-            watch: watchCar(() =>
-                readCar(page.world, readLocalPlayer(page.world) ?? undefined),
+            watch: watchCar(
+                () =>
+                    readCar(
+                        page.world,
+                        readLocalPlayer(page.world) ?? undefined,
+                    ),
+                watched[index]?.watch.from,
             ),
             page,
         }));
@@ -206,17 +215,16 @@ it.each(cases)(
         }
         for (const [index, { isWinner, watch }] of watched.entries()) {
             const label = `seat ${index}`;
-            expect(watch.seen.jumps, label).toBe(isWinner ? 2 : 0);
+            expect(watch.seen.jumps, label).toBe(isWinner ? 1 : 0);
             expect(watch.seen.far, label).toBeLessThan(isWinner ? 1.5 : 0.1);
             expect(watch.seen.boosts, label).toBe(false);
             //  Back on the sand as the board opens.
             expect(Math.abs(watch.readRise()), label).toBeLessThan(0.1);
         }
-        //  The driver's own page draws the same celebration. Its first
-        //  jump can have begun before this page heard of the line-up.
+        //  The driver's own page draws the same celebration.
         for (const { isWinner, watch, page } of own) {
             if (isWinner) {
-                expect(watch.seen.jumps).toBeGreaterThanOrEqual(1);
+                expect(watch.seen.jumps).toBe(1);
                 expect(watch.seen.high).toBeGreaterThan(0.5);
             } else expect(watch.seen.high).toBeLessThan(0.1);
             const drawn = readCar(

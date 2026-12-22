@@ -20,6 +20,8 @@ import {
     isSeatingOpen,
     readEndBeat,
     readHeldBeat,
+    readCloseUpSeconds,
+    readPointEffectSeconds,
     readPointSeconds,
     type BoardHeld,
 } from "../../src/rules/celebration";
@@ -266,14 +268,34 @@ it.each([
     expect(shown(frames)).toEqual(expected);
 });
 
-it("gives the verdict and winners five seconds, then thirty on the board", () => {
+it("gives the winning point's effect longer than the wait before the winners, and any other point's the pause", () => {
+    expect(readPointEffectSeconds(Side.Orange, tuningDefaults)).toBe(2);
+    expect(readPointEffectSeconds(null, tuningDefaults)).toBe(3.5);
+    expect(
+        readPointEffectSeconds(Side.Blue, { betweenPointsSeconds: 0.8 }),
+    ).toBe(0.8);
+});
+
+it("gives the winners three seconds, then thirty on the board", () => {
     expect(readPointSeconds(null, tuningDefaults)).toBe(3.5);
-    expect(readPointSeconds(Side.Orange, tuningDefaults)).toBe(2);
+    expect(readPointSeconds(Side.Orange, tuningDefaults)).toBe(1.5);
     expect(readPointSeconds(Side.Blue, { betweenPointsSeconds: 0.8 })).toBe(
         0.8,
     );
-    expect(readEndBeat(over, 5, tuningDefaults, true)).toEqual({
+    expect(readEndBeat(over, 3, tuningDefaults, true)).toEqual({
         beat: EndBeat.Board,
         secondsLeft: 30,
     });
 });
+
+it.each([
+    { celebrationSeconds: tuningDefaults.celebrationSeconds, closeUp: 1.5 },
+    { celebrationSeconds: 12, closeUp: 10.5 },
+    { celebrationSeconds: 1, closeUp: 0 },
+    { celebrationSeconds: 0, closeUp: 0 },
+])(
+    "moves in on the winners $closeUp s into a $celebrationSeconds s line-up",
+    ({ celebrationSeconds, closeUp }) => {
+        expect(readCloseUpSeconds({ celebrationSeconds })).toBe(closeUp);
+    },
+);

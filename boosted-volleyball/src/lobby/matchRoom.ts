@@ -82,6 +82,7 @@ import { findFreeCarSpot } from "../arena/arena";
 import { sharedCourt } from "../arena/courts";
 import { findLobby, LobbyTrait, LobbyView } from "./lobbyRecord";
 import { readLobbyParty } from "./party";
+import { findPartyLeader, PartyReturn } from "./partyLeader";
 import {
     findPracticeActivity,
     PracticeActivity,
@@ -143,14 +144,25 @@ export const ArrivalTrait = defineTrait(
         /** The earliest timed results return after reconnecting. */
         resultsReturnAtSeconds: 0,
         isLeaving: false,
+        /** Whether the player's party queued under this player. */
+        isPartyLeader: false,
+        /** The leader's last return the room has answered for the party. */
+        partyRequest: 0,
+        partyReturn: PartyReturn.None,
+        /** Who takes a member along, "" for nobody. */
+        partyLeaderName: "",
     },
     { reach: Reach.Owner },
 );
 
 /** A new arrival's record for `party`. */
-function newArrival(party: string) {
+function newArrival(party: string, isPartyLeader = false) {
     return {
         party,
+        isPartyLeader,
+        partyRequest: 0,
+        partyReturn: PartyReturn.None,
+        partyLeaderName: "",
         isSentHome: false,
         homeAtSeconds: 0,
         homeTries: 0,
@@ -200,11 +212,17 @@ export function findParty(
  *  player came with. Call it from `onPlayerReady`. */
 export function seatArrival(step: JoinStep, player: PlayerEntity) {
     const groups = readMatch(step)?.groups ?? [];
+    const playerId = readPlayerId(player);
+    const party = findParty(groups, playerId);
+    const group = groups.find(({ ticketId }) => ticketId === party);
     addTrait(
         step,
         player,
         ArrivalTrait,
-        newArrival(findParty(groups, readPlayerId(player))),
+        newArrival(
+            party,
+            group !== undefined && findPartyLeader(group) === playerId,
+        ),
     );
 }
 
@@ -615,6 +633,98 @@ export function setRejoinedResultsDeadline(
     });
 }
 
+/** Runs each party's way back from the results. A leader's own press of
+ *  Back to lobby returns every member still here, each through the same
+ *  return as a press of the member's own, and once: a member it cannot
+ *  take keeps the results. A member away is left to the return the room
+ *  gives a player who comes back. */
+function stepPartyReturns(step: AuthoritativeStep) {
+    readEach(step.world, arrivals, ([arrival, connection], leader) => {
+        if (!isPlayer(leader)) return;
+        const { party, partyRequest } = arrival;
+        if (arrival.partyReturn === PartyReturn.TakenAlong) {
+            if (!isReturning(leader)) setPartyReturn(step, leader);
+            return;
+        }
+        if (!arrival.isPartyLeader || !isCourtResultOpen(step.world, leader))
+            return;
+        if (connection.state !== ConnectionState.Connected) return;
+        if (!isReturning(leader)) {
+            setPartyReturn(
+                step,
+                leader,
+                hasPartyHere(step.world, leader, party)
+                    ? PartyReturn.Offered
+                    : PartyReturn.None,
+            );
+            return;
+        }
+        //  A return already on its way answers its own request again.
+        const own = returnMatchPlayer(step, leader);
+        if (own.refusal !== null || own.request === partyRequest) return;
+        setTrait(step, leader, ArrivalTrait, { partyRequest: own.request });
+        if (!hasPartyHere(step.world, leader, party)) return;
+        setPartyReturn(step, leader, PartyReturn.Taking);
+        const name = readTrait(leader, PlayerTrait)?.name ?? "";
+        readEach(step.world, arrivals, (_, member) => {
+            if (
+                !isPlayer(member) ||
+                !isPartyMemberHere(step.world, member, { leader, party }) ||
+                isReturning(member)
+            )
+                return;
+            if (returnMatchPlayer(step, member).refusal === null)
+                setPartyReturn(step, member, PartyReturn.TakenAlong, name);
+        });
+    });
+}
+
+function isReturning(player: PlayerEntity) {
+    return (
+        readMatchResultsState(player).backToLobby.state ===
+        MatchReturnState.Returning
+    );
+}
+
+/** Whether `member` is another player of the leader's party, connected and
+ *  still at the results. */
+function isPartyMemberHere(
+    world: World,
+    member: PlayerEntity,
+    { leader, party }: { leader: PlayerEntity; party: string },
+) {
+    return (
+        member !== leader &&
+        member.get(ArrivalTrait)?.party === party &&
+        readTrait(member, ConnectionTrait)?.state ===
+            ConnectionState.Connected &&
+        isCourtResultOpen(world, member)
+    );
+}
+
+function hasPartyHere(world: World, leader: PlayerEntity, party: string) {
+    let isHere = false;
+    readEach(world, arrivals, (_, member) => {
+        if (
+            isPlayer(member) &&
+            isPartyMemberHere(world, member, { leader, party })
+        )
+            isHere = true;
+    });
+    return isHere;
+}
+
+/** Writes what `player`'s results say about the party, on a change. */
+function setPartyReturn(
+    step: AuthoritativeStep,
+    player: PlayerEntity,
+    partyReturn = PartyReturn.None,
+    partyLeaderName = "",
+) {
+    if (player.get(ArrivalTrait)?.partyReturn === partyReturn) return;
+    setTrait(step, player, ArrivalTrait, { partyReturn, partyLeaderName });
+}
+
 const directReturns: PlayerEntity[] = [];
 
 /** Returns arrivals outside the platform's results flow: early leavers
@@ -699,7 +809,10 @@ export function stepMatchRoom(step: AuthoritativeStep) {
             match.phaseAtSeconds +
                 readEndSeconds(readAppliedTuning(step.world)),
         ) === 0;
-    if (match?.phase !== MatchPhase.Off && !isDeadline) return;
+    if (match?.phase !== MatchPhase.Off && !isDeadline) {
+        if (!record.isInPlace) stepPartyReturns(step);
+        return;
+    }
     if (record.isInPlace) {
         if (record.mode === MatchMode.Private) closePrivateInPlace(step, room);
         else closeInPlace(step, room);
@@ -726,9 +839,15 @@ function sendExpiredPlayersHome(step: AuthoritativeStep) {
         hasResultsPlayer = true;
         if (connection.state !== ConnectionState.Connected) return;
         if (readSecondsUntil(step, arrival.resultsReturnAtSeconds) > 0) return;
-        if (readMatchResultsState(player).isIdle)
-            returnMatchPlayer(step, player);
+        if (!readMatchResultsState(player).isIdle) return;
+        const timed = returnMatchPlayer(step, player);
+        //  The timer returns its player alone: only a press takes a party.
+        if (arrival.isPartyLeader && timed.refusal === null)
+            setTrait(step, player, ArrivalTrait, {
+                partyRequest: timed.request,
+            });
     });
+    stepPartyReturns(step);
     if (hasResultsPlayer) return;
     endMatch(step, { closeQueueResults: true });
     sendBotsHome(step);

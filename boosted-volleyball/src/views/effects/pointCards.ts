@@ -1,4 +1,4 @@
-import { Color, type Object3D } from "three";
+import { Color } from "three";
 import type { Side } from "../../rules/sides";
 import { createGlowCard, writeSideGlow } from "./effectLook";
 import {
@@ -32,14 +32,6 @@ const cardTints = {
     warm: new Color(1, 0.9, 0.72),
     pearl: new Color(1, 0.84, 0.9),
 };
-
-/** Hides each of an idle effect's `meshes` again, on every idle frame.
- *  ponytail: the engine's warm passes can leave a mesh that was built
- *  hidden shown, which drew the bloom's pearl at the court's centre before
- *  any bloom played. Lift it once the engine puts back each part it shows. */
-export function holdHidden(meshes: readonly Object3D[]) {
-    for (const mesh of meshes) mesh.visible = false;
-}
 
 /** A mesh for each card of `list`, hidden, in its order. */
 export function createEffectCardMeshes(list: readonly PointEffectCard[]) {

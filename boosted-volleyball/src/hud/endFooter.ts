@@ -1,5 +1,6 @@
 import { MatchReturnState, MatchSearchState } from "@spawnite/engine/matches";
 import { formatSearchTime, menuWords } from "../lobby/menuContent";
+import { PartyReturn } from "../lobby/partyLeader";
 import type { LeaveAskProps } from "./private/LeaveAsk";
 
 //  The results' way out as data: the top search status with its one
@@ -72,6 +73,10 @@ export interface EndFooterFacts {
     /** On the lobby's own court, a member's view: the leader's name, who
      *  takes the party back, "" while it is unknown. Unset otherwise. */
     takenBackBy?: string | null;
+    /** In a queue match, what Back to lobby does about the party. */
+    partyReturn?: PartyReturn;
+    /** Who takes a member along, "" while it is unknown. */
+    partyLeaderName?: string;
 }
 
 /** A button of the way out. */
@@ -120,6 +125,12 @@ export interface EndFooter {
 export const endWords = {
     playAgain: "Play again",
     backToLobby: "Back to lobby",
+    /** A queue match's leader, whose press takes the members too. */
+    takeParty: "Take party to lobby",
+    takingParty: "Taking the party back to the lobby.",
+    /** A member's line while the leader's press takes them along. */
+    takenAlong: (leader: string) =>
+        `${leader || "The leader"} is taking the party back to the lobby.`,
     /** The way on from the lesson's first bot match. */
     rematch: "Rematch",
     /** The leader's way to the custom match's setup, sides kept. */
@@ -139,8 +150,6 @@ export const endWords = {
     /** The game's own words before a return to free practice. */
     freePlay: (seconds: number) => `Free play in ${seconds} s`,
     searching: (mode: string) => `Searching · ${mode}`,
-    /** Past the results' deadline a cancel ends the results too. */
-    searchingLateLine: "Cancel takes you back to the lobby.",
     starting: "Starting search…",
     /** A refused or unconfirmed return, with Back to lobby open again. */
     retry: (reason: string) => `${reason} Try again.`,
@@ -157,13 +166,11 @@ export const endWords = {
 };
 
 /** The search's status at the top while a search is live: its verb on
- *  the way, the clock once the queue holds it, and past the deadline the
- *  warning that a cancel ends the results. */
+ *  the way, then the clock once the queue holds it. */
 function readSearchStatus(
     playAgain: EndSearchAction,
     modeName: string,
     searchSeconds: number,
-    isPastDeadline: boolean,
 ): EndSearchStatus {
     if (playAgain.state === MatchSearchState.Found)
         return {
@@ -197,9 +204,7 @@ function readSearchStatus(
     return {
         title: endWords.searching(modeName),
         clock: formatSearchTime(searchSeconds),
-        //  One line while the player stays; past the deadline the warning
-        //  that a cancel ends the results too.
-        line: isPastDeadline ? endWords.searchingLateLine : null,
+        line: null,
         isFound: false,
         cancel,
     };
@@ -292,6 +297,8 @@ export function readEndFooter({
     modeName = "",
     searchSeconds = 0,
     takenBackBy = null,
+    partyReturn = PartyReturn.None,
+    partyLeaderName = "",
 }: EndFooterFacts): EndFooter {
     if (privateMatch) return readPrivateFooter(privateMatch);
     const isQueueMatch = isInPlace === false;
@@ -317,6 +324,12 @@ export function readEndFooter({
         (!isQueueMatch || (!isReturning && !canRetry));
     const isStartingTimedReturn =
         locksIdleActions && backToLobby !== null && !isReturning && !canRetry;
+    const partyLine =
+        partyReturn === PartyReturn.Taking
+            ? endWords.takingParty
+            : partyReturn === PartyReturn.TakenAlong
+              ? endWords.takenAlong(partyLeaderName)
+              : null;
     const buttons: EndFooterButton[] = [];
     if (playAgain)
         buttons.push({
@@ -343,7 +356,11 @@ export function readEndFooter({
     if (backToLobby)
         buttons.push({
             key: EndButton.BackToLobby,
-            label: endWords.backToLobby,
+            label:
+                partyReturn === PartyReturn.Offered ||
+                partyReturn === PartyReturn.Taking
+                    ? endWords.takeParty
+                    : endWords.backToLobby,
             isEnabled:
                 backToLobby.isEnabled &&
                 !isReturning &&
@@ -353,19 +370,7 @@ export function readEndFooter({
     return {
         search:
             playAgain && hasLiveSearch
-                ? readSearchStatus(
-                      playAgain,
-                      modeName,
-                      searchSeconds,
-                      //  The room starts its timed return only for a player
-                      //  whose return is idle, so a refused, unconfirmed or
-                      //  pending one keeps the line that the player stays.
-                      isQueueMatch &&
-                          secondsLeft !== null &&
-                          secondsLeft <= 0 &&
-                          backToLobby?.state === MatchReturnState.Idle &&
-                          !backToLobby.isPending,
-                  )
+                ? readSearchStatus(playAgain, modeName, searchSeconds)
                 : null,
         countdown:
             showsCountdown && secondsLeft !== null
@@ -381,7 +386,8 @@ export function readEndFooter({
             ? menuWords.goingHome
             : canRetry && backToLobby?.reason
               ? endWords.retry(backToLobby.reason)
-              : backToLobby?.reason ||
+              : (isReturning && partyLine) ||
+                backToLobby?.reason ||
                 playAgain?.reason ||
                 (takenBackBy !== null && !showsCountdown
                     ? endWords.takenBackNow(takenBackBy)

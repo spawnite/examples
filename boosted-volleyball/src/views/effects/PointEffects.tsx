@@ -17,7 +17,7 @@ import { Color, Vector3 } from "three";
 import { BallTrait, findBall } from "../../ball/ball";
 import { readPrivateLeave } from "../../lobby/privateLeave";
 import { PracticeRepResolvedEvent } from "../../practice/activity";
-import { readPointSeconds } from "../../rules/celebration";
+import { readPointEffectSeconds } from "../../rules/celebration";
 import { readMatch } from "../../rules/matchState";
 import { PointScoredEvent } from "../../rules/match";
 import { readIncoming } from "../../rules/deadBall";
@@ -46,11 +46,7 @@ import {
 } from "./courtEffects";
 import { isLowQuality, writeSideGlow } from "./effectLook";
 import { PearlBloomView } from "./PearlBloomView";
-import {
-    createEffectCardMeshes,
-    holdHidden,
-    writeEffectCardMeshes,
-} from "./pointCards";
+import { createEffectCardMeshes, writeEffectCardMeshes } from "./pointCards";
 import {
     isHeardPointShown,
     PointEffectName,
@@ -273,7 +269,7 @@ export function PointEffects() {
         burst.early = null;
         burst.crowd = playPointCrowd();
         play.point.speed = record.speed;
-        play.point.pauseSeconds = readPointSeconds(
+        play.point.pauseSeconds = readPointEffectSeconds(
             readMatch(world)?.winner ?? null,
             readAppliedTuning(world),
         );
@@ -376,7 +372,7 @@ function startPoint(
     point.speed = scored.speed;
     point.ballRadius =
         findBall(world)?.get(BallTrait)?.radius || tuningDefaults.ballRadius;
-    point.pauseSeconds = readPointSeconds(
+    point.pauseSeconds = readPointEffectSeconds(
         kind === PointKind.Match ? (readMatch(world)?.winner ?? null) : null,
         readAppliedTuning(world),
     );
@@ -466,11 +462,10 @@ function SandFanView({ play }: PointEffectViewProps) {
         //  Past its seconds the fan draws nothing, so once its cards are
         //  hidden, an idle frame writes none.
         const isOver = age >= pointEffects[PointEffectName.SandFan].seconds;
-        if (isOver && fan.isHidden) {
-            holdHidden(fan.meshes);
-            return;
-        }
-        fan.isHidden = isOver;
+        if (isOver && fan.isHidden) return;
+        //  A long frame can take the ball after the fan's seconds, and still
+        //  draws the flash over it, so the next frame hides the cards.
+        fan.isHidden = isOver && !isCue;
         const { point } = play;
         writeSandFanCards(fan.drawn, {
             age,

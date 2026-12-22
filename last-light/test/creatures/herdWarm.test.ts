@@ -6,6 +6,7 @@ import {
     markHerdStage,
     readHerdWarm,
 } from "../../src/creatures/herdWarm";
+import { herdWarmSeconds } from "../../src/creatures/kinds";
 import { ShadeKind } from "../../src/night/shades";
 
 //  Why a first kind was still cold when the warm-up's bound tripped, by
@@ -32,7 +33,7 @@ it("names a kind whose herd had not mounted, whose model had not loaded, and one
         seconds: 0.03,
     });
     expect(describeColdHerd(ShadeKind.Watcher)).toBe(
-        "watcher counted 0.03 of 2 s over 2 frames",
+        `watcher counted 0.03 of ${herdWarmSeconds} s over 2 frames`,
     );
 });
 

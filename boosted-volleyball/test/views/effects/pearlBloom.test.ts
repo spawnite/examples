@@ -6,6 +6,7 @@ import {
     type ParticleEmitter,
 } from "three.quarks";
 import { describe, expect, it, vi } from "vitest";
+import { readPointEffectSeconds } from "../../../src/rules/celebration";
 import { Side } from "../../../src/rules/sides";
 import { tuningDefaults, tuningEntries } from "../../../src/tuning/defaults";
 import {
@@ -453,6 +454,25 @@ describe("a short pause", () => {
             expect(readBloomSeconds(pause) / pace).toBeLessThanOrEqual(
                 Math.max(pause - 0.35, 0.1) + 1e-9,
             );
+        }
+    });
+
+    it("still bursts and lifts its dust on the winning point", () => {
+        const pause = readPointEffectSeconds(Side.Orange, tuningDefaults);
+        const pace = readBloomPace(pause);
+        const seconds = readBloomSeconds(pause);
+        for (const framesPerSecond of [30, 60, 144]) {
+            let age = -Infinity;
+            let bursts = 0;
+            let waves = 0;
+            for (let frame = 0; frame <= 2 * framesPerSecond; frame++) {
+                const next = (frame / framesPerSecond) * pace;
+                if (isBloomBurstFrame(age, next, seconds, pace)) bursts += 1;
+                waves += countDustWavesInFrame(age, next, seconds, pace);
+                age = next;
+            }
+            expect(bursts).toBe(1);
+            expect(waves).toBe(2);
         }
     });
 

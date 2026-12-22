@@ -30,6 +30,7 @@ const page = vi.hoisted(() => ({
     seconds: 0,
     frames: 0,
     record: {} as Record<string, unknown>,
+    isBallHidden: false,
     drawnAt: {} as Record<string, { x: number; y: number; z: number }>,
     facing: { x: 0, y: 0, z: 0, w: 1 },
     eye: [0, 0, 0] as number[],
@@ -94,9 +95,19 @@ vi.mock("../../../src/tuning/tuning", async (original) => ({
     ...(await original<typeof import("../../../src/tuning/tuning")>()),
     readTuning: () => tuningDefaults,
 }));
-vi.mock("../../../src/ball/ball", async (original) => ({
-    ...(await original<typeof import("../../../src/ball/ball")>()),
-    findBall: () => stand("ball", { radius: tuningDefaults.ballRadius }),
+vi.mock("../../../src/ball/ball", async (original) => {
+    //  One ball for the whole match, as the room keeps it.
+    const ball = stand("ball", { radius: tuningDefaults.ballRadius });
+    return {
+        ...(await original<typeof import("../../../src/ball/ball")>()),
+        findBall: () => ball,
+    };
+});
+vi.mock("../../../src/views/effects/pointBall", async (original) => ({
+    ...(await original<
+        typeof import("../../../src/views/effects/pointBall")
+    >()),
+    isPageBallHidden: () => page.isBallHidden,
 }));
 vi.mock("../../../src/car/court", async (original) => ({
     ...(await original<typeof import("../../../src/car/court")>()),
@@ -184,6 +195,7 @@ afterEach(async () => {
     vi.unstubAllGlobals();
     page.lesson = null;
     page.beat = 0;
+    page.isBallHidden = false;
     page.isHome = false;
     page.isShowroom = false;
 });
@@ -300,6 +312,24 @@ describe("the ball camera through an ordinary point's pause", () => {
     it("keeps its heading, wherever the scorer stands", async () => {
         const { views } = await playPause();
         expect(readSpan(views.map(({ degrees }) => degrees))).toBeLessThan(0.1);
+    });
+
+    it("stays on the impact while the hidden ball hops past the car, then takes the served ball", async () => {
+        const { mounted } = await playPause();
+        const before = readView();
+        page.isBallHidden = true;
+        //  The dead ball runs on past the car's side and comes to rest
+        //  behind it, as the room keeps it hopping.
+        for (let x = -10; x >= -28; x -= 0.2) {
+            page.drawnAt.ball = { x, y: tuningDefaults.ballRadius, z: 2 };
+            await act(() => mounted.advanceFrames(1, 1 / 60));
+            expect(readView().degrees).toBeCloseTo(before.degrees, 1);
+        }
+        page.isBallHidden = false;
+        page.record.phase = MatchPhase.Playing;
+        page.drawnAt.ball = { x: -20, y: 3, z: 12 };
+        await act(() => mounted.advanceFrames(120, 1 / 60));
+        expect(readView().degrees).toBeCloseTo(90, 1);
     });
 
     it("still follows the car", async () => {

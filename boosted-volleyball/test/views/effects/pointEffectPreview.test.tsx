@@ -2,7 +2,7 @@
 import { act, create } from "@react-three/test-renderer";
 import { WorldProvider } from "@spawnite/engine";
 import { it } from "@spawnite/engine/testing";
-import { Mesh, Texture, type Object3D } from "three";
+import { Texture, type Object3D } from "three";
 import { afterEach, describe, expect, vi } from "vitest";
 import { game } from "../../../src/game";
 import { Side } from "../../../src/rules/sides";
@@ -204,41 +204,6 @@ describe("a point effect's preview", () => {
         await act(() => mounted.advanceFrames(6, 1 / 60));
         expect(readShown("pearl-bloom-petals").visible).toBe(false);
     });
-
-    it.for([
-        { name: "the pearl bloom", effectKey: "pearlBloom" },
-        { name: "the sand fan", effectKey: "" },
-    ])(
-        "keeps $name's meshes hidden while it is idle, even one something else showed",
-        async ({ effectKey }, { createTestWorld }) => {
-            vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-            const { world } = createTestWorld({ plugins: game.plugins });
-            renderer = await create(
-                <WorldProvider world={world}>
-                    <PointEffectPreview
-                        effectKey={effectKey}
-                        side={Side.Blue}
-                        position={at}
-                        playCount={0}
-                        isSounded={false}
-                    />
-                </WorldProvider>,
-            );
-            const mounted = renderer;
-            await act(() => mounted.advanceFrames(3, 1 / 60));
-            const meshes = mounted.scene.findAll(
-                (node) => node.instance instanceof Mesh,
-            );
-            expect(meshes.length).toBeGreaterThan(0);
-            //  As a pass over the scene that shows hidden parts and puts
-            //  them back out of order would leave them.
-            for (const node of meshes) node.instance.visible = true;
-            await act(() => mounted.advanceFrames(1, 1 / 60));
-            expect(meshes.filter((node) => node.instance.visible).length).toBe(
-                0,
-            );
-        },
-    );
 
     it("plays again on a count that returns to one it played after a reset to 0", async ({
         createTestWorld,

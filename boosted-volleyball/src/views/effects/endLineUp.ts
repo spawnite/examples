@@ -11,6 +11,7 @@ import { readArenaNumbers } from "../../arena/dimensions";
 import { CarTrait, readCarStance } from "../../car/car";
 import {
     EndBeat,
+    readCloseUpSeconds,
     readEndBeat,
     readHeldBeat,
     type BoardHeld,
@@ -120,8 +121,9 @@ const pose: DrawnPose = {
     rotation: new Quaternion(),
 };
 
-/** Skipping the celebration opens the board locally. The room can still
- *  start another jump, and a remote car can draw behind its last step. */
+/** Whether the winners have made their last move and this page draws them
+ *  landed. A skip opens the board on this page alone, while the room can
+ *  still start a jump, and a remote car can draw behind its last step. */
 export function isLineUpSettled(world: World): boolean {
     const record = readMatch(world);
     if (
@@ -132,7 +134,7 @@ export function isLineUpSettled(world: World): boolean {
         return false;
     if (
         readGameSeconds(world) - record.phaseAtSeconds <
-        readTuning(world).celebrationSeconds
+        readCloseUpSeconds(readTuning(world))
     )
         return false;
     const { rideHeight } = readCarStance(readAppliedTuning(world));

@@ -270,4 +270,33 @@ describe("a placement the camera cuts to", () => {
             { placement: Placement.Ball, stands: put.toArray() },
         ]);
     });
+
+    //  A point's effect hides the ball while the dead ball hops on, and a
+    //  page that draws it behind its own clock shows it again before it
+    //  draws the next serve.
+    it("leaves a hidden ball where it last stood until the serve is drawn", () => {
+        const watch = createPlacementWatch();
+        const impact = new Vector3(6, 1, 2);
+        const hopped = new Vector3(14, 1, 4);
+        const serve = new Vector3(-9, 3, 0);
+        const frames = [
+            { at: 9, drawnAt: impact, isHidden: false },
+            { at: 9.5, drawnAt: hopped, isHidden: true },
+            { at: 9.8, drawnAt: hopped, isHidden: false },
+            { at: 10, drawnAt: serve, isHidden: false },
+            { at: 10.1, drawnAt: hopped, isHidden: false },
+        ].map(({ at, drawnAt, isHidden }) => {
+            const placement = takePlacement(watch, {
+                ...start,
+                ball: { ...putAt(10), drawnAtSeconds: at, drawnAt, isHidden },
+            });
+            return { placement, stands: watch.ballStands.toArray() };
+        });
+        expect(frames.slice(1)).toEqual([
+            { placement: Placement.None, stands: impact.toArray() },
+            { placement: Placement.None, stands: impact.toArray() },
+            { placement: Placement.Ball, stands: serve.toArray() },
+            { placement: Placement.None, stands: hopped.toArray() },
+        ]);
+    });
 });

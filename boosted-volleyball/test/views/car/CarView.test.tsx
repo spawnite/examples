@@ -55,7 +55,7 @@ import { BodyFile, useBodyFiles } from "../../../src/hud/carPreview/bodyFiles";
 import { findLobby, LobbyTrait, LobbyView } from "../../../src/lobby/lobby";
 import models from "../../../src/models.json";
 import { products } from "../../../src/products";
-import { EndBeat } from "../../../src/rules/celebration";
+import { EndBeat, readPointSeconds } from "../../../src/rules/celebration";
 import {
     findMatchEntity,
     MatchPhase,
@@ -69,6 +69,7 @@ import {
     TeamColorTrait,
 } from "../../../src/rules/sides";
 import { Court } from "../../../src/scenes/Court";
+import { tuningDefaults } from "../../../src/tuning/defaults";
 import { CarBody } from "../../../src/views/car/carBodies";
 import {
     readDrawnBody,
@@ -923,7 +924,10 @@ it.each([
                 });
             }),
         );
-        await act(() => room.play(1.9));
+        //  To just before the cut.
+        await act(() =>
+            room.play(readPointSeconds(side, tuningDefaults) - 0.1),
+        );
         const ball = findBall(ada.world);
         if (!ball) throw new Error("No ball.");
         //  The beat as the camera reads it in each frame, and whether the

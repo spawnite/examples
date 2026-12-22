@@ -24,6 +24,7 @@ import {
     type CarControls,
 } from "../../src/car/inputs";
 import { game } from "../../src/game";
+import { readCloseUpSeconds } from "../../src/rules/celebration";
 import {
     findMatchEntity,
     MatchPhase,
@@ -118,7 +119,7 @@ afterEach(() => room?.close(), timeout);
 
 describe("the winning bots in a match's end", () => {
     it(
-        "land back on their marks before the board while the losing bots stay still",
+        "land back on their marks before the camera moves in while the losing bots stay still",
         async () => {
             room = await startPracticeRoom({ game, scene: Court, seed: 1 });
             const started = room;
@@ -188,7 +189,7 @@ describe("the winning bots in a match's end", () => {
             ];
             //  One room tick a step, so no tick's keys go unread.
             const tickSeconds = 1 / 60;
-            const ticks = Math.ceil(tuning.celebrationSeconds / tickSeconds);
+            const ticks = Math.ceil(readCloseUpSeconds(tuning) / tickSeconds);
             for (let tick = 0; tick < ticks; tick++) {
                 const wasPlaced = isPlaced();
                 await started.play(tickSeconds);
@@ -221,7 +222,7 @@ describe("the winning bots in a match's end", () => {
             const nearSeat = readBestSeat(started.world, Side.Orange);
             for (const { car, side, seat } of seated) {
                 expect(jumps.get(car) ?? 0, `${side} seat ${seat}`).toBe(
-                    side === Side.Orange ? 2 : 0,
+                    side === Side.Orange ? 1 : 0,
                 );
                 if (side !== Side.Orange) continue;
                 expect(

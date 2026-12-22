@@ -108,7 +108,7 @@ Take the following steps in order. Each has a reference file; read it when the s
 3. [Models](references/models.md): where each model the game draws comes from.
 4. [Character](references/character.md): who the player is, where they start, and where they can go.
 5. [Camera](references/camera.md): what the player sees.
-6. [Controls](references/controls.md): how the player moves on a keyboard and on a phone.
+6. [Controls](references/controls.md): how the player moves on a keyboard, on a phone and on a gamepad.
 
 Each step goes the same way:
 

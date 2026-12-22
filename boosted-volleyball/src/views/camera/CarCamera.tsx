@@ -86,6 +86,7 @@ import {
     placePrivateStageCamera,
     stageLens,
 } from "./privateStageCamera";
+import { isPageBallHidden } from "../effects/pointBall";
 import { readCameraKickAge } from "../ball/hitAccents";
 import { readCameraKick } from "../ball/hitLook";
 import { createSwivel, turnMouseLook, turnSwivel } from "./stickLook";
@@ -393,6 +394,9 @@ export function CarCamera() {
                       drawnAtSeconds:
                           readDrawnFlight(world, ball)?.atSeconds ??
                           readGameSeconds(world),
+                      //  The dead ball hops on out of sight. The view stays
+                      //  on the impact until the next ball.
+                      isHidden: isPageBallHidden(world, ball),
                   }
                 : null,
             isBallCam,

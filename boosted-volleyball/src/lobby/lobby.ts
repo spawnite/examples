@@ -93,6 +93,7 @@ import {
     isLobbyLeader,
     isLobbyMember,
 } from "./lobbyRecord";
+import { readLeaderMark } from "./partyLeader";
 import { readLobbyParty } from "./party";
 import {
     PrivateMatchRefusal,
@@ -660,7 +661,15 @@ function startSearch(
         });
         return LobbyRefusal.Busy;
     }
-    const request = joinQueue(step, people, queue);
+    const { leader } = record;
+    const request = joinQueue(step, people, queue, {
+        attributes: {
+            leader:
+                leader && isPlayer(leader)
+                    ? readLeaderMark(readPlayerId(leader))
+                    : 0,
+        },
+    });
     //  The search's clock runs from the press until the list shows the
     //  ticket's own age.
     const started = {

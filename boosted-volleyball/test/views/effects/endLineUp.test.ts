@@ -36,6 +36,7 @@ import {
     placeEndCamera,
 } from "../../../src/views/camera/endCamera";
 import {
+    readLineUpPush,
     readLineUpSight,
     readShownEndBeat,
     skipEnd,
@@ -163,7 +164,7 @@ it(
                 phaseAtSeconds: readGameSeconds(step),
             });
         });
-        await started.play(1.9);
+        await started.play(1.4);
         expect(readMatch(ada.world)?.phase).toBe(MatchPhase.Point);
 
         const frames = [1366 / 768, 1920 / 1080, 3440 / 1440].map(
@@ -221,7 +222,7 @@ it(
         expect(readShownEndBeat(ada.world).beat).toBe(EndBeat.Board);
         expect(readShownEndBeat(started.world).beat).not.toBe(EndBeat.Board);
         expect(frames.map((frame) => frame())).toEqual(atLineUp);
-        await started.playUntil(() => since() >= 12.1);
+        await started.playUntil(() => since() >= 10.6);
         const opening = frames.map((frame) => frame());
         expect(opening[0]).not.toEqual(atLineUp[0]);
         expect(opening[1]).toEqual(atLineUp[1]);
@@ -236,6 +237,51 @@ it(
         await started.play(0.2);
         expect(frames.map((frame) => frame())).toEqual(settled);
         expect(readShownEndBeat(ada.world).beat).toBe(EndBeat.Board);
+    },
+    timeout,
+);
+
+it(
+    "rests close on the landed winners before the board opens",
+    async () => {
+        room = await startPracticeRoom({ game, scene: Court, seed: 1 });
+        const started = room;
+        const ada = await started.joinPage({ name: "Ada", seed: 1 });
+        await started.play(0.5);
+        await started.runAuthoritativeSystem((step) => {
+            for (const sign of [-1, 1] as const)
+                addBot(step, { role: BotRole.Front, sign });
+            startMatch(step, { first: Side.Blue });
+        });
+        await started.play(1);
+        await started.runAuthoritativeSystem((step) => {
+            const entity = findMatchEntity(step.world);
+            if (!entity) throw new Error("No match.");
+            setTrait(step, entity, MatchTrait, {
+                phase: MatchPhase.Over,
+                winner: Side.Orange,
+                phaseAtSeconds: readGameSeconds(step),
+            });
+        });
+        const seen: { since: number; beat: EndBeat; push: number }[] = [];
+        for (let tick = 0; tick < 3.2 * 60; tick++) {
+            await started.play(1 / 60);
+            const record = readMatch(ada.world);
+            if (record?.phase !== MatchPhase.Over) continue;
+            seen.push({
+                since: readGameSeconds(ada.world) - record.phaseAtSeconds,
+                beat: readShownEndBeat(ada.world).beat,
+                push: readLineUpPush(ada.world, false),
+            });
+        }
+        const firstClose = seen.find(({ push }) => push === 1);
+        const board = seen.find(({ beat }) => beat === EndBeat.Board);
+        expect(firstClose?.beat).toBe(EndBeat.Celebration);
+        expect(board?.since).toBeCloseTo(3, 1);
+        //  The names show with the close shot, so they stand alone first.
+        expect((board?.since ?? 0) - (firstClose?.since ?? 0)).toBeGreaterThan(
+            0.5,
+        );
     },
     timeout,
 );

@@ -12,8 +12,6 @@ import {
     MatchReturnState,
     MatchSearchState,
     readMatchResultsState,
-    useMatchResultsActions,
-    type MatchResultsActions,
 } from "@spawnite/engine/matches";
 import globalJsdom from "global-jsdom";
 import { createElement } from "react";
@@ -40,7 +38,6 @@ import {
     readTickets,
     readTrait,
     requirePlayerId,
-    requireRoomId,
     ReturnRefusal,
     sendCommand,
     setTrait,
@@ -49,7 +46,6 @@ import {
 // eslint-disable-next-line @nx/enforce-module-boundaries -- a game's network test runs a room, as the room's testing entry serves it
 import {
     createTestQueue,
-    startTestRoom,
     type TestQueue,
     type TestRoom,
     type TestPage,
@@ -57,7 +53,6 @@ import {
 import { afterEach, expect, it } from "vitest";
 import { BotRole, readBots } from "../../src/bots/botDrivers";
 import { CarTrait } from "../../src/car/car";
-import { game } from "../../src/game";
 import {
     findLobby,
     lobbies,
@@ -68,10 +63,8 @@ import {
 } from "../../src/lobby/lobby";
 import {
     ArrivalTrait,
-    findMatchRoom,
     isCourtResultOpen,
     MatchRoomPhase,
-    MatchRoomTrait,
 } from "../../src/lobby/matchRoom";
 import {
     findMatchEntity,
@@ -79,17 +72,12 @@ import {
     MatchTrait,
     readCelebrationSpot,
 } from "../../src/rules/match";
-import {
-    useEndBeat,
-    useIsEndShown,
-    useResultsFooter,
-} from "../../src/hud/MatchEnd";
+import { useEndBeat, useResultsFooter } from "../../src/hud/MatchEnd";
 import { EndActions } from "../../src/hud/results/EndActions";
 import { MatchStatsTrait, readBestSeat } from "../../src/rules/stats";
 import { endMatch, readSeatedCars } from "../../src/rules/rally";
 import { MatchResultTrait, ReportState } from "../../src/rules/result";
 import { Side } from "../../src/rules/sides";
-import { Court } from "../../src/scenes/Court";
 import { tuningDefaults } from "../../src/tuning/defaults";
 import { findTuningEntity, TuningTrait } from "../../src/tuning/tuning";
 import {
@@ -97,6 +85,19 @@ import {
     setMatchPoint,
     shortReturnSeconds,
 } from "./matchPoint";
+import {
+    closeRooms,
+    link,
+    openLobby,
+    openMatch,
+    pressResultHome,
+    readLobby,
+    readPageFooter,
+    readRoom,
+    searchFrom,
+    showResults,
+    withResultActions,
+} from "./queueTrip";
 
 //  The trip through the queue: a party in its lobby presses Play Casual,
 //  the queue moves it to a match room, the room plays the match with each
@@ -109,9 +110,10 @@ import {
 const timeout = 240_000;
 //  The two-lobby case took 97 s alone and passed 240 s in a loaded suite.
 const twoLobbyTimeout = 480_000;
-const link = { latencyMilliseconds: 60, jitterMilliseconds: 10 };
 const { countdownSeconds, serveClockSeconds, betweenPointsSeconds } =
     tuningDefaults;
+afterEach(closeRooms);
+
 const toShortEnd = { maxSeconds: shortReturnSeconds };
 /** Room seconds for the match point to play out, the bots' rally of it
  *  included, its result to show and the room to send everyone home. */
@@ -125,117 +127,6 @@ const toTheEnd = {
         50,
 };
 
-const rooms: TestRoom[] = [];
-afterEach(async () => {
-    for (const room of rooms.splice(0).reverse()) await room.close();
-});
-
-/** A lobby owned by `owner`, on the trip's queue. */
-async function openLobby(queue: TestQueue, owner: string, seed: number) {
-    const room = await startTestRoom({
-        game,
-        scene: Court,
-        queue,
-        kind: "lobby",
-        roomId: requireRoomId(`lobby-${owner}`),
-        privateRoom: { leaderPlayerId: requirePlayerId(owner) },
-        seed,
-    });
-    rooms.push(room);
-    return room;
-}
-
-/** The match room the queue sends groups to. */
-async function openMatch(
-    queue: TestQueue,
-    testPlugins: readonly Plugin[] = [],
-) {
-    const room = await startTestRoom({
-        game,
-        scene: Court,
-        queue,
-        kind: "match",
-        matchRoom: true,
-        testPlugins,
-        roomId: requireRoomId("match"),
-        seed: 9,
-    });
-    rooms.push(room);
-    return room;
-}
-
-/** The lobby's record on `room`. */
-function readLobby(room: TestRoom) {
-    const entity = findLobby(room.world);
-    return entity && readTrait(entity, LobbyTrait);
-}
-
-/** The match room's record on `room`. */
-function readRoom(room: TestRoom) {
-    const entity = findMatchRoom(room.world);
-    return entity && readTrait(entity, MatchRoomTrait);
-}
-
-/** Presses Play Casual, or Play Ranked where `isRanked`, for `room`'s
- *  party from `leader`'s page, and answers the ticket's id once the lobby
- *  reads it searching. */
-async function searchFrom(
-    room: TestRoom,
-    leader: { world: TestRoom["world"] },
-    { isRanked = false } = {},
-) {
-    const { playCasual, playRanked } = lobbies.commands;
-    const played = await room.playUntil(
-        sendCommand(leader.world, isRanked ? playRanked : playCasual, {}),
-    );
-    expect(played.status).toBe(CommandStatus.Accepted);
-    await room.playUntil(
-        () => readLobby(room)?.search === SearchState.Searching,
-    );
-    const [ticket] = await room.runAuthoritativeSystem(readTickets);
-    if (!ticket) throw new Error("The queue showed no ticket.");
-    return ticket.id;
-}
-
-/** Reads or presses the real page hook, keeping the DOM mounted until
- *  the room answers the command. */
-async function withResultActions(
-    page: TestPage,
-    read: (actions: MatchResultsActions) => void,
-    settle: () => Promise<void>,
-) {
-    const restore = globalJsdom();
-    try {
-        const hook = renderHook(useMatchResultsActions, {
-            wrapper: ({ children }) =>
-                createElement(WorldProvider, { world: page.world }, children),
-        });
-        act(() => read(hook.result.current));
-        // The command is answered while the page still has its DOM. Do
-        // not wrap the room clock in act: its own scene flushes React.
-        await settle();
-    } finally {
-        try {
-            cleanup();
-        } finally {
-            restore();
-        }
-    }
-}
-
-/** Presses Back to lobby on the actual player's page. */
-async function pressResultHome(room: TestRoom, page: TestPage) {
-    await room.play(0.5);
-    await withResultActions(
-        page,
-        ({ backToLobby }) => {
-            expect(backToLobby?.isEnabled).toBe(true);
-            backToLobby?.press();
-        },
-        () => room.play(0.75),
-    );
-}
-
 /** The result countdown on the player's actual page. */
 function readPageResultsSeconds(page: TestPage) {
     const restore = globalJsdom();
@@ -245,56 +136,6 @@ function readPageResultsSeconds(page: TestPage) {
                 createElement(WorldProvider, { world: page.world }, children),
         });
         return hook.result.current.secondsLeft;
-    } finally {
-        try {
-            cleanup();
-        } finally {
-            restore();
-        }
-    }
-}
-
-/** The results as the player's actual page draws them: whether the match
- *  end shows at all, by the gate MatchEnd itself reads, then the top
- *  status's line and Cancel, the countdown and the footer's buttons. The
- *  HUD's layer needs the screen only `<Game>` mounts, so the footer draws
- *  here in place. */
-function readPageFooter(page: TestPage) {
-    const restore = globalJsdom();
-    try {
-        let isShown = false;
-        const { container } = render(
-            createElement(
-                WorldProvider,
-                { world: page.world },
-                createElement(() => {
-                    isShown = useIsEndShown();
-                    return createElement(EndActions, useResultsFooter());
-                }),
-            ),
-        );
-        const search = container.querySelector(".ss-strip");
-        const cancel = search?.querySelector("button");
-        return {
-            isShown,
-            searchLine:
-                search?.querySelector(".ss-strip-head")?.textContent ?? null,
-            canCancel: cancel ? !cancel.disabled : null,
-            countdown:
-                container.querySelector(".ss-res-countdown")?.textContent ||
-                null,
-            buttons: Array.from(
-                container.querySelectorAll<HTMLButtonElement>(
-                    ".ss-res-buttons button",
-                ),
-                (button) =>
-                    [
-                        button.querySelector(".ss-k-label, .ss-k-main-label")
-                            ?.textContent,
-                        !button.disabled,
-                    ] as const,
-            ),
-        };
     } finally {
         try {
             cleanup();
@@ -489,14 +330,15 @@ it(
         expect(botIds).toHaveLength(2);
         for (const id of botIds) expect(id).toMatch(/^bot:(orange|blue):[01]$/);
 
-        //  Ada leaves the result at once; Bo stays for the timer.
-        const adaHere = match.pages.find((page) => page.name === "Ada");
-        if (!adaHere) throw new Error("Ada is not in the match.");
-        //  The answer can be lost as Ada moves, so only a refusal fails.
-        await pressResultHome(match, adaHere);
+        //  Bo, a member, leaves the result at once and alone; Ada stays for
+        //  the timer.
+        const boHere = match.pages.find((page) => page.name === "Bo");
+        if (!boHere) throw new Error("Bo is not in the match.");
+        //  The answer can be lost as Bo moves, so only a refusal fails.
+        await pressResultHome(match, boHere);
         await match.playUntil(() => lobby.pages.length === 3, toShortEnd);
         expect(readRoom(match)?.phase).toBe(MatchRoomPhase.Playing);
-        expect(readLastNames(lobby, 1)).toEqual(["Ada"]);
+        expect(readLastNames(lobby, 1)).toEqual(["Bo"]);
         expect(readRecord()?.phase).toBe(MatchPhase.Over);
         await match.playUntil(
             () =>
@@ -504,7 +346,7 @@ it(
                 lobby.pages.length === 4,
             toShortEnd,
         );
-        expect(readLastNames(lobby, 1)).toEqual(["Bo"]);
+        expect(readLastNames(lobby, 1)).toEqual(["Ada"]);
     },
     timeout,
 );
@@ -673,7 +515,8 @@ it(
         expect(readBots(match.world)).toEqual([]);
 
         await playShortMatchPoint(match);
-        //  Ada leaves the scoreboard: home once the rated report settles,
+        //  Bo, a member, leaves the scoreboard alone: home once the rated
+        //  report settles,
         //  while the match still shows its end to the rest.
         await match.playUntil(() => {
             const entity = findMatchEntity(match.world);
@@ -682,13 +525,13 @@ it(
                 MatchPhase.Over
             );
         }, toShortEnd);
-        const adaHere = match.pages.find((page) => page.name === "Ada");
-        if (!adaHere) throw new Error("Ada is not in the match.");
-        //  The answer can be lost as Ada moves, so only a refusal fails.
-        await pressResultHome(match, adaHere);
+        const boHere = match.pages.find((page) => page.name === "Bo");
+        if (!boHere) throw new Error("Bo is not in the match.");
+        //  The answer can be lost as Bo moves, so only a refusal fails.
+        await pressResultHome(match, boHere);
         await match.playUntil(() => first.pages.length === 3, toShortEnd);
         expect(readRoom(match)?.phase).toBe(MatchRoomPhase.Playing);
-        expect(readLastNames(first, 1)).toEqual(["Ada"]);
+        expect(readLastNames(first, 1)).toEqual(["Bo"]);
         expect(readRoom(match)?.resultState).not.toBe(ReportState.Pending);
         await match.playUntil(
             () =>
@@ -1135,30 +978,6 @@ async function openSoloMatch(queue: TestQueue, plugin: Plugin) {
     return { lobby, match, page: match.pages[0] };
 }
 
-/** Places the match at the results without simulating the deciding rally. */
-async function showResults(
-    match: TestRoom,
-    { resultSeconds = 30, celebrationSeconds = 1 } = {},
-) {
-    await match.runAuthoritativeSystem((step) => {
-        const tuning = findTuningEntity(step.world);
-        const entity = findMatchEntity(step.world);
-        if (!tuning || !entity) throw new Error("No match or tuning.");
-        setTrait(step, tuning, TuningTrait, {
-            celebrationSeconds,
-            resultSeconds,
-        });
-        setTrait(step, entity, MatchTrait, {
-            phase: MatchPhase.Over,
-            winner: Side.Orange,
-            orange: 9,
-            blue: 8,
-            phaseAtSeconds: readGameSeconds(step),
-        });
-    });
-    await match.play(0.5);
-}
-
 /** One Casual arrival at the results, with the deadline placed by the test. */
 async function openSoloResults(
     queue: TestQueue,
@@ -1250,6 +1069,7 @@ it.each(["join", "cancel"] as const)(
                 ),
                 canCancel: true,
                 countdown: null,
+                status: null,
                 buttons: [
                     ["Play again", false],
                     ["Back to lobby", true],

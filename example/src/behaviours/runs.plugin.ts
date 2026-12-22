@@ -8,6 +8,7 @@ import {
     definePlugin,
     defineTrait,
     emitEvent,
+    GamepadButton,
     measureLength,
     pageAction,
     PreviousTransformTrait,
@@ -136,10 +137,12 @@ export const runs = definePlugin(() => ({
     actions: {
         play: pageAction({
             keys: ["Digit1"],
+            gamepad: [GamepadButton.North],
             description: "Play the three rings course.",
         }),
         platforms: pageAction({
             keys: ["Digit2"],
+            gamepad: [GamepadButton.RightShoulder],
             description: "Climb the platforms when playing alone.",
         }),
     },

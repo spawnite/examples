@@ -1,5 +1,10 @@
 import { act, render, screen } from "@testing-library/react";
-import { CameraTrait, controls, WorldProvider } from "@spawnite/engine";
+import {
+    CameraTrait,
+    controls,
+    InputType,
+    WorldProvider,
+} from "@spawnite/engine";
 import { holdKey } from "@spawnite/engine/testing/page";
 import {
     noteWorldChanged,
@@ -12,15 +17,18 @@ import { game } from "../../src/game";
 import { CameraHint } from "../../src/hud/CameraHint";
 
 const it = test.extend("plugins", () => game.plugins);
-const pointer = vi.hoisted(() => ({ isTouch: false }));
+const pointer = vi.hoisted(() => ({ isTouch: false, isGamepad: false }));
 
 vi.mock("@spawnite/engine", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@spawnite/engine")>()),
     useCoarsePointer: () => pointer.isTouch,
+    usePreferredInput: () =>
+        pointer.isGamepad ? InputType.Gamepad : InputType.KeyboardAndMouse,
 }));
 
 afterEach(() => {
     pointer.isTouch = false;
+    pointer.isGamepad = false;
 });
 
 function renderHint(world: WritableWorld) {
@@ -93,3 +101,24 @@ it("names a phone's gestures without a keyboard shortcut", ({ world }) => {
     expect(page.container.querySelector("kbd")).toBeNull();
     page.unmount();
 });
+
+it.for([{ isTouch: false }, { isTouch: true }])(
+    "names the right stick alone on a gamepad, with a touch screen: $isTouch",
+    ({ isTouch }, { world }) => {
+        pointer.isTouch = isTouch;
+        pointer.isGamepad = true;
+        world.spawn(CameraTrait({ lockToggle: true }));
+        const page = renderHint(world);
+        expect(screen.getByText("Right stick")).toBeVisible();
+        //  A phone hides the label beside a touch prompt alone, by its class,
+        //  since jsdom applies no media query.
+        expect(screen.getByText("Look")).not.toHaveClass(
+            "pointer-coarse:hidden",
+        );
+        expect(screen.queryByText("Drag right button")).toBeNull();
+        expect(screen.queryByText("Scroll")).toBeNull();
+        expect(screen.queryByText("Left Shift")).toBeNull();
+        expect(screen.queryByText("Drag to look")).toBeNull();
+        page.unmount();
+    },
+);

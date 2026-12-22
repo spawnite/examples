@@ -9,6 +9,7 @@ import {
     PrivateEndRole,
     readEndFooter,
 } from "../../../src/hud/endFooter";
+import { PartyReturn } from "../../../src/lobby/partyLeader";
 
 function action<State extends string>(
     state: State,
@@ -735,18 +736,18 @@ it.each([
         detail: "",
     },
     {
-        name: "a running search past the deadline warns that Cancel goes home",
+        name: "a running search past the deadline shows its status alone",
         playAgain: action(MatchSearchState.Searching),
         backToLobby: action(MatchReturnState.Idle),
         secondsLeft: 0,
-        detail: "Cancel takes you back to the lobby.",
+        detail: "",
     },
     ...[
         action(MatchReturnState.Refused, "Couldn't return to the lobby."),
         action(MatchReturnState.Unconfirmed, "Couldn't confirm the return."),
         action(MatchReturnState.Idle, null, { isPending: true }),
     ].map((backToLobby) => ({
-        name: `a running search past the deadline after a ${backToLobby.state}${backToLobby.isPending ? " pending" : ""} return shows its status alone, as no timed return follows a cancel`,
+        name: `a running search past the deadline after a ${backToLobby.state}${backToLobby.isPending ? " pending" : ""} return shows its status alone`,
         playAgain: action(MatchSearchState.Searching),
         backToLobby,
         secondsLeft: 0,
@@ -786,6 +787,69 @@ it.each([
     expect(container.querySelector(".ss-strip-line")?.textContent ?? "").toBe(
         detail,
     );
+});
+
+it.each([
+    {
+        name: "the leader's Back to lobby says it takes the party",
+        partyReturn: PartyReturn.Offered,
+        backToLobby: action(MatchReturnState.Idle),
+        label: "Take party to lobby",
+        status: null,
+    },
+    {
+        name: "the leader reads the party on its way after the press",
+        partyReturn: PartyReturn.Taking,
+        backToLobby: returns[1].backToLobby,
+        label: "Take party to lobby",
+        status: "Taking the party back to the lobby.",
+    },
+    {
+        name: "the leader the timer returns reads that they go alone",
+        partyReturn: PartyReturn.Offered,
+        backToLobby: returns[1].backToLobby,
+        label: "Take party to lobby",
+        status: "Taking you back to the lobby.",
+    },
+    {
+        name: "a leader whose return is refused can press again for the party",
+        partyReturn: PartyReturn.Offered,
+        backToLobby: returns[2].backToLobby,
+        label: "Take party to lobby",
+        status: "Couldn't return to the lobby. Try again.",
+    },
+    {
+        name: "a member taken along reads who takes them",
+        partyReturn: PartyReturn.TakenAlong,
+        backToLobby: returns[1].backToLobby,
+        label: "Back to lobby",
+        status: "Ada is taking the party back to the lobby.",
+    },
+    {
+        name: "a member the platform refused keeps their own Back to lobby",
+        partyReturn: PartyReturn.TakenAlong,
+        backToLobby: returns[2].backToLobby,
+        label: "Back to lobby",
+        status: "Couldn't return to the lobby. Try again.",
+    },
+    {
+        name: "a member's own press reads as their own",
+        partyReturn: PartyReturn.None,
+        backToLobby: returns[1].backToLobby,
+        label: "Back to lobby",
+        status: "Taking you back to the lobby.",
+    },
+])("$name", ({ partyReturn, backToLobby, label, status }) => {
+    const footer = readEndFooter({
+        isInPlace: false,
+        secondsLeft: 12,
+        playAgain: action(MatchSearchState.NotSearching),
+        backToLobby,
+        partyReturn,
+        partyLeaderName: "Ada",
+    });
+    expect(footer.buttons[1]?.label).toBe(label);
+    expect(footer.status).toBe(status);
 });
 
 it.each([

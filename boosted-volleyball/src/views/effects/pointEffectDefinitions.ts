@@ -36,7 +36,7 @@ export interface PlayedPoint {
     /** The scoring ball's radius, metres: how far its centre stands over
      *  the sand when it rests there. */
     ballRadius: number;
-    /** Seconds the effect has before the next serve or the verdict. */
+    /** The seconds it paces itself by, from `readPointEffectSeconds`. */
     pauseSeconds: number;
 }
 

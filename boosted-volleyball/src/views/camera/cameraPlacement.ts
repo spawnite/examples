@@ -31,6 +31,9 @@ export interface PlacedBall {
     /** The game seconds this frame draws it at, which may fall between two
      *  steps. */
     drawnAtSeconds: number;
+    /** Whether a point's effect has taken it out of view, for a view that
+     *  waits for it where it last stood. */
+    isHidden?: boolean;
 }
 
 /** What a placement is read from, each frame. */
@@ -55,8 +58,10 @@ export interface PlacementWatch {
     /** Whether this frame draws the ball between the place it left and the
      *  one it was put at, where it never was. */
     isBallBetween: boolean;
-    /** Where the ball stands for the camera: where it is drawn, and through
-     *  the frames between two places where it last stood. */
+    /** Whether the ball was hidden and the page has not yet drawn it back. */
+    isBallAway: boolean;
+    /** Where the ball stands for the camera: where it is drawn, and where it
+     *  last stood while it is hidden or between two places. */
     readonly ballStands: Vector3;
 }
 
@@ -67,6 +72,7 @@ export function createPlacementWatch(): PlacementWatch {
         ball: null,
         ballDrawnPast: -Infinity,
         isBallBetween: false,
+        isBallAway: false,
         ballStands: new Vector3(),
     };
 }
@@ -85,8 +91,10 @@ function readMoment(seconds: number) {
 /** Whether this frame is the first to draw the ball at a new place. The
  *  draw between two steps stands the ball between their places, so a fast
  *  screen has a few frames on the way, which `isBallBetween` tells. A
- *  placement the page hears of late shows on the frame it does. Reads the
- *  ball alone, so a view that follows the ball and no car reads it too. */
+ *  placement the page hears of late shows on the frame it does. A hidden
+ *  ball comes back at the placement the page has heard of and not drawn.
+ *  Reads the ball alone, so a view that follows the ball and no car reads
+ *  it too. */
 export function takeBallPlacement(
     watch: PlacementWatch,
     ball: PlacedBall | null,
@@ -95,22 +103,30 @@ export function takeBallPlacement(
     const isNew = ball !== null && watch.ball !== ball.entity;
     watch.ball = ball?.entity ?? null;
     watch.isBallBetween = false;
-    if (isNew || !ball) watch.ballDrawnPast = -Infinity;
+    if (isNew || !ball) {
+        watch.ballDrawnPast = -Infinity;
+        watch.isBallAway = false;
+    }
     if (!ball) return false;
+    if (ball.isHidden && !isNew) {
+        watch.isBallAway = true;
+        return false;
+    }
     let isPlaced = isNew;
     for (const placedAt of ball.placedAtSeconds) {
         const at = readMoment(placedAt);
-        if (
-            at <= watch.ballDrawnPast ||
-            ball.drawnAtSeconds <= at - stepSeconds + sameMoment
-        )
-            continue;
+        if (at <= watch.ballDrawnPast) continue;
         if (ball.drawnAtSeconds >= at - sameMoment) {
             isPlaced = true;
             watch.ballDrawnPast = at;
-        } else watch.isBallBetween = !isNew;
+        } else if (
+            watch.isBallAway ||
+            ball.drawnAtSeconds > at - stepSeconds + sameMoment
+        )
+            watch.isBallBetween = !isNew;
     }
     if (watch.isBallBetween) return false;
+    watch.isBallAway = false;
     watch.ballStands.copy(ball.drawnAt);
     return isPlaced;
 }

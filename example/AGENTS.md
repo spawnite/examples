@@ -43,6 +43,16 @@ When your session has no Spawnite tools, say so to the creator in one sentence b
     - For a look with `test/shots.json`, call `compare_shots` after each change. Call it with `accept: true` to keep an intentional change after you inspect the frame.
 5. Stop after three tries that get no closer, and ask the creator. Show the shots, say what still differs, and offer choices.
 
+## Check the frame before publishing
+
+Do this before the first publish, and before a later one that adds to what a scene draws.
+
+1. Reach busy gameplay, such as the largest fight or the fullest view, and profile it at Low: `pnpm exec spawnite play profile --quality low --no-cpu --render`. Get there with `--scene`, `--until` or `--press`. Add `--drive idle` when one of those already brings you there, so the last shot shows what you measured.
+2. Open the last shot, the `-last.jpg` file the reply names, and confirm it shows that scene. If it does not, change the route and run again.
+3. Read the reply's last lines: the frame time first, then the draw calls, which are commands sent to the GPU. When they name a next command, run it to find the cause. Then, or when they name something to try, go to step 4. When they name neither, go to step 5.
+4. Before you change anything, record the route three times, because times move between runs. Give each run its own file: `--out .spawnite/profile/before/<run>.json`, with 1, 2 and 3 for `<run>`. The guide page `engine/testing/keeping-content-cheap-to-draw` says what makes a scene cheaper, such as one material shared by many objects. Change one thing, and record it three times into `.spawnite/profile/after`. Compare the last shots, then the draw calls in the replies, which barely move. Set the folders side by side with `pnpm exec spawnite play profile compare <before> <after>`. Keep the change when the picture holds and the draws or the main thread's time fell.
+5. Tell the creator what you measured and what you did not. Low on a computer does not show that a phone keeps up, so call phone performance untested until someone plays it on a phone.
+
 ## The store page
 
 In `package.json`, set `spawnite.store.name` to the title players see on the loading screen. It starts as the folder name. Set `spawnite.store.capture.file` to the image to show behind it.

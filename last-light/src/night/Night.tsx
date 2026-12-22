@@ -31,11 +31,7 @@ import {
     useState,
 } from "react";
 import { ShadeKind, ShadeTrait } from "./shades";
-import {
-    creatureFiles,
-    herdWarmSeconds,
-    type BakedKind,
-} from "../creatures/kinds";
+import { creatureFiles, type BakedKind } from "../creatures/kinds";
 import { readBakedKind } from "../creatures/ashenDraw";
 import { DeepDarkTrait, pine } from "./dark";
 import {
@@ -178,6 +174,9 @@ const laterKinds = bakedKinds.filter((kind) => !coverKinds.includes(kind));
  *  dusk's gathering, when no siege has started and the frame is quiet. */
 export const laterWarmBellSeconds = 30;
 
+/** Seconds between looks once a fight has put a later kind's warm-up off. */
+const fightRetrySeconds = 2;
+
 /** Every kind's herd: from its kind's first creature, the first minutes'
  *  kinds from the load, warmed under the loading screen, which waits on
  *  them, and the others one kind at a time as the player nears a site that
@@ -191,8 +190,8 @@ export const laterWarmBellSeconds = 30;
  *  first creature.
  *  ponytail: the engine builds a `WarmCopies` mounted after the screen in
  *  one frame and tells no game when a part is built, so a herd warms
- *  through its own first draws over a fixed `herdWarmSeconds`, unpaced;
- *  Pacing the warm copies would address both costs. */
+ *  through its own first draws over a fixed `herdWarmSeconds`. Pacing the
+ *  warm copies, and a word when a part is built, would lift it. */
 export function ShadeHerds() {
     const world = useWorld();
     const isReady = useLoading((state) => state.ready);
@@ -258,7 +257,7 @@ export function ShadeHerds() {
                     setStarted((kinds) => [...kinds, next]);
                 }
             },
-            waits > 0 ? herdWarmSeconds * 1000 : 0,
+            waits > 0 ? fightRetrySeconds * 1000 : 0,
         );
     }, [
         isReady,

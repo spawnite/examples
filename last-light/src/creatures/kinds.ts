@@ -112,10 +112,13 @@ export enum RunnerClip {
 }
 
 /** Seconds a herd mounted ahead of its kind's first creature draws its
- *  empty draws, so the engine builds their shaders beside the frames, and
- *  the seconds between two kinds' warm-ups. An estimate: the build of a
- *  kind's five materials lands well inside it on the RTX 2070. */
-export const herdWarmSeconds = 2;
+ *  empty draws, so the engine builds their shaders between the frames, and
+ *  the seconds between two kinds' warm-ups. A draw asks for its pipeline
+ *  once its shader graph lands, so the graphs have to land inside it.
+ *  The last took 0.7 s at the median on an RTX 3070 Ti at Medium. With the
+ *  main thread slowed 2 times it took at most 2.9 s as the count runs,
+ *  which takes at most 0.1 s from a play frame. */
+export const herdWarmSeconds = 4;
 
 /** The runner's herd: a common to the room's rules that wears its own
  *  model, which its own herd draws (`ashenRunnerFile`). */

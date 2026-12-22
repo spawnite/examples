@@ -51,11 +51,7 @@ import {
     readPetalTurn,
     writePearlBloom,
 } from "./pearlBloom";
-import {
-    createEffectCardMeshes,
-    holdHidden,
-    writeEffectCardMeshes,
-} from "./pointCards";
+import { createEffectCardMeshes, writeEffectCardMeshes } from "./pointCards";
 import { PointEffectName, type PlayedPoint } from "./pointEffectDefinitions";
 import {
     createEffectClock,
@@ -266,8 +262,6 @@ export function PearlBloomView({ play, idleAge }: PointEffectViewProps) {
         const meshes = createPearlBloomMeshes();
         return {
             meshes,
-            //  Each mesh it shows, which an idle frame keeps hidden.
-            shown: [meshes.petals, meshes.pearl, ...meshes.cards],
             drawn: createDrawnBloom(),
             clock: createEffectClock(play),
             lastAge: -Infinity,
@@ -317,10 +311,7 @@ export function PearlBloomView({ play, idleAge }: PointEffectViewProps) {
         //  Past its seconds the bloom draws nothing, so once its meshes
         //  are hidden, an idle frame writes none.
         const isOver = age >= seconds;
-        if (isOver && bloom.isHidden) {
-            holdHidden(bloom.shown);
-            return;
-        }
+        if (isOver && bloom.isHidden) return;
         bloom.isHidden = isOver;
         writePearlBloom(drawn, {
             age,

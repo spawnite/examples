@@ -192,11 +192,11 @@ async function openRally(
     const mounted = renderer;
     drawLead.seconds = leadSeconds;
     const frames = { count: 0 };
-    const play = async (ticks: number) => {
+    const play = async (ticks: number, frameSeconds = 1 / 60) => {
         for (let tick = 0; tick < ticks; tick++) {
             made.step();
             drainEvents(world);
-            await act(() => mounted.advanceFrames(1, 1 / 60));
+            await act(() => mounted.advanceFrames(1, frameSeconds));
             frames.count += 1;
         }
     };
@@ -237,6 +237,21 @@ async function openRally(
         },
     };
 }
+
+it(
+    "leaves no flash on the court where one long frame takes the ball after the fan is over",
+    { timeout: 60_000 },
+    async ({ createTestWorld }) => {
+        const rally = await openRally(createTestWorld);
+        await rally.playToDrawnLanding();
+        //  As a player who comes back to the tab: the frame that takes the
+        //  ball holds the flash over it, though the fan's seconds are gone.
+        await rally.play(1, pointEffects[PointEffectName.SandFan].seconds * 2);
+        expect(countShownCards()).toBe(1);
+        await rally.play(1);
+        expect(countShownCards()).toBe(0);
+    },
+);
 
 it(
     "bursts on the frame the page draws the ball down, before the room's point, which keeps it",

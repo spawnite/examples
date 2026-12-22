@@ -6,20 +6,31 @@ import {
     Mesh,
     MeshLambertMaterial,
     Texture,
+    type BufferGeometry,
     type ColorRepresentation,
     type Group,
     type Material,
 } from "three";
-import { step as stepAbove, texture, uniform } from "three/tsl";
+import {
+    array,
+    instanceIndex,
+    positionLocal,
+    step as stepAbove,
+    texture,
+    uniform,
+    vec2,
+    vec3,
+} from "three/tsl";
 import { MeshBasicNodeMaterial, type UniformNode } from "three/webgpu";
 
 //  ponytail: the engine's highlight, which Roblox's Highlight shapes,
 //  already traces a cutout's alpha into an outline, but only `ModelView`
 //  and `InstancedModel` reach it: no public piece lights any group, such
-//  as a kit card. This rims each card from behind with copies of its own
-//  cutout, so it follows a card that faces its own z alone, and a part
-//  with no texture shows none. An engine `<Highlight>` over its children,
-//  on the same mask, would lift it and draw through nothing in front.
+//  as a kit card. This rims each card from behind with copies of
+//  its own cutout, all in one draw, so it follows a card that faces its
+//  own z alone, and a part with no texture shows none. An engine
+//  `<Highlight>` over its children, on the same mask, would lift it and
+//  draw through nothing in front.
 
 /** The rim's width in metres of the card's own frame, from a thin line at
  *  its faintest to a band near a whole kit texel at its peak, and its
@@ -74,12 +85,6 @@ interface LiftedCard {
     lifted: MeshLambertMaterial;
 }
 
-/** One copy behind a card and the way it steps out. */
-interface RimCopy {
-    mesh: Mesh;
-    way: (typeof ways)[number];
-}
-
 /** The texture whose cutout `material` draws, if it draws one. */
 const findMap = (material: Material | Material[]) =>
     !Array.isArray(material) &&
@@ -88,18 +93,30 @@ const findMap = (material: Material | Material[]) =>
         ? material.map
         : null;
 
-/** One flat `tone` through `map`'s cutout, lit by nothing. */
+/** What the rims of one highlight share, written each frame. */
+interface RimUniforms {
+    colour: UniformNode<"color", Color>;
+    cover: UniformNode<"float", number>;
+    width: UniformNode<"float", number>;
+}
+
+/** One flat `tone` through `map`'s cutout, lit by nothing, each instance
+ *  stepped out its own way behind the card. */
 function createRimMaterial(
     map: Texture,
-    colour: UniformNode<"color", Color>,
-    cover: UniformNode<"float", number>,
+    { colour, cover, width }: RimUniforms,
 ) {
     const material = new MeshBasicNodeMaterial({
         transparent: true,
         depthWrite: false,
         side: DoubleSide,
+        //  A flat card never covers itself, so its back and its front need
+        //  no draw each.
+        forceSinglePass: true,
         toneMapped: false,
     });
+    const way = array(ways.map(([x, y]) => vec2(x, y))).element(instanceIndex);
+    material.positionNode = positionLocal.add(vec3(way.mul(width), behind));
     material.colorNode = colour;
     material.opacityNode = stepAbove(0.5, texture(map).a).mul(cover);
     return material;
@@ -111,10 +128,15 @@ function createRimMaterial(
  *  mounted. Unmount it, or the thing under it, to stop it. */
 export function SpriteHighlight({ children, tone }: SpriteHighlightProps) {
     const groupRef = useRef<Group>(null);
-    const copiesRef = useRef<RimCopy[]>([]);
     const toneColour = useMemo(() => new Color(tone), [tone]);
-    const colour = useMemo(() => uniform(new Color(tone)), [tone]);
-    const cover = useMemo(() => uniform(1), []);
+    const uniforms = useMemo(
+        (): RimUniforms => ({
+            colour: uniform(new Color()),
+            cover: uniform(1),
+            width: uniform(rim.minWidth),
+        }),
+        [],
+    );
     useLayoutEffect(() => {
         const group = groupRef.current;
         if (!group) return;
@@ -122,8 +144,7 @@ export function SpriteHighlight({ children, tone }: SpriteHighlightProps) {
         group.traverse((object) => {
             if (object instanceof Mesh) sources.push(object);
         });
-        const materials: MeshBasicNodeMaterial[] = [];
-        const copies: RimCopy[] = [];
+        const rims: Mesh<BufferGeometry, MeshBasicNodeMaterial>[] = [];
         const lifts: LiftedCard[] = [];
         for (const source of sources) {
             const map = findMap(source.material);
@@ -137,42 +158,43 @@ export function SpriteHighlight({ children, tone }: SpriteHighlightProps) {
                 lifts.push({ mesh: source, own: source.material, lifted });
                 source.material = lifted;
             }
-            const material = createRimMaterial(map, colour, cover);
-            materials.push(material);
-            for (const way of ways) {
-                const mesh = new Mesh(source.geometry, material);
-                mesh.renderOrder = -1;
-                source.add(mesh);
-                copies.push({ mesh, way });
-            }
+            const mesh = new Mesh(
+                source.geometry,
+                createRimMaterial(map, uniforms),
+            );
+            //  One draw for all the ways, since each draw costs a phone's
+            //  main thread.
+            mesh.count = ways.length;
+            mesh.renderOrder = -1;
+            source.add(mesh);
+            rims.push(mesh);
         }
-        copiesRef.current = copies;
         return () => {
-            for (const { mesh } of copies) mesh.removeFromParent();
-            for (const material of materials) material.dispose();
+            for (const mesh of rims) {
+                mesh.removeFromParent();
+                mesh.material.dispose();
+            }
             for (const { mesh, own, lifted } of lifts) {
                 //  The card keeps a material its own view set since.
                 if (mesh.material === lifted) mesh.material = own;
                 lifted.dispose();
             }
-            copiesRef.current = [];
         };
-    }, [children, colour, cover]);
+    }, [children, uniforms]);
     useFrame(({ clock }) => {
         const share =
             0.5 +
             0.5 *
                 Math.sin((clock.elapsedTime / rim.periodSeconds) * 2 * Math.PI);
-        const width = rim.minWidth + (rim.maxWidth - rim.minWidth) * share;
-        for (const { mesh, way } of copiesRef.current)
-            mesh.position.set(way[0] * width, way[1] * width, behind);
-        colour.value
+        uniforms.width.value =
+            rim.minWidth + (rim.maxWidth - rim.minWidth) * share;
+        uniforms.colour.value
             .copy(toneColour)
             .multiplyScalar(
                 pulse.minBrightness +
                     (pulse.maxBrightness - pulse.minBrightness) * share,
             );
-        cover.value =
+        uniforms.cover.value =
             pulse.minCover + (pulse.maxCover - pulse.minCover) * share;
     });
     return <group ref={groupRef}>{children}</group>;

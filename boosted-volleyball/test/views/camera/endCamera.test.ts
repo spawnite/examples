@@ -13,7 +13,6 @@ import { readCelebrationSpot, readServeSpot } from "../../../src/rules/match";
 import { Side } from "../../../src/rules/sides";
 import { tuningDefaults } from "../../../src/tuning/defaults";
 import {
-    celebrationRise,
     readEndRest,
     frameResults,
     readEndFrames,
@@ -176,15 +175,66 @@ describe.each(Object.entries(courts))(
     },
 );
 
+/** A line-up with time for a jump alone, and one that fits the double
+ *  jump after it. */
+const lineUps = {
+    "a jump": {
+        celebrationSeconds: tuningDefaults.celebrationSeconds,
+        rise: 0.8,
+        leastPush: 1.35,
+    },
+    "a double jump": { celebrationSeconds: 7, rise: 3.9, leastPush: 1.5 },
+};
+
+it("shows the winners at least half again as large where they only jump", () => {
+    const readSpan = (celebrationSeconds: number) => {
+        const camera = new PerspectiveCamera(narrowLens.fov, aspect);
+        const { eye, target } = frameResults(camera, {
+            frames: readEndFrames(Side.Orange, {
+                ...tuningDefaults,
+                celebrationSeconds,
+            }),
+            placement: { eye: new Vector3(), target: new Vector3() },
+            push: 0,
+        });
+        camera.position.copy(eye);
+        camera.lookAt(target);
+        camera.updateMatrixWorld();
+        const [first, second] = [0, 1].map((seat) => {
+            const { x, z } = readCelebrationSpot(
+                tuningDefaults,
+                Side.Orange,
+                seat,
+            );
+            return new Vector3(x, 0.5, z).project(camera).x;
+        });
+        return Math.abs(first - second);
+    };
+    expect(readSpan(tuningDefaults.celebrationSeconds)).toBeGreaterThan(
+        1.5 * readSpan(7),
+    );
+});
+
 // Both modes and both sides of the result share these bounds. Project
 // the corners of each car's footprint and roof, with room for a spoiler.
 describe.each(Object.entries(screens))("results at %s", (_, screenAspect) => {
-    it.each([Side.Orange, Side.Blue])(
-        "frames the %s winners from their jump to the close shot",
-        (winner) => {
+    it.each(
+        Object.entries(lineUps).flatMap(([move, lineUp]) =>
+            [Side.Orange, Side.Blue].map((winner) => ({
+                move,
+                winner,
+                ...lineUp,
+            })),
+        ),
+    )(
+        "frames the $winner winners from $move to the close shot",
+        ({ winner, celebrationSeconds, rise, leastPush }) => {
             const { boxHeight, footprintRadius } =
                 readCarStance(tuningDefaults);
-            const frames = readEndFrames(winner, tuningDefaults);
+            const frames = readEndFrames(winner, {
+                ...tuningDefaults,
+                celebrationSeconds,
+            });
             for (const fov of [narrowLens.fov, wideFov]) {
                 const camera = new PerspectiveCamera(fov, screenAspect);
                 const spans = [];
@@ -219,9 +269,7 @@ describe.each(Object.entries(screens))("results at %s", (_, screenAspect) => {
                             expect((1 - label.y) / 2).toBeLessThan(0.75);
                         }
                         const roof =
-                            boxHeight * 2 +
-                            0.15 +
-                            (push === 0 ? celebrationRise : 0);
+                            boxHeight * 2 + 0.15 + (push === 0 ? rise : 0);
                         for (const y of [0, roof])
                             for (let step = 0; step < 32; step++) {
                                 const angle = (step * Math.PI) / 16;
@@ -255,7 +303,7 @@ describe.each(Object.entries(screens))("results at %s", (_, screenAspect) => {
                 expect(spans[0] / (2 * share)).toBeGreaterThan(
                     screenAspect < 1 ? 0.16 : 0.12,
                 );
-                expect(spans.at(-1)).toBeGreaterThan(1.5 * spans[0]);
+                expect(spans.at(-1)).toBeGreaterThan(leastPush * spans[0]);
             }
         },
     );

@@ -2,6 +2,7 @@ import {
     Button,
     ButtonVariant,
     InputPrompt,
+    InputType,
     type PageActionHandle,
     readBoundKeys,
     readKeyShortcut,
@@ -14,6 +15,7 @@ import {
     Tap,
     Text,
     isAuthoritative,
+    usePreferredInput,
     useScenes,
     useWorld,
     Views,
@@ -70,6 +72,11 @@ function LobbyButtons() {
     const climb = () => scenes.go("platforms");
     useAction(runs.actions.play, { onPress: play });
     useAction(runs.actions.platforms, { enabled: isAlone, onPress: climb });
+    //  A phone hides the keys, and shows a gamepad's buttons while one plays.
+    const promptClass =
+        usePreferredInput() === InputType.Gamepad
+            ? "ml-2"
+            : "ml-2 pointer-coarse:hidden";
 
     return (
         <Panel
@@ -90,7 +97,7 @@ function LobbyButtons() {
                     Play
                     <InputPrompt
                         input={runs.actions.play}
-                        className="ml-2 pointer-coarse:hidden"
+                        className={promptClass}
                     />
                 </Button>
                 {isAlone && (
@@ -102,7 +109,7 @@ function LobbyButtons() {
                         Platforms
                         <InputPrompt
                             input={runs.actions.platforms}
-                            className="ml-2 pointer-coarse:hidden"
+                            className={promptClass}
                         />
                     </Button>
                 )}

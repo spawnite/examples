@@ -4,6 +4,7 @@ import {
     fireEvent,
     render,
     screen,
+    within,
 } from "@testing-library/react";
 import {
     afterEach,
@@ -187,6 +188,39 @@ it.runIf(playsAlone)(
     },
 );
 
+it.runIf(playsAlone).for([
+    {
+        name: "Play",
+        button: 3,
+        glyph: "Y button",
+        opens: "Kick",
+        hint: "B button",
+    },
+    {
+        name: "Platforms",
+        button: 5,
+        glyph: "Right bumper",
+        opens: "Climb to the top",
+        hint: "A button",
+    },
+])(
+    "opens $name from the lobby on the gamepad's $glyph",
+    async ({ name, button, glyph, opens, hint }, { signal }) => {
+        const pressPad = standPad();
+        await mountProductionAppAt("/", signal);
+        const choice = await screen.findByRole("button", { name });
+        //  The left stick's press, which the lobby binds to nothing, takes
+        //  the gamepad up.
+        await pressPad(10);
+        expect(within(choice).getByLabelText(glyph)).toBeInTheDocument();
+        await pressPad(button);
+        expect(await screen.findByText(opens)).toBeInTheDocument();
+        //  The scene's own hints follow the gamepad in hand: Kick in the run,
+        //  Jump on the climb.
+        expect(screen.getByLabelText(hint)).toBeInTheDocument();
+    },
+);
+
 it.runIf(playsAlone)(
     "announces the lobby shortcuts the creator bound",
     async () => {
@@ -220,4 +254,48 @@ function pressNumber(number: number) {
     const key = { code: `Digit${number}`, key: String(number) };
     fireEvent.keyDown(window, key);
     fireEvent.keyUp(window, key);
+}
+
+/** Stands a gamepad at rest in the browser's list until the test ends, and
+ *  gives a press of its button at a standard index, two frames down and
+ *  two up. */
+function standPad() {
+    const buttons = Array.from({ length: 17 }, () => ({
+        pressed: false,
+        value: 0,
+    }));
+    const pad = {
+        id: "Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e)",
+        index: 0,
+        mapping: "standard",
+        axes: [0, 0, 0, 0],
+        buttons,
+    };
+    const { navigator } = window;
+    Object.defineProperty(navigator, "getGamepads", {
+        configurable: true,
+        value: () => [pad],
+    });
+    //  jsdom's page never has the focus, and the engine reads a gamepad
+    //  only then.
+    const focus = vi.spyOn(document, "hasFocus").mockReturnValue(true);
+    onTestFinished(() => {
+        Reflect.deleteProperty(navigator, "getGamepads");
+        focus.mockRestore();
+    });
+    const waitFrames = () =>
+        act(
+            () =>
+                new Promise<void>((resolve) =>
+                    requestAnimationFrame(() =>
+                        requestAnimationFrame(() => resolve()),
+                    ),
+                ),
+        );
+    return async (index: number) => {
+        for (const pressed of [true, false]) {
+            buttons[index] = { pressed, value: pressed ? 1 : 0 };
+            await waitFrames();
+        }
+    };
 }

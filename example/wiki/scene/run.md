@@ -1,6 +1,6 @@
 Send the ball through all three gold rings in any order. Take as long as you like. In a room everyone shares the score.
 
-Walk toward the ball. Move the mouse or drag on a touch screen to look at a ring. Walk toward it to line up the shot. With the ball in front of you and within reach, press F or tap **Kick**. You can also push it by walking into it. Shift toggles camera lock. Scroll or pinch to zoom.
+Walk toward the ball. Move the mouse or drag on a touch screen to look at a ring. Walk toward it to line up the shot. With the ball in front of you and within reach, press F, press B on an Xbox gamepad or tap **Kick**. You can also push it by walking into it. Shift toggles camera lock. Scroll or pinch to zoom. On a gamepad, the right stick looks.
 
 | Piece | What it does                                                                                      |
 | ----- | ------------------------------------------------------------------------------------------------- |
