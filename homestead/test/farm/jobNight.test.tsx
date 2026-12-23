@@ -228,6 +228,40 @@ it("bakes her grind ready at the mill through a night from 18:00, in the hours l
     );
 }, 180_000);
 
+it("bakes the grind she has working at the mill as a night from 18:00 begins, once it is done", async ({
+    scene,
+}) => {
+    const yard = await openHiredFarm(scene);
+    const hand = requireHand(yard);
+    keepPlayerWheat(yard);
+    const authority = requireAuthority(yard.farm.world);
+    const theMill = findWorkshop(yard, mill.name);
+    await standAtDoorAt(yard, 18);
+    //  Newly loaded, so the grind ends inside the night.
+    setTrait(authority, theMill, WorkshopTrait, {
+        state: "working",
+        units: mill.most,
+        waitStartAtSeconds: readGameSeconds(yard.farm.world),
+        waitHeldAtSeconds: null,
+    });
+    addTrait(authority, theMill, JobHeldTrait, { job: VillagerJob.Farm });
+    stepSeconds(yard.farm, 0.1);
+    expect(WorkshopMachine.read(theMill).value).toBe("working");
+
+    press(yard, findDoor(yard));
+    stepSeconds(yard.farm, 1);
+
+    expect(
+        yard.farm.world.get(NightReportTrait)?.night.stacked[
+            VillagerJob.Farm
+        ]?.[FarmItem.Bread] ?? 0,
+    ).toBe(bakery.most - readWage(bakery.most));
+    expect(theMill.has(JobHeldTrait)).toBe(false);
+    expect(countItem(hand, FarmItem.Flour)).toBe(
+        mill.most * mill.output.count - bakery.most * bakery.input.count,
+    );
+}, 180_000);
+
 it("bakes a round from empty stations through a night from 18:00 whose grind and bake run past her shift, and stacks it by the wake", async ({
     scene,
 }) => {

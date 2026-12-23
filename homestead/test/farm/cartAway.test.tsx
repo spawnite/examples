@@ -6,6 +6,7 @@ import {
     requireAuthority,
     setTrait,
 } from "@spawnite/engine/core";
+import { WorkshopTrait } from "../../src/kits/diorama-village";
 import { cartRules, CartTrait, readCrateBread } from "../../src/farm/cart";
 import { farmDaySeconds } from "../../src/farm/closedTime";
 import { FarmCrop } from "../../src/farm/crops";
@@ -19,8 +20,10 @@ import {
 } from "../../src/farm/jobs";
 import { LarderTrait } from "../../src/farm/larder";
 import { PlotTrait } from "../../src/farm/plot";
+import { bakery } from "../../src/farm/workshops";
 import {
     farmRoadPosition,
+    findWorkshop,
     harvestCount,
     it,
     meadowPosition,
@@ -68,6 +71,9 @@ const walkFromMarketHours =
 /** The loaves of one round of her plots with the meadow open, her wage
  *  kept, in bakes of 7, 7 and 1. */
 const meadowRound = 15;
+
+/** The loaves of that round's last bake. */
+const meadowLastBake = 1;
 
 describe("the cart's trips while the player stays on the village", () => {
     it("leave loaded twice a day for two days, from a crate left empty", async ({
@@ -145,15 +151,17 @@ describe("the arrival after the cart's trips", () => {
     it("stacks the rest of a round whose first bakes a trip met, and no bake twice, with the meadow open", async ({
         scene,
     }) => {
-        /** The loaves the crate and a trip hold once home, the trip sent
-         *  between the round's second bake and its third where `isCarted`. */
-        async function spendAway(isCarted: boolean) {
+        /** The loaves the crate and a trip hold once home, past the round's
+         *  third bake and the next round's first, the trip sent at
+         *  `tripHour` where it is given. */
+        async function spendAway(tripHour?: number) {
             const farm = await openHiredFarm(scene);
             await writePatchOpen(farm, meadowPosition);
             const village = await travel(scene, farm, farmRoadPosition);
-            if (isCarted) hireTobin(village);
-            const carted = isCarted ? sendTrip(village, 14) : 0;
-            passTo(village, 14.6);
+            if (tripHour !== undefined) hireTobin(village);
+            const carted =
+                tripHour === undefined ? 0 : sendTrip(village, tripHour);
+            passTo(village, 14.8);
             const home = await comeHome(scene, village);
             const loaves = readLoaves(home);
             const stacked = readCardLoaves(home);
@@ -161,12 +169,22 @@ describe("the arrival after the cart's trips", () => {
             return { carted, loaves, stacked };
         }
 
-        const whole = await spendAway(false);
-        const split = await spendAway(true);
+        //  The next round's first bake is in the crate by 14:48 too.
+        const whole = await spendAway();
+        expect(whole.loaves).toBe(meadowRound + hazelsBatch);
 
-        expect(split.carted).toBe(cartRules.room);
-        expect(split.loaves + split.carted).toBe(whole.loaves);
-        expect(split.stacked).toBe(whole.stacked);
+        //  Her first bake is in the crate by about 9:05, her second by about
+        //  10:45 and her third by about 11:45, so a trip at 10:00 meets the
+        //  first alone, and one at 11:15 the first two.
+        for (const [tripHour, carted] of [
+            [10, hazelsBatch],
+            [11.25, cartRules.room],
+        ] as const) {
+            const split = await spendAway(tripHour);
+            expect(split.carted).toBe(carted);
+            expect(split.loaves + split.carted).toBe(whole.loaves);
+            expect(split.stacked).toBe(whole.stacked);
+        }
     }, 180_000);
 
     it("starts a whole round again where a bake filled the crate mid-round, and counts no bake it had no room for", async ({
@@ -187,12 +205,19 @@ describe("the arrival after the cart's trips", () => {
             jobRules.crateLoaves - cartRules.room,
         );
 
-        //  The afternoon's trip takes the rest, and a whole round lands by
-        //  its 370 s of labour and wait after the crate filled.
-        passTo(village, 21.3);
+        //  The afternoon's trip takes the rest, and a whole round runs
+        //  after the trip that freed room. Its last bake goes in once she
+        //  has collected the second, so the return finds it still in her
+        //  oven.
+        passTo(village, 18.4);
         const home = await comeHome(scene, village);
-        expect(readLoaves(home)).toBe(meadowRound);
-        expect(readCardLoaves(home)).toBe(hazelsBatch + meadowRound);
+        const oven = findWorkshop(home, bakery.name).get(WorkshopTrait);
+        expect(oven?.state).toBe("working");
+        expect(oven?.units).toBe(meadowLastBake);
+        expect(readLoaves(home)).toBe(meadowRound - meadowLastBake);
+        expect(readCardLoaves(home)).toBe(
+            hazelsBatch + meadowRound - meadowLastBake,
+        );
     }, 180_000);
 
     it("starts Hazel again from the trip that frees a full crate, and not before it", async ({
@@ -245,7 +270,7 @@ it("cuts a sown plot of Hazel's to stubble where the player comes home between t
     hireTobin(village);
     //  The trip loads the round's first bakes, and the player is home
     //  before its last.
-    const carted = sendTrip(village, 14);
+    const carted = sendTrip(village, 10);
     const home = await comeHome(scene, village);
 
     expect(carted).toBeGreaterThan(0);

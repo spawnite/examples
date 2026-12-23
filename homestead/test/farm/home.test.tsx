@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { act } from "react";
-import { expect } from "vitest";
+import { expect, onTestFinished } from "vitest";
 import {
     createGameWorld,
     createSaveSession,
@@ -28,7 +28,8 @@ import {
     isHomeWhole,
 } from "../../src/farm/home";
 import { FarmItem } from "../../src/farm/items";
-import { coinsNeed, GuideStep, GuideTrait } from "../../src/farm/guide";
+import { GuideStep, GuideTrait } from "../../src/farm/guide";
+import { coinsNeed } from "../../src/farm/guide/buildCosts";
 import { RoadTrait } from "../../src/farm/maps";
 import {
     findMarkingMoment,
@@ -255,13 +256,12 @@ it("keeps the house bought and its stage through a reload, and loads a save from
         { isBought: true, stage: homeRules.buildStages + 1 },
     ]) {
         for (const part of Object.values(land.maps)) part.home = home;
-        const session = createSaveSession(
-            createGameWorld(game, { alone: true }),
-            {
-                game,
-                account: () => ({ id: "ada" }),
-            },
-        );
+        const world = createGameWorld(game, { alone: true });
+        onTestFinished(() => world.destroy());
+        const session = createSaveSession(world, {
+            game,
+            account: () => ({ id: "ada" }),
+        });
         expect(session.load(before)).toMatchObject({ ok: false });
     }
 }, 120_000);

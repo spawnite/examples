@@ -7,7 +7,6 @@ import {
     stepSeconds,
 } from "@spawnite/engine/core";
 import {
-    coinsNeed,
     findGuideWaypoint,
     findMarkedTarget,
     GuideStep,
@@ -15,6 +14,7 @@ import {
     houseSteps,
     isGreeting,
 } from "../../src/farm/guide";
+import { coinsNeed } from "../../src/farm/guide/buildCosts";
 import { FarmMap, RoadTrait } from "../../src/farm/maps";
 import { GreeterTrait, greetingSeconds } from "../../src/farm/greeters";
 import { FarmItem } from "../../src/farm/items";

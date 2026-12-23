@@ -26,6 +26,10 @@ function action<State extends string>(
     };
 }
 
+/** The clocks a case steps by hand: the timers and the press guard's own.
+ *  The page's frames stay real, since Motion waits for good on one a fake
+ *  clock never sends. */
+const heldClocks = ["setTimeout", "clearTimeout", "performance"] as const;
 afterEach(() => {
     vi.useRealTimers();
 });
@@ -533,7 +537,7 @@ it.each(privateRoles)(
 );
 
 it("focuses Back to party lobby for a member, with Leave party beside it", () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: [...heldClocks] });
     const leaveResult = action("leave");
     const { container } = render(
         <EndActions
@@ -937,7 +941,7 @@ it.each([
 });
 
 it("keeps the focus off Back to lobby while a pressed Play again starts", () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: [...heldClocks] });
     const props = {
         isInPlace: false,
         secondsLeft: 4,
@@ -1001,7 +1005,7 @@ it("offers no Select hint when nothing can be selected", () => {
 });
 
 it("keeps the ring on a pressed Play again while its start is on its way, then hands it to Cancel", () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: [...heldClocks] });
     const props = {
         isInPlace: false,
         secondsLeft: 4,
@@ -1153,7 +1157,7 @@ it("gives Match found the status slot's own look", () => {
 });
 
 it("rests the focus on a pressed Play again a moment before Cancel, so a fast second Select starts nothing and cancels nothing", () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: [...heldClocks] });
     const props = {
         isInPlace: false,
         secondsLeft: 4,

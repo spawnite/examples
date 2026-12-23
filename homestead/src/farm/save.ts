@@ -58,13 +58,7 @@ import {
 } from "./keptLand";
 import { clearArea, FarmArea } from "./areas";
 import { FarmItem, isFarmItem } from "./items";
-import {
-    BakeryCustomersTrait,
-    BakeryMiss,
-    findCounterStop,
-    pastriesPerVisit,
-} from "./customers";
-import { customerDays } from "./days";
+import { BakeryCustomersTrait, BakeryMiss } from "./customers";
 import { homeRules, HomeTrait } from "./home";
 import { HouseRepairTrait, readHouseStage } from "./houses";
 import { CraftStreetTrait, craftStreetRules } from "./craftStreet";
@@ -97,7 +91,6 @@ import {
     clearPassedAreas,
     GuideStep,
     GuideTrait,
-    isStepReached,
     readGuideStep,
 } from "./guide";
 import { HoeState, HoeTrait } from "./hoe";
@@ -114,7 +107,6 @@ import {
     type JobCursor,
 } from "./jobs";
 import {
-    isPlantedState,
     PatchTrait,
     PlotCropChoiceTrait,
     PlotMachine,
@@ -178,6 +170,19 @@ import {
 } from "./postTraining";
 import { DummyTrainingTrait } from "./dummyTraining";
 import { findMouth, MineMouthTrait, mouthRules } from "./mineDoors";
+import { readWallSeconds, readSavedAtSeconds } from "./saves/clock";
+import {
+    gladeLandVersion,
+    passedVersions,
+    bakeryLandVersion,
+    moveBakery,
+    areaOrderLandVersion,
+    moveToAreaOrder,
+    hoeLandVersion,
+    addHoe,
+    heldVisitsLandVersion,
+    dropHeldVisits,
+} from "./saves/migrations";
 
 //  The farm's land in the world's record, as the saves page homes "the
 //  farm's fields", a part for each map: each piece of debris cleared, each patch opened, each
@@ -1248,9 +1253,6 @@ function restoreGatherable(
     advanceGatherable(writer, entity, saved.waitedSeconds ?? 0);
 }
 
-/** The wall clock's seconds since 1970. */
-const readWallSeconds = () => Date.now() / 1000;
-
 /** Whether `slots` is a layout the board can hold: its number of slots,
  *  with no request pinned twice. */
 function isLayoutReachable(slots: readonly SavedSlot[]) {
@@ -1633,6 +1635,7 @@ export function resumeSavedJob(step: AuthoritativeStep) {
             //  The scene's land ran on by the time away as it restored;
             //  the record stands as the last settle left it.
             readyAtStart: readKeptReady(arrived.land),
+            inParts: true,
         });
     leaveLoadToCard(step, tally);
     countArrivalRun(step, world, {
@@ -2026,79 +2029,6 @@ function readThreshold(world: World) {
 const copyReplay = (replay: readonly GuideMoment[] | null) =>
     replay && [...replay];
 
-/** The land as it stands:each map's part as the world keeps it, the
- *  part of the map the player stands on read from its entities, and the
- *  game-wide day, hour, guide and tally. */
-/** A stamp in the wall clock's seconds, and the game second it was read
- *  at, which play since runs it on from. */
-interface Stamp {
-    atSeconds: number;
-    gameSeconds: number;
-}
-
-//  Kept beside the save rather than on the world, since a save reads the
-//  world and writes nothing to it, and a save between two steps must see
-//  the stamp the one before it issued.
-/** How long a stamp holds while no game second passes: the span of a
- *  page's read before it leaves, up to four reads that each wait 5 s for
- *  the store's answer.
- *  ponytail: the engine keeps that span to itself, so a pause shorter
- *  than it can stamp a close up to 20 s early. A save read handed the
- *  moment its save began lifts this. */
-const stampHoldSeconds = 20;
-
-/** Each world's latest stamp a save was issued. */
-const issuedStamps = new WeakMap<World, Stamp>();
-
-/** `stamp` run on by the game seconds played since it, or none. */
-const readStampNow = (world: World, stamp: Stamp | undefined) =>
-    stamp
-        ? stamp.atSeconds + readSecondsSince(world, stamp.gameSeconds)
-        : -Infinity;
-
-/** The wall clock's seconds a save is stamped at, which it keeps as the
- *  world's latest: never before the load it came from, run on by the game
- *  seconds played since, and never before a save the world issued. Where
- *  the wall clock stands behind that save, as after it was set back, the
- *  stamp runs on from it by the play since. So a clock set back and
- *  corrected again pays no closed time twice.
- *  With no game second played since the last stamp, a read keeps it for
- *  `stampHoldSeconds`: a page's read before it leaves holds the step and
- *  reads until two reads agree, and a stamp that ran on with the wall
- *  clock never did. A longer pause, such as the menu held open, stamps
- *  the wall clock again, so a load soon after counts no time it did not
- *  stand closed.
- *  ponytail: game seconds run with the wall clock while the page plays,
- *  and faster under a devtools speed-up, which stamps a save ahead and
- *  counts less closed time at the next load, never more. */
-function readSavedAtSeconds(world: World) {
-    const card = world.get(WelcomeBackTrait);
-    const wallSeconds = readWallSeconds();
-    const issued = issuedStamps.get(world);
-    if (
-        issued &&
-        issued.gameSeconds === readGameSeconds(world) &&
-        wallSeconds < issued.atSeconds + stampHoldSeconds
-    )
-        return issued.atSeconds;
-    const loaded =
-        card?.creditedAtSeconds == null
-            ? undefined
-            : {
-                  atSeconds: card.creditedAtSeconds,
-                  gameSeconds: card.creditedAtGameSeconds,
-              };
-    const atSeconds = Math.max(
-        wallSeconds,
-        readStampNow(world, loaded),
-        issued && wallSeconds < issued.atSeconds
-            ? readStampNow(world, issued)
-            : -Infinity,
-    );
-    issuedStamps.set(world, { atSeconds, gameSeconds: readGameSeconds(world) });
-    return atSeconds;
-}
-
 /** On the world: the record a load brought back, which a save writes
  *  again while the load still settles, and null once it has. */
 const LoadedLandTrait = defineTrait("loadedLand", {
@@ -2465,181 +2395,6 @@ const createNewLand = (): SavedLand => ({
     isWelcomeDue: false,
     replay: null,
 });
-
-/** The land version that opened the game on the glade. Every farm saved
- *  before it starts over as a new farm, as the plan page says, so the
- *  steps up to it pass a record through unread. */
-export const gladeLandVersion = 33;
-
-//  ponytail: the engine asks for a step at every version from 2, so the
-//  dead versions before the glade keep a pass-through each; a save option
-//  that starts every record below a version over would take them out.
-/** A pass-through step for each land version before the glade's. */
-const passedVersions = Object.fromEntries(
-    Array.from({ length: gladeLandVersion - 2 }, (_, index) => [
-        index + 2,
-        (saved: unknown) => saved,
-    ]),
-);
-
-/** The land version that moved the farm's bakery beside the farmhouse. A
- *  land before it keeps the bakery by its place north of the stall. */
-export const bakeryLandVersion = 34;
-const bakeryPlaceByStall = "1.70,-2.00";
-const bakeryPlaceByHouse = "1.70,-6.45";
-
-/** `saved` with the farm's bakery kept by its place beside the
- *  farmhouse, so one built by the stall loads built there. */
-const moveBakery = (saved: unknown) => {
-    const land = saved as SavedLand;
-    const farm = land.maps[FarmMap.Farm];
-    if (!farm) return land;
-    const move = (at: string) =>
-        at === bakeryPlaceByStall ? bakeryPlaceByHouse : at;
-    const job = farm.jobs[VillagerJob.Farm];
-    return {
-        ...land,
-        maps: {
-            ...land.maps,
-            [FarmMap.Farm]: {
-                ...farm,
-                workshops: farm.workshops.map((workshop) => ({
-                    ...workshop,
-                    at: move(workshop.at),
-                })),
-                jobs: {
-                    ...farm.jobs,
-                    ...(job && {
-                        [VillagerJob.Farm]: {
-                            ...job,
-                            held: job.held.map(move),
-                        },
-                    }),
-                },
-            },
-        },
-    } satisfies SavedLand;
-};
-
-/** The land version that asks for all four of the farm's areas before
- *  its farming. Before it the stall's and the meadow's fights came after
- *  the first harvest and the gathering. */
-export const areaOrderLandVersion = 35;
-
-/** The step a land saved under the old order goes back to: the first
- *  area the old order had not yet asked for, so a load clears none of
- *  them unfought. */
-const areaOrderSteps: Partial<Record<GuideStep, GuideStep>> = {
-    [GuideStep.Sow]: GuideStep.ClearStall,
-    [GuideStep.Harvest]: GuideStep.ClearStall,
-    [GuideStep.Sell]: GuideStep.ClearMeadow,
-    [GuideStep.Gather]: GuideStep.ClearMeadow,
-};
-
-/** The old order's steps a land reached only once it had sown. */
-const areaOrderFarmedSteps = new Set([
-    GuideStep.Harvest,
-    GuideStep.Sell,
-    GuideStep.Gather,
-]);
-
-/** `saved` with its guide's step moved back to the first area its old
- *  order still held ahead, and the hoe kept where the step it leaves
- *  shows the land had farmed, since the step it moves to does not. */
-const moveToAreaOrder = (saved: unknown) => {
-    const land = saved as SavedLand;
-    return {
-        ...land,
-        guide: areaOrderSteps[land.guide] ?? land.guide,
-        ...(areaOrderFarmedSteps.has(land.guide) && { hoe: HoeState.Kept }),
-    } satisfies SavedLand;
-};
-
-/** The land version that stands the hoe by the home plot. A land before
- *  it that farmed holds the hoe with no lesson, and one that never did
- *  finds it standing. */
-export const hoeLandVersion = 36;
-
-/** Whether `land`, saved before the hoe stood by the home plot, has
- *  farmed: its guide past the first sowing, or a plot on any map sown or
- *  cut. A home plot a new farm left tilled counts as no farming. */
-function hasFarmed(land: SavedLand) {
-    if (isStepReached(land.guide, GuideStep.Water)) return true;
-    return Object.values(land.maps).some((map) =>
-        map?.plots.some(
-            ({ state }) => isPlantedState(state) || state === "stubble",
-        ),
-    );
-}
-
-/** `saved` with the hoe kept where the land has farmed. Where it never
- *  has, the hoe stands and a guide already past it goes back to it. */
-const addHoe = (saved: unknown) => {
-    const land = saved as SavedLand;
-    if (land.hoe === HoeState.Kept || hasFarmed(land))
-        return { ...land, hoe: HoeState.Kept } satisfies SavedLand;
-    return {
-        ...land,
-        hoe: HoeState.Standing,
-        guide: isStepReached(land.guide, GuideStep.TakeHoe)
-            ? GuideStep.TakeHoe
-            : land.guide,
-    } satisfies SavedLand;
-};
-
-/** The land version that drops the bakery's held visits and the weed
- *  holes. A run through skipped time pays each visit as it serves it, so
- *  none is held, and no map stands a weed. */
-export const heldVisitsLandVersion = 37;
-
-/** A visit a land before the held visits' drop kept served and unpaid:
- *  the pastry it took, or null for an empty crate, the day it chose on,
- *  and whether its stop still stood as the run that served it ended. */
-interface HeldVisit {
-    job: VillagerJob;
-    item: FarmItem | null;
-    day: number;
-    isCurrent: boolean;
-}
-
-/** A map's part of a land before the drop, with its weed holes. */
-type MapLandWithHoles = SavedMapLand & { holes?: string[] };
-
-/** A land as it stood before the held visits' drop. */
-type LandWithHeldVisits = Omit<SavedLand, "maps"> & {
-    heldVisits?: HeldVisit[];
-    maps: Partial<Record<FarmMap, MapLandWithHoles>>;
-};
-
-/** `saved` with no held visit and no weed hole. Each held visit pays as
- *  live play paid it: a pastry goes back to the bakery's crate, for the
- *  customer's walk or the next settle to sell, and an empty crate's miss
- *  settles its customer's visit. */
-const dropHeldVisits = (saved: unknown) => {
-    const { heldVisits = [], ...land } = saved as LandWithHeldVisits;
-    const maps: SavedLand["maps"] = {};
-    for (const [map, part] of Object.entries(land.maps) as [
-        FarmMap,
-        MapLandWithHoles,
-    ][]) {
-        const kept = { ...part, jobs: { ...part.jobs } };
-        delete kept.holes;
-        maps[map] = kept;
-    }
-    const bakery = maps[FarmMap.Village]?.jobs[VillagerJob.Bakery];
-    const crate = { ...bakery?.crate };
-    const customers = { ...land.customers };
-    for (const { job, item, day, isCurrent } of heldVisits) {
-        const schedule = customerDays[job];
-        if (item) countUp(crate, item, pastriesPerVisit);
-        else if (isCurrent && schedule)
-            customers[job] = { day, stopIndex: findCounterStop(schedule) };
-    }
-    const village = maps[FarmMap.Village];
-    if (village && bakery)
-        village.jobs[VillagerJob.Bakery] = { ...bakery, crate };
-    return { ...land, maps, customers } satisfies SavedLand;
-};
 
 /** The farm's land in the world's record. */
 export const farmLand = defineSave({

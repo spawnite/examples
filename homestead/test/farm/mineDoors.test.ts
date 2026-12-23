@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished } from "vitest";
 import {
     createGameWorld,
     requireAuthority,
@@ -105,6 +105,7 @@ it.each(Object.values(MineDoor))(
     "arrives through the %s door the crossing names, in and out",
     (door) => {
         const world = createGameWorld(game, { alone: true });
+        onTestFinished(() => world.destroy());
         const writer = requireAuthority(world);
         setTrait(writer, world, FarmMapTrait, {
             map: FarmMap.MineInside,

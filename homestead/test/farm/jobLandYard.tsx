@@ -13,11 +13,8 @@ import { cartRules } from "../../src/farm/cart";
 import { jobPlaces } from "../../src/farm/days";
 import { jobRules } from "../../src/farm/farmJob";
 import { FarmItem } from "../../src/farm/items";
-import {
-    readKeptLand,
-    readStandingLand,
-    type JobLand,
-} from "../../src/farm/jobLand";
+import { readKeptLand, readStandingLand } from "../../src/farm/jobLand";
+import { type JobLand } from "../../src/farm/jobs/land";
 import { readJobLayout } from "../../src/farm/jobLayouts";
 import { readKeptMap, writeKeptMap } from "../../src/farm/keptLand";
 import { VillagerJob } from "../../src/farm/jobs";

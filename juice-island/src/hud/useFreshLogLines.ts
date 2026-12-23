@@ -1,5 +1,5 @@
 import { readUnixSeconds, useWorld, useWorldRead } from "@spawnite/engine";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { readIslandLog, type IslandLogEntry } from "../records/islandRecord";
 
 //  The island log's lines as they land, each shown three seconds as
@@ -21,6 +21,18 @@ export interface FreshLogLinesOptions {
     wait?: boolean;
 }
 
+/** A line on show, and when it goes, on the page's clock. */
+interface ShownLine {
+    line: IslandLogEntry;
+    endsAt: number;
+}
+
+/** The lines on show and those that wait their turn, each oldest first. */
+interface LogLines {
+    showing: readonly ShownLine[];
+    waiting: readonly IslandLogEntry[];
+}
+
 export function useFreshLogLines({
     accept,
     most,
@@ -34,18 +46,10 @@ export function useFreshLogLines({
     const shownRef = useRef<number | null>(null);
     const acceptRef = useRef(accept);
     acceptRef.current = accept;
-    const [lines, setLines] = useState<IslandLogEntry[]>([]);
-    //  What shows and what waits, read as each timer ends.
-    const showingRef = useRef<IslandLogEntry[]>([]);
-    const waitingRef = useRef<IslandLogEntry[]>([]);
-    //  Each line's own timer, which a later line leaves running.
-    const timersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
-    useEffect(() => {
-        const timers = timersRef.current;
-        return () => {
-            for (const timer of timers) clearTimeout(timer);
-        };
-    }, []);
+    const [{ showing }, setLines] = useState<LogLines>({
+        showing: [],
+        waiting: [],
+    });
     useEffect(() => {
         const newest = entries.at(-1)?.id ?? -1;
         const shown = shownRef.current;
@@ -61,25 +65,46 @@ export function useFreshLogLines({
                 entry.atSeconds >= freshFrom &&
                 acceptRef.current(entry),
         );
-        const show = (line: IslandLogEntry) => {
-            showingRef.current = [...showingRef.current, line].slice(-most);
-            setLines(showingRef.current);
-            const timer = setTimeout(() => {
-                timersRef.current.delete(timer);
-                showingRef.current = showingRef.current.filter(
-                    (each) => each !== line,
-                );
-                setLines(showingRef.current);
-                const next = waitingRef.current.shift();
-                if (next) show(next);
-            }, toastSeconds * 1000);
-            timersRef.current.add(timer);
-        };
-        for (const line of fresh) {
-            if (wait && showingRef.current.length >= most)
-                waitingRef.current.push(line);
-            else show(line);
-        }
+        if (fresh.length === 0) return;
+        const endsAt = performance.now() + toastSeconds * 1000;
+        const add = (line: IslandLogEntry) => ({ line, endsAt });
+        setLines(({ showing, waiting }) => {
+            if (!wait)
+                return {
+                    showing: [...showing, ...fresh.map(add)].slice(-most),
+                    waiting,
+                };
+            const next = [...waiting, ...fresh];
+            const free = Math.max(0, most - showing.length);
+            return {
+                showing: [...showing, ...next.slice(0, free).map(add)],
+                waiting: next.slice(free),
+            };
+        });
     }, [entries, most, wait, world]);
-    return lines;
+    //  One timer for the oldest, from the lines alone, so an effect that runs
+    //  again, as after an edit, still ends each line on time.
+    useEffect(() => {
+        const [oldest] = showing;
+        if (!oldest) return;
+        const timer = setTimeout(() => {
+            const now = performance.now();
+            const endsAt = now + toastSeconds * 1000;
+            setLines(({ showing, waiting }) => {
+                const kept = showing.filter((each) => each.endsAt > now);
+                const free = Math.max(0, most - kept.length);
+                return {
+                    showing: [
+                        ...kept,
+                        ...waiting
+                            .slice(0, free)
+                            .map((line) => ({ line, endsAt })),
+                    ],
+                    waiting: waiting.slice(free),
+                };
+            });
+        }, oldest.endsAt - performance.now());
+        return () => clearTimeout(timer);
+    }, [showing, most]);
+    return useMemo(() => showing.map(({ line }) => line), [showing]);
 }

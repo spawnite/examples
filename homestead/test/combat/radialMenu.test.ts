@@ -1,4 +1,4 @@
-import "./tempo";
+import { holdTestTempo } from "./tempo";
 import { describe, expect, it } from "vitest";
 import {
     moveWheel,
@@ -17,6 +17,8 @@ import {
     WheelStep,
     wheelTuning,
 } from "../../src/combat/radialMenu";
+
+holdTestTempo();
 
 const { deadZonePixels, dragPixels, dragWindowSeconds, stillPixelsPerSecond } =
     wheelTuning;

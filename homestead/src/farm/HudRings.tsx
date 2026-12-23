@@ -19,7 +19,7 @@ import { FarmMap, FarmMapTrait } from "./maps";
 import { chainPlateRef, isOakGoalRung } from "./oakGoalRing";
 import { GuideMoment, isMomentDone } from "./moments";
 import { minimapPlateRef } from "./prompt";
-import { useWorldMapOpen } from "./worldMapOpen";
+import { useWorldMapOpen } from "./worldMap/hud/worldMapOpen";
 
 /** The farm's enemies that fall before the minimap is ringed: the first
  *  fights keep the player's eye on the dash and on what stands in front

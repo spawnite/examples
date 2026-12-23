@@ -20,6 +20,7 @@ import {
     cottageShape,
     counterPosition,
     farmCartPost,
+    fieldsPostPosition,
     keeperPosition,
     millOffset,
     millPosition,
@@ -132,7 +133,7 @@ export const farmPlaces = definePlaces({
     bramHome: { door: farmDoors.mill },
     /** Hazel's post north of the home plot, where her job's rounds
      *  start, clear of its east side, where the player works it. */
-    fields: { at: [-5.5, 0, -3.2], wander: 0.6 },
+    fields: { at: fieldsPostPosition, wander: 0.6 },
     //  The miller's and the baker's posts keep their strolls 1.2 m off
     //  every press point, so a press there finds the building.
     [FarmWorkPlace.Mill]: {

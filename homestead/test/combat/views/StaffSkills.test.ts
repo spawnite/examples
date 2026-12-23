@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { describe, expect, it } from "vitest";
 import { blinkLook, readBlinkTrail } from "../../../src/combat/views/Blink";
 import {
@@ -7,6 +7,8 @@ import {
     readChainArc,
 } from "../../../src/combat/views/ChainBolt";
 import { readRimPoint } from "../../../src/combat/views/RuneCircle";
+
+holdTestTempo();
 
 describe("the chain bolt's drawn arc", () => {
     it("runs out from the last body to the next before it holds, so the chain reads as travelling", () => {

@@ -3,7 +3,8 @@ import { expect } from "vitest";
 import { stepSeconds } from "@spawnite/engine/core";
 import { JobHeldTrait, VillagerJob } from "../../src/farm/jobs";
 import { FarmMap } from "../../src/farm/maps";
-import { bakeryLandVersion, type SavedLand } from "../../src/farm/save";
+import { type SavedLand } from "../../src/farm/save";
+import { bakeryLandVersion } from "../../src/farm/saves/migrations";
 import { WorkshopTrait } from "../../src/kits/diorama-village";
 import { bakery } from "../../src/farm/workshops";
 import {

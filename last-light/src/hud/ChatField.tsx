@@ -48,6 +48,8 @@ const chatLook = [
     "[&_input]:rounded-none [&_input]:border-transparent [&_input]:bg-transparent",
     "[&_input]:px-[calc(var(--hud-unit)*12)] [&_input]:caret-(--hud-ink)",
     "[&_input]:font-(family-name:--hud-font) [&_input]:text-[calc(var(--hud-unit)*14)] [&_input]:text-(--hud-ink)",
+    //  Under 16 px, an iPhone zooms the page to the field.
+    "pointer-coarse:[&_input]:text-base",
     "[&_input]:placeholder:text-[color-mix(in_srgb,var(--hud-ink)_80%,transparent)]",
     "[&_input:focus-visible]:ring-0 [&_input:focus-visible]:ring-offset-0",
     "[&_input:not(:focus)]:[text-shadow:0_1px_3px_rgb(0_0_0/65%)]",

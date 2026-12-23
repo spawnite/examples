@@ -69,6 +69,15 @@ export const findCrate = (yard: Farmyard) =>
 export const readLoaves = (yard: Farmyard) =>
     findCrate(yard).get(JobCrateTrait)?.goods[FarmItem.Bread] ?? 0;
 
+/** Hazel's loaves in her crate and her bag. */
+export function readHazelsLoaves(yard: Farmyard) {
+    const hand = findHand(yard);
+    return {
+        crate: readLoaves(yard),
+        carried: hand ? countItem(hand, FarmItem.Bread) : 0,
+    };
+}
+
 /** Sets the board's reputation, as filled requests would have earned
  *  it, and lets the scene answer. */
 export async function setReputation(yard: Farmyard, reputation: number) {

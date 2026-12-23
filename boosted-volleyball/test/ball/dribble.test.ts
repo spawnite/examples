@@ -35,6 +35,7 @@ let room: TestRoom | undefined;
 afterEach(async () => {
     await room?.close();
     room = undefined;
+    heard.length = 0;
 });
 
 /** The car's line, corner to corner across the orange half. */

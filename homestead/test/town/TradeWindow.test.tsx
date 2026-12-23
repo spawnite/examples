@@ -182,6 +182,43 @@ describe("TradeWindow", () => {
         }
     });
 
+    it("offers a typed amount at Enter, whole and capped at the coins owned", () => {
+        const { view, onOfferChange } = openWindow(
+            { goods: [], coins: 20 },
+            false,
+            undefined,
+            150,
+        );
+        const field = view.getByRole("textbox", { name: "Coins to offer" });
+        expect(field).toHaveValue("20");
+        for (const [typed, coins] of [
+            ["123", 123],
+            ["999", 150],
+            ["12.5", 12],
+        ] as const) {
+            fireEvent.change(field, { target: { value: typed } });
+            fireEvent.keyDown(field, { key: "Enter" });
+            expect(onOfferChange, typed).toHaveBeenLastCalledWith({
+                goods: [],
+                coins,
+            });
+        }
+    });
+
+    it("keeps the offer when the typed text is no number", () => {
+        const { view, onOfferChange } = openWindow(
+            { goods: [], coins: 20 },
+            false,
+            undefined,
+            150,
+        );
+        const field = view.getByRole("textbox", { name: "Coins to offer" });
+        fireEvent.change(field, { target: { value: "lots" } });
+        fireEvent.blur(field);
+        expect(onOfferChange).not.toHaveBeenCalled();
+        expect(field).toHaveValue("20");
+    });
+
     it("marks the player ready at the main button, and takes it back", () => {
         const notReady = openWindow({ goods: [], coins: 0 });
         fireEvent.click(notReady.view.getByRole("button", { name: "Ready" }));
@@ -215,6 +252,9 @@ describe("TradeWindow", () => {
             expect(key).toBeDisabled();
             fireEvent.click(key);
         }
+        expect(
+            yours.getByRole("textbox", { name: "Coins to offer" }),
+        ).toBeDisabled();
         expect(onOfferChange).not.toHaveBeenCalled();
     });
 

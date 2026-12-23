@@ -243,13 +243,15 @@ function useUnbuiltSite(recipe: WorkshopRecipe) {
     });
 }
 
-/** `recipe`'s site's prompt: its classes, and its drawing, which while unbuilt carries everything that stage
- *  takes, read out with what the player lacks. */
+/** `recipe`'s site's prompt: whether the site still stands unbuilt, its
+ *  classes, and its drawing, which while unbuilt carries everything that
+ *  stage takes, read out with what the player lacks. */
 function useSitePrompt(recipe: WorkshopRecipe) {
     const world = useWorld();
     const unbuilt = useUnbuiltSite(recipe);
     const site = useWorldRead(() => findWorkshop(world, recipe.name));
     return {
+        isUnbuilt: unbuilt !== null,
         className: farmPressPromptClass,
         render: (word: string): WorkshopPromptDrawing =>
             unbuilt
@@ -306,8 +308,6 @@ function ReadyCard({ item, position }: ReadyCardProps) {
 //  The tower as the map stood it, from its seed, 6 to 6.6 m to its tip.
 const millSeed = 6558;
 
-/** The mill's middle, from where the player presses before its door. */
-
 /** The mill's walls, the kit's windmill's own. */
 const millWalls = buildWindmill({
     fields: windmillFields.parse({}),
@@ -328,6 +328,13 @@ const millSite = {
     plinth: windmillProportions.stoneTop * millShape.height,
     wall: millFields.upperWall,
 };
+
+//  A site has no door to walk up to, so it takes a delivery from every
+//  side. The built mill is pressed at its door, at the kit's own reach.
+/** Metres from its press the mill's site takes a delivery: past the far
+ *  wall, to a step behind it. */
+const millSiteReach =
+    Math.abs(millOffset[2]) + windmillProportions.footRadius + 0.3;
 
 /** The mill: a site that rises a stage a delivery until built, its sails
  *  turning while a batch grinds, and a sack over its door once one is
@@ -404,6 +411,7 @@ export function Mill({ position }: WorkshopPlaceProps) {
                 position={position}
                 buildingOffset={millOffset}
                 collider={millWalls}
+                radius={millPrompt.isUnbuilt ? millSiteReach : kitPressReach}
                 door={farmDoors.mill}
                 promptClassName={millPrompt.className}
                 renderPrompt={millPrompt.render}

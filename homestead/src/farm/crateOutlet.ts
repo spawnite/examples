@@ -1,5 +1,5 @@
 import type { JobOutlet, VillagerJob } from "./jobs";
-import type { JobLand } from "./jobLand";
+import type { JobLand } from "./jobs/land";
 import { countStacked } from "./tally";
 import { readCrateRules } from "./upgrades";
 

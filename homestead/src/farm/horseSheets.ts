@@ -185,19 +185,22 @@ export function requireRiddenSheet({ preset, topColor }: Rider) {
     return sheet;
 }
 
+/** The ways a coach's horse stands: side on, or facing the camera. */
+export type CoachHorseWay = "left" | "down";
+
 /** A riderless horse's clips: the idle, the walk and the run each way,
  *  the fidget each of the four ways, its head tossed once, and the toss
- *  alone facing left, a coach's horse's start at its driver's jolt. */
-export type RiderlessClip = FigureClip | `fidget-${FigureWay}` | "toss-left";
+ *  alone each way a coach's horse stands, its start at its driver's
+ *  jolt. */
+export type RiderlessClip =
+    FigureClip | `fidget-${FigureWay}` | `toss-${CoachHorseWay}`;
 
-/** The left fidget's frames past its first, a still held 0.9 s, so the
+/** Each way's fidget's frames past its first, a still held 0.9 s, so the
  *  toss starts at once. */
-export const coachTossFrames = [
-    "fidget-left-1",
-    "fidget-left-2",
-    "fidget-left-3",
-    "fidget-left-4",
-];
+export const coachTossFrames: Record<CoachHorseWay, string[]> = {
+    left: ["fidget-left-1", "fidget-left-2", "fidget-left-3", "fidget-left-4"],
+    down: ["fidget-down-1", "fidget-down-2", "fidget-down-3", "fidget-down-4"],
+};
 
 /** The four ways a figure's rows face. */
 type FigureWay = "down" | "left" | "right" | "up";
@@ -230,7 +233,11 @@ export function requireRiderlessSheet(): RiderlessSheet {
                 ...readWalkClips(data, horseStride),
                 ...fidgets,
                 "toss-left": {
-                    frames: coachTossFrames,
+                    frames: coachTossFrames.left,
+                    loop: ClipLoopMode.Once,
+                },
+                "toss-down": {
+                    frames: coachTossFrames.down,
                     loop: ClipLoopMode.Once,
                 },
             },

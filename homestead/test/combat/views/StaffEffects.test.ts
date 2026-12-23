@@ -1,4 +1,4 @@
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { ChainAct, chainBoltTuning } from "../../../src/combat/chainBolt";
@@ -38,6 +38,8 @@ import {
     readOrbGround,
     staffEffectsSheet,
 } from "../../../src/combat/views/StaffEffects";
+
+holdTestTempo();
 
 const castOf = (name: CastName) =>
     staffCasts.findIndex((cast) => cast.name === name) + 1;

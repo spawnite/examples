@@ -17,7 +17,6 @@ import {
     type AuthoritativeStep,
     type Authority,
     type Entity,
-    type Query,
     type World,
 } from "@spawnite/engine/core";
 import { EnemyTrait } from "../combat/enemyGroups";
@@ -27,7 +26,6 @@ import type { MarkerOffset } from "./prompt";
 import { countItem } from "@spawnite/engine/inventory";
 import {
     BuildStageTrait,
-    DebrisKind,
     DebrisTrait,
     GatherableMachine,
     GatherableTrait,
@@ -39,7 +37,6 @@ import {
     findRequestShortfall,
     readScheduledStop,
     VillagerTrait,
-    findWorkshopGood,
     pickWorkshopGood,
     readStageCost,
     type VillagerRequest,
@@ -47,8 +44,8 @@ import {
 } from "../kits/diorama-village";
 import { findSchedule } from "../kits/diorama-village/schedule";
 import { cropsOnMap, FarmCrop, farmCrops } from "./crops";
-import { readAutoCrop, readPlotCrop, readSignCrop } from "./fieldsJob";
-import { readKeptLand } from "./jobLand";
+import { readAutoCrop, readSignCrop } from "./fieldsJob";
+import { readKeptLand, readStandingLand } from "./jobLand";
 import { isFarmHandHired } from "./farmJob";
 import {
     findGreeter,
@@ -77,15 +74,14 @@ import {
     CartTrait,
     findCartGoal,
     isHazelWorking,
+    readCrateBread,
     readLarderBreadRoom,
 } from "./cart";
 import { FarmItem, isFarmItem } from "./items";
 import {
     isPlanted,
     isPlantedState,
-    isThirsty,
     isTended,
-    isTillable,
     PatchSignTrait,
     patchPrices,
     PatchTrait,
@@ -221,6 +217,38 @@ import { DummyTrainingTrait, isDummyTrained } from "./dummyTraining";
 import { isPostTrained } from "./postTraining";
 import { TrainingPostTrait } from "../combat/swordplay";
 import { HayknotTrait, HayknotVariant } from "../combat/hayknots";
+import {
+    type GoalRead,
+    readNextStage,
+    readNextStageCoins,
+    type GuideNeed,
+    coinsNeed,
+    type MissingCostOptions,
+    findMissingCost,
+    findMissingStageCost,
+} from "./guide/buildCosts";
+import {
+    type GuideWaypoint,
+    isSourceOf,
+    mineGoods,
+    isShortOfForgeCopper,
+    readGatherLack,
+    oakGoods,
+    type PlotWorkRead,
+    plotWork,
+    isGrowing,
+    cropsByItem,
+    crateLedGoods,
+    isOvenGiving,
+    isBatchOf,
+    findNearestOf,
+    type TrackedSource,
+    findNearestGiving,
+    villagePastries,
+    findPastryInputLack,
+    findPastryInputLacks,
+    readPastryInputLacks,
+} from "./guide/sources";
 
 //  Hay Day points one hand at the next thing to tap, and Stardew Valley
 //  holds one quest marker over the next place; neither lists the farm's
@@ -354,9 +382,13 @@ export enum StepWay {
     /** The larder's bread shelf full, which the player clears by taking
      *  goods out, so the cart can unload. */
     LarderRoom = "larder-room",
+    /** A ready batch of the player's own in the workshop the step's
+     *  villager works, which they leave to the player, so they make
+     *  nothing until the player takes it out. */
+    ReadyWorkshopBlocker = "ready-workshop-blocker",
 }
 
-//  ponytail: two ways cover the cases played so far. A step whose lead
+//  ponytail: three ways cover the cases played so far. A step whose lead
 //  waits while the player can still act gets one more way and one more
 //  row here, not a change to pickLead.
 /** Each step's ways forward beside its own lead. The guide reports a wait
@@ -401,8 +433,8 @@ export const stepWays: Record<GuideStep, readonly StepWay[]> = {
     [GuideStep.HireBaker]: [],
     [GuideStep.RepairCartDriver]: [],
     [GuideStep.HireCartDriver]: [],
-    [GuideStep.CartRun]: [StepWay.LarderRoom],
-    [GuideStep.FillOrder]: [StepWay.PastryInput],
+    [GuideStep.CartRun]: [StepWay.LarderRoom, StepWay.ReadyWorkshopBlocker],
+    [GuideStep.FillOrder]: [StepWay.PastryInput, StepWay.ReadyWorkshopBlocker],
     [GuideStep.TravelHarbour]: [],
     [GuideStep.MeetHarbour]: [],
     [GuideStep.BuildQuay]: [],
@@ -910,14 +942,6 @@ export function isVillageOpened(world: World) {
     );
 }
 
-/** What a goal reads: the world, and the player's character and their
- *  wallet's coins, written in place each step. */
-export interface GoalRead {
-    world: World;
-    character: Entity;
-    coins: number;
-}
-
 //  A lesson whose id every save keeps can end a step, so a harbour
 //  veteran who loaded a ship is never asked for a "first" one again. At
 //  that step the lesson is the step's own goal, never a side one, so the
@@ -1368,13 +1392,6 @@ export function isSavingForMouth(world: World, step: GuideStep) {
     });
 }
 
-/** A staged build's next stage alone, as a one-stage build: a mouth's
- *  press pays one board, so the guide asks for that board's cost. */
-const readNextStage = ({ build, stage }: MissingCostOptions) => ({
-    build: { cost: readStageCost(build, stage), buildStages: 1 },
-    stage: 0,
-});
-
 /** The site `step` raises on the harbour, or none for a step that
  *  raises none. */
 export function readHarbourBuild(
@@ -1467,13 +1484,6 @@ function findVillageMaterialWaypoint(
         materialsFrom: isOnFarm ? undefined : FarmMap.Farm,
     });
 }
-
-/** The coins the next stage of a staged build raised by `stage` pays, or
- *  none once it stands finished. */
-const readNextStageCoins = ({ build, stage }: MissingCostOptions) =>
-    stage < (build.buildStages ?? 1)
-        ? readStageCost(build, stage).coins
-        : undefined;
 
 /** The coins the next press of a goal off the farm pays: its house's, the
  *  village bakery's or a harbour site's next stage's coins, or the
@@ -1753,72 +1763,6 @@ function isPastHiddenReveal(world: World, step: GuideStep) {
 export const isRevealed = (world: World, reveal: GuideReveal) =>
     isStepReached(readGuideStep(world), revealSteps[reveal]);
 
-/** What a goal can lack before its place takes a press: an item for
- *  the bag, or the coins. */
-export type GuideNeed = FarmItem | typeof coinsNeed;
-
-/** The coins as a goal's need. */
-export const coinsNeed = "coins";
-
-/** Where the guide points now: the entity, and what the player lacks that
- *  it gives, or no need where it is the goal's own place. A resting
- *  waypoint is a place that holds nothing to do yet, such as a board whose
- *  slots all wait for their next request, which the marker shows still
- *  and faint. */
-export interface GuideWaypoint {
-    entity: Entity;
-    need?: GuideNeed;
-    isResting?: boolean;
-    /** A tracked good's source that gives only later, such as a fed barn
-     *  before dawn, which takes no press now: no marker and no dog
-     *  lead to it, and the plate says what it waits on. */
-    isWaiting?: boolean;
-    /** The pastry of Elsie's that a waiting lead fetches an input for,
-     *  so the guide can try the pastry's other inputs first. */
-    pastry?: FarmItem;
-}
-
-/** What a site still takes: each stage's share from `stage` on. */
-export function readCostLeft(
-    recipe: Pick<WorkshopRecipe, "cost" | "buildStages">,
-    stage: number,
-) {
-    let coins = 0;
-    const items = new Map<string, number>();
-    for (let next = stage; next < (recipe.buildStages ?? 1); next += 1) {
-        const share = readStageCost(recipe, next);
-        coins += share.coins;
-        for (const [item, count] of Object.entries(share.items))
-            items.set(item, (items.get(item) ?? 0) + count);
-    }
-    return { coins, items };
-}
-
-/** What `findMissingCost` takes: a staged build's cost and stages, and
- *  the stages it stands raised by. */
-interface MissingCostOptions {
-    build: Pick<WorkshopRecipe, "cost" | "buildStages">;
-    stage: number;
-}
-
-/** The first of a staged build's cost left the player lacks, or none. */
-function findMissingCost(
-    { build, stage }: MissingCostOptions,
-    { character, coins }: GoalRead,
-): GuideNeed | undefined {
-    const left = readCostLeft(build, stage);
-    for (const [item, count] of left.items)
-        if (isFarmItem(item) && countItem(character, item) < count) return item;
-    return coins < left.coins ? coinsNeed : undefined;
-}
-
-/** The first of a staged build's next stage the player lacks, or none
- *  once it stands whole. */
-const findMissingStageCost = (options: MissingCostOptions, read: GoalRead) =>
-    options.stage < (options.build.buildStages ?? 1)
-        ? findMissingCost(readNextStage(options), read)
-        : undefined;
-
 /** Whether the workshop named `name` has a batch going or done, which
  *  wants no more goods before its press. */
 export function isWorkshopBusy(world: World, name: string) {
@@ -1908,39 +1852,6 @@ function findMissing(step: GuideStep, read: GoalRead): GuideNeed | undefined {
     }
 }
 
-/** The kind of the meadow's debris that gives each good. */
-const debrisKinds = new Map<FarmItem, DebrisKind>([
-    [FarmItem.Stone, DebrisKind.Rock],
-    [FarmItem.Wood, DebrisKind.Stump],
-]);
-
-/** Whether `entity` gives `item` now: a rock or a stump standing in a
- *  patch, or a whole boulder or oak at the stand or the woodlot. */
-function isSourceOf(entity: Entity, item: FarmItem) {
-    const debris = entity.get(DebrisTrait);
-    if (debris) return !debris.cleared && debris.kind === debrisKinds.get(item);
-    //  By what it gives: a mine's seam is a boulder that gives copper ore.
-    const gatherable = entity.get(GatherableTrait);
-    return (
-        !!gatherable &&
-        GatherableMachine.read(entity).value === "whole" &&
-        gatherable.item === item
-    );
-}
-
-/** What the mine's step leads to: a whole seam. */
-const mineGoods = [FarmItem.CopperOre] as const;
-
-/** Whether `character`'s bag holds less copper ore than the cheapest tool
- *  not yet forged takes. */
-function isShortOfForgeCopper(world: World, character: Entity) {
-    const tool = findCheapestForging(world);
-    return (
-        !!tool &&
-        countItem(character, FarmItem.CopperOre) < forgeOffers[tool].copperOre
-    );
-}
-
 /** The rock, stump, boulder, oak or seam nearest `character` that gives
  *  one of `items`: inside the mine, one in the room the player stands
  *  in, since the inside stands every room's nodes and the rock between
@@ -1995,19 +1906,6 @@ function findNearestAreaEnemy(world: World, character: Entity, area: FarmArea) {
     return nearest ?? last;
 }
 
-const stoneOrWood = [FarmItem.Stone, FarmItem.Wood];
-const stoneGoods = [FarmItem.Stone] as const;
-
-/** The goods the gathering goal still lacks: the one the bag holds none
- *  of, or either while it holds neither. */
-function readGatherLack(character: Entity): readonly FarmItem[] {
-    if (countItem(character, FarmItem.Wood) > 0) return stoneGoods;
-    if (countItem(character, FarmItem.Stone) > 0) return oakGoods;
-    return stoneOrWood;
-}
-/** What the glade's oaks give, which the felling goal leads to. */
-const oakGoods = [FarmItem.Wood] as const;
-
 const standingPlots = createQuery(PlotTrait, Not(LeftMapTrait));
 const crates = createQuery(JobCrateTrait, Not(LeftMapTrait));
 
@@ -2024,33 +1922,6 @@ const findNearestPlot = (
         standingPlots,
         (plot) => isReady(plot) && !isTended(world, plot),
     );
-
-/** What a plot's work is weighed by: the crop sought, or any harvest for
- *  null, and the world whose plots' signs say what each sows next. */
-interface PlotWorkRead {
-    crop: FarmCrop | null;
-    world: World;
-}
-
-/** Each plot's work that gives a harvest, the soonest first: a crop to
- *  cut, one to water, soil to sow and ground to till. A plot growing a
- *  crop counts for that crop alone, and tilled soil or ground to till
- *  where its sign's next sowing plants it. */
-const plotWork: readonly ((plot: Entity, read: PlotWorkRead) => boolean)[] = [
-    (plot, { crop }) => plot.has(PlotMachine.is.ripe) && isGrowing(plot, crop),
-    (plot, { crop }) => isThirsty(plot) && isGrowing(plot, crop),
-    (plot, { crop, world }) =>
-        plot.has(PlotMachine.is.tilled) && isSowingCrop(plot, { crop, world }),
-    (plot, read) => isTillable(plot) && isSowingCrop(plot, read),
-];
-
-/** Whether `plot`'s sign sows `crop` next, or any for null. */
-const isSowingCrop = (plot: Entity, { crop, world }: PlotWorkRead) =>
-    crop === null || crop === readPlotCrop(world, plot);
-
-/** Whether `plot`'s crop in the ground is `crop`, or any for null. */
-const isGrowing = (plot: Entity, crop: FarmCrop | null) =>
-    crop === null || PlotMachine.read(plot).context.crop === crop;
 
 /** The nearest plot whose work gives `crop`, or any harvest for null, by
  *  `plotWork`'s order, where the map the player stands on takes it. */
@@ -2100,17 +1971,6 @@ function findCoinSource(world: World, character: Entity) {
     return crate ?? findPlotWork(world, character, null);
 }
 
-/** The crop each crop item comes from. */
-const cropsByItem = new Map<GuideNeed, FarmCrop>(
-    Object.values(FarmCrop).map((crop) => [farmCrops[crop].item, crop]),
-);
-
-//  Stardew Valley's chests and Hay Day's barn hold what was made until
-//  the player takes it, and a press here takes a villager's crate whole.
-/** The goods a villager's crate holding them is the first source of,
- *  ahead of the work that makes them. */
-const crateLedGoods: ReadonlySet<GuideNeed> = new Set([FarmItem.Wheat]);
-
 /** The villager's crate nearest `character` that holds `item`, or none. */
 const findCrateHolding = (world: World, character: Entity, item: FarmItem) =>
     findNearestOf(
@@ -2122,9 +1982,10 @@ const findCrateHolding = (world: World, character: Entity, item: FarmItem) =>
 
 /** Where `need` comes from now, nearest `character`: a villager's crate
  *  holding it for the goods `crateLedGoods` names, a rock or a boulder
- *  for stone, a stump or an oak for wood, a plot by `plotWork`'s order for
- *  a crop, the mill for flour and the bakery for bread, or none where no
- *  work gives it now. Coins come from `findCoinWaypoint`. */
+ *  for stone, a stump or an oak for wood, else a villager's crate holding
+ *  it, a plot by `plotWork`'s order for a crop, the mill for flour and
+ *  the bakery for bread, or none where no work gives it now. Coins come
+ *  from `findCoinWaypoint`. */
 function findSource(world: World, character: Entity, need: GuideNeed) {
     const crate =
         isFarmItem(need) &&
@@ -2136,7 +1997,10 @@ function findSource(world: World, character: Entity, need: GuideNeed) {
     switch (need) {
         case FarmItem.Stone:
         case FarmItem.Wood:
-            return findNearestSource(world, character, [need]);
+            return (
+                findNearestSource(world, character, [need]) ??
+                findCrateHolding(world, character, need)
+            );
         case FarmItem.Flour:
             return findWorkshop(world, mill.name);
         case FarmItem.Bread:
@@ -2149,41 +2013,6 @@ function findSource(world: World, character: Entity, need: GuideNeed) {
         default:
             return undefined;
     }
-}
-
-/** Whether the village bakery's `oven` gives `pastry` now, as a press there would: a batch
- *  of it under way or ready, or, idle, the batch the oven picks from
- *  `character`'s bag being a batch of it. */
-function isOvenGiving(oven: Entity, { character, pastry }: OvenRead) {
-    const { value, context } = WorkshopMachine.read(oven);
-    if (value === "working" || value === "ready")
-        return isBatchOf({ state: value, good: context.good }, pastry);
-    const picked = pickWorkshopGood(character, villageBakery);
-    return (
-        value === "idle" &&
-        picked.output.item === pastry &&
-        countBatchUnits(character, picked) > 0
-    );
-}
-
-/** A workshop's batch as the oven and its kept record both hold it: its
- *  state, and the good it makes, empty for its recipe's own. */
-interface OvenBatch {
-    state: string;
-    good: string;
-}
-
-/** Whether `batch` is the village bakery's oven making or holding
- *  `pastry`, which gives it ahead of the larder's lack. One rule for the
- *  standing oven and the kept one. */
-const isBatchOf = ({ state, good }: OvenBatch, pastry: FarmItem) =>
-    (state === "working" || state === "ready") &&
-    findWorkshopGood(villageBakery, good).output.item === pastry;
-
-/** What `isOvenGiving` reads: the bag and the pastry sought. */
-interface OvenRead {
-    character: Entity;
-    pastry: FarmItem;
 }
 
 /** Where `pastry` comes from on the map that stands: Elsie's crate
@@ -2286,12 +2115,35 @@ export function findBuildWaypoint(
 ): GuideWaypoint | undefined {
     const coins = readCoins(character);
     const need = findMissingCost({ build, stage }, { world, character, coins });
-    const findFallback = () =>
-        materialsFrom && (need === FarmItem.Wood || need === FarmItem.Stone)
-            ? findRoad(world, materialsFrom)
-            : undefined;
+    const findFallback = () => {
+        if (need !== FarmItem.Wood && need !== FarmItem.Stone) return undefined;
+        const road = materialsFrom ? findRoad(world, materialsFrom) : undefined;
+        return road ?? findKeptCrateRoad(world, need);
+    };
     return findNeedWaypoint(world, character, { need, place, findFallback });
 }
+
+/** The road toward another map whose kept land holds a villager's crate
+ *  with `item` in it, such as the woodcutter's wood from the farm, or
+ *  none. */
+function findKeptCrateRoad(world: World, item: FarmItem) {
+    const here = world.get(FarmMapTrait)?.map ?? FarmMap.Farm;
+    for (const map of farmMaps) {
+        const jobs = map === here ? undefined : readKeptMap(world, map)?.jobs;
+        if (!jobs) continue;
+        for (const job of villagerJobs) {
+            if ((jobs[job]?.crate[item] ?? 0) === 0) continue;
+            const road = findRoad(world, map);
+            if (road) return road;
+            break;
+        }
+    }
+    return undefined;
+}
+
+//  Read each step while the guide waits, so the lists are made once.
+const farmMaps = Object.values(FarmMap);
+const villagerJobs = Object.values(VillagerJob);
 
 /** What `findOffMapWaypoint` takes: the map the goal stands on, and the
  *  coins its next press pays, or none. */
@@ -2774,66 +2626,6 @@ const orchardTrees = createQuery(OrchardTrait, Not(LeftMapTrait));
 const seedBins = createQuery(SeedBinTrait, Not(LeftMapTrait));
 const glowcaps = createQuery(MineGlowcapsTrait, Not(LeftMapTrait));
 
-/** The entity of `query` nearest `character` that `isTaken` takes, inside
- *  the mine one in the room the player stands in, or none. */
-function findNearestOf(
-    world: World,
-    character: Entity,
-    query: Query,
-    isTaken: (entity: Entity) => boolean,
-) {
-    const from = character.get(TransformTrait)?.position;
-    const room = findEntityRoom(world, character);
-    let nearest: Entity | undefined;
-    let nearestDistance = Infinity;
-    for (const entity of world.query(query)) {
-        const at = entity.get(TransformTrait)?.position;
-        if (!from || !at || !isTaken(entity)) continue;
-        if (room && findEntityRoom(world, entity) !== room) continue;
-        const distance = at.distanceToSquared(from);
-        if (distance >= nearestDistance) continue;
-        nearest = entity;
-        nearestDistance = distance;
-    }
-    return nearest;
-}
-
-/** A tracked good's source, and whether it gives only later, such as a
- *  fed barn before dawn or an oak growing back, which takes no press now. */
-interface TrackedSource {
-    entity: Entity;
-    isWaiting: boolean;
-    /** The input's own lead, where the source waits on an input its
-     *  larder lacks, such as the wheat a pudding's milk waits on. */
-    input?: GuideWaypoint;
-}
-
-/** What `findNearestGiving` takes: the query of a good's sources, which of
- *  them give the good at all, and which give it now. */
-interface GivingOptions {
-    query: Query;
-    isOf: (entity: Entity) => boolean;
-    isGiving: (entity: Entity) => boolean;
-}
-
-/** The nearest of a good's sources that gives it now, else the nearest
- *  that gives it later, waiting. */
-function findNearestGiving(
-    world: World,
-    character: Entity,
-    { query, isOf, isGiving }: GivingOptions,
-): TrackedSource | undefined {
-    const giving = findNearestOf(
-        world,
-        character,
-        query,
-        (entity) => isOf(entity) && isGiving(entity),
-    );
-    if (giving) return { entity: giving, isWaiting: false };
-    const later = findNearestOf(world, character, query, isOf);
-    return later && { entity: later, isWaiting: true };
-}
-
 /** Whether `place` is a workshop whose batch is still under way, which
  *  takes no press until it is ready. */
 const isWorkshopWorking = (place: Entity) =>
@@ -2846,24 +2638,6 @@ const toPlaceNow = (place: Entity | undefined): GuideWaypoint | undefined =>
         entity: place,
         ...(isWorkshopWorking(place) && { isWaiting: true }),
     };
-
-/** The village bakery's pastries, its own first. */
-const villagePastries = [villageBakery, ...villageBakery.alsoMakes];
-
-/** The first input of `pastry` that Elsie's larder and the farmhand's
- *  crate, which she bakes from, hold less of than one batch unit takes,
- *  or none where she can bake one. */
-function findPastryInputLack(world: World, pastry: FarmItem) {
-    return findPastryInputLacks(world, pastry)[0];
-}
-
-/** Every input of `pastry` that Elsie's larder and the farmhand's crate
- *  hold less of than one batch unit takes. */
-function findPastryInputLacks(world: World, pastry: FarmItem) {
-    const larder = findLarder(world, LarderKind.Bakery)?.get(LarderTrait);
-    const fields = findJobCrate(world, VillagerJob.Fields)?.get(JobCrateTrait);
-    return readPastryInputLacks(pastry, [larder?.goods, fields?.goods]);
-}
 
 /** Whether `lead` asks for a press now, rather than waiting or resting. */
 const isLeadOpen = (lead: Pick<GuideWaypoint, "isWaiting" | "isResting">) =>
@@ -2888,16 +2662,23 @@ export function pickLead<
 
 /** A lead for another input Elsie lacks for the pastry `lead` waits on:
  *  the larder while the bag holds one, else a source that gives one
- *  now. */
+ *  now. Off the village, by its kept land, the road to it while the bag
+ *  holds one, since the step's own lead fetches the rest there. */
 function findOpenPastryInput(
     world: World,
-    character: Entity,
-    { pastry }: GuideWaypoint,
+    { character, lead: { pastry } }: Pick<WayReadOptions, "character" | "lead">,
 ): GuideWaypoint | undefined {
     if (!pastry) return undefined;
     const larder = findLarder(world, LarderKind.Bakery);
+    if (!larder) {
+        const held = readKeptPastryLacks(world, pastry).find(
+            (item) => countItem(character, item) > 0,
+        );
+        const road = held && findRoad(world, FarmMap.Village);
+        return road && { entity: road, need: held };
+    }
     for (const item of findPastryInputLacks(world, pastry)) {
-        if (larder && countItem(character, item) > 0)
+        if (countItem(character, item) > 0)
             return { entity: larder, need: item };
         const source = findGoodWaypoint(world, character, item);
         if (source && isLeadOpen(source)) return source;
@@ -2913,17 +2694,83 @@ function findFullLarder(world: World): GuideWaypoint | undefined {
         : undefined;
 }
 
-/** How each way forward finds its lead, given the lead that waits. */
+/** `map`'s land as the jobs read it: what stands where its scene
+ *  stands, else its kept land. */
+const readMapLand = (world: World, map: FarmMap) =>
+    (world.get(FarmMapTrait)?.map ?? FarmMap.Farm) === map
+        ? readStandingLand(world)
+        : readKeptLand(world, map);
+
+/** Whether the workshop `recipe` holds a ready batch of the player's
+ *  own, which no villager's job holds, as its map's jobs read it. */
+function isPlayersBatchReady(world: World, recipe: WorkshopRecipe) {
+    const place = workshopPlaces[recipe.name];
+    const workshop =
+        place && readMapLand(world, place.map).readWorkshop(recipe.name);
+    return !!workshop?.isReady && workshop.heldBy === null;
+}
+
+/** Whether a ready batch of the player's holds Hazel's bakery while the
+ *  cart has no bread to load from her crate, her bag or its own bed, so
+ *  no trip runs until the player takes the batch out. */
+const isCartLoadBlocked = (world: World) =>
+    (world.get(CartTrait)?.load ?? 0) === 0 &&
+    readCrateBread(world) === 0 &&
+    readMapLand(world, FarmMap.Farm).countBag(
+        VillagerJob.Farm,
+        FarmItem.Bread,
+    ) === 0 &&
+    isPlayersBatchReady(world, bakery);
+
+/** The workshop `recipe` where its map stands, else the road toward its
+ *  map. */
+function findWorkshopOrRoad(world: World, recipe: WorkshopRecipe) {
+    const place = workshopPlaces[recipe.name];
+    if (!place) return undefined;
+    return world.get(FarmMapTrait)?.map === place.map
+        ? findWorkshop(world, recipe.name)
+        : findRoad(world, place.map);
+}
+
+//  Stardew Valley's and Hay Day's machines hold a finished good until the
+//  player collects it, and a helper who works one waits; so a wait on
+//  that helper leads to the good to collect.
+/** The workshop holding a ready batch of the player's that stops the
+ *  step's villager, or the road toward it: Elsie's oven at the order,
+ *  Hazel's bakery at the cart's run while the cart has nothing to load.
+ *  None while the batch still bakes, or while the villager can finish
+ *  the step alone. */
+function findReadyWorkshopBlocker(
+    world: World,
+    { step }: Pick<WayReadOptions, "step">,
+): GuideWaypoint | undefined {
+    if (
+        step === GuideStep.FillOrder &&
+        isBakeryStaffed(world) &&
+        isPlayersBatchReady(world, villageBakery)
+    )
+        return toPlace(findWorkshopOrRoad(world, villageBakery));
+    if (step === GuideStep.CartRun && isCartLoadBlocked(world))
+        return toPlace(findWorkshopOrRoad(world, bakery));
+    return undefined;
+}
+
+/** What a way forward reads: the player's character, the lead that
+ *  waits, and its step. */
+interface WayReadOptions {
+    character: Entity;
+    lead: GuideWaypoint;
+    step: GuideStep;
+}
+
+/** How each way forward finds its lead. */
 const findWayLeads: Record<
     StepWay,
-    (
-        world: World,
-        character: Entity,
-        lead: GuideWaypoint,
-    ) => GuideWaypoint | undefined
+    (world: World, read: WayReadOptions) => GuideWaypoint | undefined
 > = {
     [StepWay.PastryInput]: findOpenPastryInput,
     [StepWay.LarderRoom]: findFullLarder,
+    [StepWay.ReadyWorkshopBlocker]: findReadyWorkshopBlocker,
 };
 
 /** `lead`, unless it waits or rests while one of `step`'s ways forward
@@ -2941,36 +2788,10 @@ function chooseLead(
     if (!lead || isLeadOpen(lead) || ways.length === 0) return lead;
     return pickLead(
         lead,
-        ways.map((way) => () => findWayLeads[way](world, character, lead)),
+        ways.map(
+            (way) => () => findWayLeads[way](world, { character, lead, step }),
+        ),
     );
-}
-
-/** Goods by item, as a larder, a crate or their kept records hold them. */
-type GoodCounts = Partial<Record<FarmItem, number>>;
-
-/** The first input of `pastry` that `stocks` together hold less of than
- *  one batch unit takes, or none. */
-function readPastryInputLack(
-    pastry: FarmItem,
-    stocks: readonly (GoodCounts | undefined)[],
-) {
-    return readPastryInputLacks(pastry, stocks)[0];
-}
-
-/** Every input of `pastry` that `stocks` together hold less of than one
- *  batch unit takes, in the recipe's order. */
-function readPastryInputLacks(
-    pastry: FarmItem,
-    stocks: readonly (GoodCounts | undefined)[],
-): FarmItem[] {
-    const recipe = villagePastries.find(({ output }) => output.item === pastry);
-    return (recipe?.inputs ?? [])
-        .filter(
-            ({ item, count }) =>
-                stocks.reduce((sum, goods) => sum + (goods?.[item] ?? 0), 0) <
-                count,
-        )
-        .map(({ item }) => item);
 }
 
 /** The village larder's place, by which its kept land files it. */
@@ -2979,19 +2800,23 @@ const villageLarderPlace = readPlaceKey(
     villagePlaces.larder[2],
 );
 
-/** What `pastry` first lacks from off the village, by its kept land:
+/** What `pastry` first lacks from off the village, as
+ *  `readKeptPastryLacks` reads it. */
+const readKeptPastryLack = (world: World, pastry: FarmItem) =>
+    readKeptPastryLacks(world, pastry)[0];
+
+/** Every input `pastry` lacks from off the village, by its kept land:
  *  none while Elsie's crate holds one or the oven makes or holds a batch
- *  of it, else the first input her larder and the farmhand's crate hold
- *  too few of. */
-function readKeptPastryLack(world: World, pastry: FarmItem) {
+ *  of it, else each input her larder and the farmhand's crate hold too
+ *  few of. */
+function readKeptPastryLacks(world: World, pastry: FarmItem): FarmItem[] {
     const kept = readKeptMap(world, FarmMap.Village);
-    if (!kept) return undefined;
-    if ((kept.jobs[VillagerJob.Bakery]?.crate[pastry] ?? 0) > 0)
-        return undefined;
+    if (!kept) return [];
+    if ((kept.jobs[VillagerJob.Bakery]?.crate[pastry] ?? 0) > 0) return [];
     const oven = kept.workshops.find(({ at }) => at === villageBakeryPlace);
-    if (oven && isBatchOf(oven, pastry)) return undefined;
+    if (oven && isBatchOf(oven, pastry)) return [];
     const larder = kept.larders.find(({ at }) => at === villageLarderPlace);
-    return readPastryInputLack(pastry, [
+    return readPastryInputLacks(pastry, [
         larder?.goods,
         kept.jobs[VillagerJob.Fields]?.crate,
     ]);
@@ -3240,7 +3065,10 @@ function findAwayPastryWaypoint(
         item: lack,
         isForLarder: true,
     });
-    return lead && !lead.entity.has(RoadTrait) ? lead : undefined;
+    if (!lead || lead.entity.has(RoadTrait)) return undefined;
+    //  A lead that waits names the pastry, so the step's other ways can
+    //  try its other inputs, as on the village.
+    return isLeadOpen(lead) ? lead : { ...lead, pastry };
 }
 
 //  Stardew Valley's animals give overnight and its trees regrow, and a
@@ -3518,6 +3346,11 @@ function findStepLead(
         !isGoalHere &&
         findAwayOrderBarnWaypoint(world, character);
     if (awayBarn) return awayBarn;
+    //  Off the village the cart's run leads to Hazel's bakery while the
+    //  player's ready batch there keeps her from baking its load, so the
+    //  road back does not lead past it.
+    if (step === GuideStep.CartRun && !isGoalHere && isCartLoadBlocked(world))
+        return toPlace(findWorkshopOrRoad(world, bakery));
     if (!isGoalHere)
         return findOffMapWaypoint(world, character, {
             to: goalMap,

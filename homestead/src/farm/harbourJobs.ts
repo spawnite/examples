@@ -24,7 +24,8 @@ import {
     type JobWork,
     type OutletBatchOptions,
 } from "./jobs";
-import { readStandingLand, type JobLand } from "./jobLand";
+import { readStandingLand } from "./jobLand";
+import { type JobLand } from "./jobs/land";
 import { findTill, TillTrait } from "./till";
 import { findLarder, LarderKind, LarderTrait } from "./larder";
 import { findLandPlayer } from "./landPlayer";

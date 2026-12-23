@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { render, waitFor } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import { plateLayout, PlateBoxMark } from "../../src/farm/plateBox";
 
 //  Each plate a mark stands in is kept and measured as its page's layout
@@ -26,6 +26,7 @@ vi.stubGlobal(
         }
     },
 );
+afterAll(() => vi.unstubAllGlobals());
 
 /** Gives `element` the box a page lays it out at. */
 function layOut(

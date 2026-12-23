@@ -234,19 +234,24 @@ export const isRequestOnMap = (world: World, request: VillagerRequest) =>
 export const readRequestMap = (request: Pick<VillagerRequest, "giver">) =>
     isHarbourRequest(request) ? FarmMap.Harbour : FarmMap.Farm;
 
-/** Whether the board `request` pins on stands on a map the player has
- *  opened. */
-export const isRequestOpen = (world: World, request: VillagerRequest) =>
-    isMapOpen(world, readRequestMap(request));
-
-/** Whether `request` may pin: it asks on the standing map's board, and
- *  every workshop it needs is built, so a board asks only for what the
- *  player can make now. Read as a slot draws, a few times a minute. */
-export const canPinRequest = (world: World, request: VillagerRequest) =>
-    isRequestOnMap(world, request) &&
+/** Whether every workshop `request` needs stands built, so a board and the
+ *  book ask only for what the player can make now. */
+const isRequestMakeable = (world: World, request: VillagerRequest) =>
     [...readRequiredWorkshops(request)].every((recipe) =>
         isWorkshopStanding(world, recipe),
     );
+
+/** Whether the board `request` pins on stands on a map the player has
+ *  opened, and may ask for it now. */
+export const isRequestOpen = (world: World, request: VillagerRequest) =>
+    isMapOpen(world, readRequestMap(request)) &&
+    isRequestMakeable(world, request);
+
+/** Whether `request` may pin: it asks on the standing map's board, for
+ *  what the player can make now. Read as a slot draws, a few times a
+ *  minute. */
+export const canPinRequest = (world: World, request: VillagerRequest) =>
+    isRequestOnMap(world, request) && isRequestMakeable(world, request);
 
 /** Whether the workshop `recipe` stands built: on the map that stands, or
  *  in the land of another map as the player left it. */

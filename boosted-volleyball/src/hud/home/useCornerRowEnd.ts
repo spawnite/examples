@@ -16,8 +16,7 @@ export function useCornerRowStyle() {
     useLayoutEffect(() => {
         const rows = () => document.querySelectorAll(rowSelector);
         const update = (growOnly: boolean) => {
-            // On touch the badge and the buttons stack in separate rows.
-            const stacked = window.matchMedia?.("(pointer: coarse)").matches;
+            //  The buttons and the counter under them are rows of their own.
             let right = 0;
             let lower = 0;
             for (const row of rows()) {
@@ -26,7 +25,6 @@ export function useCornerRowStyle() {
                     right = Math.max(right, box.right);
                     lower = Math.max(lower, box.bottom);
                 }
-                if (!stacked) break;
             }
             const now = Math.ceil(right);
             setEnd((before) =>

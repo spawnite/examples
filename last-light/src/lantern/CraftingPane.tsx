@@ -819,8 +819,8 @@ export function CraftingPane({
                 onChange={setQuery}
                 spellCheck={false}
                 autoComplete="off"
-                className="flex-none rounded-[2px] border-(--hud-edge) bg-[color-mix(in_srgb,var(--hud-plate),black_30%)] text-(--hud-ink) placeholder:text-(--hud-ink-muted) focus:border-(--hud-accent)"
-                style={{ ...type(15), height: u(38), padding: `0 ${u(12)}` }}
+                className="flex-none rounded-[2px] border-(--hud-edge) bg-[color-mix(in_srgb,var(--hud-plate),black_30%)] leading-[1.15] text-(--hud-ink) [--text-field:calc(var(--hud-unit)*15)] placeholder:text-(--hud-ink-muted) focus:border-(--hud-accent)"
+                style={{ height: u(38), padding: `0 ${u(12)}` }}
             />
             <Stack
                 gap={Gap.None}

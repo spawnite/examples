@@ -12,12 +12,8 @@ import {
 } from "@spawnite/engine/core";
 import farmMap from "../../src/maps/homestead.json";
 import { StruckTrait } from "../../src/kits/diorama-village/struck";
-import {
-    HitKind,
-    MarkPicture,
-    readMarks,
-    strikeProp,
-} from "../../src/combat/worldDamage";
+import { HitKind, readMarks, strikeProp } from "../../src/combat/worldDamage";
+import { MarkPicture } from "../../src/combat/damage/markCards";
 import { SwordCraftedTrait } from "../../src/farm/benchWeapons";
 import { Farm } from "../../src/scenes/Farm";
 import { click } from "../combat/click";

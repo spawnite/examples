@@ -1,5 +1,15 @@
-import { Button, ButtonVariant, Icon, Row, Stack } from "@spawnite/engine";
+import {
+    Button,
+    ButtonVariant,
+    Icon,
+    Image,
+    NumberField,
+    Row,
+    Stack,
+} from "@spawnite/engine";
 import { AnimatePresence, m } from "motion/react";
+import { readCount } from "../farm/countLooks";
+import { coinName } from "../farm/Pickups";
 import { TradeCoins } from "./TradeCoins";
 import { growInPlace, hiddenWhen } from "./TradeSlot";
 
@@ -40,6 +50,18 @@ const oneLineClass =
 const fullLineClass =
     "@[24rem]:flex-row @[24rem]:items-center @[24rem]:justify-between";
 
+/** The amount as the field the player types it into: the count's gold
+ *  number, as wide as its digits, its wood edge showing at a hover and
+ *  while it is typed in. At 16 px on a phone, since a phone's browser
+ *  zooms the page to a smaller field it focuses. Ready, it reads as the
+ *  plain count, not dimmed. */
+const amountFieldClass =
+    "h-8 w-auto min-w-[3ch] [field-sizing:content] rounded-md border-2 border-transparent bg-transparent px-[4px] text-left text-sm font-bold text-[#ffe08a] hover:border-[#c99a4a]/60 focus:border-[#c99a4a] focus:bg-[#3a2415] disabled:cursor-default disabled:opacity-100 disabled:hover:border-transparent pointer-coarse:text-base";
+
+/** On a phone, the clear mark's press area reaches 10 px past it each
+ *  way: with the row's own gap of 4 px, this keeps it off the field. */
+const clearRoomClass = "pointer-coarse:ml-[6px]";
+
 /** On a phone, room between the two lines for the clear mark's press area
  *  over the chips', each 44 px tall. */
 const coarseGapClass = "pointer-coarse:gap-[16px]";
@@ -67,17 +89,24 @@ export interface OfferCoinsProps {
     isLocked: boolean;
     /** Called with the coins the player now offers. */
     onCoinsChange: (coins: number) => void;
+    /** Called with whether the field holds typing it has yet to set, so
+     *  the caller's main button sets the amount before it acts on it.
+     *  Left out, the coins are a plain count with no field. */
+    onTypingChange?: (isTyping: boolean) => void;
 }
 
 /** The player's offered coins, a mark beside them that clears them, and a
- *  chip for each amount to add, then All for every coin left. What the bag
- *  holds, the offer included, sets which chips show, so none comes or goes
- *  as the player adds coins. A chip past what is left dims. */
+ *  chip for each amount to add, then All for every coin left. Where the
+ *  caller follows the typing, a tap on the coins lets the player type them,
+ *  and a pad, which types nothing, reaches the chips alone.
+ *  What the bag holds, the offer included, sets which chips show, so none
+ *  comes or goes as the player adds coins. A chip past what is left dims. */
 export function OfferCoins({
     coins,
     left,
     isLocked,
     onCoinsChange,
+    onTypingChange,
 }: OfferCoinsProps) {
     const amounts = readChipAmounts(coins + left);
     const lineClass =
@@ -90,13 +119,45 @@ export function OfferCoins({
                 className={`${coarseGapClass} ${lineClass} ${coinsBoxClass}`}
             >
                 <Row gap="xs" className={coinsAmountClass}>
-                    <TradeCoins coins={coins} label="your offer" className="" />
+                    {onTypingChange ? (
+                        <Row gap="xs" className="shrink-0">
+                            <Image
+                                src={readCount(coinName).image ?? ""}
+                                label=""
+                                className="size-6 [image-rendering:pixelated]"
+                            />
+                            <NumberField
+                                label="Coins to offer"
+                                value={coins}
+                                onChange={onCoinsChange}
+                                onInput={() => onTypingChange(true)}
+                                onBlur={() => onTypingChange(false)}
+                                onKeyDown={({ key, nativeEvent }) => {
+                                    if (
+                                        key === "Enter" &&
+                                        !nativeEvent.isComposing
+                                    )
+                                        onTypingChange(false);
+                                }}
+                                disabled={isLocked}
+                                inputMode="numeric"
+                                size={Math.max(3, String(coins).length)}
+                                className={amountFieldClass}
+                            />
+                        </Row>
+                    ) : (
+                        <TradeCoins
+                            coins={coins}
+                            label="your offer"
+                            className=""
+                        />
+                    )}
                     <AnimatePresence initial={false}>
                         {coins > 0 && (
                             <m.div
                                 key="clear"
                                 {...growInPlace}
-                                className={`origin-left ${hiddenWhen(isLocked)}`}
+                                className={`origin-left ${onTypingChange ? clearRoomClass : ""} ${hiddenWhen(isLocked)}`}
                             >
                                 <Button
                                     variant={ButtonVariant.Plain}

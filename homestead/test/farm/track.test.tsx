@@ -422,6 +422,28 @@ it("holds the order's wheat for the barn's feed across the road: the farm's whea
     );
 }, 120_000);
 
+it("leads an egg the bag holds to the larder while the milk waits on wheat growing for the barn's feed, from either map", async ({
+    scene,
+}) => {
+    const village = await openPuddingVillage(scene);
+    growEveryPlot(village, FarmCrop.Wheat);
+    give(village, { [FarmItem.Egg]: 1 });
+    stepSeconds(village.farm, 0.1);
+    await act(async () => undefined);
+    expect(readWaypoint(village)).toMatchObject({
+        entity: findLarder(village),
+        need: FarmItem.Egg,
+    });
+
+    const farmside = await travel(scene, village, villageRoadPosition);
+    growEveryPlot(farmside, FarmCrop.Wheat);
+    stepSeconds(farmside.farm, 0.1);
+    await act(async () => undefined);
+    const lead = readWaypoint(farmside);
+    expect(lead?.entity.get(RoadTrait)?.to).toBe(FarmMap.Village);
+    expect(lead?.need).toBe(FarmItem.Egg);
+}, 120_000);
+
 for (const lack of [FarmItem.Milk, FarmItem.Egg])
     it(`leads the order's ${lack} the bag holds back to the larder from either map, never to the barn's feed`, async ({
         scene,

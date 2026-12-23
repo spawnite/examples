@@ -41,7 +41,7 @@ import { forgeOffers } from "./craftStreet";
 import { forgePictures } from "./ForgePanel";
 import { goalPictures } from "./goalPictures";
 import { GoodButton } from "./GoodButton";
-import { readCostLeft } from "./guide";
+import { readCostLeft } from "./guide/buildCosts";
 import {
     FarmItem,
     ItemGroup,
@@ -434,11 +434,22 @@ export interface UsesRowProps {
     good: FarmItem;
 }
 
-/** What the good is made into, as chips: other goods, each opening its
- *  page, the smith's tools, and the ships. */
+/** What the good is made into on the maps the player has opened, as
+ *  chips: other goods, each opening its page, the smith's tools, and the
+ *  ships. */
 export function UsesRow({ good }: UsesRowProps) {
-    const isOpen = useWorldRead(isFoundryOpen);
-    const { goods, tools, isShipped } = readGoodUses(good, isOpen);
+    const openMaps = useWorldRead((world) =>
+        Object.values(FarmMap).filter((map) => isMapOpen(world, map)),
+    );
+    const uses = readGoodUses(good, {
+        isFoundryOpen: useWorldRead(isFoundryOpen),
+        productionMaps: openMaps,
+    });
+    const { goods } = uses;
+    //  The smith's forge and the ships both stand at the harbour.
+    const isHarbourOpen = openMaps.includes(FarmMap.Harbour);
+    const tools = isHarbourOpen ? uses.tools : [];
+    const isShipped = isHarbourOpen && uses.isShipped;
     if (goods.length === 0 && tools.length === 0 && !isShipped) return null;
     return (
         <BookRow justify="start" className="flex-wrap">
@@ -526,7 +537,9 @@ export interface OrdersRowProps {
 /** The best paying order on an open map's board that asks for the good,
  *  then a press that opens the rest under it, best first. */
 export function OrdersRow({ good }: OrdersRowProps) {
-    const { requests } = readGoodUses(good, useWorldRead(isFoundryOpen));
+    const { requests } = readGoodUses(good, {
+        isFoundryOpen: useWorldRead(isFoundryOpen),
+    });
     const open = useWorldRead((world) =>
         requests.flatMap(({ name }) => {
             const request = farmRequestsByName.get(name);

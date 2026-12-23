@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import { afterEach } from "vitest";
+import { onTestFinished } from "vitest";
 import type { ComponentType } from "react";
 import {
     mountHeadlessScene,
@@ -90,14 +90,14 @@ export interface Island {
 }
 
 export const opened: Island[] = [];
-afterEach(async () => {
+async function closeIslands() {
     for (const island of opened.splice(0)) {
         await island.unmount();
         island.world.destroy();
     }
-    if (isActFlagHeld) Reflect.set(globalThis, actFlag, actFlagBefore);
+    Reflect.set(globalThis, actFlag, actFlagBefore);
     isActFlagHeld = false;
-});
+}
 
 //  The island's scene renders between its steps outside any act, as a
 //  room's loop renders it, so React's act flag, which the shared setup
@@ -111,7 +111,11 @@ let actFlagBefore: unknown;
 /** Turns React's act flag off until the test ends, for a test that
  *  mounts the island's scene itself. */
 export function holdActFlagOff() {
-    if (!isActFlagHeld) actFlagBefore = Reflect.get(globalThis, actFlag);
+    if (!isActFlagHeld) {
+        actFlagBefore = Reflect.get(globalThis, actFlag);
+        //  By the test that opened them, so it leaves no world behind.
+        onTestFinished(closeIslands);
+    }
     isActFlagHeld = true;
     Reflect.set(globalThis, actFlag, false);
 }

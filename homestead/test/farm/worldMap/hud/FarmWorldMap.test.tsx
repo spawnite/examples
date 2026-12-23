@@ -3,15 +3,18 @@ import { act, render, screen, within } from "@testing-library/react";
 import { expect } from "vitest";
 import { WorldProvider } from "@spawnite/engine";
 import { requireAuthority, setTrait, stepSeconds } from "@spawnite/engine/core";
-import { creditAreaCoins } from "../../src/farm/areaCoins";
-import { readCount } from "../../src/farm/countLooks";
-import { FarmItem } from "../../src/farm/items";
-import { MapChips, TravelBoot } from "../../src/farm/FarmWorldMap";
-import { FarmMap, FarmMapTrait } from "../../src/farm/maps";
-import { MineFindsTrait } from "../../src/farm/mineFinds";
-import { MineRoom } from "../../src/farm/mineRooms";
-import { geodeSpots } from "../../src/maps/mineInsidePlaces";
-import { it, openFarm } from "./farmyard";
+import { creditAreaCoins } from "../../../../src/farm/areaCoins";
+import { readCount } from "../../../../src/farm/countLooks";
+import { FarmItem } from "../../../../src/farm/items";
+import {
+    MapChips,
+    TravelBoot,
+} from "../../../../src/farm/worldMap/hud/FarmWorldMap";
+import { FarmMap, FarmMapTrait } from "../../../../src/farm/maps";
+import { MineFindsTrait } from "../../../../src/farm/mineFinds";
+import { MineRoom } from "../../../../src/farm/mineRooms";
+import { geodeSpots } from "../../../../src/maps/mineInsidePlaces";
+import { it, openFarm } from "../../farmyard";
 
 //  The world map's chips and boot: a map's goods by picture, its coin
 //  chip only once it made coins that day, and a refused boot's reason in

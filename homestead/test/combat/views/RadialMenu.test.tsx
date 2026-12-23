@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +13,8 @@ import {
     type RadialMenuProps,
     type RadialMenuSlot,
 } from "../../../src/combat/views/RadialMenu";
+
+holdTestTempo();
 
 //  The engine's primitives draw into its HUD's portal, which this page
 //  has none of: here each is the element it stands for.

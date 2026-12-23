@@ -29,7 +29,7 @@ import type {
     LandGoodsOptions,
     LandSource,
     StandingJobLand,
-} from "./jobLand";
+} from "./jobs/land";
 import {
     addCrateGoods,
     findJobCrate,

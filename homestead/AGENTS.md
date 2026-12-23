@@ -66,12 +66,6 @@ In `spawnite.store`, set `genre` and up to five ordered `tags` (at most one seco
 - Action, Adventure and Arcade are for a game no other line fits.
 - Where a game has two separate modes and neither fills most sessions, that is a tie. Ask the creator, and with nobody to ask take the first mode the game offers a new player, and say which you picked.
 
-## The engine's guide pages
-
-<!-- BEGIN:spawnite-engine-index -->
-`pnpm install` writes the index of the installed engine's guide pages here.
-<!-- END:spawnite-engine-index -->
-
 ## Playing the game
 
 - As soon as the game plays, and before you change it, start `pnpm run dev` in the background so it keeps running, unless it already runs. On Windows, start it from PowerShell with no window: `New-Item -Force -ItemType Directory .spawnite | Out-Null; Start-Process cmd.exe -ArgumentList '/c','pnpm run dev' -WindowStyle Hidden -RedirectStandardOutput .spawnite\dev.log -RedirectStandardError .spawnite\dev-errors.log -PassThru`. It prints the process id. Its output, the address included, goes to those two logs in `.spawnite`, which git leaves out, and `taskkill /PID <id> /T /F` stops it. Give the creator the address it prints in one sentence: they can keep that tab open to watch each change land. Leave it running until they ask you to stop it. Start it when the creator is away too, and give the address again when you hand back: only a creator who says they do not want to watch gets no server.
@@ -89,3 +83,9 @@ In `spawnite.store`, set `genre` and up to five ordered `tags` (at most one seco
 Nothing backs this project up until it is pushed: the platform keeps the builds a creator publishes, never this folder. When the project has no remote yet, offer the creator a GitHub repository for it. Before you make one, name where it goes, whether it is private or public, and that it holds every file the commits hold, then create it only on their yes, private by default, such as with `gh repo create --private`. Keep an existing remote as it is. Push after each session's work.
 
 A commit needs a name and an email in git's config, and a fresh install of git has neither. Where `git var GIT_COMMITTER_IDENT` fails, ask the creator for their name and email, then run `git config --global user.name "Their Name"` and `git config --global user.email "their@example.com"`.
+
+## The engine's guide pages
+
+<!-- BEGIN:spawnite-engine-index -->
+`pnpm install` writes the index of the installed engine's guide pages here.
+<!-- END:spawnite-engine-index -->

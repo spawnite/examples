@@ -140,6 +140,7 @@ import {
     isLeaveOpen,
     MatchRoomPhase,
     MatchRoomTrait,
+    holdPrivateMatchRoom,
     openMatchInPlace,
     markLessonSetup,
     readMatchRoomAnswers,
@@ -1507,6 +1508,11 @@ export const lobbies = definePlugin(() => ({
             phase: Phase.Rules,
             after: [matches.systems.advance],
             run: runOnSharedCourt(stepMatchRoom),
+        }),
+        defineSystem({
+            name: "privateMatchHold",
+            phase: Phase.Rules,
+            run: runOnSharedCourt(holdPrivateMatchRoom),
         }),
         defineSystem({
             name: "leaveMatch",

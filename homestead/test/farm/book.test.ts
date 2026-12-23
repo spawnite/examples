@@ -390,7 +390,7 @@ it.each(itemOrder)(
 );
 
 it("says what each good goes into: other goods, each request that asks for it, the smith's tools and the ships", () => {
-    const bread = readGoodUses(FarmItem.Bread, false);
+    const bread = readGoodUses(FarmItem.Bread, { isFoundryOpen: false });
     expect(bread.goods).toEqual([FarmItem.BreadPudding]);
     expect(bread.requests).toContainEqual({
         name: "loaves",
@@ -403,7 +403,9 @@ it("says what each good goes into: other goods, each request that asks for it, t
     expect(names).toContain("inn-loaves");
     expect(new Set(names).size).toBe(names.length);
     expect(bread.isShipped).toBe(true);
-    expect(readGoodUses(FarmItem.Flour, false).goods).toEqual([
+    expect(
+        readGoodUses(FarmItem.Flour, { isFoundryOpen: false }).goods,
+    ).toEqual([
         FarmItem.Bread,
         FarmItem.ApplePie,
         FarmItem.CornMuffin,
@@ -411,24 +413,23 @@ it("says what each good goes into: other goods, each request that asks for it, t
     ]);
     //  The most coins first, the figure each order's row shows.
     expect(
-        readGoodUses(FarmItem.Wheat, false).requests.map(({ giver, coins }) => [
-            giver,
-            coins,
-        ]),
+        readGoodUses(FarmItem.Wheat, { isFoundryOpen: false }).requests.map(
+            ({ giver, coins }) => [giver, coins],
+        ),
     ).toEqual([
         ["Bram", 64],
         ["Marigold", 44],
         ["Marigold", 33],
         ["Marigold", 22],
     ]);
-    expect(readGoodUses(FarmItem.Pear, false)).toEqual({
+    expect(readGoodUses(FarmItem.Pear, { isFoundryOpen: false })).toEqual({
         goods: [],
         requests: [],
         tools: [],
         isShipped: false,
     });
     //  Copper ore goes to the smith's forge alone, into each tool.
-    expect(readGoodUses(FarmItem.CopperOre, false)).toEqual({
+    expect(readGoodUses(FarmItem.CopperOre, { isFoundryOpen: false })).toEqual({
         goods: [],
         requests: [],
         tools: [ForgeTool.Pickaxe, ForgeTool.Axe, ForgeTool.WateringCan],
@@ -441,9 +442,19 @@ it("says what each good goes into: other goods, each request that asks for it, t
         FarmItem.IronOre,
         FarmItem.Amethyst,
     ]) {
-        expect(readGoodUses(item, false).isShipped, item).toBe(false);
-        expect(readGoodUses(item, true).isShipped, item).toBe(true);
+        expect(
+            readGoodUses(item, { isFoundryOpen: false }).isShipped,
+            item,
+        ).toBe(false);
+        expect(
+            readGoodUses(item, { isFoundryOpen: true }).isShipped,
+            item,
+        ).toBe(true);
     }
-    expect(readGoodUses(FarmItem.Bread, true).isShipped).toBe(true);
-    expect(readGoodUses(FarmItem.Ruby, true).isShipped).toBe(false);
+    expect(
+        readGoodUses(FarmItem.Bread, { isFoundryOpen: true }).isShipped,
+    ).toBe(true);
+    expect(readGoodUses(FarmItem.Ruby, { isFoundryOpen: true }).isShipped).toBe(
+        false,
+    );
 });

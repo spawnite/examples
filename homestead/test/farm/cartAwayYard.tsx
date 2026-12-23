@@ -323,16 +323,18 @@ export const readCardLoaves = ({ farm }: Yard) =>
         FarmItem.Bread
     ] ?? 0;
 
-/** Checks Hazel's grain on both sides of the first bake from `source`. */
+/** Checks Hazel's grain on both sides of the first bake from `source`,
+ *  returned 6 minutes and `landedHours` after a leaving at 13:00. */
 export async function expectFirstBakeKeepsGrain(
     scene: Scene,
     source: BakeSource,
+    landedHours = 4,
 ) {
     //  The wage is a loaf's two sacks, kept once the first bake lands.
-    //  The next round starts empty and lands nothing by 17:00.
+    //  By `landedHours` the next round has put no bake in.
     const wageFlour = readWage(bakery.most) * bakery.input.count;
     let isLanded = false;
-    for (const hours of [0.1, 4]) {
+    for (const hours of [0.1, landedHours]) {
         const farm = await openFirstBake(scene, { source });
         const left = countFlourWorth(farm);
         const village = await travel(scene, farm, farmRoadPosition);

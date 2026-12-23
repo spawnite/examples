@@ -16,7 +16,6 @@ import {
     isGuestPlayer,
     isPlayingAlone,
     KeyAskedEvent,
-    KeyedSaveState,
     KeyOpenedEvent,
     KeyRefusedEvent,
     openKey,
@@ -24,7 +23,6 @@ import {
     readCommands,
     readEvents,
     readGameSeconds,
-    readKeyedSaveState,
     readPlayerId,
     readPlayers,
     readTrait,
@@ -126,16 +124,13 @@ function openTownBags(step: AuthoritativeStep) {
 
 /** Answers what the keys' service said of each town bag: an open bag is
  *  its player's, a refusal waits and asks again where waiting helps, and
- *  another town's ask is refused while the player plays here. A bag whose
- *  player has gone is closed, so the next town's ask is not held. */
+ *  another town's ask is refused while the player plays here and passed
+ *  once the player has gone. */
 function answerTownBags(step: AuthoritativeStep) {
     for (const { record } of readEvents(step, KeyOpenedEvent)) {
         if (record.handle.name !== townBagName) continue;
         const player = findBagPlayer(step, record.handle);
-        if (!player || !record.entity) {
-            closeKey(step, record.handle);
-            continue;
-        }
+        if (!player || !record.entity) continue;
         //  A door the bag was handed as it opened is already in it.
         if (!record.entity.has(TownBagTrait))
             addOrSetTrait(
@@ -172,10 +167,7 @@ function answerTownBags(step: AuthoritativeStep) {
  *  its open, so the next town's ask finds it free. */
 function closeTownBag(step: AuthoritativeStep, player: PlayerEntity) {
     if (isPlayingAlone(step.world)) return;
-    const handle = townBags.for(readPlayerId(player));
-    const state = readKeyedSaveState(step.world, handle);
-    if (state === KeyedSaveState.Open || state === KeyedSaveState.Opening)
-        closeKey(step, handle);
+    closeKey(step, townBags.for(readPlayerId(player)));
 }
 
 /** Why the devtools' stock step was refused. */

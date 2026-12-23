@@ -167,3 +167,46 @@ export function readBotSeats<Player>(
     }
     return found;
 }
+
+/** The bots that leave their seats for the people `waiting` for one. Each
+ *  person is given by the side they played on, null for a newcomer. A
+ *  person who comes back takes an open seat of their own side, or else a
+ *  bot there leaves. Where their side has neither, and for a newcomer, any
+ *  seat still open does, or else a bot on the side with fewer people
+ *  leaves, the first of `bots` on a tie. */
+export function readLeavingBots<Bot>({
+    bots,
+    waiting,
+    open,
+    peopleOn,
+}: {
+    bots: readonly { bot: Bot; side: Side }[];
+    waiting: readonly (Side | null)[];
+    /** Each side's seats with an idle car or none. */
+    open: Readonly<Record<Side, number>>;
+    /** Each side's seated people. */
+    peopleOn: Readonly<Record<Side, number>>;
+}): Bot[] {
+    const free = { ...open };
+    const staying = [...bots];
+    const leaving: Bot[] = [];
+    let unplaced = 0;
+    for (const side of waiting) {
+        if (side && free[side] > 0) {
+            free[side]--;
+            continue;
+        }
+        const own = staying.findIndex((each) => each.side === side);
+        if (own < 0) unplaced++;
+        else leaving.push(...staying.splice(own, 1).map(({ bot }) => bot));
+    }
+    const short = unplaced - free[Side.Orange] - free[Side.Blue];
+    if (short > 0)
+        leaving.push(
+            ...staying
+                .sort((a, b) => peopleOn[a.side] - peopleOn[b.side])
+                .slice(0, short)
+                .map(({ bot }) => bot),
+        );
+    return leaving;
+}

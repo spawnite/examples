@@ -15,9 +15,9 @@ it("stands on the run's map, so a page in the room, which steps the run, predict
 }) => {
     const readSurface = async (component: typeof Lobby) => {
         const { world } = await scene(component);
-        const ground = world.queryFirst(GroundTrait);
+        const ground = world.queryFirst(GroundTrait)?.get(GroundTrait);
         if (!ground) throw new Error("no ground");
-        return requireHeightfieldSurface(ground.get(GroundTrait)!.surface);
+        return requireHeightfieldSurface(ground.surface);
     };
     const lobby = await readSurface(Lobby);
     const run = await readSurface(Run);

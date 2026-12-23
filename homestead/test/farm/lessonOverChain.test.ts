@@ -4,7 +4,7 @@ import {
     ChainGoal,
     type ChainFacts,
     isLessonOverChain,
-} from "../../src/farm/moments";
+} from "../../src/farm/guide/lessonPriority";
 
 //  The cases a played run met, each a lesson that took the plate and its
 //  marker from a goal the player could act on there and then.

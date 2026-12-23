@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { act, create } from "@react-three/test-renderer";
 import type { Entity } from "@spawnite/engine";
 import {
@@ -14,6 +14,8 @@ import {
     WeaponRests,
 } from "../../../src/combat/views/Swordplay";
 import { WeaponName, WeaponTrait } from "../../../src/combat/weapons";
+
+holdTestTempo();
 
 //  A layer over the adventurer's body casts nothing and skips the body's
 //  stand-in plane, so the blade stays as lit as the hand that holds it. The

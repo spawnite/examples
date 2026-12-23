@@ -690,14 +690,26 @@ export interface GoodUses {
     isShipped: boolean;
 }
 
-/** What `item` goes into: the goods in the book's order, then each
- *  request on either board that asks for it, as its card asks, the
- *  harbour's among the farm's table, the most coins first, then the
- *  smith's tools, and the ships, the foundry's once `isFoundryOpen`. */
-export function readGoodUses(item: FarmItem, isFoundryOpen: boolean): GoodUses {
+/** What `readGoodUses` takes past the good. */
+export interface GoodUsesOptions {
+    isFoundryOpen: boolean;
+    /** The maps whose recipes count as uses, every map by default. */
+    productionMaps?: readonly FarmMap[];
+}
+
+/** What `item` goes into: the goods made of it on `productionMaps`, in
+ *  the book's order, then each request on either board
+ *  that asks for it, as its card asks, the harbour's among the farm's
+ *  table, the most coins first, then the smith's tools, and the ships,
+ *  the foundry's once `isFoundryOpen`. */
+export function readGoodUses(
+    item: FarmItem,
+    { isFoundryOpen, productionMaps = Object.values(FarmMap) }: GoodUsesOptions,
+): GoodUses {
     const goods = new Set<FarmItem>();
     for (const source of goodSources)
         if (
+            productionMaps.includes(source.map) &&
             source.output.item !== item &&
             source.inputs.some((input) => input.item === item)
         )

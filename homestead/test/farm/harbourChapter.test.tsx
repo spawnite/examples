@@ -26,7 +26,10 @@ import {
     readOrderCandidates,
     type OrderCandidate,
 } from "../../src/farm/bestOrder";
-import { readOrderParts, readShownOrder } from "../../src/farm/FirstGuide";
+import {
+    readOrderParts,
+    readShownOrder,
+} from "../../src/farm/guide/hud/GoalCard";
 import { readFetchedLook } from "../../src/farm/GuideMoments";
 import {
     findGuideTarget,

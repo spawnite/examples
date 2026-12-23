@@ -8,7 +8,7 @@ import {
 } from "@spawnite/engine";
 import { expect, vi } from "vitest";
 import { FarmMapMarks } from "../../src/farm/FarmMinimap";
-import { MapFields } from "../../src/farm/MapFields";
+import { MapFields } from "../../src/farm/worldMap/hud/MapFields";
 import { FarmMap, mapFiles } from "../../src/farm/maps";
 import { plotColumns, plotRows } from "../../src/farm/plot";
 import { it, loadFarmWorld } from "./farmyard";

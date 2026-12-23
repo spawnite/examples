@@ -23,12 +23,12 @@ import {
 import { barnRules, BarnTrait } from "../../src/farm/barn";
 import { FarmCrop } from "../../src/farm/crops";
 import {
-    coinsNeed,
     findGuideTarget,
     findGuideWaypoint,
     GuideStep,
     GuideTrait,
 } from "../../src/farm/guide";
+import { coinsNeed } from "../../src/farm/guide/buildCosts";
 import { jobRules } from "../../src/farm/farmJob";
 import { FarmItem } from "../../src/farm/items";
 import {

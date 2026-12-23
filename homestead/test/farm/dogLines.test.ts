@@ -7,7 +7,10 @@ import {
 import { expect } from "vitest";
 import { RequestBoardTrait } from "../../src/kits/diorama-village";
 import { BestOrderTrait, OrderKind } from "../../src/farm/bestOrder";
-import { readOrderParts, readShownOrder } from "../../src/farm/FirstGuide";
+import {
+    readOrderParts,
+    readShownOrder,
+} from "../../src/farm/guide/hud/GoalCard";
 import {
     dogLines,
     readDogLine,

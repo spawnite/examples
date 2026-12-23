@@ -60,7 +60,10 @@ import { DayTallyTrait, NightReportTrait } from "../../src/farm/tally";
 import { FarmCalendarTrait } from "../../src/farm/weather";
 import { formatHour } from "../../src/farm/HarbourQuay";
 import { readShipCrates } from "../../src/farm/GuideMoments";
-import { readOrderParts, readShownOrder } from "../../src/farm/FirstGuide";
+import {
+    readOrderParts,
+    readShownOrder,
+} from "../../src/farm/guide/hud/GoalCard";
 import { isAskMarking } from "../../src/farm/track";
 import { BestOrderTrait, OrderKind } from "../../src/farm/bestOrder";
 import {

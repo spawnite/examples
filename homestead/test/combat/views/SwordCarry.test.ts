@@ -1,4 +1,4 @@
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import type { SpriteClip } from "@spawnite/engine/2d";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { requireAppearanceSheet } from "../../../src/kits/diorama-village/appearance";
@@ -21,6 +21,8 @@ import { comboStacks } from "../../../src/combat/swordplay";
 import { WeaponName } from "../../../src/combat/weapons";
 import { combatSwitches } from "../../../src/farm/combat";
 import { swordLooks, SwordTier } from "../../../src/farm/swordLook";
+
+holdTestTempo();
 
 const body = requireAppearanceSheet({
     kind: CharacterPreset.Adventurer,

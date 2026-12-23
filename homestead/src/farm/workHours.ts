@@ -46,6 +46,13 @@ export interface PlaceBatchOptions {
      *  baker's take-out and her carry to the crate.
      *  @defaultValue `0`, a batch that lands as it is ready */
     landingSeconds?: number;
+    /** The rest of the order the villager is on as the batch comes ready,
+     *  such as Hazel's at a plot while her oven bakes: the batch is
+     *  collected once it ends, in place of the walk back from the post,
+     *  and a collection that would start outside the shifts waits for the
+     *  next one.
+     *  @defaultValue none, a villager that waits at its post */
+    orderSeconds?: number;
 }
 
 /** Where `placeBatch` put a batch: the second its labour ends, when the
@@ -135,6 +142,7 @@ export function placeBatch(
         returnSeconds = 0,
         fillSeconds = labourSeconds,
         landingSeconds = 0,
+        orderSeconds,
     }: PlaceBatchOptions,
 ): PlacedBatch {
     const isFilledEarly = fillSeconds < labourSeconds;
@@ -163,13 +171,107 @@ export function placeBatch(
     // ponytail: the wait counts from this batch's labour's end, though the
     // villager gathers the next batch in it, so it errs late by that
     // labour where the walk outlasts the rest of the wait.
-    const walkFromSeconds = findWorkSecond(hours, ready);
+    const dueSeconds = ready + (orderSeconds ?? 0);
+    const walkFromSeconds = findWorkSecond(hours, dueSeconds);
+    const walkSeconds =
+        walkFromSeconds > dueSeconds
+            ? returnSeconds
+            : orderSeconds === undefined
+              ? Math.min(returnSeconds, ready - labourEndSeconds)
+              : 0;
     const landSeconds =
-        (ready === labourEndSeconds
-            ? ready
-            : walkFromSeconds +
-              (walkFromSeconds === ready
-                  ? Math.min(returnSeconds, ready - labourEndSeconds)
-                  : returnSeconds)) + landingSeconds;
+        (ready === labourEndSeconds ? ready : walkFromSeconds + walkSeconds) +
+        landingSeconds;
     return { labourEndSeconds, readyAtSeconds: ready, landSeconds };
+}
+
+/** What `placePartsInOrder` reads of each part: how long before the
+ *  batch's last part its chain alone readies it, so two parts' difference
+ *  is the seconds from the first's landing to the second's ready. */
+export interface OrderedPart {
+    earlierSeconds: number;
+}
+
+/** What `placePartsInOrder` hands each part's placing: the seconds past
+ *  its chain alone that it comes ready, and the seconds from the landing
+ *  of the part before to its ready, Infinity for the first. */
+export interface PlacePartOptions {
+    delaySeconds: number;
+    chainSeconds: number;
+}
+
+/** What `placePartsInOrder` takes: the parts, the walk from the
+ *  villager's post back to the station, and `placePart`, which places one
+ *  as its options say. */
+export interface PlacePartsOptions<Part extends OrderedPart> {
+    parts: readonly Part[];
+    /** @defaultValue `0`, a villager that waits at the station */
+    returnSeconds?: number;
+    /** The seconds each part takes in its station. What a part's chain
+     *  holds past them is the villager's work before its put-in, such as
+     *  Hazel's walk for the mill's flour, which waits for the shifts.
+     *  @defaultValue the chain's whole, no work between the parts */
+    stationSeconds?: number;
+    /** The longest single step of that work, as `PlaceBatchOptions`
+     *  reads it.
+     *  @defaultValue `0` */
+    longestStepSeconds?: number;
+    placePart: (part: Part, options: PlacePartOptions) => PlacedBatch;
+}
+
+/** Places each part of a batch in order. A part goes into its station no
+ *  sooner than the part before it landed, as its villager takes one out
+ *  and puts the next in, so each collection's wait, for a walk or a
+ *  shift, delays every part after it, such as Hazel's bakes after one
+ *  that comes ready in her noon break. A collection that ends outside
+ *  the shifts, such as a trip to the crate finished past closing, puts
+ *  the next part in at the next shift, after the walk from the post. */
+export function placePartsInOrder<Part extends OrderedPart>(
+    hours: WorkHours | null,
+    {
+        parts,
+        returnSeconds = 0,
+        stationSeconds = Infinity,
+        longestStepSeconds = 0,
+        placePart,
+    }: PlacePartsOptions<Part>,
+): PlacedBatch[] {
+    const placed: PlacedBatch[] = [];
+    let delaySeconds = 0;
+    let previous: Part | undefined;
+    for (const part of parts) {
+        const chainSeconds = previous
+            ? previous.earlierSeconds - part.earlierSeconds
+            : Infinity;
+        let next = placePart(part, { delaySeconds, chainSeconds });
+        const before = placed.at(-1);
+        if (before) {
+            const fetchSeconds = Math.max(0, chainSeconds - stationSeconds);
+            const workSeconds = findWorkSecond(hours, before.landSeconds);
+            const freeSeconds =
+                workSeconds > before.landSeconds
+                    ? workSeconds + returnSeconds
+                    : before.landSeconds;
+            const putInSeconds =
+                fetchSeconds > 0
+                    ? addWorkSeconds(hours, {
+                          at: freeSeconds,
+                          labourSeconds: fetchSeconds,
+                          longestStepSeconds,
+                      })
+                    : freeSeconds;
+            const lateSeconds =
+                putInSeconds +
+                chainSeconds -
+                fetchSeconds -
+                next.readyAtSeconds;
+            if (lateSeconds > 0) {
+                delaySeconds += lateSeconds;
+                next = placePart(part, { delaySeconds, chainSeconds });
+            }
+        }
+        placed.push(next);
+        previous = part;
+    }
+    return placed;
 }

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { act } from "react";
 import { Box3, Vector3 } from "three";
-import { expect } from "vitest";
+import { expect, onTestFinished } from "vitest";
 import { characters } from "@spawnite/engine/characters";
 import { countItem } from "@spawnite/engine/inventory";
 import {
@@ -357,6 +357,7 @@ it.for([GuideStep.Sow, GuideStep.Harvest, GuideStep.Hire])(
     async (guide, { scene }) => {
         const record = await writeFarmAt(scene, guide);
         const { world } = loadFarmWorld(record);
+        onTestFinished(() => world.destroy());
         //  Before the scene stands, so no enemy falls as the page opens.
         expect(isEnemyGroupCleared(world, FarmArea.Yard)).toBe(true);
 
@@ -537,6 +538,7 @@ it.for([GuideStep.Sell, GuideStep.Hire])(
     async (guide, { scene }) => {
         const record = await writeFarmAt(scene, guide, FarmArea.Stall);
         const { world } = loadFarmWorld(record);
+        onTestFinished(() => world.destroy());
         expect(isEnemyGroupCleared(world, FarmArea.Stall)).toBe(true);
 
         const yard = await openSavedFarm(scene, record, undefined, {
@@ -823,6 +825,7 @@ it.for([GuideStep.BuildMill, GuideStep.Hire])(
     async (guide, { scene }) => {
         const record = await writeFarmAt(scene, guide, FarmArea.Meadow);
         const { world } = loadFarmWorld(record);
+        onTestFinished(() => world.destroy());
         expect(isEnemyGroupCleared(world, FarmArea.Meadow)).toBe(true);
 
         const yard = await openSavedFarm(scene, record, undefined, {
@@ -884,6 +887,7 @@ it.for([1, mill.buildStages])(
         };
 
         const { world } = loadFarmWorld(record);
+        onTestFinished(() => world.destroy());
 
         expect(isEnemyGroupCleared(world, FarmArea.Meadow)).toBe(true);
     },

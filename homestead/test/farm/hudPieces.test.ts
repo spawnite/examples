@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect, test } from "vitest";
+import { expect, onTestFinished, test } from "vitest";
 import { requireAuthority, setTrait } from "@spawnite/engine/core";
 import { AxePulledTrait } from "../../src/farm/gladeGoals";
 import {
@@ -17,6 +17,7 @@ test("shows the player's health on the farm, whose lane's enemies can hurt them,
 
 it("holds the glade's goal plate back until the axe is pulled, then shows it", () => {
     const { world } = loadFarmWorld(null);
+    onTestFinished(() => world.destroy());
     const authority = requireAuthority(world);
     setTrait(authority, world, FarmMapTrait, { map: FarmMap.Glade });
     const isShownBefore = isHudPieceShown(world, HudPiece.GoalPlate);

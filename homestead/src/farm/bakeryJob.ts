@@ -39,11 +39,8 @@ import {
     type LeaveUnderWayOptions,
 } from "./jobs";
 import { defineCrateOutlet, readLandCrateRoom } from "./crateOutlet";
-import {
-    readStandingLand,
-    type JobLand,
-    type StandingJobLand,
-} from "./jobLand";
+import { readStandingLand } from "./jobLand";
+import { type JobLand, type StandingJobLand } from "./jobs/land";
 import {
     findLarder,
     LarderKind,

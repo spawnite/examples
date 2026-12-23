@@ -49,6 +49,12 @@ describe("the first trip after a leaving with Hazel's oven under way", () => {
         it(`keeps every sack of grain a first bake from her ${source} took but her wage, for a return before and after it`, async ({
             scene,
         }) => {
-            await expectFirstBakeKeepsGrain(scene, source);
+            //  A first bake from her mill lands by 15:25, and her next
+            //  round puts its bake in by 17:00.
+            await expectFirstBakeKeepsGrain(
+                scene,
+                source,
+                source === BakeSource.Mill ? 3 : 4,
+            );
         }, 360_000);
 });

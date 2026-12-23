@@ -7,14 +7,14 @@ import {
     type MapMarkerProps,
 } from "@spawnite/engine";
 import { expect, vi } from "vitest";
-import { MapGoodMarks } from "../../src/farm/MapGoodMarks";
+import { MapGoodMarks } from "../../../../src/farm/worldMap/hud/MapGoodMarks";
 import {
     MapGoodKind,
     readGoodWaypoint,
     readMapGoods,
-} from "../../src/farm/mapGoods";
-import { FarmMap } from "../../src/farm/maps";
-import { it, loadFarmWorld } from "./farmyard";
+} from "../../../../src/farm/worldMap/mapGoods";
+import { FarmMap } from "../../../../src/farm/maps";
+import { it, loadFarmWorld } from "../../farmyard";
 
 //  The map view lays its markers on a card's measured ground, which jsdom
 //  lays out at no size, so a button stands in for each, pressed as the

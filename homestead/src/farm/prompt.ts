@@ -43,7 +43,7 @@ const topCrowdedQuery = `${narrowScreenQuery}, ${uprightQuery}`;
 const uprightTabletQuery = `(min-width: 640px) and ${uprightQuery}`;
 
 /** Whether the screen matches `query`, read again as it changes. */
-function useIsScreen(query: string) {
+export function useIsScreen(query: string) {
     return useSyncExternalStore(
         (onChange) => {
             //  A page with no matchMedia, such as jsdom's, has no size to

@@ -287,6 +287,7 @@ it(
 
 it("keeps the dash off on the glade and in the mine, and on on every other map", () => {
     const { world } = loadFarmWorld(null);
+    onTestFinished(() => world.destroy());
     const authority = requireAuthority(world);
     setTrait(authority, world, SwordCraftedTrait, { crafts: 1 });
     const isOnByMap = Object.values(FarmMap).map((map) => {

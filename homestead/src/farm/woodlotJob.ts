@@ -41,7 +41,7 @@ import {
     type RateOptions,
 } from "./jobs";
 import { defineCrateOutlet } from "./crateOutlet";
-import type { JobLand, LandSpot, StandingJobLand } from "./jobLand";
+import type { JobLand, LandSpot, StandingJobLand } from "./jobs/land";
 import { FarmMap, LeftMapTrait } from "./maps";
 import { faceTo } from "./plot";
 import { woodlotTree } from "./woodlot";

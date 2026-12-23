@@ -1,30 +1,30 @@
 import type { Position, WaypointInput, World } from "@spawnite/engine/core";
-import { GatherableKind } from "../kits/diorama-village";
-import { farmCrops } from "./crops";
-import { jobDays } from "./days";
-import { readFarmHours } from "./farmHours";
-import { readSpotPromptItem, type GatherableSpot } from "./gathering";
-import { FarmItem } from "./items";
-import type { VillagerJob } from "./jobs";
-import { readJobLayout } from "./jobLayouts";
-import { FarmMap } from "./maps";
-import { MineFindsTrait } from "./mineFinds";
-import { readGeodeKey } from "./mineInside";
-import { MineRoom } from "./mineRooms";
-import { orchardRules, orchardSpots } from "./orchard";
-import { isPlantedState } from "./plot";
+import { GatherableKind } from "../../kits/diorama-village";
+import { farmCrops } from "../crops";
+import { jobDays } from "../days";
+import { readFarmHours } from "../farmHours";
+import { readSpotPromptItem, type GatherableSpot } from "../gathering";
+import { FarmItem } from "../items";
+import type { VillagerJob } from "../jobs";
+import { readJobLayout } from "../jobLayouts";
+import { FarmMap } from "../maps";
+import { MineFindsTrait } from "../mineFinds";
+import { readGeodeKey } from "../mineInside";
+import { MineRoom } from "../mineRooms";
+import { orchardRules, orchardSpots } from "../orchard";
+import { isPlantedState } from "../plot";
 import {
     quayRules,
     readQuayClockAt,
     readSettledQuay,
     readShipPhase,
     ShipPhase,
-} from "./quay";
-import { readStandingLand } from "./save";
-import { standSpots } from "./stands";
-import { readPlaceKey } from "./villagePatches";
-import { woodlotTree } from "./woodlot";
-import { geodeSpots, readRoomPoint } from "../maps/mineInsidePlaces";
+} from "../quay";
+import { readStandingLand } from "../save";
+import { standSpots } from "../stands";
+import { readPlaceKey } from "../villagePatches";
+import { woodlotTree } from "../woodlot";
+import { geodeSpots, readRoomPoint } from "../../maps/mineInsidePlaces";
 
 //  Stardew Valley's and Hay Day's maps show a place's goods where they
 //  stand. One reader serves the world map's chips, which count them, and

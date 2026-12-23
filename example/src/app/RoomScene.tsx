@@ -19,18 +19,18 @@ export function RoomScene() {
     const networkId = player?.get(NetworkIdTrait)?.id;
     const isPlaying = useTrait(player, RunSceneTrait)?.isPlaying;
     const { active, go } = useScenes();
-    const seat = useRef<string | null>(null);
-    const previous = useRef<string | null>(null);
+    const seatRef = useRef<string | null>(null);
+    const previousRef = useRef<string | null>(null);
 
     useEffect(() => {
         if (!networkId || isAuthoritative(world)) return;
         if (active !== "lobby" && active !== "run") return;
         //  A welcome recreates the local entity even for the same seat.
         //  Only a new player in the room starts over in the lobby.
-        if (seat.current !== networkId) {
-            const replaced = seat.current !== null;
-            seat.current = networkId;
-            previous.current = null;
+        if (seatRef.current !== networkId) {
+            const replaced = seatRef.current !== null;
+            seatRef.current = networkId;
+            previousRef.current = null;
             if (
                 replaced &&
                 active === "run" &&
@@ -40,13 +40,13 @@ export function RoomScene() {
                 return;
             }
         }
-        if (previous.current === active) return;
-        const first = previous.current === null;
+        if (previousRef.current === active) return;
+        const first = previousRef.current === null;
         if (first && active === "lobby") {
             if (isPlaying && readRequestedScene() === null) go("run");
             return;
         }
-        previous.current = active;
+        previousRef.current = active;
         if (first && (isPlaying || readRequestedScene() !== null)) return;
         void sendCommand(world, runs.commands.setPlaying, {
             isPlaying: active === "run",

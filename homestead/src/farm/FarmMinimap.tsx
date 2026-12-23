@@ -20,9 +20,9 @@ import { homeRules } from "./home";
 import { type HouseRules, houseRules } from "./houses";
 import { bakery, mill, villageBakery } from "./workshops";
 import { EnemyMarks } from "./EnemyMarks";
-import { MapFields, type MapPlot } from "./MapFields";
-import { MapLandmarks, readProps } from "./MapLandmarks";
-import { FarmRoof, type Footprint, RoofLook } from "./MapRoof";
+import { MapFields, type MapPlot } from "./worldMap/hud/MapFields";
+import { MapLandmarks, readProps } from "./worldMap/hud/MapLandmarks";
+import { FarmRoof, type Footprint, RoofLook } from "./worldMap/hud/MapRoof";
 import { FarmMap, FarmMapTrait } from "./maps";
 import type { PlotState } from "./plot";
 import { readStandingPlots } from "./save";
@@ -31,7 +31,7 @@ import { HudPiece, useIsHudPieceShown } from "./hudPieces";
 import { MinimapPanel } from "./MinimapPanel";
 import { mapDialClass, MinimapPlate, smallMinimapClass } from "./MinimapPlate";
 import { useIsUprightTablet } from "./prompt";
-import { openWorldMap } from "./worldMapOpen";
+import { openWorldMap } from "./worldMap/hud/worldMapOpen";
 
 //  Stardew Valley and Animal Crossing keep their map a press away, and
 //  Genshin and Hay Day's town keep a small one in a corner: Homestead's

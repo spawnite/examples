@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { act, render } from "@testing-library/react";
 import {
     CameraTrait,
@@ -24,6 +25,8 @@ const orbit = vi.hoisted(() => ({
     polarRadians: 0.5,
     distance: 1,
 }));
+//  How many times the view was put somewhere.
+const framings = vi.hoisted(() => ({ count: 0 }));
 interface MeadowTapOptions {
     onTap: () => void;
 }
@@ -45,8 +48,10 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
         Object.assign(orbit, { azimuthRadians: 0, polarRadians: 0.5 }, props);
         return null;
     },
-    frameCamera: (_writer: ViewWriter, framing: CameraFraming) =>
-        Object.assign(orbit, framing),
+    frameCamera: (_writer: ViewWriter, framing: CameraFraming) => {
+        framings.count += 1;
+        Object.assign(orbit, framing);
+    },
 }));
 
 let isTouch = false;
@@ -131,6 +136,32 @@ it("leaves Play clickable until a press in the meadow, even on an activated page
         polarRadians: 2,
         distance: 4,
     });
+});
+
+it("leaves the view where the player turned it as its effects run again, as after an edit", ({
+    world,
+    onTestFinished,
+}) => {
+    world.spawn(CameraTrait());
+    const draw = (mode: "visible" | "hidden") => (
+        <WorldProvider world={world}>
+            <Views>
+                <Activity mode={mode}>
+                    <LobbyCamera />
+                </Activity>
+            </Views>
+        </WorldProvider>
+    );
+    const page = render(draw("visible"));
+    onTestFinished(page.unmount);
+    Object.assign(orbit, { azimuthRadians: 1 });
+    act(() => tapMeadow());
+    expect(orbit).toMatchObject({ startLocked: true, azimuthRadians: 1 });
+    //  Activity cleans up each effect and runs it again, its state kept.
+    page.rerender(draw("hidden"));
+    framings.count = 0;
+    page.rerender(draw("visible"));
+    expect(framings.count).toBe(0);
 });
 
 it("faces the course at the starting distance after the player turns away and plays again", ({

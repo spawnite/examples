@@ -242,6 +242,40 @@ it.for(["Tab", "KeyB"])(
     },
 );
 
+//  The browser aims a key at the focused tile, which keeps Tab from the
+//  page's own keys.
+it.for(["Tab", "KeyB"])(
+    "closes the tray on %s from the tile its opening focused, once let go",
+    { timeout },
+    async (code, { scene }) => {
+        const yard = await openFarm(scene);
+        give(yard, { [FarmItem.Wheat]: 1 });
+        openHud(yard);
+
+        pressKey("Tab");
+        const tile = findTile("Wheat");
+        expect(document.activeElement).toBe(tile);
+        act(() => {
+            tile.dispatchEvent(
+                new KeyboardEvent("keydown", {
+                    code: "Tab",
+                    repeat: true,
+                    bubbles: true,
+                }),
+            );
+        });
+        act(() => {
+            tile.dispatchEvent(
+                new KeyboardEvent("keyup", { code: "Tab", bubbles: true }),
+            );
+        });
+        expect(findTray()).not.toBeNull();
+
+        pressFocused(code);
+        expect(findTray()).toBeNull();
+    },
+);
+
 it(
     "opens the tray on a tap on its button and closes it on the next",
     { timeout },
@@ -345,6 +379,39 @@ function layOutBagBeside() {
         return DOMRect.fromRect({ x, y, width: 44, height: 44 });
     });
 }
+
+it(
+    "walks from a good's tile to its page's presses and back with the arrow keys",
+    { timeout },
+    async ({ scene }) => {
+        const yard = await openFarm(scene);
+        give(yard, { [FarmItem.Wood]: 2 });
+        openHud(yard);
+        layOutBagBeside();
+        watchScrolls();
+
+        pressKey("Tab");
+        const tile = findTile("Wood");
+        fireEvent.click(tile);
+        const walked: (string | null | undefined)[] = [];
+        for (const code of ["ArrowLeft", "ArrowLeft"]) {
+            pressFocused(code);
+            walked.push(document.activeElement?.getAttribute("aria-label"));
+        }
+        pressFocused("ArrowRight");
+        pressFocused("ArrowRight");
+
+        expect(walked).toEqual([
+            "Open Wood in the book",
+            "Show me where, Wood",
+        ]);
+        expect(document.activeElement).toBe(tile);
+
+        pressFocused("ArrowLeft");
+        pressFocused("Tab");
+        expect(findTray()).toBeNull();
+    },
+);
 
 //  The page's pin is a press like any other on a pad: the d-pad walks
 //  from the good's tile to it and A tracks the good, as the book's

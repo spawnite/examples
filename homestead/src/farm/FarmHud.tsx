@@ -31,7 +31,7 @@ import {
 import { FarmCornerButtons } from "./FarmCornerButtons";
 import { FarmMinimap } from "./FarmMinimap";
 import { HudPiece, useIsHudPieceShown } from "./hudPieces";
-import { FarmWorldMap } from "./FarmWorldMap";
+import { FarmWorldMap } from "./worldMap/hud/FarmWorldMap";
 import { GladeTitle } from "./GladeTitle";
 import { RequestPanel } from "./RequestPanel";
 import { ForgePanel } from "./ForgePanel";

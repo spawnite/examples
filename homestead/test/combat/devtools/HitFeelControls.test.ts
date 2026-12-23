@@ -1,4 +1,4 @@
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { isValidElement } from "react";
 import { describe, expect, it } from "vitest";
 import { HitFeelControls } from "../../../src/combat/devtools/HitFeelControls";
@@ -12,6 +12,8 @@ import {
     GateRootVariant,
     gateRootVariants,
 } from "../../../src/combat/gateRoot";
+
+holdTestTempo();
 
 interface RowProps {
     name: string;

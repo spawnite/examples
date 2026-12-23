@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { placeBatch, type WorkHours } from "../../src/farm/workHours";
+import {
+    placeBatch,
+    placePartsInOrder,
+    type WorkHours,
+} from "../../src/farm/workHours";
 
 //  A 400 s day with a morning shift, a break from 100 s to 150 s, and an
 //  afternoon shift to 300 s, then the night.
@@ -249,3 +253,137 @@ it("collects a batch from idle ready outside every shift at the next one, after 
         }),
     ).toEqual({ labourEndSeconds: 285, readyAtSeconds: 315, landSeconds: 405 });
 });
+
+/** Three parts of a batch, each a 30 s bake after the one before. */
+const bakes = [
+    { earlierSeconds: 60 },
+    { earlierSeconds: 30 },
+    { earlierSeconds: 0 },
+];
+
+it.for([
+    //  Each collection's 7 s walk back from the post delays the next
+    //  bake's put-in, so the last comes ready 14 s after its chain alone.
+    {
+        name: "a collection's walk inside a shift",
+        labourFromSeconds: 150,
+        lastReadySeconds: 270,
+        placed: [
+            { readyAtSeconds: 210, landSeconds: 217 },
+            { readyAtSeconds: 247, landSeconds: 254 },
+            { readyAtSeconds: 284, landSeconds: 291 },
+        ],
+    },
+    //  The first bake comes ready 18 s into the break, so it waits for
+    //  the shift and the walk, and the next goes in only then.
+    {
+        name: "a collection that waits out the break",
+        labourFromSeconds: 0,
+        lastReadySeconds: 178,
+        placed: [
+            { readyAtSeconds: 118, landSeconds: 157 },
+            { readyAtSeconds: 187, landSeconds: 194 },
+            { readyAtSeconds: 224, landSeconds: 231 },
+        ],
+    },
+    //  The first bake comes ready past the day's last shift, so the next
+    //  goes in at the next morning's.
+    {
+        name: "a collection that waits out the night",
+        labourFromSeconds: 150,
+        lastReadySeconds: 365,
+        placed: [
+            { readyAtSeconds: 305, landSeconds: 407 },
+            { readyAtSeconds: 437, landSeconds: 444 },
+            { readyAtSeconds: 474, landSeconds: 481 },
+        ],
+    },
+    //  The second bake's collection ends 4 s past the shift's close, so
+    //  the last goes in at the next morning's shift, after the walk from
+    //  her post, as live play's villager goes home with the oven empty.
+    {
+        name: "a collection that ends past the shift's close",
+        labourFromSeconds: 150,
+        lastReadySeconds: 320,
+        placed: [
+            { readyAtSeconds: 260, landSeconds: 267 },
+            { readyAtSeconds: 297, landSeconds: 304 },
+            { readyAtSeconds: 437, landSeconds: 444 },
+        ],
+    },
+])(
+    "puts each part in after the one before landed through $name",
+    ({ labourFromSeconds, lastReadySeconds, placed }) => {
+        const labourSeconds = 20;
+        const readySeconds =
+            lastReadySeconds - labourFromSeconds - labourSeconds;
+
+        const parts = placePartsInOrder(hours, {
+            parts: bakes,
+            returnSeconds: 7,
+            placePart: (part, { delaySeconds }) =>
+                placeBatch(hours, {
+                    labourFromSeconds,
+                    labourSeconds,
+                    readySeconds:
+                        readySeconds - part.earlierSeconds + delaySeconds,
+                    returnSeconds: 7,
+                }),
+        });
+
+        expect(
+            parts.map(({ readyAtSeconds, landSeconds }) => ({
+                readyAtSeconds,
+                landSeconds,
+            })),
+        ).toEqual(placed);
+    },
+);
+
+it.for([
+    //  The order ends 4 s after the bake, and the crate is 3 s on.
+    { name: "inside the shift", readySeconds: 30, landSeconds: 97 },
+    //  The order runs past the shift's end, so the collection waits for
+    //  the next one and its walk from the post.
+    { name: "that ends past the shift", readySeconds: 37, landSeconds: 160 },
+])(
+    "collects a bake once the order its villager is on ends, for one $name",
+    ({ readySeconds, landSeconds }) => {
+        expect(
+            placeBatch(hours, {
+                labourFromSeconds: 50,
+                labourSeconds: 10,
+                readySeconds,
+                returnSeconds: 7,
+                orderSeconds: 4,
+                landingSeconds: 3,
+            }).landSeconds,
+        ).toBe(landSeconds);
+    },
+);
+
+it.for([
+    { name: "inside a shift", labourFromSeconds: 0, readyAtSeconds: 127 },
+    //  She lands the first at 67 s and fetches for 33 s before the break,
+    //  and for the 7 s left after it.
+    { name: "over the break", labourFromSeconds: 10, readyAtSeconds: 187 },
+])(
+    "puts a part in once its villager has fetched for it after the one before landed, $name",
+    ({ labourFromSeconds, readyAtSeconds }) => {
+        const [, last] = placePartsInOrder(hours, {
+            //  A 40 s fetch, then a 30 s bake.
+            parts: [{ earlierSeconds: 70 }, { earlierSeconds: 0 }],
+            returnSeconds: 7,
+            stationSeconds: 30,
+            placePart: (part, { delaySeconds }) =>
+                placeBatch(hours, {
+                    labourFromSeconds,
+                    labourSeconds: 20,
+                    readySeconds: 100 - part.earlierSeconds + delaySeconds,
+                    returnSeconds: 7,
+                }),
+        });
+
+        expect(last?.readyAtSeconds).toBe(readyAtSeconds);
+    },
+);

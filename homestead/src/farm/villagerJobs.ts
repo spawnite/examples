@@ -59,6 +59,7 @@ import type { FarmItem } from "./items";
 import {
     findWorkSecond,
     placeBatch,
+    placePartsInOrder,
     readDaySeconds,
     type PlacedBatch,
     type WorkHours,
@@ -89,7 +90,8 @@ import {
     type JobRate,
     type UnderWayBatch,
 } from "./jobs";
-import { readStandingLand, type JobLand } from "./jobLand";
+import { readStandingLand } from "./jobLand";
+import { type JobLand } from "./jobs/land";
 import { LeftMapTrait } from "./maps";
 import { isActing, isPlanted, playFieldAct, PlotTrait } from "./plot";
 
@@ -573,16 +575,12 @@ export function readJobWalks(land: JobLand, { job }: JobWalksOptions) {
 }
 
 /** What `advanceJob` takes: the job, the seconds, the run, the visits
- *  that take from the job's crate, where the job's run stood as the span
- *  began, and whether a batch that lands in parts lands each part at its
- *  own second, as a settle of a map the player left does. */
+ *  that take from the job's crate, and where the job's run stood as the
+ *  span began. */
 export interface AdvanceJobOptions extends Omit<JobAdvanceOptions, "cursors"> {
     job: VillagerJob;
     visits: CrateVisits | undefined;
     cursor: JobCursor | undefined;
-    /** @defaultValue false, the batch whole, as a night and an arrival
-     *  land it */
-    inParts?: boolean;
 }
 
 /** What a stepper's `finish` takes: whether the run ends here, as a
@@ -646,6 +644,9 @@ interface PendingBatch {
     /** Whether it started with none under way, so its station starts
      *  after the rate's `fillSeconds` of its labour. */
     isFromIdle: boolean;
+    /** Each part of the batch, placed in order, each in its station once
+     *  the one before landed, or none for a batch in one part. */
+    parts?: PlacedBatch[];
 }
 
 /** What a stepper's `resume` takes: whether the batch starts with none
@@ -934,6 +935,30 @@ export function createJobStepper(
             longestStepSeconds: rate.longestStepSeconds,
             returnSeconds: readReturnSeconds(),
         };
+        //  Each part goes in once the one before it landed. The batch is
+        //  ready and lands with its last part, and a settle lands each
+        //  part at its own placement, so every landing, the end's own and
+        //  a return in its last part read one clock. Placed once a batch,
+        //  as later parts of a settle keep the placement the first had.
+        batch.parts ??=
+            rate.landings &&
+            placePartsInOrder(hours, {
+                parts: rate.landings,
+                returnSeconds: options.returnSeconds,
+                stationSeconds: kind.partStationSeconds,
+                longestStepSeconds: options.longestStepSeconds,
+                placePart: (landing, { delaySeconds, chainSeconds }) =>
+                    holdStationWait(
+                        placeBatch(hours, {
+                            ...options,
+                            ...kind.readPartCollection?.(land, chainSeconds),
+                            readySeconds:
+                                rate.readySeconds -
+                                landing.earlierSeconds +
+                                delaySeconds,
+                        }),
+                    ),
+            });
         const landings = inParts ? rate.landings : undefined;
         if (!landings) {
             const placed = holdStationWait(
@@ -946,9 +971,10 @@ export function createJobStepper(
                 }),
             );
             batch.units = null;
-            batch.landSeconds = placed.landSeconds;
             batch.labourEndSeconds = placed.labourEndSeconds;
-            batch.readyAtSeconds = placed.readyAtSeconds;
+            const last = batch.parts?.at(-1) ?? placed;
+            batch.landSeconds = last.landSeconds;
+            batch.readyAtSeconds = last.readyAtSeconds;
             return true;
         }
         let units = 0;
@@ -959,12 +985,8 @@ export function createJobStepper(
             if (!landing) break;
             units += landing.units;
             if (units <= landedUnits) continue;
-            const placed = holdStationWait(
-                placeBatch(hours, {
-                    ...options,
-                    readySeconds: rate.readySeconds - landing.earlierSeconds,
-                }),
-            );
+            const placed = batch.parts?.[batch.partIndex];
+            if (!placed) break;
             batch.units = landing.units;
             batch.landSeconds = placed.landSeconds;
             batch.labourEndSeconds = placed.labourEndSeconds;
@@ -988,6 +1010,13 @@ export function createJobStepper(
         ][])
             if (count > 0) land.addBagGoods(step, job, { item, count });
     };
+    /** The second a batch of `rate` made of goods in hand finds them there,
+     *  such as the flour of a grind still at the mill, or -Infinity. It
+     *  claims nothing sooner, so a span that ends first leaves them. */
+    const readGoodsSeconds = (rate: Readonly<JobRate>) =>
+        countStationUnits(rate, kind.goods) > 0
+            ? -Infinity
+            : (rate.startsAtSeconds ?? -Infinity) - clockOriginSeconds;
     /** Starts its next batch from the land as it stands at `atSeconds`,
      *  claiming its inputs; none while its outlet is full or it has no
      *  pace. A job that claims takes its inputs as its labour starts, so
@@ -996,7 +1025,10 @@ export function createJobStepper(
     const commit = (atSeconds: number) => {
         const rate = readRate();
         if (!rate || readRoom() <= 0) return;
-        const startSeconds = findWorkSecond(hours, labourFromSeconds);
+        const startSeconds = findWorkSecond(
+            hours,
+            Math.max(labourFromSeconds, readGoodsSeconds(rate)),
+        );
         if (kind.claimBatch && startSeconds > atSeconds) {
             claimAtSeconds = startSeconds;
             return;
@@ -1029,6 +1061,13 @@ export function createJobStepper(
         const startSeconds = findWorkSecond(hours, batch.labourEndSeconds);
         if (startSeconds < batch.landSeconds) claimAtSeconds = startSeconds;
     };
+    /** Whether the goods of the next batch, at `rate`, come after `batch`'s
+     *  labour ends: the commit at its landing claims them, no sooner than
+     *  they are there. */
+    const isNextWaiting = (
+        batch: PendingBatch,
+        rate: Readonly<JobRate> | null,
+    ) => !!rate && readGoodsSeconds(rate) > batch.labourEndSeconds;
     /** Claims the next batch from the land as it stands while `batch`
      *  waits at its station, where its outlet has room past that batch's
      *  goods, as a commit at its landing would. */
@@ -1037,12 +1076,15 @@ export function createJobStepper(
         for (const item of kind.goods)
             units += batch.rate.batchGoods[item] ?? 0;
         const rate = readRate();
+        if (isNextWaiting(batch, rate)) return;
         if (!rate || readRoom() - Math.ceil(units) <= 0) {
             isNextIdle = true;
             return;
         }
         const claimed = kind.claimBatch?.(step, land);
         next = { rate: copyRate(rate), claimed: { ...claimed } };
+        //  Its goods were there by the second its labour starts.
+        if (next.rate.stationUnits === 0) delete next.rate.startsAtSeconds;
     };
     /** After an event at `seconds`, starts a batch where none is under
      *  way and the land now gives room and a pace. */
@@ -1195,6 +1237,67 @@ export function createJobStepper(
         handBack(next);
         next = null;
     };
+    /** Leaves `batch` in its station where the part it waits on is in by
+     *  the span's end, as `JobKind.leaveUnderWay` writes it, and lands the
+     *  parts before it less what landed already, as live play stacks each
+     *  bake of a round in turn. A batch landed whole waits on its last
+     *  part. Whether it left it. */
+    const leaveWaitedPart = (batch: PendingBatch) => {
+        const landings = batch.rate.landings ?? [];
+        if (!land.isStanding) return false;
+        const partIndex =
+            batch.units === null ? landings.length - 1 : batch.partIndex;
+        const item = kind.goods[0];
+        if (!item) return false;
+        //  The parts before it that have yet to land: each by the span's
+        //  end, and with room left after it, since a part that fills the
+        //  outlet stops the round, as a run in parts stops it.
+        let earlier = -landedUnits;
+        for (let index = 0; index < partIndex; index++) {
+            earlier += landings[index]?.units ?? 0;
+            if (earlier <= 0) continue;
+            if ((batch.parts?.[index]?.landSeconds ?? Infinity) > skipped)
+                return false;
+            if (readRoom() - earlier <= 0) return false;
+        }
+        const placed = batch.parts?.[partIndex] ?? batch;
+        const isLeft = kind.leaveUnderWay?.(step, land, {
+            claimed: batch.claimed ?? {},
+            units:
+                landings[partIndex]?.units ?? batch.rate.batchGoods[item] ?? 0,
+            readyInSeconds: placed.readyAtSeconds - skipped,
+            landInSeconds: placed.landSeconds - skipped,
+            isInParts: inParts,
+            stack: stackReserved,
+        });
+        if (!isLeft) return false;
+        const rest = earlier - stack(item, Math.max(0, earlier));
+        if (rest > 0) land.addBagGoods(step, job, { item, count: rest });
+        landedUnits = 0;
+        //  The round's harvest is done by its first part, as `markWorked`
+        //  counts it, so its plots stand worked from the span's end.
+        const units = countStationUnits(batch.rate, kind.goods);
+        if (units > 0) worked = { atSeconds: skipped, units };
+        return true;
+    };
+    /** Leaves the goods of `batch`'s parts from `partIndex` on where live
+     *  play takes the round up, as `JobKind.leaveRoundGoods` leaves them:
+     *  a round claims nothing, so handing its claim back would start it
+     *  again. Only a run in parts does, as a return ends: a night lands a
+     *  round whole. A round with no part in yet leaves none until a round
+     *  before it has worked the stations, since its crop may stand on them
+     *  as the player left it. */
+    const leaveRoundGoods = (batch: PendingBatch, partIndex: number) => {
+        const { landings } = batch.rate;
+        const placed = batch.parts?.[partIndex];
+        if (!inParts || !land.isStanding || !landings || !placed) return;
+        if (partIndex === 0 && !worked) return;
+        kind.leaveRoundGoods?.(step, land, {
+            landings,
+            partIndex,
+            readyInSeconds: placed.readyAtSeconds - skipped,
+        });
+    };
     //  The batch a settle before left under way goes on; a run from its
     //  origin starts one; a later settle wakes a job that stood idle or
     //  full where what happened since gives it room or a pace.
@@ -1204,7 +1307,7 @@ export function createJobStepper(
         //  batch found none.
         if (claimAtSeconds !== null && claimAtSeconds <= fromSeconds) {
             claimAtSeconds = null;
-            isNextIdle = true;
+            isNextIdle = !pending || !isNextWaiting(pending, readRate());
         }
     } else if (isOrigin) commit(fromSeconds);
     //  A start the settle before scheduled keeps its second: a wake now
@@ -1237,7 +1340,10 @@ export function createJobStepper(
             if (batch.units !== null) {
                 //  Each part lands at its own second, the first ready
                 //  first, and the batch moves on once its last has; one
-                //  the outlet fills at holds it until room frees.
+                //  the outlet fills at stops it.
+                // ponytail: what the outlet has no room for counts none,
+                // where live play's villager carries it: fewer goods,
+                // never more.
                 const item = kind.goods[0];
                 if (item) stack(item, batch.units);
                 markWorked(batch);
@@ -1334,23 +1440,34 @@ export function createJobStepper(
                 pending.landSeconds = skipped;
                 stepper.landNext(skipped);
             }
-            //  After the end's own landing, which works its stations too.
-            leaveStations();
             //  A batch in its station by now stays there with what it has
             //  left, as live play's villager left it, rather than handing
             //  its claim back to be started again.
             const last = pending;
-            if (
-                last?.claimed &&
-                land.isStanding &&
-                kind.leaveUnderWay?.(step, land, {
-                    claimed: last.claimed,
-                    readyInSeconds: last.readyAtSeconds - skipped,
-                    landInSeconds: last.landSeconds - skipped,
-                    stack: stackReserved,
-                })
-            )
-                pending = null;
+            if (last?.claimed) {
+                const isLeft = leaveWaitedPart(last);
+                const nextPart = last.partIndex + (isLeft ? 1 : 0);
+                leaveRoundGoods(last, nextPart);
+                if (isLeft) pending = null;
+                //  The round after goes on too, its labour under way since
+                //  the last round's first part went in.
+                const committed = next;
+                if (
+                    isLeft &&
+                    inParts &&
+                    committed?.rate.landings &&
+                    !last.parts?.[nextPart]
+                ) {
+                    labourFromSeconds = last.labourEndSeconds;
+                    stationFreeSeconds = last.landSeconds;
+                    next = null;
+                    resume(committed.rate, committed.claimed);
+                    if (pending) leaveRoundGoods(pending, 0);
+                }
+            }
+            //  After the end's own landing and a round left in its
+            //  station, which work its stations too.
+            leaveStations();
             handBack(pending);
             handBack(next);
             kind.endRun?.(step, land);

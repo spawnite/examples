@@ -75,6 +75,8 @@ export function CourseSounds() {
     useEffect(
         () => () => {
             if (timerRef.current !== null) clearTimeout(timerRef.current);
+            //  An effect that runs again, as after an edit, drains the rest.
+            timerRef.current = null;
         },
         [],
     );

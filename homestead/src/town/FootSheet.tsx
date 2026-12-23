@@ -41,11 +41,11 @@ export const footSheetRoom = {
 };
 
 //  ponytail: the engine's stick, copied: the left inset, the screen's 1rem,
-//  the pane's 1.5rem, the ring's 32 touch-scale units and the 8 its grab
+//  the pane's 24 px, the ring's 32 touch-scale units and the 8 its grab
 //  reaches past it, then a 0.5rem gap. The offset takes the insets as even,
 //  as a phone's are sideways. A room beside the stick the engine's HUD
 //  measures would replace it.
-const stickRoom = `calc(${gameInsetLengths.left} + 3rem + 40 * clamp(0.175rem, 0.625vw, 0.25rem))`;
+const stickRoom = `calc(${gameInsetLengths.left} + 1.5rem + 24px + 40 * clamp(2.8px, 0.625vw, 4px))`;
 const besideStickWidth = `min(30rem, calc(100vw - 1rem - ${gameInsetLengths.right} - ${stickRoom}))`;
 
 //  On the smallest phone at large text inside the player app, the room

@@ -12,17 +12,19 @@ import {
     cutCards,
     cutLengths,
     HitKind,
-    lineSlants,
-    MarkPicture,
-    markVariants,
     measureWornSize,
-    readSlants,
     readStageAlpha,
-    sweepPieces,
-    texelsPerMetre,
     wallMarkSizes,
     worldDamageTuning,
 } from "../worldDamage";
+import {
+    lineSlants,
+    MarkPicture,
+    markVariants,
+    readSlants,
+    sweepPieces,
+    texelsPerMetre,
+} from "../damage/markCards";
 
 //  Each mark painted in the kit's palette at the ground's 16 texels a
 //  metre, as the size its usual card takes, so a mark's texels match the

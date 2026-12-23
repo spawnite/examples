@@ -2,6 +2,7 @@ import { act } from "react";
 import { expect } from "vitest";
 import {
     addTrait,
+    readGameSeconds,
     removeTrait,
     requireAuthority,
     setTrait,
@@ -13,7 +14,9 @@ import {
     addPlayer,
     pressInteract,
     readHeldEvents,
+    type Scene,
 } from "@spawnite/engine/testing";
+import { WorkshopTrait } from "../../src/kits/diorama-village";
 import { BarnTrait } from "../../src/farm/barn";
 import { readFarmHours } from "../../src/farm/farmHours";
 import { readLarderRules } from "../../src/farm/larder";
@@ -21,6 +24,7 @@ import { CartTrait, readLarderBreadRoom } from "../../src/farm/cart";
 import {
     findGuideTarget,
     findGuideWaypoint,
+    findRoad,
     GuideStep,
     readShownGuideStep,
     GuideTrait,
@@ -43,9 +47,17 @@ import {
 } from "../../src/farm/harbourRoad";
 import { VillageHouse } from "../../src/farm/houses";
 import { FarmItem } from "../../src/farm/items";
-import { findJobCrate, JobTrait, VillagerJob } from "../../src/farm/jobs";
-import { FarmMap, FarmMapTrait } from "../../src/farm/maps";
+import {
+    findJobCrate,
+    JobHeldTrait,
+    JobTrait,
+    VillagerJob,
+} from "../../src/farm/jobs";
+import { FarmMap, FarmMapTrait, RoadTrait } from "../../src/farm/maps";
+import { readKeptMap, writeKeptMap } from "../../src/farm/keptLand";
+import { workshopPlaces } from "../../src/farm/requests";
 import type { SavedLand } from "../../src/farm/save";
+import { bakery, cornMuffin, villageBakery } from "../../src/farm/workshops";
 import { Harbour } from "../../src/scenes/Harbour";
 import { Mine } from "../../src/scenes/Mine";
 import { Village } from "../../src/scenes/Village";
@@ -56,8 +68,11 @@ import {
     stockCrate,
     stockLarder,
 } from "./bakeryYard";
+import { keepHazelWorking } from "./cartYard";
+import { buildWorkshops } from "./farmJobYard";
 import {
     findLandOwner,
+    findWorkshop,
     give,
     it,
     loadFarmWorld,
@@ -69,6 +84,8 @@ import {
     readRecord,
     repairHouse,
     standAt,
+    travel,
+    villageRoadPosition,
     type Farmyard,
 } from "./farmyard";
 
@@ -276,6 +293,177 @@ it("leads the order to the larder while the bag holds an egg it lacks, though th
     expect(lead?.need).toBe(FarmItem.Egg);
     expect(lead?.isWaiting).toBeFalsy();
     expect(findMarkingMoment(world)).toBeNull();
+}, 120_000);
+
+/** What `setPlayersBatch` takes: the batch's state, and the good it
+ *  makes, empty for its recipe's own. */
+interface PlayersBatch {
+    state: "working" | "ready";
+    good?: string;
+}
+
+/** Lays a batch of the player's own, which no villager's job holds, in
+ *  `oven`. */
+function setPlayersBatch(
+    { farm }: Pick<Farmyard, "farm">,
+    oven: Entity,
+    { state, good = "" }: PlayersBatch,
+) {
+    const authority = requireAuthority(farm.world);
+    setTrait(authority, oven, WorkshopTrait, {
+        state,
+        units: 2,
+        good,
+        waitStartAtSeconds:
+            state === "working" ? readGameSeconds(farm.world) : null,
+        waitHeldAtSeconds: null,
+    });
+    removeTrait(authority, oven, JobHeldTrait);
+}
+
+/** The order's step with the larder stocked for puddings, Elsie's crate
+ *  empty, and a batch of the player's in her oven. */
+async function openOrderBehindBatch(scene: Scene, batch: PlayersBatch) {
+    const yard = await openWorkingBakery(scene);
+    runCartOnce(yard);
+    const { world } = yard.farm;
+    setTrait(requireAuthority(world), world, GuideTrait, {
+        step: GuideStep.FillOrder,
+    });
+    stockCrate(yard, VillagerJob.Bakery, {});
+    setPlayersBatch(yard, findWorkshop(yard, villageBakery.name), batch);
+    await settle(yard);
+    return yard;
+}
+
+it("leads the order to the oven while a ready batch of the player's keeps Elsie from baking", async ({
+    scene,
+}) => {
+    const yard = await openOrderBehindBatch(scene, {
+        state: "ready",
+        good: cornMuffin.name,
+    });
+    const { world } = yard.farm;
+    expect(readGuideStep(world)).toBe(GuideStep.FillOrder);
+    const lead = findGuideWaypoint(world);
+    expect(lead?.entity).toBe(findWorkshop(yard, villageBakery.name));
+    expect(lead?.isWaiting).toBeFalsy();
+}, 120_000);
+
+it("keeps the order waiting on Elsie's crate while the player's batch still bakes", async ({
+    scene,
+}) => {
+    const yard = await openOrderBehindBatch(scene, {
+        state: "working",
+        good: cornMuffin.name,
+    });
+    const lead = findGuideWaypoint(yard.farm.world);
+    expect(lead?.entity).toBe(
+        findJobCrate(yard.farm.world, VillagerJob.Bakery),
+    );
+    expect(lead?.isWaiting).toBe(true);
+}, 120_000);
+
+/** What `keepPlayersFarmBatch` takes: the state of the player's batch in
+ *  Hazel's bakery, and the loaves she carries to stack. */
+interface KeptFarmBatch {
+    state: PlayersBatch["state"];
+    carried?: number;
+}
+
+/** Lays a batch of the player's own in the farm bakery of the farm's
+ *  kept land, Hazel at work there carrying `carried` loaves and her crate
+ *  empty. */
+function keepPlayersFarmBatch(
+    yard: Pick<Farmyard, "farm">,
+    { state, carried = 0 }: KeptFarmBatch,
+) {
+    keepHazelWorking(yard);
+    const { world } = yard.farm;
+    const part = readKeptMap(world, FarmMap.Farm);
+    const hazel = part?.jobs[VillagerJob.Farm];
+    const at = workshopPlaces[bakery.name]?.at;
+    if (!part || !hazel || !at)
+        throw new Error("no kept farm, Hazel or bakery's place");
+    writeKeptMap(requireAuthority(world), world, {
+        map: FarmMap.Farm,
+        part: {
+            ...part,
+            workshops: [
+                { at, state, units: 2, stage: 0, waitedSeconds: 0, good: "" },
+            ],
+            jobs: {
+                ...part.jobs,
+                [VillagerJob.Farm]: {
+                    ...hazel,
+                    carried: carried > 0 ? { [FarmItem.Bread]: carried } : {},
+                },
+            },
+        },
+    });
+}
+
+/** The first cart's run waiting on its hour on the village, Tobin and
+ *  Elsie at work, the farm kept with a batch of the player's in Hazel's
+ *  bakery. */
+async function openCartRunBehindBatch(scene: Scene, batch: KeptFarmBatch) {
+    const yard = await openWorkingBakery(scene);
+    const { world } = yard.farm;
+    const authority = requireAuthority(world);
+    setTrait(authority, world, CartTrait, {
+        isHired: true,
+        nextTripAtHours: readFarmHours(world) + 1,
+    });
+    setTrait(authority, world, GuideTrait, { step: GuideStep.CartRun });
+    keepPlayersFarmBatch(yard, batch);
+    await settle(yard);
+    return yard;
+}
+
+it("leads the first cart's run down the road to the farm while a ready batch of the player's keeps Hazel from baking its load", async ({
+    scene,
+}) => {
+    const yard = await openCartRunBehindBatch(scene, { state: "ready" });
+    const { world } = yard.farm;
+    expect(readGuideStep(world)).toBe(GuideStep.CartRun);
+    const lead = findGuideWaypoint(world);
+    expect(lead?.entity).toBe(findRoad(world, FarmMap.Farm));
+    expect(lead?.isResting).toBeFalsy();
+}, 120_000);
+
+it("keeps the first cart's run resting at Tobin's post while the player's batch in Hazel's bakery still bakes", async ({
+    scene,
+}) => {
+    const yard = await openCartRunBehindBatch(scene, { state: "working" });
+    expect(findGuideWaypoint(yard.farm.world)?.isResting).toBe(true);
+}, 120_000);
+
+it("keeps the first cart's run resting at Tobin's post while Hazel carries bread to stack past the player's ready batch", async ({
+    scene,
+}) => {
+    const yard = await openCartRunBehindBatch(scene, {
+        state: "ready",
+        carried: 2,
+    });
+    expect(findGuideWaypoint(yard.farm.world)?.isResting).toBe(true);
+}, 120_000);
+
+it("leads the first cart's run on the farm to the bakery holding the player's ready batch, not back up the road", async ({
+    scene,
+}) => {
+    const village = await openCartRunBehindBatch(scene, { state: "working" });
+    const yard = await travel(scene, village, villageRoadPosition);
+    buildWorkshops(yard);
+    const oven = findWorkshop(yard, bakery.name);
+    await settle(yard);
+    expect(findGuideWaypoint(yard.farm.world)?.entity.get(RoadTrait)?.to).toBe(
+        FarmMap.Village,
+    );
+
+    setPlayersBatch(yard, oven, { state: "ready" });
+    await settle(yard);
+    expect(readGuideStep(yard.farm.world)).toBe(GuideStep.CartRun);
+    expect(findGuideWaypoint(yard.farm.world)?.entity).toBe(oven);
 }, 120_000);
 
 it("refuses a press short of the order with what it lacks, then fills it, pays, and opens the road with its cheer", async ({

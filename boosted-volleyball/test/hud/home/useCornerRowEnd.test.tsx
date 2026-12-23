@@ -58,8 +58,17 @@ it("keeps the end as the ping loses a digit, and measures it again when the wind
     expect(result.current).toMatchObject({ "--ss-corner-end": "175px" });
 });
 
-it("clears the wider row when touch controls and the badge stack", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+it("clears the counter under an empty row, where the app holds the buttons", () => {
+    mountRow(0, 49);
+    mountRow(166, 95);
+    const { result } = renderHook(() => useCornerRowStyle());
+    expect(result.current).toMatchObject({
+        "--ss-corner-end": "166px",
+        "--ss-corner-row-bottom": "95px",
+    });
+});
+
+it("clears the wider row when the buttons and the badge stack", () => {
     vi.stubGlobal("ResizeObserver", Sizes);
     mountRow(112, 106);
     const badge = mountRow(149.5, 54);

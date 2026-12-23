@@ -19,7 +19,7 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
 }));
 
 beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
 });
 
 afterEach(async () => {

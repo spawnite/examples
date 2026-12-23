@@ -6,14 +6,14 @@ import {
 } from "@spawnite/engine";
 import { Gem, Ship, User, type LucideIcon } from "lucide-react";
 import { createElement } from "react";
-import { readCount } from "./countLooks";
-import { type FarmMap } from "./maps";
+import { readCount } from "../../countLooks";
+import { type FarmMap } from "../../maps";
 import {
     MapGoodKind,
     readGoodWaypoint,
     readMapGoods,
     type MapGood,
-} from "./mapGoods";
+} from "../mapGoods";
 
 /** The goods on `map` as they stand, which its chips count and its card
  *  marks. */

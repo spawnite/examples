@@ -283,6 +283,7 @@ const isLineBalanced = () =>
 /** The skills the switch lets each map press. */
 function readSkillsByMap() {
     const { world } = loadFarmWorld(null);
+    onTestFinished(() => world.destroy());
     const authority = requireAuthority(world);
     const skills = [SkillName.TripleSlash, SkillName.Spin, SkillName.DashCut];
     const isOnByMap = Object.values(FarmMap).map((map) => {

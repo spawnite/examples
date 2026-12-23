@@ -27,7 +27,7 @@ for (const [day, hat] of [
     it(`dresses a job villager on ${day} in ${hat || "no hat"}`, async ({
         scene,
     }) => {
-        await readSeasonByCalendar();
+        readSeasonByCalendar();
         vi.useFakeTimers({ toFake: ["Date"] });
         onTestFinished(() => void vi.useRealTimers());
         vi.setSystemTime(new Date(`${day} 2026 12:00`));

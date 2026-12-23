@@ -25,7 +25,7 @@ import {
     type Query,
     type World,
 } from "@spawnite/engine/core";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, onTestFinished } from "vitest";
 import { holdControls } from "../car/driving";
 import {
     findTuningEntity,
@@ -576,8 +576,10 @@ it(
 );
 
 it("sends no court command from a page that holds no practice record", async () => {
+    const world = createGameWorld(game);
+    onTestFinished(() => world.destroy());
     const answer = await sendCourtCommand(
-        createGameWorld(game),
+        world,
         drills.commands.resetDrill,
         {},
     );

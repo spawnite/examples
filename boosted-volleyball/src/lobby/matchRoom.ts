@@ -20,6 +20,7 @@ import {
     readMatch,
     readPendingControlled,
     readPlayerId,
+    readRoomId,
     readControlled,
     readSecondsUntil,
     readTrait,
@@ -29,6 +30,7 @@ import {
     ReturnRefusal,
     returnPlayers,
     Role,
+    setRoomMovable,
     setTrait,
     spawn,
     type AuthoritativeStep,
@@ -49,6 +51,7 @@ import { CarTrait, spawnCar, facingBlueYaw, takeWheel } from "../car/car";
 import { findMatchEntity, MatchPhase, MatchTrait } from "../rules/match";
 import {
     endMatch,
+    findReturningSide,
     isBeforeServe,
     readSeatedCars,
     startMatch,
@@ -65,6 +68,7 @@ import {
 import {
     readBotRole,
     readBotSeats,
+    readLeavingBots,
     readRoster,
     readQueueSeats,
     readTeamRoster,
@@ -102,6 +106,7 @@ import {
     PrivateBotSkill,
     MatchMode,
     findPrivateMatch,
+    isPrivateMatch,
     readPrivateMatch,
     writePrivateMatch,
     isOutOfPrivateContest,
@@ -516,8 +521,8 @@ const people = createQuery(PlayerTrait);
 
 /** Keeps a bot in every seat no person holds while the match plays,
  *  before each point's serve is struck, so a point is played out with the
- *  cars it began with. A person who joined waits for a seat: where none is free, a
- *  bot on the side with fewer people leaves for the person, and the
+ *  cars it began with. A person who joined waits for a seat: where none is
+ *  free, the bot `readLeavingBots` picks leaves for the person, and the
  *  match's filler takes its seat for the person to take over. An idle
  *  filler with no person waiting takes a bot. Each bot then plays its
  *  seat's role for the side as it stands. */
@@ -536,7 +541,8 @@ function keepBotSeats(step: AuthoritativeStep) {
         if (driver?.has(BotTrait)) botSeats.push({ bot: driver, side, seat });
         else if (!isFiller && driver) peopleOn[side]++;
     }
-    let waiting = 0;
+    //  The side each person waiting played on, null for a newcomer.
+    const waiting: (Side | null)[] = [];
     readEach(step.world, people, ([player], entity) => {
         if (
             player.role === Role.Bot ||
@@ -545,28 +551,37 @@ function keepBotSeats(step: AuthoritativeStep) {
             return;
         const cars = readControlled(step.world, entity, CarTrait);
         if (cars.length > 0 && !cars.some((car) => car.has(SideTrait)))
-            waiting++;
+            waiting.push(findReturningSide(step.world, entity));
     });
     //  A filler a person took this step has its driver staged.
     const idle = seated.filter(
         (each) => each.isFiller && !findPendingController(step, each.car),
     );
-    const open = idle.length + seatsPerSide * 2 - seated.length;
-    if (waiting > open) {
-        const leaving = readBots(step.world)
-            .map(({ bot }) => botSeats.find((each) => each.bot === bot))
-            .filter((each) => each !== undefined)
-            .sort((a, b) => peopleOn[a.side] - peopleOn[b.side]);
-        for (const { bot } of leaving.slice(0, waiting - open))
-            removeBot(step, bot);
-        return;
+    if (waiting.length > 0) {
+        const readOpen = (side: Side) =>
+            seatsPerSide -
+            seated.filter((each) => each.side === side && !idle.includes(each))
+                .length;
+        const leaving = readLeavingBots({
+            bots: readBots(step.world).flatMap(
+                ({ bot }) => botSeats.find((each) => each.bot === bot) ?? [],
+            ),
+            waiting,
+            open: {
+                [Side.Orange]: readOpen(Side.Orange),
+                [Side.Blue]: readOpen(Side.Blue),
+            },
+            peopleOn,
+        });
+        for (const bot of leaving) removeBot(step, bot);
+        if (leaving.length > 0) return;
     }
     for (const { bot, side, seat } of botSeats) {
         const role = readBotRole(seat, peopleOn[side] > 0);
         if (bot.get(BotTrait)?.role !== role)
             setTrait(step, bot, BotTrait, { role });
     }
-    if (waiting > 0) return;
+    if (waiting.length > 0) return;
     for (const { car, side, seat } of idle) {
         const bot = addBot(step, {
             role: readBotRole(seat, peopleOn[side] > 0),
@@ -585,6 +600,23 @@ function keepBotSeats(step: AuthoritativeStep) {
         setTrait(step, car, SideTrait, { isFiller: false });
         takeWheel(step, bot, car);
     }
+}
+
+/** Holds the lobby's room from a platform move while a private match counts
+ *  down or plays on its court, since a move would cut it, and lets it go
+ *  at the result or however else the match ends. A queue's match needs no
+ *  call: the platform holds its room. */
+export function holdPrivateMatchRoom(step: AuthoritativeStep) {
+    //  Null where no room runs the world, which has nothing to hold.
+    if (readRoomId(step.world) === null) return;
+    const phase = findMatchEntity(step.world)?.get(MatchTrait)?.phase;
+    setRoomMovable(
+        step,
+        !isPrivateMatch(step.world) ||
+            phase === undefined ||
+            phase === MatchPhase.Off ||
+            phase === MatchPhase.Over,
+    );
 }
 
 /** Ends the lobby's own match: the record and the arrivals go, and the

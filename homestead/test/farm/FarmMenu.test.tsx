@@ -705,21 +705,12 @@ it(
                     isUnsent,
                 },
             );
-        //  jsdom runs its animation frames on Node's setInterval, so a
-        //  frame asked for under the fake clock runs only on it: the fake
-        //  timers run out before the real ones come back, or every later
-        //  frame of the worker waits forever.
-        const endFakeTimers = () => {
-            if (!vi.isFakeTimers()) return;
-            act(() => void vi.runAllTimers());
-            vi.useRealTimers();
-        };
         /** The picker over the door, and the checks it sent in 3 checks'
          *  time. */
         const openPicker = (isUnsent: boolean) => {
             writeDoor(isUnsent);
             vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-            onTestFinished(endFakeTimers);
+            onTestFinished(() => void vi.useRealTimers());
             sendCommand.mockClear();
             const view = render(
                 <WorldProvider world={yard.farm.world}>
@@ -740,7 +731,7 @@ it(
         expect(asking.view.getByText(noAnswerLine)).toBeInTheDocument();
         expect(asking.checks).toBe(3);
         asking.view.unmount();
-        endFakeTimers();
+        vi.useRealTimers();
 
         const lost = openPicker(true);
         expect(lost.view.getByText(comingBackLine)).toBeInTheDocument();

@@ -103,13 +103,13 @@ export function takeGoodBack(
     return withGoodCount(offer, item, Math.max(0, offered - count));
 }
 
-/** `offer` with `coins` coins, from none to what the bag holds. */
+/** `offer` with `coins` whole coins, from none to what the bag holds. */
 export function setOfferCoins(
     bag: TradeStock,
     offer: TradeStock,
     coins: number,
 ): TradeStock {
-    const kept = Math.min(Math.max(0, coins), bag.coins);
+    const kept = Math.min(Math.max(0, Math.floor(coins)), bag.coins);
     return kept === offer.coins ? offer : { ...offer, coins: kept };
 }
 

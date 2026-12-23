@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
     readBotSeats,
+    readLeavingBots,
     readRoster,
     readTeamRoster,
     type RosterArrival,
@@ -170,5 +171,107 @@ describe("readBotSeats", () => {
                 ({ side, seat, role }) => `${side} ${seat} ${role}`,
             ),
         ).toEqual(bots);
+    });
+});
+
+describe("readLeavingBots", () => {
+    //  Each bot is named by its seat, in the order the bots joined.
+    const bots = (...names: string[]) =>
+        names.map((bot) => ({
+            bot,
+            side: bot.startsWith("orange") ? Orange : Blue,
+        }));
+    it.each([
+        {
+            name: "a friend of the one person left gets their own side's bot",
+            bots: bots("blue 0", "blue 1", "orange 0"),
+            waiting: [Orange],
+            people: [1, 0],
+            leaving: ["orange 0"],
+        },
+        {
+            name: "a friend against one person and a bot gets their own side's",
+            bots: bots("blue 1", "orange 0"),
+            waiting: [Orange],
+            people: [1, 1],
+            leaving: ["orange 0"],
+        },
+        {
+            name: "two of one side at one serve get both its bots",
+            bots: bots("blue 0", "blue 1", "orange 1", "orange 0"),
+            waiting: [Orange, Orange],
+            people: [0, 0],
+            leaving: ["orange 1", "orange 0"],
+        },
+        {
+            name: "one of each side get a bot of each",
+            bots: bots("blue 0", "orange 0"),
+            waiting: [Orange, Blue],
+            people: [1, 1],
+            leaving: ["orange 0", "blue 0"],
+        },
+        {
+            name: "an open seat on their side sends no bot home",
+            bots: bots("blue 0", "blue 1"),
+            waiting: [Orange],
+            open: [1, 0],
+            people: [1, 0],
+            leaving: [],
+        },
+        {
+            name: "an open seat on the other side does not",
+            bots: bots("orange 0"),
+            waiting: [Orange],
+            open: [0, 1],
+            people: [1, 1],
+            leaving: ["orange 0"],
+        },
+        {
+            name: "a side full of people falls back to the side with fewer",
+            bots: bots("blue 1"),
+            waiting: [Orange],
+            people: [2, 1],
+            leaving: ["blue 1"],
+        },
+        {
+            name: "a newcomer gets a bot of the side with fewer people",
+            bots: bots("orange 0", "blue 0", "blue 1"),
+            waiting: [null],
+            people: [1, 0],
+            leaving: ["blue 0"],
+        },
+        {
+            name: "a newcomer takes any open seat",
+            bots: bots("orange 0"),
+            waiting: [null],
+            open: [0, 1],
+            people: [1, 1],
+            leaving: [],
+        },
+        {
+            name: "a newcomer listed first leaves the return its side's open seat",
+            bots: bots("blue 0", "blue 1"),
+            waiting: [null, Orange],
+            open: [1, 0],
+            people: [1, 0],
+            leaving: ["blue 0"],
+        },
+        {
+            name: "a side playing on short has no bot to send",
+            bots: [],
+            waiting: [Orange],
+            open: [1, 0],
+            people: [1, 2],
+            leaving: [],
+        },
+    ])("$name", ({ bots: seated, waiting, open, people, leaving }) => {
+        expect(
+            readLeavingBots({
+                bots: seated,
+                waiting,
+                open: { [Orange]: open?.[0] ?? 0, [Blue]: open?.[1] ?? 0 },
+                peopleOn: { [Orange]: people[0], [Blue]: people[1] },
+            }),
+        ).toEqual(leaving);
     });
 });

@@ -28,7 +28,7 @@ import {
     type PlayerEntity,
     type World,
 } from "@spawnite/engine/core";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CarTrait } from "../car/car";
 import { MatchResultTrait } from "../rules/result";
 import {
@@ -220,8 +220,8 @@ function readCarSide(world: World, player: PlayerEntity): Side {
  *  draw being the first that holds anyone. */
 export function useArrivals(playerIds: readonly string[]): ReadonlySet<string> {
     const shownRef = useRef<ReadonlySet<string> | null>(null);
-    const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-    const [arriving, setArriving] = useState<ReadonlySet<string>>(new Set());
+    //  When each mark goes, on the page's clock, by the person's id.
+    const [marks, setMarks] = useState<ReadonlyMap<string, number>>(new Map());
     const ids = playerIds.join("\n");
     useEffect(() => {
         const now = new Set(ids === "" ? [] : ids.split("\n"));
@@ -231,30 +231,34 @@ export function useArrivals(playerIds: readonly string[]): ReadonlySet<string> {
         if (shown === null || shown.size === 0) return;
         const fresh = [...now].filter((id) => !shown.has(id));
         if (fresh.length === 0) return;
-        setArriving((before) => new Set([...before, ...fresh]));
-        const timers = timersRef.current;
-        for (const id of fresh) {
-            clearTimeout(timers.get(id));
-            const timer = setTimeout(() => {
-                timers.delete(id);
-                setArriving((before) => {
-                    const after = new Set(before);
-                    after.delete(id);
-                    return after;
-                });
-            }, arrivalMarkSeconds * 1000);
-            timers.set(id, timer);
-        }
+        const endsAt = performance.now() + arrivalMarkSeconds * 1000;
+        setMarks(
+            (before) =>
+                new Map([
+                    ...before,
+                    ...fresh.map((id): [string, number] => [id, endsAt]),
+                ]),
+        );
     }, [ids]);
-    //  Each mark's timer runs to its own end, and goes with the menu.
+    //  One timer for the next to go, from the marks alone, so an effect that
+    //  runs again, as after an edit, still ends each on time.
     useEffect(() => {
-        const timers = timersRef.current;
-        return () => {
-            for (const timer of timers.values()) clearTimeout(timer);
-            timers.clear();
-        };
-    }, []);
-    return arriving;
+        if (marks.size === 0) return;
+        const timer = setTimeout(
+            () => {
+                const now = performance.now();
+                setMarks(
+                    (before) =>
+                        new Map(
+                            [...before].filter(([, endsAt]) => endsAt > now),
+                        ),
+                );
+            },
+            Math.min(...marks.values()) - performance.now(),
+        );
+        return () => clearTimeout(timer);
+    }, [marks]);
+    return useMemo(() => new Set(marks.keys()), [marks]);
 }
 
 /** The practice court's activity: open play, or a lesson or a course. */

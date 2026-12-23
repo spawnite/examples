@@ -12,6 +12,8 @@ export const toastSeconds = 4;
 export interface Toast {
     id: number;
     text: string;
+    /** When it goes, on the page's clock. */
+    endsAt: number;
 }
 
 /** The toasts that show, and the call that adds one. */
@@ -25,31 +27,29 @@ export interface ToastsState {
 export function useToasts(): ToastsState {
     const [list, setList] = useState<readonly Toast[]>([]);
     const nextRef = useRef(0);
-    const timersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
+    //  One timer for the oldest, from the list alone, so an effect that
+    //  runs again, as after an edit, still ends each toast on time.
     useEffect(() => {
-        const timers = timersRef.current;
-        return () => {
-            for (const timer of timers) clearTimeout(timer);
-            timers.clear();
-        };
-    }, []);
+        const [oldest] = list;
+        if (!oldest) return;
+        const timer = setTimeout(() => {
+            const now = performance.now();
+            setList((shown) => shown.filter(({ endsAt }) => endsAt > now));
+        }, oldest.endsAt - performance.now());
+        return () => clearTimeout(timer);
+    }, [list]);
     const show = useMemo(
         () => (text: string) => {
             const id = nextRef.current++;
+            const endsAt = performance.now() + toastSeconds * 1000;
             //  The same words twice in a row show once.
             setList((before) =>
                 before.some((toast) => toast.text === text)
                     ? before
-                    : [...before, { id, text }],
+                    : [...before, { id, text, endsAt }],
             );
-            const dismiss = () => {
-                clearTimeout(timer);
-                timersRef.current.delete(timer);
+            return () =>
                 setList((before) => before.filter((toast) => toast.id !== id));
-            };
-            const timer = setTimeout(dismiss, toastSeconds * 1000);
-            timersRef.current.add(timer);
-            return dismiss;
         },
         [],
     );

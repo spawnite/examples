@@ -17,7 +17,6 @@ import { GatherableTrait } from "../../src/kits/diorama-village";
 import {
     GrassAnswer,
     HitKind,
-    MarkPicture,
     markGround,
     type Mark,
     readGround,
@@ -26,6 +25,7 @@ import {
     SurfaceMaterial,
     worldDamageTuning,
 } from "../../src/combat/worldDamage";
+import { MarkPicture } from "../../src/combat/damage/markCards";
 import { SwordCraftedTrait } from "../../src/farm/benchWeapons";
 import {
     FarmMap,

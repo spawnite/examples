@@ -3,10 +3,8 @@ import { expect, it } from "vitest";
 import { FarmItem } from "../../src/farm/items";
 import { VillagerJob } from "../../src/farm/jobs";
 import { FarmMap } from "../../src/farm/maps";
-import {
-    createEmptySavedJob,
-    heldVisitsLandVersion,
-} from "../../src/farm/save";
+import { createEmptySavedJob } from "../../src/farm/save";
+import { heldVisitsLandVersion } from "../../src/farm/saves/migrations";
 import { findLandOwner, loadFarmWorld, readRecord } from "./farmyard";
 import { createEmptySavedMap, readFreshRecord, readLand } from "./landYard";
 

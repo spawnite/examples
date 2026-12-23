@@ -25,11 +25,11 @@ import {
     PlotTrait,
     StallTrait,
 } from "../../src/farm/plot";
+import { type SavedLand } from "../../src/farm/save";
 import {
     areaOrderLandVersion,
     bakeryLandVersion,
-    type SavedLand,
-} from "../../src/farm/save";
+} from "../../src/farm/saves/migrations";
 import { FarmLessonReward } from "../../src/farm/FirstGuide";
 import { postRewardColour } from "../../src/farm/PostGoal";
 import { hoePosition } from "../../src/farm/HoeByPlot";

@@ -47,7 +47,7 @@ import {
     waterPlot,
     wateringRules,
 } from "./plot";
-import type { JobLand, ReadyAtStart, StandingJobLand } from "./jobLand";
+import type { JobLand, ReadyAtStart, StandingJobLand } from "./jobs/land";
 import type { NightRun } from "./tally";
 
 //  Every villager's standing job, the farm's rules and not the kit's: a
@@ -288,6 +288,12 @@ export interface JobAdvanceOptions {
      *  the same step, as the kit's workshops run a night on after them.
      *  @defaultValue 0, a load's scene, which ran its waits on first */
     waitsAfterSeconds?: number;
+    /** Whether a batch that lands in parts lands each part at its own
+     *  second, as a settle and an arrival do, so a return reads the same
+     *  landings a settle does.
+     *  @defaultValue false, the batch whole, as a night lands it at its
+     *  shift's end */
+    inParts?: boolean;
 }
 
 /** Visits that take goods from a job's crate through skipped time, which
@@ -466,6 +472,23 @@ export interface JobKind {
      *  batch under way.
      *  @defaultValue none: the batch starts at its work */
     readStartPlace?(land: JobLand): Readonly<Position> | null;
+    /** Where the round `readRate` last read on `land` starts, whose labour
+     *  counts the walk there from the villager's post: a leaving's cursor
+     *  adds what the walk from where it stands runs past that.
+     *  @defaultValue none: a round starts wherever its villager stands */
+    readRoundPlace?(land: JobLand): Readonly<Position> | null;
+    /** The seconds each part of a batch that lands in parts takes in its
+     *  station, such as a bake's, its villager's work for the part aside.
+     *  @defaultValue none: each part's wait is its station's alone */
+    partStationSeconds?: number;
+    /** How its villager collects a part of a batch that lands in parts on
+     *  `land`, which comes ready `chainSeconds` after the part before it
+     *  lands, or Infinity for the first.
+     *  @defaultValue none: it waits at its post */
+    readPartCollection?(
+        land: JobLand,
+        chainSeconds: number,
+    ): Readonly<PartCollection> | null;
     /** The crate's units a batch already under way on `land` will
      *  fill, which a run through skipped time leaves free for it, such as
      *  the baker's batch in her oven: she takes it out first, as live play
@@ -512,16 +535,43 @@ export interface JobKind {
         land: StandingJobLand,
         options: LeaveUnderWayOptions,
     ): boolean;
+    /** Leaves with its villager and on its stations the goods of the
+     *  round's parts from `partIndex` on, as a run that ends on the
+     *  standing scene finds them not yet in their station, such as the
+     *  flour and wheat of Hazel's later bakes, so live play goes on with
+     *  the round and lands none of them sooner than the run would. It is
+     *  asked after `leaveUnderWay` has put the part before in.
+     *  @defaultValue none: live play starts the round again */
+    leaveRoundGoods?(
+        step: AuthoritativeStep,
+        land: StandingJobLand,
+        options: LeaveRoundGoodsOptions,
+    ): void;
 }
 
-/** What `JobKind.leaveUnderWay` takes: what the batch claimed, the
- *  seconds from the span's end until the run had it ready and until it
- *  had it landed, and the job's landing for a batch of its own that the
+/** What `JobKind.leaveRoundGoods` takes: each part of the round, the first
+ *  of them not in its station yet, and the seconds from the span's end
+ *  until the run had that one ready. */
+export interface LeaveRoundGoodsOptions {
+    landings: readonly Readonly<JobLanding>[];
+    partIndex: number;
+    readyInSeconds: number;
+}
+
+/** What `JobKind.leaveUnderWay` takes: what the batch claimed, the units
+ *  of the job's good it lands, those of the part it waits on where it
+ *  lands in parts,
+ *  the seconds from the span's end until the run had it ready and until
+ *  it had it landed, and the job's landing for a batch of its own that the
  *  run took out of the station before this one went in. */
 export interface LeaveUnderWayOptions {
     claimed: Readonly<Partial<Record<FarmItem, number>>>;
+    units: number;
     readyInSeconds: number;
     landInSeconds: number;
+    /** Whether the run lands in parts, as a return's does, rather than each
+     *  round whole, as a night's does. */
+    isInParts: boolean;
     /** Lands what fits of `count` of `item` in the job's outlet, the room
      *  the run kept for the station's batch included, counted in the run;
      *  the count landed. */
@@ -535,6 +585,14 @@ export interface LeaveUnderWayOptions {
  *  @defaultValue a round from empty stations */
 export interface RateOptions {
     seeded: boolean;
+}
+
+/** What `JobKind.readPartCollection` reads, as `placeBatch` takes them:
+ *  the rest of the order the villager is on as the part comes ready, and
+ *  the labour from its collection to its landing. */
+export interface PartCollection {
+    orderSeconds: number;
+    landingSeconds: number;
 }
 
 /** What `JobKind.leaveStations` takes: the game second the run's last
@@ -591,8 +649,8 @@ export interface JobRate {
      *  @defaultValue every unit of the batch */
     stationUnits?: number;
     /** How a batch of one good lands in parts, the first ready first,
-     *  which a run for a cart's trips lands each on its own. A night and
-     *  an arrival land the batch whole.
+     *  which a settle and an arrival land each on its own. A night lands
+     *  the batch whole.
      *  @defaultValue the batch whole */
     landings?: readonly JobLanding[];
     /** The share of `labourSeconds` before a batch started with none
@@ -610,7 +668,9 @@ export interface JobRate {
 }
 
 /** A part of a job's batch: its units, and the seconds before the whole
- *  batch that its stations ready it. */
+ *  batch that its stations ready it, each collection aside, so the
+ *  difference between two parts is the seconds from the first's landing
+ *  to the second's ready. */
 export interface JobLanding {
     units: number;
     earlierSeconds: number;

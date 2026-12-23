@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { expect, it } from "vitest";
 import { comboTuning } from "../../../src/combat/combo";
 import { findSwing, SwingName } from "../../../src/combat/swordplay";
@@ -15,6 +15,8 @@ import {
     trackCombo,
     type ComboSeen,
 } from "../../../src/combat/views/Combo";
+
+holdTestTempo();
 
 const combo = (stacks: number, breaks = 0, runOuts = 0, spends = 0) => ({
     stacks,

@@ -19,7 +19,6 @@ import {
 } from "../../src/kits/diorama-village";
 import { findMarkingMoment } from "../../src/farm/moments";
 import {
-    coinsNeed,
     findGuideWaypoint,
     findPictureWaypoint,
     GuideStep,
@@ -32,8 +31,13 @@ import {
     readFoot,
     isWoodlotOpen,
 } from "../../src/farm/guide";
+import { coinsNeed } from "../../src/farm/guide/buildCosts";
 import { FarmMap, FarmMapTrait, RoadTrait, roads } from "../../src/farm/maps";
-import { VillagerJob, VillagerJobTrait } from "../../src/farm/jobs";
+import {
+    JobCrateTrait,
+    VillagerJob,
+    VillagerJobTrait,
+} from "../../src/farm/jobs";
 import { FarmItem } from "../../src/farm/items";
 import {
     houseRules,
@@ -50,6 +54,7 @@ import {
 import { woodlotPosition } from "../../src/farm/woodlot";
 import {
     farmRoadPosition,
+    findJobCrate,
     give,
     it,
     villageRoadPosition,
@@ -182,6 +187,76 @@ it("leads a house's repair short of wood to the village's stand, down the road t
     expect(waypoint?.need).toBe(FarmItem.Stone);
     expect(waypoint?.entity.has(RoadTrait)).toBe(false);
 }, 120_000);
+
+it("leads a house's repair short of wood to the woodcutter's crate holding wood while the village's stand grows back, rather than down the road", async ({
+    scene,
+}) => {
+    const rules = houseRules[houseSteps[GuideStep.RepairFarmhand]];
+    const village = await openVillage(scene);
+    await standGuideAt(village, GuideStep.RepairFarmhand);
+    give(village, { [FarmItem.Stone]: 9 }, rules.cost.coins);
+    spendStand(village, FarmItem.Wood);
+    const crate = findJobCrate(village, VillagerJob.Woodlot);
+    setTrait(requireAuthority(village.farm.world), crate, JobCrateTrait, {
+        goods: { [FarmItem.Wood]: 26 },
+    });
+    await settle(village);
+    const waypoint = findGuideWaypoint(village.farm.world);
+    expect(waypoint?.entity).toBe(crate);
+    expect(waypoint?.need).toBe(FarmItem.Wood);
+}, 120_000);
+
+/** Spends every source of wood on the farm: its stumps cleared and its
+ *  oaks felled to grow back. */
+function spendFarmWood(yard: Pick<Farmyard, "farm">) {
+    const authority = requireAuthority(yard.farm.world);
+    for (const stump of yard.farm.world.query(DebrisTrait))
+        if (stump.get(DebrisTrait)?.kind === DebrisKind.Stump)
+            setTrait(authority, stump, DebrisTrait, { cleared: true });
+    spendStand(yard, FarmItem.Wood);
+}
+
+it("leads a village repair short of wood back up the road from a spent farm while the woodcutter's crate holds wood, and waits by an oak once it holds none", async ({
+    scene,
+}) => {
+    const rules = houseRules[houseSteps[GuideStep.RepairFarmhand]];
+    const village = await openVillage(scene);
+    await standGuideAt(village, GuideStep.RepairFarmhand);
+    openRoad(village);
+    give(village, { [FarmItem.Stone]: 9 }, rules.cost.coins);
+    spendStand(village, FarmItem.Wood);
+    const crate = findJobCrate(village, VillagerJob.Woodlot);
+    setTrait(requireAuthority(village.farm.world), crate, JobCrateTrait, {
+        goods: { [FarmItem.Wood]: 26 },
+    });
+    const farmside = await travel(scene, village, villageRoadPosition);
+    spendFarmWood(farmside);
+    await settle(farmside);
+    const lead = findGuideWaypoint(farmside.farm.world);
+    expect(lead?.entity.get(RoadTrait)?.to).toBe(FarmMap.Village);
+    expect(lead?.need).toBe(FarmItem.Wood);
+
+    const back = await travel(scene, farmside, farmRoadPosition);
+    spendStand(back, FarmItem.Wood);
+    await settle(back);
+    expect(findGuideWaypoint(back.farm.world)?.entity).toBe(
+        findJobCrate(back, VillagerJob.Woodlot),
+    );
+
+    setTrait(
+        requireAuthority(back.farm.world),
+        findJobCrate(back, VillagerJob.Woodlot),
+        JobCrateTrait,
+        { goods: {} },
+    );
+    const emptied = await travel(scene, back, villageRoadPosition);
+    spendFarmWood(emptied);
+    await settle(emptied);
+    expect(findGuideWaypoint(emptied.farm.world)).toMatchObject({
+        need: FarmItem.Wood,
+        isWaiting: true,
+    });
+}, 180_000);
 
 it("waits by a farm boulder growing back while every stone there is spent, rather than sending the repair back down the road", async ({
     scene,

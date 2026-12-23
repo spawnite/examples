@@ -60,6 +60,17 @@ import {
     type Attack,
     type GroundPoint,
 } from "./swordplay";
+import {
+    MarkPicture,
+    cleaveCardSize,
+    texelsPerMetre,
+    sweepShares,
+    readMarkVariant,
+    linePictures,
+    lineSlants,
+    measureCardRadians,
+} from "./damage/markCards";
+import { type BreakRule, readBreakRule } from "./damage/breakRules";
 
 //  After a fight the place shows it, as Nuclear Throne's cacti and Hades'
 //  masonry keep the evidence: every surface a blade, a slab or a fall
@@ -140,61 +151,6 @@ export enum HitKind {
     Heave = "heave",
 }
 
-/** The picture a mark draws. */
-export enum MarkPicture {
-    /** The first swing's cut through turf: a swath of pale stubble, one
-     *  piece of its arc. */
-    GrassSlit = "grass-slit",
-    /** The chop's short, deep bite through turf. */
-    GrassBite = "grass-bite",
-    /** The diagonal's long slash through turf, deepest where it ends. */
-    GrassGash = "grass-gash",
-    Flattened = "flattened",
-    /** A chop's short, deep bite in the dirt, its lips raised. */
-    Gouge = "gouge",
-    /** The first swing's groove in the dirt, one piece of its arc. */
-    Furrow = "furrow",
-    /** A narrow groove deepest at one end: the diagonal's, slanted across
-     *  its aim. */
-    Streak = "streak",
-    /** The first swing's pale scratch scored in stone, one piece of its
-     *  arc. */
-    StoneScore = "stone-score",
-    /** The chop's short bite in stone: a pale gash, chips flaked off it. */
-    StoneBite = "stone-bite",
-    /** The diagonal's long scratch across stone, chipped where it ends. */
-    StoneGash = "stone-gash",
-    Scrape = "scrape",
-    Chip = "chip",
-    Crack = "crack",
-    /** A blade's mark on a wall: pieces of its blocks broken out, short
-     *  cracks from them, painted in stages its wear reveals. */
-    Spall = "spall",
-    /** A heavy blow's mark on a wall: cracks running from a broken
-     *  middle, pieces fallen out, painted in stages its wear reveals. */
-    Fracture = "fracture",
-    DustRing = "dust-ring",
-    BarkCut = "bark-cut",
-    Notch = "notch",
-    Scorch = "scorch",
-    Shards = "shards",
-    /** A split in the ground, scorched along its lips. */
-    Fissure = "fissure",
-    /** Turf and dark earth thrown up beside a fissure. */
-    Clods = "clods",
-    /** Broken paving thrown up beside a fissure, and a fallen thing of
-     *  stone once it settles. */
-    Rubble = "rubble",
-    /** Boards, chips and twigs a broken thing of wood settles into. */
-    Splinters = "splinters",
-    /** Turf cut short over and over: a crowd of grass cuts become one. */
-    Shorn = "shorn",
-    /** Earth churned by many blows: a crowd of dirt cuts become one. */
-    Churned = "churned",
-    /** Paving scuffed pale by many blows: a crowd of scratches become one. */
-    Scuffed = "scuffed",
-}
-
 /** What a hit does to the grass's blades where it lands. */
 export enum GrassAnswer {
     None = "none",
@@ -252,12 +208,6 @@ export interface MarkRule {
     sounds: readonly SurfaceSound[];
 }
 
-/** Metres along Rootcleaver's lane each of its cards covers. */
-export const cleaveCardSize = 0.75;
-
-/** The ground's texels a metre, which every mark is painted at. */
-export const texelsPerMetre = 16;
-
 /** Shares of an arc's width its blade's rays and its ground cuts take,
  *  its middle first, so the face it meets head on takes the mark. */
 export const swingShares = [0, -0.21, 0.21, -0.42, 0.42];
@@ -267,12 +217,6 @@ export const groundShare = 0.62;
 //  to its right, so its cut lies under that slash, start to end.
 /** The share of the sweep's reach its cut lies at, under its slash. */
 export const sweepShare = 0.78;
-/** Shares of the sweep's arc its cut's pieces are laid at, from where the
- *  blade comes in on the left to where it leaves on the right. */
-export const sweepShares = [-0.42, -0.21, 0, 0.21, 0.42];
-/** Pieces the sweep's cut is laid in, each painted for its place along
- *  the cut, so it deepens as the blade goes. */
-export const sweepPieces = sweepShares.length;
 
 /** The sword's three swings, each a kind of hit. */
 type SwordKind =
@@ -664,123 +608,6 @@ export const markTable: Readonly<
 export const readMarkRule = (material: SurfaceMaterial, kind: HitKind) =>
     markTable[material][kind] ?? null;
 
-/** How many painted looks each picture has, one picked by a hash of the
- *  mark's place. */
-export const markVariants: Readonly<Record<MarkPicture, number>> = {
-    //  The sweep's cut: one look for each piece along it, in place of a
-    //  variant picked by place.
-    [MarkPicture.GrassSlit]: sweepPieces,
-    [MarkPicture.Furrow]: sweepPieces,
-    [MarkPicture.StoneScore]: sweepPieces,
-    [MarkPicture.GrassBite]: 2,
-    [MarkPicture.GrassGash]: 2,
-    [MarkPicture.StoneBite]: 2,
-    [MarkPicture.StoneGash]: 2,
-    [MarkPicture.Flattened]: 1,
-    [MarkPicture.Gouge]: 4,
-    [MarkPicture.Shorn]: 2,
-    [MarkPicture.Churned]: 2,
-    [MarkPicture.Scuffed]: 2,
-    [MarkPicture.Streak]: 3,
-    [MarkPicture.Scrape]: 3,
-    [MarkPicture.Chip]: 4,
-    [MarkPicture.Crack]: 4,
-    [MarkPicture.Spall]: 4,
-    [MarkPicture.Fracture]: 4,
-    [MarkPicture.DustRing]: 1,
-    [MarkPicture.BarkCut]: 2,
-    [MarkPicture.Notch]: 2,
-    [MarkPicture.Scorch]: 1,
-    [MarkPicture.Shards]: 1,
-    [MarkPicture.Fissure]: 1,
-    [MarkPicture.Clods]: 3,
-    [MarkPicture.Rubble]: 3,
-    [MarkPicture.Splinters]: 3,
-};
-
-/** The variant of `picture` a mark at (x, y, z) takes: the same for the
- *  same place on every run, scattered across a floor. */
-export function readMarkVariant(
-    picture: MarkPicture,
-    x: number,
-    y: number,
-    z: number,
-): number {
-    //  A spatial hash of the place's quarter-metre cell (Teschner et al.,
-    //  2003), the same on every page.
-    const hash =
-        (Math.imul(Math.round(x * 4), 73856093) ^
-            Math.imul(Math.round(y * 4), 19349663) ^
-            Math.imul(Math.round(z * 4), 83492791)) >>>
-        0;
-    return hash % markVariants[picture];
-}
-
-/** The pictures painted along the blow: a cut's line, which turns with
- *  the swing. */
-export const linePictures: ReadonlySet<MarkPicture> = new Set([
-    MarkPicture.GrassSlit,
-    MarkPicture.GrassBite,
-    MarkPicture.GrassGash,
-    MarkPicture.Furrow,
-    MarkPicture.Gouge,
-    MarkPicture.Streak,
-    MarkPicture.StoneScore,
-    MarkPicture.StoneBite,
-    MarkPicture.StoneGash,
-]);
-
-/** The sweep's cuts, laid in pieces, each piece its own look. */
-export const sweepPictures: ReadonlySet<MarkPicture> = new Set([
-    MarkPicture.GrassSlit,
-    MarkPicture.Furrow,
-    MarkPicture.StoneScore,
-]);
-
-/** Slants a line picture is painted at between two quarter turns: 0°,
- *  22.5°, 45° and 67.5°, so a cut lies within 11.25° of its swing. */
-export const lineSlants = 4;
-
-/** The looks of `picture` painted between two quarter turns. */
-export const readSlants = (picture: MarkPicture) =>
-    linePictures.has(picture) ? lineSlants : 1;
-
-/** The card's turn about its face: whole quarter turns, so its texels
- *  keep the grid of the pixel ground under it, and the slant its picture
- *  is painted at within the quarter. */
-export interface CardTurn {
-    quarterTurns: number;
-    slant: number;
-}
-
-/** `picture`'s card turn for `rollRadians`: a line's to the nearest
- *  sixteenth of a turn, any other's to its quarter. */
-export function readCardTurn(
-    picture: MarkPicture,
-    rollRadians: number,
-): CardTurn {
-    const slants = readSlants(picture);
-    //  A picture with no line takes the quarter its eighth turn falls in.
-    const steps = slants === 1 ? 8 : 4 * slants;
-    const step =
-        ((Math.round(rollRadians / ((Math.PI * 2) / steps)) % steps) + steps) %
-        steps;
-    const perQuarter = steps / 4;
-    return {
-        quarterTurns: Math.floor(step / perQuarter),
-        slant: slants === 1 ? 0 : step % perQuarter,
-    };
-}
-
-/** The radians `picture`'s card is drawn turned at for `rollRadians`. */
-export function measureCardRadians(picture: MarkPicture, rollRadians: number) {
-    const { quarterTurns, slant } = readCardTurn(picture, rollRadians);
-    return (
-        quarterTurns * (Math.PI / 2) +
-        slant * (Math.PI / (2 * readSlants(picture)))
-    );
-}
-
 /** The one worn look a crowd of cuts on each walkable ground becomes. */
 export const wornPictures: Readonly<
     Partial<Record<SurfaceMaterial, MarkPicture>>
@@ -898,124 +725,6 @@ export const blowWeights: Readonly<Record<HitKind, number>> = {
     [HitKind.Bolt]: 1,
     [HitKind.Burst]: 3,
 };
-
-/** How a kind of prop breaks. */
-export interface BreakRule {
-    /** The blows at which it drops each stage, the last bringing it down;
-     *  empty where it never breaks whole. */
-    stages: readonly number[];
-    /** Why it never breaks whole, where it does not. */
-    keeps: string;
-    /** Whether it has a body a blade meets. */
-    hasBody: boolean;
-    /** Blows a span takes, where its spans break one at a time: a fence's,
-     *  a bridge's rail. 0 where it has none. */
-    spanHits: number;
-    /** Metres of it that fall away from the last blow, a tree or a
-     *  lamppost; 0 where it bursts where it stands. */
-    fallReach: number;
-    /** The stump that still blocks once it is down, or null where nothing
-     *  of it does. */
-    stump: { radius: number; height: number } | null;
-    /** A floor a player crosses the map on, which never gives way. */
-    keepsFloor: boolean;
-}
-
-const breaks = (
-    stages: readonly number[],
-    fields: Partial<BreakRule> = {},
-): BreakRule => ({
-    stages,
-    keeps: "",
-    hasBody: true,
-    spanHits: 0,
-    fallReach: 0,
-    stump: null,
-    keepsFloor: false,
-    ...fields,
-});
-const keeps = (reason: string, fields: Partial<BreakRule> = {}) =>
-    breaks([], { keeps: reason, ...fields });
-
-/** How the prop of `kind` with `fields` breaks, or null for a kind this
- *  game never placed. */
-export function readBreakRule(
-    kind: string,
-    fields: Readonly<Record<string, unknown>>,
-): BreakRule | null {
-    const size = typeof fields.size === "number" ? fields.size : 0.6;
-    const height = typeof fields.height === "number" ? fields.height : 5.4;
-    switch (kind) {
-        case "crate":
-        case "haystack":
-            return breaks([1]);
-        case "barrel":
-        case "handcart":
-        case "market-stall":
-        case "notice-board":
-        case "stump":
-            return breaks([2]);
-        //  The glass on the first blow, the post on the second.
-        case "lamppost":
-            return breaks([1, 2], { fallReach: 2.4 });
-        case "grave":
-            return breaks([3]);
-        case "rock":
-            return breaks(size <= 0.6 ? [3] : [3, 6]);
-        //  A sapling under 3 m leans on the first blow and falls on the
-        //  second, as Stardew's young trees go in one or two.
-        case "tree":
-            return breaks(height < 3 ? [1, 2] : [3, 4], {
-                fallReach: height * 0.55,
-                stump: { radius: 0.05 * height + 0.12, height: 0.45 },
-            });
-        case "root":
-            if (fields.thickness === "fine") return breaks([2]);
-            if (fields.thickness === "thick") return breaks([4, 8]);
-            if (fields.thickness === "mark")
-                return keeps("drawn flat in the ground with no body", {
-                    hasBody: false,
-                });
-            return keeps(
-                "the great tree's mass roots carry the dais and wall the square: they scar and shake, as the tree does",
-            );
-        case "house":
-            return breaks([6, 12, 18]);
-        case "ruined-cottage":
-            return breaks(fields.collapsed ? [10] : [6, 12]);
-        case "gate-post":
-            return breaks(fields.fallen ? [6] : [4, 8]);
-        case "well":
-            return breaks(fields.fallen ? [8] : [5, 10]);
-        case "mill-frame":
-            return breaks([5, 10]);
-        case "fence":
-            return keeps("breaks a span at a time, never as one run", {
-                spanHits: 2,
-            });
-        case "bridge":
-            return keeps(
-                "its deck is the brook's crossing: its rails break a span at a time",
-                { spanHits: 3, keepsFloor: true },
-            );
-        case "great-tree":
-            return keeps(
-                "the shrine's tree, 20 m over the dais: it takes cuts and shakes but stands, so the map keeps its centre",
-            );
-        case "wall-torch":
-            return keeps(
-                "mounted 2.4 m up the shrine's wall, over the blade, with no body",
-                { hasBody: false },
-            );
-        case "god-rays":
-        case "particle-area":
-            return keeps("light and air, with nothing to strike", {
-                hasBody: false,
-            });
-        default:
-            return null;
-    }
-}
 
 /** One blow on a prop: what struck it, the way it went, and the collider
  *  it met. */

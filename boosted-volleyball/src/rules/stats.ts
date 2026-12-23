@@ -307,6 +307,29 @@ export function readRowId(player: string, side: Side): string {
     return `${player}@${side}`;
 }
 
+/** The side a player who comes back to the match played on: their side in
+ *  a private match, by `privateSides`, where players choose and may change
+ *  it, else the side of their first scoreboard row, which is the side the
+ *  match opened them on. Null for a player the match has not seated. */
+export function readReturningSide(
+    {
+        stats,
+        privateSides,
+    }: {
+        stats: Pick<MatchStats, "ids" | "sides">;
+        privateSides?: Readonly<Record<string, Side>>;
+    },
+    playerId: string,
+): Side | null {
+    if (privateSides && Object.hasOwn(privateSides, playerId))
+        return privateSides[playerId];
+    return (
+        stats.sides.find(
+            (side, at) => stats.ids[at] === readRowId(playerId, side),
+        ) ?? null
+    );
+}
+
 /** The player id a row belongs to, or the row's own id for a bot's. */
 export function readRowPlayer(id: string): string {
     const at = id.lastIndexOf("@");

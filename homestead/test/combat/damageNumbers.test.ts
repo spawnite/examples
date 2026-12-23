@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "./tempo";
+import { holdTestTempo } from "./tempo";
 import { describe, expect, it } from "vitest";
 import { GateRootVariant, gateRootVariants } from "../../src/combat/gateRoot";
 import {
@@ -12,6 +12,8 @@ import {
     stepBoard,
     type BoardNumber,
 } from "../../src/combat/damageNumbers";
+
+holdTestTempo();
 
 const frame = { rise: 0, scale: 1, opacity: 1 };
 

@@ -35,13 +35,12 @@ import { GoalColumnPanel } from "./GoalColumnPanel";
 import { useIsUnderPlate } from "./plateBox";
 import { GuideDog } from "./guideDog";
 import {
-    coinsNeed,
     findPlayersCharacter,
     isPressedNow,
     readRoadOffset,
     readFoot,
-    type GuideNeed,
 } from "./guide";
+import { coinsNeed, type GuideNeed } from "./guide/buildCosts";
 import {
     MilestoneStar,
     MissionIcon,

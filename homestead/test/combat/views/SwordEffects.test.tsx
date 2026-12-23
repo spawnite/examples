@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { act, create } from "@react-three/test-renderer";
 import type { Entity } from "@spawnite/engine";
 import { Texture } from "three";
@@ -10,6 +10,8 @@ import {
     SwordEffects,
     swordFlipbooks,
 } from "../../../src/combat/views/Swordplay";
+
+holdTestTempo();
 
 //  The engine's events and particles are pinned by their own tests; the
 //  mocks hand each mounted view the same strike, as the world hands every

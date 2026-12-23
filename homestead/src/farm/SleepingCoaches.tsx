@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { characterCoachDriver } from "@spawnite/assets/sprites";
 import driverData from "@spawnite/assets/sprites/characters/character-coach-driver.json";
 import {
+    box,
     CharacterTrait,
     CoverClearing,
     defaultCharacterCapsule,
@@ -12,6 +13,7 @@ import {
     useWorld,
     useWorldRead,
     Views,
+    type ColliderOptions,
     type Position,
 } from "@spawnite/engine";
 import {
@@ -23,15 +25,15 @@ import {
 import { Fragment, useMemo, useRef, useState, use } from "react";
 import type { Mesh } from "three";
 import {
-    buildCoach,
     Coach,
     coachHorse,
     CoachPaint,
+    coachProportions,
     coachSeat,
     measureCoachFootprint,
     type CoachLook,
 } from "../kits/diorama-village";
-import { requireRiderlessSheet } from "./horseSheets";
+import { requireRiderlessSheet, type CoachHorseWay } from "./horseSheets";
 import {
     FarmMap,
     FarmMapTrait,
@@ -128,31 +130,91 @@ export function stepDriver(
         : state;
 }
 
+/** How a coach stands to the camera. */
+export enum CoachStance {
+    /** Side on, its horse to the west and its door to the camera, as the
+     *  picked concept stands it. */
+    SideOn = "side-on",
+    /** Nose down, its horse facing the camera and its door to the east,
+     *  which the camera sees on a coach west of the player. */
+    NoseDownDoorEast = "nose-down-door-east",
+    /** Nose down with its door to the west, the east one mirrored, for a
+     *  coach east of the player. */
+    NoseDownDoorWest = "nose-down-door-west",
+}
+
+//  ponytail: the kit's coach stands side on only, so the game turns its
+//  model, its collider and its crew's places here. A stance option on
+//  the kit's Coach, buildCoach and measureCoachFootprint would carry the
+//  turn for every game.
+/** Where a point of the side-on coach stands, x and z about its origin,
+ *  once it stands as `stance`. */
+function turnGround(stance: CoachStance, [x, z]: readonly [number, number]) {
+    if (stance === CoachStance.NoseDownDoorEast) return [z, -x] as const;
+    if (stance === CoachStance.NoseDownDoorWest) return [-z, -x] as const;
+    return [x, z] as const;
+}
+
+/** `point` of the side-on coach, once it stands as `stance`. */
+function turnPoint(
+    stance: CoachStance,
+    [x, y, z]: Readonly<Position>,
+): Position {
+    const [turnedX, turnedZ] = turnGround(stance, [x, z]);
+    return [turnedX, y, turnedZ];
+}
+
+/** The quarter turn and the mirror that stand the side-on model as each
+ *  stance: three.js scales before it turns, so the mirror's z is the
+ *  model's own, its door's side. */
+export const coachStanceTurns: Record<
+    CoachStance,
+    { rotation: [number, number, number]; scale: [number, number, number] }
+> = {
+    [CoachStance.SideOn]: { rotation: [0, 0, 0], scale: [1, 1, 1] },
+    [CoachStance.NoseDownDoorEast]: {
+        rotation: [0, Math.PI / 2, 0],
+        scale: [1, 1, 1],
+    },
+    [CoachStance.NoseDownDoorWest]: {
+        rotation: [0, Math.PI / 2, 0],
+        scale: [1, 1, -1],
+    },
+};
+
+//  The grass parted under the rig to short grass, as the concept stands
+//  it, so its wheels and the horse's hooves show.
+const coachFootprint = measureCoachFootprint();
+
 /** Where a coach waits on its road: `along` metres in from the road's
  *  end toward its arrival, `across` metres to the right of that way in,
- *  and its paint. Every coach stands side on to the camera with its horse
- *  to the west, as the picked concept stands it. */
+ *  how it stands and its paint. */
 interface CoachPlace {
     from: FarmMap;
     to: FarmMap;
     along: number;
     across: number;
+    stance: CoachStance;
     look: CoachLook;
 }
 
-//  The farm's road south, the glade's road north, and the harbour's road
-//  west, where the coach stands in place of an arch. Each needs about 6 m
-//  of open ground beside its path's end for the rig side on, which the
-//  village's and the mine's south roads lack. A new road's coach takes a
-//  line here. The farm's waits past its south fence and the glade's past
-//  the north edge of its walked ground, east of the road with the horse's
-//  nose at it, each on ground no player walks, as scenery.
+//  The farm's road south, the glade's road north and the harbour's road
+//  west stand the rig side on, each with about 6 m of open ground beside
+//  its path's end. The village's and the mine's roads south run between
+//  pines or a cliff and the river, with 2 m beside the path for the rig
+//  nose down, its door to the path. Each coach stands beside its road's
+//  arch but the harbour's, which stands in place of one. A new road's
+//  coach takes a line here. The farm's waits past its south fence and the
+//  glade's past the north edge of its walked ground, east of the road
+//  with the horse's nose at it, each on ground no player walks, as
+//  scenery.
 const coachPlaces: readonly CoachPlace[] = [
     {
         from: FarmMap.Glade,
         to: FarmMap.Farm,
         along: -2.6,
         across: -6.6,
+        stance: CoachStance.SideOn,
         look: { paint: CoachPaint.Red },
     },
     {
@@ -160,6 +222,7 @@ const coachPlaces: readonly CoachPlace[] = [
         to: FarmMap.Village,
         along: -2.4,
         across: 6.0,
+        stance: CoachStance.SideOn,
         look: { paint: CoachPaint.Red },
     },
     {
@@ -167,15 +230,42 @@ const coachPlaces: readonly CoachPlace[] = [
         to: FarmMap.Village,
         along: 9.0,
         across: -6.0,
+        stance: CoachStance.SideOn,
+        look: { paint: CoachPaint.Red },
+    },
+    {
+        from: FarmMap.Village,
+        to: FarmMap.Harbour,
+        along: 5.4,
+        across: -3.2,
+        stance: CoachStance.NoseDownDoorEast,
+        look: { paint: CoachPaint.Red },
+    },
+    {
+        from: FarmMap.Mine,
+        to: FarmMap.Harbour,
+        along: 3.2,
+        across: 3.2,
+        stance: CoachStance.NoseDownDoorWest,
         look: { paint: CoachPaint.Red },
     },
 ];
 
-/** A coach on a map: the road it waits at, where it stands and its
- *  look. */
-export interface PlacedCoach extends Pick<CoachPlace, "to" | "look"> {
+/** The ground a coach covers, x and z: its middle and its full size. */
+export interface CoachFootprint {
+    center: readonly [number, number];
+    size: readonly [number, number];
+}
+
+/** A coach on a map: the road it waits at, where it stands, how and its
+ *  look, and the ground it covers on the map. */
+export interface PlacedCoach extends Pick<
+    CoachPlace,
+    "to" | "stance" | "look"
+> {
     road: Road;
     position: Position;
+    footprint: CoachFootprint;
 }
 
 /** Where `place`'s coach stands, on the ground of its road's end. */
@@ -184,6 +274,7 @@ function placeCoach({
     to,
     along,
     across,
+    stance,
     look,
 }: CoachPlace): PlacedCoach {
     const road = requireRoad(from, to);
@@ -194,7 +285,16 @@ function placeCoach({
         y,
         z + inZ * along + inX * across,
     ];
-    return { to, road, position, look };
+    const [centerX, centerZ] = turnGround(stance, coachFootprint.center);
+    const [sizeX, sizeZ] =
+        stance === CoachStance.SideOn
+            ? coachFootprint.size
+            : ([coachFootprint.size[1], coachFootprint.size[0]] as const);
+    const footprint = {
+        center: [position[0] + centerX, position[2] + centerZ] as const,
+        size: [sizeX, sizeZ] as const,
+    };
+    return { to, road, position, stance, look, footprint };
 }
 
 /** The coaches on `map`. */
@@ -214,8 +314,9 @@ export function measureWakeDistance(
     at: GroundPoint,
 ): number {
     const [roadX, , roadZ] = coach.road.position;
-    const benchX = coach.position[0] + coachSeat[0];
-    const benchZ = coach.position[2] + coachSeat[2];
+    const [seatX, , seatZ] = turnPoint(coach.stance, coachSeat);
+    const benchX = coach.position[0] + seatX;
+    const benchZ = coach.position[2] + seatZ;
     return Math.min(
         Math.hypot(at.x - roadX, at.z - roadZ),
         Math.hypot(at.x - benchX, at.z - benchZ),
@@ -229,13 +330,12 @@ export const characterReach = defaultCharacterCapsule.radius + 0.1;
 /** Whether no character at `positions` reaches into the ground `coach`
  *  would stand on. */
 export function isCoachGroundClear(
-    coach: PlacedCoach,
+    { footprint: { center, size } }: PlacedCoach,
     positions: Iterable<GroundPoint>,
 ): boolean {
-    const x = coach.position[0] + coachFootprint.center[0];
-    const z = coach.position[2] + coachFootprint.center[1];
-    const halfX = coachFootprint.size[0] / 2 + characterReach;
-    const halfZ = coachFootprint.size[1] / 2 + characterReach;
+    const [x, z] = center;
+    const halfX = size[0] / 2 + characterReach;
+    const halfZ = size[1] / 2 + characterReach;
     for (const at of positions)
         if (Math.abs(at.x - x) < halfX && Math.abs(at.z - z) < halfZ)
             return false;
@@ -278,6 +378,27 @@ const driverOffsets: Record<DriverMood, typeof sittingOffset> = {
     [DriverMood.Awake]: sittingOffset,
 };
 
+//  ponytail: the driver's rows face left only, so on a coach nose down he
+//  sits turned on the bench toward its door, the side the camera sees,
+//  and mirrored when that is east. His rows drawn facing down would sit
+//  him facing the camera beside the horse.
+/** Which way the horse faces on each stance, and whether the driver's
+ *  left-facing rows are mirrored to face east. */
+const stanceCrews: Record<
+    CoachStance,
+    { horseWay: CoachHorseWay; isDriverMirrored: boolean }
+> = {
+    [CoachStance.SideOn]: { horseWay: "left", isDriverMirrored: false },
+    [CoachStance.NoseDownDoorEast]: {
+        horseWay: "down",
+        isDriverMirrored: true,
+    },
+    [CoachStance.NoseDownDoorWest]: {
+        horseWay: "down",
+        isDriverMirrored: false,
+    },
+};
+
 /** What `CoachCrew` takes. */
 interface CoachCrewProps {
     coach: PlacedCoach;
@@ -312,14 +433,20 @@ function CoachCrew({ coach }: CoachCrewProps) {
         stateRef.current = next;
         if (next.mood !== last.mood) setMood(next.mood);
     });
-    const [seatX, seatY, seatZ] = coachSeat;
+    const [seatX, seatY, seatZ] = turnPoint(coach.stance, coachSeat);
+    const { horseWay, isDriverMirrored } = stanceCrews[coach.stance];
+    //  The driver's frame offsets and his nose lie across the screen, so
+    //  a mirrored driver takes them to the other side.
+    const side = isDriverMirrored ? -1 : 1;
     return (
         <>
-            <group position={coachHorse}>
+            <group position={turnPoint(coach.stance, coachHorse)}>
                 <Sprite
                     sheet={requireRiderlessSheet()}
                     clip={
-                        mood === DriverMood.Waking ? "toss-left" : "idle-left"
+                        mood === DriverMood.Waking
+                            ? (`toss-${horseWay}` as const)
+                            : (`idle-${horseWay}` as const)
                     }
                     upright
                     lean={0}
@@ -329,7 +456,7 @@ function CoachCrew({ coach }: CoachCrewProps) {
             </group>
             <group
                 position={[
-                    seatX + driverOffsets[mood].x,
+                    seatX + side * driverOffsets[mood].x,
                     seatY + driverOffsets[mood].y,
                     seatZ,
                 ]}
@@ -337,12 +464,13 @@ function CoachCrew({ coach }: CoachCrewProps) {
                 <Sprite
                     sheet={driverSheet}
                     clip={driverClips[mood]}
+                    flipX={isDriverMirrored}
                     upright
                     lean={0}
                     lit={use(CharacterLightContext)}
                     castShadow={SpriteShadowCasting.Proxy}
                 />
-                {mood === DriverMood.Asleep && <SnoreBubble />}
+                {mood === DriverMood.Asleep && <SnoreBubble side={side} />}
             </group>
         </>
     );
@@ -359,8 +487,15 @@ const snore = {
     breathSeconds: 2.6,
 };
 
-/** The snore bubble, swelling with each breath out. */
-function SnoreBubble() {
+/** What `SnoreBubble` takes. */
+interface SnoreBubbleProps {
+    /** 1 for a driver facing left, -1 for one mirrored to face right. */
+    side: number;
+}
+
+/** The snore bubble, swelling with each breath out, out before the
+ *  driver's face. */
+function SnoreBubble({ side }: SnoreBubbleProps) {
     const world = useWorld();
     const bubbleRef = useRef<Mesh>(null);
     useFrame(() => {
@@ -372,7 +507,11 @@ function SnoreBubble() {
             snore.radius.least +
             (snore.radius.most - snore.radius.least) * swell;
         bubble.scale.setScalar(radius);
-        bubble.position.set(snore.nose.x - radius, snore.nose.y, snore.nose.z);
+        bubble.position.set(
+            side * (snore.nose.x - radius),
+            snore.nose.y,
+            snore.nose.z,
+        );
     });
     return (
         <mesh ref={bubbleRef}>
@@ -381,12 +520,6 @@ function SnoreBubble() {
         </mesh>
     );
 }
-
-const coachColliders = buildCoach();
-
-//  The grass parted under the rig to short grass, as the concept stands
-//  it, so its wheels and the horse's hooves show.
-const coachFootprint = measureCoachFootprint();
 
 export interface SleepingCoachesProps {
     map: FarmMap;
@@ -403,6 +536,40 @@ interface ParkedCoachProps {
     coach: PlacedCoach;
 }
 
+/** The coach's collider over the ground `coach` covers, so nobody walks
+ *  through the horse, about the coach's place. */
+export function buildCoachCollider({
+    position,
+    footprint: { center, size },
+}: PlacedCoach): ColliderOptions[] {
+    const height = coachProportions.wallTop + coachProportions.roof.rise;
+    return [
+        {
+            shape: box({ size: [size[0], height, size[1]] }),
+            offset: [
+                center[0] - position[0],
+                height / 2,
+                center[1] - position[2],
+            ],
+        },
+    ];
+}
+
+/** What `CoachModel` takes. */
+export interface CoachModelProps {
+    coach: PlacedCoach;
+}
+
+/** The kit's side-on coach, turned and mirrored as `coach`'s stance
+ *  stands it, about the coach's place. */
+export function CoachModel({ coach }: CoachModelProps) {
+    return (
+        <group {...coachStanceTurns[coach.stance]}>
+            <Coach look={coach.look} />
+        </group>
+    );
+}
+
 /** One coach, once nobody stands on its ground, so it never closes round
  *  a character. */
 function ParkedCoach({ coach }: ParkedCoachProps) {
@@ -416,26 +583,24 @@ function ParkedCoach({ coach }: ParkedCoachProps) {
     });
     //  Parked, it stays, whoever walks up to it.
     const [isParked, setParked] = useState(false);
+    const collider = useMemo(() => buildCoachCollider(coach), [coach]);
     if (canPark && !isParked) setParked(true);
     if (!isParked) return null;
     return (
         <Fragment>
             <CoverClearing
-                center={[
-                    coach.position[0] + coachFootprint.center[0],
-                    coach.position[2] + coachFootprint.center[1],
-                ]}
-                size={coachFootprint.size}
+                center={coach.footprint.center}
+                size={coach.footprint.size}
                 radius={0.8}
                 falloff={0.6}
             />
             <Entity
                 name={`coach to the ${coach.to}`}
                 position={coach.position}
-                collider={coachColliders}
+                collider={collider}
             >
                 <Views>
-                    <Coach look={coach.look} />
+                    <CoachModel coach={coach} />
                     <CoachCrew coach={coach} />
                 </Views>
             </Entity>

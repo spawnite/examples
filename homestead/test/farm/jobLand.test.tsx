@@ -19,11 +19,8 @@ import { bakeryRules } from "../../src/farm/bakeryJob";
 import { jobRules } from "../../src/farm/farmJob";
 import { HillHouse } from "../../src/farm/hill";
 import { FarmItem, itemPrices } from "../../src/farm/items";
-import {
-    readKeptLand,
-    readStandingLand,
-    type JobLand,
-} from "../../src/farm/jobLand";
+import { readKeptLand, readStandingLand } from "../../src/farm/jobLand";
+import { type JobLand } from "../../src/farm/jobs/land";
 import { brookPlaces, jobDays } from "../../src/farm/days";
 import { readKeptMap, writeKeptMap } from "../../src/farm/keptLand";
 import { settleKeptMaps } from "../../src/farm/keptRun";

@@ -5,7 +5,7 @@ import { StepButton } from "../../src/town/StepButton";
 
 /** A plus key whose steps are spied, on fake timers. */
 function openKey(disabled = false) {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     onTestFinished(() => {
         vi.useRealTimers();
     });

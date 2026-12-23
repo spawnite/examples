@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { expect, it } from "vitest";
 import adventurerSheet from "@spawnite/assets/sprites/characters/character-adventurer.json";
 import { dashTuning } from "../../../src/combat/dashCut";
@@ -9,6 +9,8 @@ import {
     readGhostClip,
     readGhostFrame,
 } from "../../../src/combat/views/DashStreak";
+
+holdTestTempo();
 
 it("draws each afterimage from the dash's row the way it runs", () => {
     expect(readGhostClip(1, 0)).toBe("dash-right");

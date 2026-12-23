@@ -1,4 +1,4 @@
-import { plotColumns, plotRows, type PlotState } from "./plot";
+import { plotColumns, plotRows, type PlotState } from "../../plot";
 
 //  Stardew Valley's and Hay Day's maps show a field as its soil, apart
 //  from the grass: a field the player worked as dark furrowed earth, and

@@ -1,7 +1,9 @@
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { describe, expect, it } from "vitest";
 import { readShownLayers } from "../../../src/combat/views/Characters";
 import { WeaponName } from "../../../src/combat/weapons";
+
+holdTestTempo();
 
 //  One weapon shows at a time: the staff in the hand shows no sword and
 //  no scabbard, and the sword shows no staff. Each visible layer draws in

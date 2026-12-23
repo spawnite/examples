@@ -9,7 +9,6 @@ import { countItem } from "@spawnite/engine/inventory";
 import { readBarnWaitWords } from "./barn";
 import { findPipSpan, type GoalWords } from "./goalPlate";
 import {
-    coinsNeed,
     findGuideWaypoint,
     findPlayersCharacter,
     isStepHoldingMarker,
@@ -19,6 +18,7 @@ import {
     trackedStepDoneSeconds,
     type GuideStep,
 } from "./guide";
+import { coinsNeed } from "./guide/buildCosts";
 import { houseRules, VillageHouse } from "./houses";
 import { FarmItem, itemNames } from "./items";
 import { JobCrateTrait } from "./jobs";

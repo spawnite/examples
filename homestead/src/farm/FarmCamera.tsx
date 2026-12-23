@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     CameraProjection,
     defaultDepthOfField,
@@ -7,8 +7,9 @@ import {
     useQuery,
     useSettings,
     useWorld,
+    useWorldRead,
 } from "@spawnite/engine";
-import { Camera2D } from "@spawnite/engine/2d";
+import { Camera2D, Camera2DTrait } from "@spawnite/engine/2d";
 import {
     createQuery,
     DownedTrait,
@@ -22,8 +23,10 @@ import {
 import { diorama } from "@spawnite/engine/looks/diorama";
 import { MathUtils } from "three";
 import { EnemyTrait } from "../combat/enemyGroups";
+import { HayknotVariant, hayknotVariants } from "../combat/hayknots";
+import { isAnyEnemyAwake } from "./areas";
 import { farmDaylight } from "./farmNight";
-import { farmCameraPitch } from "./prompt";
+import { farmCameraPitch, useIsScreen } from "./prompt";
 
 //  The diorama look takes the engine's default depth of field, Luminati's:
 //  a near blur 1.5 times the far, and a sharp band 30% of the frame's
@@ -57,25 +60,6 @@ export const farmLook: LookPick = {
 //  the wide framing.
 const uprightQuery = "(orientation: portrait) and (max-width: 639px)";
 
-function subscribeToUpright(onChange: () => void) {
-    //  A room, or a page with no matchMedia such as jsdom's, has no screen.
-    if (typeof matchMedia !== "function") return () => undefined;
-    const list = matchMedia(uprightQuery);
-    list.addEventListener("change", onChange);
-    return () => list.removeEventListener("change", onChange);
-}
-
-/** Whether a phone's screen is held upright. */
-function useIsUprightScreen() {
-    return useSyncExternalStore(
-        subscribeToUpright,
-        () =>
-            typeof matchMedia === "function" &&
-            matchMedia(uprightQuery).matches,
-        () => false,
-    );
-}
-
 //  The default fit spans the reference across the screen's short side:
 //  a wide screen's height, an upright one's width. Upright, 239 shows
 //  10 m across at the opening zoom, 5 m to each side: the least that
@@ -95,7 +79,7 @@ const easeSeconds = 1.5;
  *  It never follows the distance to an enemy, so a fight's frame holds
  *  still. */
 function useFramedReferenceHeight() {
-    const isUpright = useIsUprightScreen();
+    const isUpright = useIsScreen(uprightQuery);
     //  As the minimap's marks read them, so the training dummy is none.
     const isEnemyStanding = useQuery(EnemyTrait, Not(DownedTrait)).length > 0;
     const isReduced = useSettings(isMotionReduced);
@@ -131,6 +115,96 @@ function useFramedReferenceHeight() {
     return Math.max(shown, target);
 }
 
+//  The skill row and the combo count stand at the frame's foot, so an
+//  enemy south of the farmer, within the 5 to 7 m a hayknot notices from,
+//  stood under them. While one is awake the focus stands south of the
+//  farmer, far enough that the ground a snap pea notices from shows above
+//  them. Cinemachine's Position Composer sets such a shift as a share of
+//  the screen, its Screen Position, Unreal's spring arm as a socket
+//  offset, and Godot's Camera3D as a `v_offset` in metres. Camera2D's
+//  `offset` takes metres, so the shift is measured from the view: a
+//  closer zoom or a shorter screen shows fewer metres above the same
+//  pixels of HUD, and needs more. The camera's damping eases each change.
+
+/** The lens's field of view and the height above the farmer it aims at,
+ *  which the shift's sight lines run through. */
+const farmFov = 28;
+const farmAimHeight = 1;
+
+/** Pixels the skill row takes at the screen's foot with its margin: a
+ *  desktop's 72 px icons, the taller of the mouse's and the touch
+ *  screen's rows. */
+const skillRowPixels = 100;
+
+/** The combo count's line over the row, its font a share of the height. */
+const comboShare = 60 / 1080;
+
+/** Metres south of the farmer kept clear of the HUD: where a snap pea
+ *  notices, the nearest an enemy wakes from. */
+const clearReach = hayknotVariants[HayknotVariant.SnapPea].noticeReach;
+
+/** What the fight's shift is measured from. */
+export interface FightView {
+    /** Metres one screen height shows at the focus, square to the lens. */
+    viewHeight: number;
+    /** The screen's height in CSS pixels, which the HUD is sized in. */
+    screenHeight: number;
+    /** Degrees the lens looks down from level. */
+    pitch: number;
+}
+
+/** Metres the frame's focus stands south of the farmer so that the ground
+ *  `clearReach` south of them shows above the skill row and the combo
+ *  count; 0 where it already does. */
+export function measureFightFocusSouth({
+    viewHeight,
+    screenHeight,
+    pitch,
+}: FightView) {
+    const tanHalf = Math.tan(MathUtils.degToRad(farmFov) / 2);
+    const eye = viewHeight / 2 / tanHalf;
+    const sin = Math.sin(MathUtils.degToRad(pitch));
+    const cos = Math.cos(MathUtils.degToRad(pitch));
+    //  The HUD's top edge in the lens's units, from -1 at the foot.
+    const edge =
+        (2 * (skillRowPixels / screenHeight + comboShare) - 1) * tanHalf;
+    //  The ground point `south` metres from the focus, which aims
+    //  `farmAimHeight` above it, stands `-south * sin - farmAimHeight * cos` up
+    //  the screen and `eye - south * cos + farmAimHeight * sin` deep; the one on
+    //  the edge has their ratio equal to `edge`.
+    const south =
+        (edge * (eye + farmAimHeight * sin) + farmAimHeight * cos) /
+        (edge * cos - sin);
+    return Math.max(0, clearReach - south);
+}
+
+const centred = [0, 0] as const;
+
+/** Where the frame sits off the farmer: on them, or south of them while
+ *  an enemy is awake, as the player's bar reads it. Read once a frame and
+ *  kept to tenths of a metre, so a pinch makes a new offset only as the
+ *  shift moves a tenth. */
+function useFightOffset() {
+    const world = useWorld();
+    const south = useWorldRead(() => {
+        if (!isAnyEnemyAwake(world)) return 0;
+        const camera = world.queryFirst(Camera2DTrait)?.get(Camera2DTrait);
+        if (!camera?.layout) return 0;
+        const metres = measureFightFocusSouth({
+            viewHeight: camera.layout.frameHeight / camera.pixelsPerMetre,
+            //  Read here rather than watched: a resize measures the
+            //  layout again, and this read with it.
+            screenHeight: window.innerHeight,
+            pitch: camera.livePitch,
+        });
+        return Math.round(metres * 10) / 10;
+    });
+    return useMemo(
+        () => (south === 0 ? centred : ([0, -south] as const)),
+        [south],
+    );
+}
+
 const targets = createQuery(TargetableTrait);
 const isStandingFoe = (entity: Entity) =>
     entity.get(TargetableTrait)?.faction === Faction.Hostile &&
@@ -162,7 +236,7 @@ export function FarmCamera() {
     return (
         <Camera2D
             projection={CameraProjection.Perspective}
-            fov={28}
+            fov={farmFov}
             pitch={farmCameraPitch}
             //  Not `zoom`, whose change starts the player's pinch again.
             referenceHeight={useFramedReferenceHeight()}
@@ -177,7 +251,8 @@ export function FarmCamera() {
             orbit={{}}
             highGround={{ height: 3.2, pitch: 39 }}
             followHeight
-            aimHeight={1}
+            aimHeight={farmAimHeight}
+            offset={useFightOffset()}
             dampingSeconds={0.2}
             //  Camera2D's look-ahead (0.26 s here before) shifted the
             //  focus with every turn, so the farmer never sat centred;

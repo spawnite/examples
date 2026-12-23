@@ -19,7 +19,6 @@ import {
     RequestBoardTrait,
 } from "../../src/kits/diorama-village";
 import {
-    coinsNeed,
     findGuideWaypoint,
     findMarkedTarget,
     GuideReveal,
@@ -30,6 +29,7 @@ import {
     isRevealed,
     readLedStep,
 } from "../../src/farm/guide";
+import { coinsNeed } from "../../src/farm/guide/buildCosts";
 import { FarmMap, RoadTrait } from "../../src/farm/maps";
 import { jobRules } from "../../src/farm/farmJob";
 import { JobTrait, VillagerJobTrait } from "../../src/farm/jobs";

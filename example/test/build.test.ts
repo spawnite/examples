@@ -296,10 +296,10 @@ it("encodes the Example tree and keeps the stock scatter asset", () => {
     const publicTree = readFileSync(
         path.join(exampleFolder, "public/assets/tree-tall.glb"),
     );
-    expect(builtTree).toBeDefined();
-    expect(builtTree!.length).toBeLessThan(publicTree.length);
+    if (!builtTree) throw new Error("the build kept no tree-tall.glb");
+    expect(builtTree.length).toBeLessThan(publicTree.length);
     const json = JSON.parse(
-        builtTree!.subarray(20, 20 + builtTree!.readUInt32LE(12)).toString(),
+        builtTree.subarray(20, 20 + builtTree.readUInt32LE(12)).toString(),
     ) as { extensionsRequired?: string[] };
     expect(json.extensionsRequired).toContain("EXT_meshopt_compression");
     expect(

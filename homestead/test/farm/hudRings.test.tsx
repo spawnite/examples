@@ -24,7 +24,10 @@ import {
 } from "../../src/farm/HudRings";
 import { MomentsTrait } from "../../src/farm/momentState";
 import { GuideMoment, isMomentDone } from "../../src/farm/moments";
-import { closeWorldMap, openWorldMap } from "../../src/farm/worldMapOpen";
+import {
+    closeWorldMap,
+    openWorldMap,
+} from "../../src/farm/worldMap/hud/worldMapOpen";
 import { Farm } from "../../src/scenes/Farm";
 import { it, loadFarmWorld, openFarm } from "./farmyard";
 

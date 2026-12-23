@@ -7,6 +7,7 @@ import {
     Text,
 } from "@spawnite/engine";
 import { m } from "motion/react";
+import { useState } from "react";
 import { cardButtonClass } from "../farm/WelcomeBack";
 import { skipButtonClass } from "../farm/WelcomeCard";
 import { plateButtonClass, SheetPanel, SheetPlate } from "./FootSheet";
@@ -41,7 +42,8 @@ export interface TradeWindowProps {
     bag: TradeStock;
     /** Called with the player's whole new offer at each move. */
     onOfferChange: (offer: TradeStock) => void;
-    /** Called by the main button, which marks the player ready or not. */
+    /** Called by the main button, which marks the player ready or not.
+     *  While the player types an amount, it sets that instead. */
     onReadyChange: (isReady: boolean) => void;
     onCancel: () => void;
     /** How the trade ended, once it has: the sheet shows it, then calls
@@ -150,6 +152,21 @@ export function TradeWindow({
 }: TradeWindowProps) {
     const { yours, theirs } = trade;
     const isLocked = isOfferLocked(trade, TradeSide.Yours);
+    //  While the player types an amount, the main button sets it rather
+    //  than readies, so a Ready only ever names coins the player has seen
+    //  set: the bag can cap them, and the room can refuse them.
+    const [isTyping, setIsTyping] = useState(false);
+    const isSetting = isTyping && !isLocked;
+    const pressMain = () => {
+        if (!isSetting) {
+            onReadyChange(!trade.isYourReady);
+            return;
+        }
+        setIsTyping(false);
+        //  Leaving the field sets what it holds.
+        if (document.activeElement instanceof HTMLElement)
+            document.activeElement.blur();
+    };
     return (
         <SheetPanel
             title={`Trade with ${partnerName}`}
@@ -176,15 +193,28 @@ export function TradeWindow({
                             >
                                 Cancel
                             </Button>
-                            <Button
-                                variant={ButtonVariant.Plain}
-                                onPress={() =>
-                                    onReadyChange(!trade.isYourReady)
-                                }
-                                className={`${cardButtonClass} ${plateButtonClass} ${readyWidthClass}`}
+                            {/*  The press keeps the focus in the field until it
+                            lands: left as the press starts, the field would
+                            set the amount and the same press ready it. */}
+                            <m.div
+                                role="presentation"
+                                className="contents"
+                                onMouseDown={(event) => {
+                                    if (isSetting) event.preventDefault();
+                                }}
                             >
-                                {trade.isYourReady ? "Change offer" : "Ready"}
-                            </Button>
+                                <Button
+                                    variant={ButtonVariant.Plain}
+                                    onPress={pressMain}
+                                    className={`${cardButtonClass} ${plateButtonClass} ${readyWidthClass}`}
+                                >
+                                    {isSetting
+                                        ? "Set coins"
+                                        : isLocked
+                                          ? "Change offer"
+                                          : "Ready"}
+                                </Button>
+                            </m.div>
                         </>
                     }
                 >
@@ -233,6 +263,7 @@ export function TradeWindow({
                                 pack={yours}
                                 isLocked={isLocked}
                                 onPackChange={onOfferChange}
+                                onTypingChange={setIsTyping}
                                 className={yourOfferClass}
                             />
                         </Stack>

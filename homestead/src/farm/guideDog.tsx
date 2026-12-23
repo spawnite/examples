@@ -2,7 +2,7 @@
 //  every map the guide reaches,
 //  sits and waits facing them, shows the dodge at the dummy and says a few
 //  words. Every move is a drawn row of its sheet.
-import { useFrame } from "@react-three/fiber";
+import { type RootState, useFrame } from "@react-three/fiber";
 import { critterDogGuide } from "@spawnite/assets/sprites";
 import dogData from "@spawnite/assets/sprites/critters/critter-dog-guide.json";
 import {
@@ -31,13 +31,11 @@ import {
 import { EnemyTrait } from "../combat/enemyGroups";
 import { HayknotTrait, hayknotVariants } from "../combat/hayknots";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Group, Mesh, PlaneGeometry, Vector3 } from "three";
+import { type Camera, Group, Mesh, PlaneGeometry, Vector3 } from "three";
 import { isNightHour } from "./barn";
 import { readPostTraining } from "./postTraining";
 import { createGuideCardMaterial, guideCardRenderOrder } from "./GladeCritters";
 import type { GroundPoint } from "../combat/swordplay";
-import { gladePlaces } from "../maps/gladePlaces";
-import { mineSeams } from "../maps/minePlaces";
 import {
     DodgeShowingTrait,
     readShowingPlace,
@@ -104,8 +102,9 @@ import {
     type FightPlaceOptions,
 } from "./dogFightPlace";
 import {
-    isCardClear,
+    isBehindCrown,
     isDogHidden,
+    isDogInFrame,
     keepBesidePlayer,
     pullDogCard,
     standBesidePlayer,
@@ -115,26 +114,22 @@ import { readDogLine } from "./dogLines";
 import { DummyTrainingTrait } from "./dummyTraining";
 import { farAway, guideDogPlace } from "./gladeBirds";
 import { critterPixelsPerMetre } from "./gladeCritterArt";
-import { isOnGlade } from "./gladeGoals";
 import { findWalkPoint, readWalk, useGoalWay, type GoalWay } from "./goalWay";
 import { GuideStep, readGuideStep } from "./guide";
 import { isPlayerOccupied } from "./lostPlayer";
-import { FarmMap, FarmMapTrait } from "./maps";
-import { bakeryDogRestPosition, bakeryPosition } from "../maps/farmPlaces";
 import { SnapButterfly, type SnapFlight } from "./SnapButterfly";
 import { faceCamera, setCell, useDisposal } from "./trailCards";
 import { findGoalRoute } from "../kits/diorama-village/goalRoute";
+import {
+    cardPull,
+    drawnAcross,
+    findSeat,
+    isRoomy,
+} from "./guide/views/dogSeats";
 
 const scale = 1.3;
 /** Texels from a frame's foot to the dog's soles. */
 const feetTexels = 2;
-/** Metres its card is drawn toward the camera, over the knee-high cover,
- *  or short of the solid it would stand in. */
-const cardPull = 0.6;
-/** Metres the drawn dog spans across: nose to tail in a frame side on, a
- *  jump's widest, and paw to paw in one facing the camera or away, read
- *  from the sheet's opaque pixels. */
-const drawnAcross = { side: 2.04, jump: 2.56, facing: 1 };
 
 /** Metres a frame of the dog spans across, by its name. */
 const readDrawnAcross = (name: string) =>
@@ -237,35 +232,9 @@ function readDummyPlace(world: World) {
 /** Metres left to the goal from which the dog makes for its seat there,
  *  and the seconds between two looks for its own walk. */
 const seatFrom = 3;
+/** Metres it stops short of a goal with no seat by it. */
+const goalClear = 1.2;
 const walkSeconds = 0.25;
-/** Where it may sit by a goal, from the goal: to a side, so it neither
- *  stands in the player's way nor hides behind them. */
-const seats = [
-    [1.8, -0.5],
-    [-1.8, -0.5],
-    [1.8, 1.2],
-    [-1.8, 1.2],
-] as const;
-/** Where it sits by the road out, whose sides are hedge that would hide
- *  it: on the path's edge, short of the gap. */
-const roadSeats = [[-0.7, 2.8]] as const;
-/** Where it sits by the mine's main seam: out on the yard, short of it.
- *  The seam stands at the screen's right edge from the yard's middle,
- *  where a seat beside it falls under the minimap and the coins. */
-const mainSeamSeats = [[-3, 2.5]] as const;
-const mainSeam = mineSeams.find(({ id }) => id === "main")?.position ?? null;
-//  The post's call and pips stand off its east side and its count over
-//  it, so the dog sits west of it, level with it and never in front,
-//  where it hides nothing the player reads there.
-/** Where it sits by the post through the sword lesson. */
-const postSeats = [[-2.6, -0.5]] as const;
-/** Where it lies by the bakery while the bread bakes. */
-const bakeryRests = [
-    [
-        bakeryDogRestPosition[0] - bakeryPosition[0],
-        bakeryDogRestPosition[2] - bakeryPosition[2],
-    ],
-] as const;
 /** Metres along the way from the post within which a player stands at
  *  it, its bubble down once a cut lands, and past which a player who
  *  stood there has walked off it. */
@@ -296,77 +265,6 @@ const idle = {
 /** Metres over the ground between two points. */
 const measureOff = (from: GroundPoint, to: GroundPoint) =>
     Math.hypot(to.x - from.x, to.z - from.z);
-
-/** The step's goal, the player's feet, the way the camera looks back
- *  from what it frames toward its eye, and whether the goal is the post
- *  of the sword lesson. */
-interface SeatOptions {
-    goal: Position;
-    feet: Vector3;
-    back: Vector3;
-    isPostLesson?: boolean;
-    isResting?: boolean;
-}
-
-/** The seat by `goal` farthest from the player's `feet` with floor under
- *  it, of those a camera looking back along `back` sees where any is, or
- *  null where none has floor. */
-function findSeat(
-    world: World,
-    { goal, feet, back, isPostLesson, isResting }: SeatOptions,
-) {
-    //  By its place, since the road is the goal from the dodge on, before
-    //  its own step.
-    const isRoad =
-        isOnGlade(world) && Math.abs(goal[2] - gladePlaces.road[2]) < 1;
-    const isMainSeam =
-        world.get(FarmMapTrait)?.map === FarmMap.Mine &&
-        !!mainSeam &&
-        Math.hypot(goal[0] - mainSeam[0], goal[2] - mainSeam[2]) < 0.5;
-    const isBakery =
-        world.get(FarmMapTrait)?.map === FarmMap.Farm &&
-        Math.hypot(goal[0] - bakeryPosition[0], goal[2] - bakeryPosition[2]) <
-            0.5;
-    const places = isPostLesson
-        ? postSeats
-        : isResting && isBakery
-          ? bakeryRests
-          : isRoad
-            ? roadSeats
-            : isMainSeam
-              ? mainSeamSeats
-              : seats;
-    const free = places.flatMap(([east, south]) => {
-        const seat = new Vector3(goal[0] + east, goal[1], goal[2] + south);
-        const { point } = findNavMeshPoint(world, seat, { maxDistance: 0.3 });
-        return point ? [seat.copy(point)] : [];
-    });
-    //  A seat the camera sees with room for the card drawn whole, side on,
-    //  beats one it only sees, so a waiting dog needs no clamp. Where none
-    //  is clear, the farthest hidden one still beats none.
-    const seen = free.filter(
-        (seat) => !isDogHidden(world, { place: seat, back }),
-    );
-    const roomy = seen.filter((seat) => isRoomy(world, seat, back));
-    const picks = roomy.length > 0 ? roomy : seen.length > 0 ? seen : free;
-    return picks.reduce<Vector3 | null>(
-        (best, seat) =>
-            best && best.distanceTo(feet) >= seat.distanceTo(feet)
-                ? best
-                : seat,
-        null,
-    );
-}
-
-/** Whether the card is drawn its whole pull, side on, from `place`
- *  toward a camera looking back along `back`. */
-const isRoomy = (world: World, place: Vector3, back: Vector3) =>
-    isCardClear(world, {
-        place,
-        back,
-        metres: cardPull,
-        across: drawnAcross.side,
-    });
 
 /** What a walk about keeps to. */
 interface StrollOptions {
@@ -413,6 +311,110 @@ function findStroll(
         if (isStraight && isClear) return walk;
     }
     return null;
+}
+
+/** Where a dog on the way may wait instead of a spot the player cannot see
+ *  it at: how near and how far along the way from the player, just inside
+ *  where it gets up or turns back for them, and the metres on or back along
+ *  the way and off to its side each try moves. An upright phone shows 3.4 m
+ *  to each side of the farmer, so a start farther off than `near` would
+ *  leave no spot beside them with the whole dog in the frame. */
+const seenStand = {
+    near: lead.leaveAt + 0.1,
+    far: lead.back - 0.5,
+    step: 0.75,
+    sides: [0, -1.2, 1.2, -2.4, 2.4, -3.6, 3.6, -4.8, 4.8],
+};
+
+/** How well a spot on the way shows the dog, worst first. */
+enum StandSight {
+    /** A tree's crown hides it. */
+    BehindCrown,
+    /** The frame cuts the dog off, or leaves it out. */
+    OutOfFrame,
+    /** A solid may cover part of it. */
+    BehindSolid,
+    Clear,
+}
+
+/** How well the dog at `place` shows, from where the camera looks now, and
+ *  from where it looks once the player has come up to the dog. */
+function readStandSight(world: World, place: Vector3, camera: Camera) {
+    const isSeen = (isHidden: typeof isDogHidden) =>
+        !isHidden(world, {
+            place,
+            back: back.subVectors(camera.position, place),
+        }) &&
+        !isHidden(world, {
+            place,
+            back: camera.getWorldDirection(back).negate(),
+        });
+    if (!isSeen(isBehindCrown)) return StandSight.BehindCrown;
+    if (!isDogInFrame(place, camera)) return StandSight.OutOfFrame;
+    return isSeen(isDogHidden) ? StandSight.Clear : StandSight.BehindSolid;
+}
+
+/** What `findSeenStand` takes: the way, the spot the dog makes for, the
+ *  metres along the way it stands at and the most the dog may take, the
+ *  camera, and the place it took on the last look, or null. */
+interface SeenStandOptions {
+    way: GoalWay;
+    first: Vector3;
+    ahead: number;
+    most: number;
+    camera: Camera;
+    last: Vector3 | null;
+}
+
+/** Where by the way the dog waits in place of `first`, a spot the player
+ *  cannot see it whole at: the nearest clear one, or the last it took while
+ *  that serves, else the one that shows it best. Null where no spot shows
+ *  it better than `first`. */
+function findSeenStand(
+    world: World,
+    { way, first, ahead, most, camera, last }: SeenStandOptions,
+) {
+    let bestSight = readStandSight(world, first, camera);
+    if (bestSight === StandSight.Clear) return null;
+    const far = Math.min(seenStand.far, most);
+    //  Read as the waiting dog reads it, so it never gets up at once from
+    //  a spot a bend in the way brings nearer.
+    const isKept = (place: Vector3) => {
+        const own = findOnWay(way, place);
+        return own >= seenStand.near && own <= far;
+    };
+    if (
+        last &&
+        isKept(last) &&
+        readStandSight(world, last, camera) >= StandSight.BehindSolid
+    )
+        return last;
+    const tries: { metres: number; side: number; off: number }[] = [];
+    for (let metres = seenStand.near; metres <= far; metres += seenStand.step)
+        for (const side of seenStand.sides)
+            tries.push({ metres, side, off: Math.hypot(metres - ahead, side) });
+    tries.sort((one, other) => one.off - other.off);
+    let best: Vector3 | null = null;
+    //  Its own, since `findOnWay` writes into `probe`.
+    const spot = new Vector3();
+    for (const { metres, side } of tries) {
+        const heading = way.readAt(metres, spot);
+        spot.x += Math.cos(heading) * side;
+        spot.z -= Math.sin(heading) * side;
+        const { point } = findNavMeshPoint(world, spot, { maxDistance: 0.3 });
+        if (!point) continue;
+        spot.copy(point);
+        //  Before the costlier reads: out of the frame it shows no better.
+        if (bestSight >= StandSight.OutOfFrame && !isDogInFrame(spot, camera))
+            continue;
+        if (!isKept(spot)) continue;
+        const sight = readStandSight(world, spot, camera);
+        if (sight <= bestSight) continue;
+        bestSight = sight;
+        best = spot.clone();
+        if (sight === StandSight.Clear) break;
+    }
+    return best;
 }
 
 /** The dog that leads the player to the guide's goal `target`, on every
@@ -464,6 +466,11 @@ export function GuideDog({
         /** Its seat by the goal it was found for. */
         goal: "",
         seat: null as Vector3 | null,
+        /** Where it makes for on the way while the player cannot see it whole
+         *  at the spot it would wait at. */
+        seenStand: null as Vector3 | null,
+        /** The canvas its last run chose a stop for. */
+        size: null as RootState["size"] | null,
         way: DogWay.Up,
         act: breathe,
         actAt: 0,
@@ -534,7 +541,7 @@ export function GuideDog({
         mood: readMoodMemory(world).mood.mood,
         place: state.current.place.toArray(),
     }));
-    useFrame(({ camera }) => {
+    useFrame(({ camera, size }) => {
         const way = readWay();
         const held = state.current;
         const mark = readDummyPlace(world);
@@ -845,6 +852,7 @@ export function GuideDog({
             const milliseconds = (way.seconds - held.since) * 1000;
             const isWon = !!world.get(DummyTrainingTrait)?.isDodgeLanded;
             if (held.mode === DogMode.Run) {
+                held.size = size;
                 //  At the dummy its mark, by the goal its seat, and on
                 //  the way a point ahead of the player, never far past
                 //  them, such as when the goal moves on while it runs.
@@ -854,8 +862,9 @@ export function GuideDog({
                     isFollowed ? 0 : held.to,
                     way.length - lead.next,
                     //  Short of a goal with no seat by it.
-                    seat ? 0 : 1.2,
+                    seat ? 0 : goalClear,
                 );
+                const isLooking = way.seconds - held.walkedAt >= walkSeconds;
                 if (fightPlace) ahead.copy(fightPlace);
                 else if (mark && way.length < lead.back)
                     ahead.set(mark.x, mark.y, mark.z);
@@ -870,18 +879,34 @@ export function GuideDog({
                     if (!isBeside) way.readAt(repeat.stopAhead, ahead);
                     if (!isBeside && !keepBesidePlayer(world, ahead, beside))
                         way.readAt(overFarmerHead, ahead);
-                } else if (
-                    seat &&
-                    (isResting ||
-                        (held.to < seatFrom &&
-                            //  Never a seat it would get up from at once,
-                            //  as a seated dog does for a player this far
-                            //  back.
-                            way.length <= lead.back))
-                )
-                    ahead.copy(seat);
-                else way.readAt(way.length - held.to, ahead);
-                if (way.seconds - held.walkedAt >= walkSeconds) {
+                } else {
+                    const isSeatDue =
+                        seat &&
+                        (isResting ||
+                            (held.to < seatFrom &&
+                                //  Never a seat it would get up from at
+                                //  once, as a seated dog does for a player
+                                //  this far back.
+                                way.length <= lead.back));
+                    if (isSeatDue) ahead.copy(seat);
+                    else {
+                        way.readAt(way.length - held.to, ahead);
+                        ahead.y = way.readGround(ahead.x, ahead.z);
+                    }
+                    if (isSeatDue && (isResting || isDogInFrame(seat, camera)))
+                        held.seenStand = null;
+                    else if (isLooking)
+                        held.seenStand = findSeenStand(world, {
+                            way,
+                            first: ahead,
+                            ahead: way.length - held.to,
+                            most: way.length - (seat ? 0 : goalClear),
+                            camera,
+                            last: held.seenStand,
+                        });
+                    if (held.seenStand) ahead.copy(held.seenStand);
+                }
+                if (isLooking) {
                     held.walk = readWalk(world, held.place, ahead.toArray());
                     held.walkedAt = way.seconds;
                     held.gone = 0;
@@ -1119,6 +1144,11 @@ export function GuideDog({
                 const isTelling =
                     way.seconds - held.toldAt < dogLineSeconds &&
                     held.closing <= idle.closing;
+                //  A phone turned since its run can leave its stop outside the
+                //  new frame. The next run takes the new size, so it gets up
+                //  once for each turn.
+                const isTurnedOut =
+                    held.size !== size && !isDogInFrame(held.place, camera);
                 //  At once to its mark, where the showing starts.
                 const isOff = fightPlace
                     ? measureOff(fightPlace, held.place) > 0.3
@@ -1128,9 +1158,10 @@ export function GuideDog({
                         ? !isAtMark && (isReached || way.length < lead.back)
                         : held.isComingBack ||
                           (!isTelling &&
-                              (isSeated
-                                  ? way.length > lead.back
-                                  : own > lead.back || isReached));
+                              (isTurnedOut ||
+                                  (isSeated
+                                      ? way.length > lead.back
+                                      : own > lead.back || isReached)));
                 if (isOff) {
                     const off = fightPlace
                         ? readDogWay(

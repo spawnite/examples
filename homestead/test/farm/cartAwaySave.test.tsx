@@ -207,7 +207,7 @@ it.for([
 
         const loaded = await openSavedFarm(scene, record, Village);
         //  Home after the bake lands and before her next round can.
-        stepSeconds(loaded.farm, 100);
+        stepSeconds(loaded.farm, 85);
         const home = await comeHome(scene, loaded);
 
         expect(readLoaves(home)).toBeGreaterThanOrEqual(hazelsBatch);

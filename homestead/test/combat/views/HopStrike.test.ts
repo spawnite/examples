@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { describe, expect, it } from "vitest";
 import {
     HopStrikeAct,
@@ -11,6 +11,8 @@ import {
     isScrapeReplayDue,
     readHopArc,
 } from "../../../src/combat/views/HopStrike";
+
+holdTestTempo();
 
 const hop = (act: HopStrikeAct, seconds = 0, aimX = 1, aimZ = 0) => ({
     act,

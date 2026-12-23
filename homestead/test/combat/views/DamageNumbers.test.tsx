@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { useThree } from "@react-three/fiber";
 import { act, create } from "@react-three/test-renderer";
 import { DamagedEvent, TransformTrait, type Entity } from "@spawnite/engine";
@@ -9,6 +9,8 @@ import { damageNumberTuning } from "../../../src/combat/damageNumbers";
 import { SwordStruckEvent } from "../../../src/combat/swordplay";
 import { DamageNumbers } from "../../../src/combat/views/DamageNumbers";
 import { healthBarHeight } from "../../../src/combat/views/OverheadHealth";
+
+holdTestTempo();
 
 //  The engine's events and floating text are pinned by their own tests;
 //  the mocks hand the view a blow on the player and read where each number

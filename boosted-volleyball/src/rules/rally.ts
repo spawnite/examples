@@ -39,6 +39,7 @@ import {
     MatchMode,
     isPrivateMatch,
     isOutOfPrivateContest,
+    readPrivateMatch,
 } from "../lobby/matchRoomRecord";
 import { readArena } from "../arena/arena";
 import { isInActiveCourt, spawnInCourt } from "../arena/courts";
@@ -113,12 +114,13 @@ import {
     newMatchStats,
     readBestSeat,
     readPointCredit,
+    readReturningSide,
     readStatsId,
     seatStats,
     StatsCountTrait,
 } from "./stats";
 import { spawnFiller } from "./fillers";
-import type { RosterSeat } from "./roster";
+import { seatsPerSide, type RosterSeat } from "./roster";
 import { readServeFlight, solveServeLob } from "./serve";
 import { readOtherSide, Side, SideTrait } from "./sides";
 
@@ -396,8 +398,8 @@ function fillSeats(
 }
 
 /** Seats each player whose car has no seat, such as one who joined
- *  during the match, in an idle car's seat on the side with fewer
- *  players, in place of the car the cars plugin gave the player. A room
+ *  during the match, in an idle car's seat by `seatOnFiller`, in place of
+ *  the car the cars plugin gave the player. A room
  *  system does it rather than the join, whose step reaches only the
  *  joining player. */
 function seatJoiners(step: AuthoritativeStep) {
@@ -449,10 +451,28 @@ export function seatInLeavingSeat(
     return null;
 }
 
-/** Puts `player`, whose car has no seat, in an idle car's seat on the
- *  active court's side with fewer players, in place of the player's own
- *  car. Answers whether it did: false where the player's car is seated,
- *  the player sits out a private contest, or no filler waits. */
+/** The side `player` already played on in the active court's match, as
+ *  `readReturningSide` gives it, or null for a newcomer. */
+export function findReturningSide(world: World, player: Entity): Side | null {
+    const stats = findMatchEntity(world)?.get(MatchStatsTrait);
+    if (!stats || !isPlayer(player)) return null;
+    return readReturningSide(
+        {
+            stats,
+            privateSides: isPrivateMatch(world)
+                ? readPrivateMatch(world)?.sideByPlayerId
+                : undefined,
+        },
+        readPlayerId(player),
+    );
+}
+
+/** Puts `player`, whose car has no seat, in an idle car's seat, in place
+ *  of the player's own car: on the side they already played on, else on
+ *  the active court's side with fewer players. Answers whether it did:
+ *  false where the player's car is seated, the player sits out a private
+ *  contest, no filler waits, or a seat of their own side has yet to get
+ *  its filler. */
 export function seatOnFiller(step: AuthoritativeStep, player: Entity): boolean {
     if (
         !isInActiveCourt(step.world, player) ||
@@ -470,7 +490,17 @@ export function seatOnFiller(step: AuthoritativeStep, player: Entity): boolean {
         countPlayers(Side.Blue) < countPlayers(Side.Orange)
             ? Side.Blue
             : Side.Orange;
-    const filler = fillers.find((each) => each.side === fewer) ?? fillers[0];
+    const own = findReturningSide(step.world, player);
+    const ownFiller = fillers.find((each) => each.side === own);
+    //  A bot that left for the player has an empty seat until the refill.
+    if (
+        own &&
+        !ownFiller &&
+        seated.filter((each) => each.side === own).length < seatsPerSide
+    )
+        return false;
+    const filler =
+        ownFiller ?? fillers.find((each) => each.side === fewer) ?? fillers[0];
     if (!filler) return false;
     for (const car of cars) destroy(step, car);
     setTrait(step, filler.car, SideTrait, { isFiller: false });

@@ -1,8 +1,8 @@
 import { MapMarker, readMap } from "@spawnite/engine";
 import { Anchor, Beer, type LucideIcon } from "lucide-react";
 import { createElement, type ReactNode } from "react";
-import { harbourPlaces, tradeStallName } from "../maps/harbourPlaces";
-import { FarmMap, mapFiles } from "./maps";
+import { harbourPlaces, tradeStallName } from "../../../maps/harbourPlaces";
+import { FarmMap, mapFiles } from "../../maps";
 
 //  The places a player steers by, as Stardew Valley's map marks its
 //  shops, its bridges and the mine: each an icon at its place, named for

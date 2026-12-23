@@ -1,9 +1,8 @@
 // @vitest-environment node
+import { ShapeType } from "@spawnite/engine";
+import { Box3, Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import {
-    coachSeat,
-    measureCoachFootprint,
-} from "../../src/kits/diorama-village";
+import { coachSeat, shapeCoach } from "../../src/kits/diorama-village";
 import {
     FarmMap,
     readRoadInward,
@@ -18,12 +17,17 @@ import { mountSpeed } from "../../src/farm/farmer";
 import { coachTossFrames } from "../../src/farm/horseSheets";
 import harbour from "../../src/maps/harbour.json";
 import glade from "../../src/maps/glade.json";
+import mine from "../../src/maps/mine.json";
+import village from "../../src/maps/village.json";
 import { gladeWoods } from "../../src/maps/gladeWoods";
 import homestead from "../../src/maps/homestead.json";
 import horseFile from "@spawnite/assets/sprites/mounts/mount-horse.json";
 import driverFile from "@spawnite/assets/sprites/characters/character-coach-driver.json";
 import {
+    buildCoachCollider,
     characterReach,
+    CoachStance,
+    coachStanceTurns,
     driverTiming,
     DriverMood,
     isCoachGroundClear,
@@ -32,6 +36,7 @@ import {
     startDriver,
     stepDriver,
     type DriverState,
+    type PlacedCoach,
 } from "../../src/farm/SleepingCoaches";
 
 /** A sheet's frames by name and its tags, as the files hold them. */
@@ -54,20 +59,27 @@ const sumSeconds = (data: SheetData, names: readonly string[]) =>
 const horseData: SheetData = horseFile;
 const driverData: SheetData = driverFile;
 
+/** A map file's ground: its cells' letters, what each letter is, the
+ *  heights of its cells and its props. */
+interface MapFile {
+    cells: string[];
+    legend: Record<string, unknown>;
+    heights: string[];
+    props: Record<string, { kind?: string; position: number[] }>;
+}
+
 /** The map files of the maps a coach stands on. */
-const mapFiles: Partial<
-    Record<FarmMap, { cells: string[]; legend: Record<string, string> }>
-> = {
+const mapFiles: Partial<Record<FarmMap, MapFile>> = {
     [FarmMap.Farm]: homestead,
     [FarmMap.Harbour]: harbour,
     [FarmMap.Glade]: glade,
+    [FarmMap.Village]: village,
+    [FarmMap.Mine]: mine,
 };
 
-/** The ground the coach covers on the map, x and z. */
-function measureFootprint(position: readonly number[]) {
-    const { center, size } = measureCoachFootprint();
-    const x = position[0] + center[0];
-    const z = position[2] + center[1];
+/** The ground `coach` covers on the map, x and z. */
+function measureFootprint({ footprint: { center, size } }: PlacedCoach) {
+    const [x, z] = center;
     return {
         west: x - size[0] / 2,
         east: x + size[0] / 2,
@@ -77,17 +89,56 @@ function measureFootprint(position: readonly number[]) {
 }
 
 //  The farm's road south, the harbour's road west and the glade's road
-//  north, where a coach stands beside the way out. The village's and the
-//  mine's south roads run between pines or a cliff with no room for the
-//  rig side on.
+//  north, where a coach stands side on beside the way out, and the
+//  village's and the mine's south roads, where one stands nose down.
 /** Whether a coach waits at `road`. */
 const isCoached = ({ from, to }: (typeof roads)[number]) =>
     (from === FarmMap.Farm && to === FarmMap.Village) ||
     (from === FarmMap.Harbour && to === FarmMap.Village) ||
-    (from === FarmMap.Glade && to === FarmMap.Farm);
+    (from === FarmMap.Glade && to === FarmMap.Farm) ||
+    (from === FarmMap.Village && to === FarmMap.Harbour) ||
+    (from === FarmMap.Mine && to === FarmMap.Harbour);
+
+/** The trunks of `file`'s trees, x and z. */
+const listTrunks = ({ props }: MapFile) =>
+    Object.values(props).flatMap(({ kind, position }) =>
+        kind === "tree"
+            ? [{ x: position[0], z: position[position.length - 1] }]
+            : [],
+    );
+
+/** The heights of the cells under `coach` on `file`, half a metre a
+ *  step, each once: one, the coach's own, when its wheels and the horse's
+ *  hooves all stand on the ground. A cell off the map reads as none. */
+function listGroundSteps(coach: PlacedCoach, { heights }: MapFile) {
+    const { west, east, north, south } = measureFootprint(coach);
+    const rows = heights.length;
+    const columns = heights[0].length;
+    const steps = new Set<number>();
+    for (let z = Math.floor(north); z < south; z += 1)
+        for (let x = Math.floor(west); x < east; x += 1)
+            steps.add(Number(heights[z + rows / 2]?.[x + columns / 2]));
+    return [...steps];
+}
+
+/** The trunks within half a metre of `coach`'s ground, a trunk and a
+ *  little of its crown's foot. */
+function listTrunksUnder(
+    coach: PlacedCoach,
+    trunks: readonly { x: number; z: number }[],
+) {
+    const { west, east, north, south } = measureFootprint(coach);
+    return trunks.filter(
+        ({ x, z }) =>
+            x > west - 0.5 &&
+            x < east + 0.5 &&
+            z > north - 0.5 &&
+            z < south + 0.5,
+    );
+}
 
 describe("the sleeping coaches", () => {
-    it("stand at the farm's road south, the harbour's road west and the glade's road north, and at no other", () => {
+    it("stand at the farm's, the village's and the mine's roads south, the harbour's road west and the glade's road north, and at no other", () => {
         for (const road of roads) {
             const coaches = listCoaches(road.from).filter(
                 ({ to }) => to === road.to,
@@ -103,9 +154,7 @@ describe("the sleeping coaches", () => {
             const [coach] = listCoaches(road.from).filter(
                 ({ to }) => to === road.to,
             );
-            const { west, east, north, south } = measureFootprint(
-                coach.position,
-            );
+            const { west, east, north, south } = measureFootprint(coach);
             const [roadX, , roadZ] = road.position;
             const [inX, inZ] = readRoadInward(road);
             const length = 1;
@@ -133,6 +182,54 @@ describe("the sleeping coaches", () => {
         }
     });
 
+    it("draw each rig and its collider on the ground the placement tests read", () => {
+        //  A few centimetres for the wheels' and the shafts' rounding.
+        const slack = 0.05;
+        for (const road of roads.filter(isCoached)) {
+            const [coach] = listCoaches(road.from).filter(
+                ({ to }) => to === road.to,
+            );
+            const name = `${road.from} to ${road.to}`;
+            const { rotation, scale } = coachStanceTurns[coach.stance];
+            //  The model as its group stands it on the map, the turn and
+            //  the mirror in three.js's own order.
+            const placed = new Matrix4().compose(
+                new Vector3(...coach.position),
+                new Quaternion().setFromEuler(new Euler(...rotation)),
+                new Vector3(...scale),
+            );
+            const drawn = new Box3();
+            for (const { geometry } of shapeCoach(coach.look)) {
+                geometry.computeBoundingBox();
+                const bounds = geometry.boundingBox;
+                if (bounds) drawn.union(bounds.clone().applyMatrix4(placed));
+            }
+            const { west, east, north, south } = measureFootprint(coach);
+            expect(drawn.min.x, name).toBeGreaterThanOrEqual(west - slack);
+            expect(drawn.max.x, name).toBeLessThanOrEqual(east + slack);
+            expect(drawn.min.z, name).toBeGreaterThanOrEqual(north - slack);
+            expect(drawn.max.z, name).toBeLessThanOrEqual(south + slack);
+            const [collider] = buildCoachCollider(coach);
+            const { shape } = collider;
+            if (shape?.type !== ShapeType.Box)
+                throw new Error(`${name}: the collider is no box`);
+            const [offsetX, , offsetZ] = collider.offset ?? [0, 0, 0];
+            const [sizeX, , sizeZ] = shape.size;
+            expect(coach.position[0] + offsetX - sizeX / 2, name).toBeCloseTo(
+                west,
+            );
+            expect(coach.position[0] + offsetX + sizeX / 2, name).toBeCloseTo(
+                east,
+            );
+            expect(coach.position[2] + offsetZ - sizeZ / 2, name).toBeCloseTo(
+                north,
+            );
+            expect(coach.position[2] + offsetZ + sizeZ / 2, name).toBeCloseTo(
+                south,
+            );
+        }
+    });
+
     it("stand on no path, and leave a character room down the middle of each", () => {
         for (const road of roads.filter(isCoached)) {
             const [coach] = listCoaches(road.from).filter(
@@ -143,9 +240,7 @@ describe("the sleeping coaches", () => {
             const { cells, legend } = file;
             const rows = cells.length;
             const columns = cells[0].length;
-            const { west, east, north, south } = measureFootprint(
-                coach.position,
-            );
+            const { west, east, north, south } = measureFootprint(coach);
             const paths: string[] = [];
             cells.forEach((line, row) =>
                 line.split("").forEach((letter, column) => {
@@ -180,54 +275,49 @@ describe("the sleeping coaches", () => {
                     : [],
         );
         expect(fences.length).toBeGreaterThan(0);
-        const { north } = measureFootprint(coach.position);
+        const { north } = measureFootprint(coach);
         //  The rails' thickness and a post's.
         expect(north).toBeGreaterThan(Math.max(...fences) + 0.3);
     });
 
     it("wait on the glade past its walked ground, clear of every trunk", () => {
         const [coach] = listCoaches(FarmMap.Glade);
-        const { west, east, north, south } = measureFootprint(coach.position);
+        const { south } = measureFootprint(coach);
         const reach = walkedReaches[FarmMap.Glade];
         if (!reach) throw new Error("the glade has no walked reach");
         //  Wholly north of the ring a character stops at, capsule and all,
         //  so it blocks no place a player walks or a save loads.
         expect(south).toBeLessThan(-reach.z - characterReach);
-        //  Every cell under it at its own height, half a metre a step, so
-        //  its wheels and the horse's hooves stand on the ground.
-        const rows = glade.heights.length;
-        const columns = glade.heights[0].length;
-        const steps = new Set<number>();
-        for (let z = Math.floor(north); z < south; z += 1)
-            for (let x = Math.floor(west); x < east; x += 1)
-                steps.add(
-                    Number(glade.heights[z + rows / 2]?.[x + columns / 2]),
-                );
-        expect([...steps]).toEqual([coach.position[1] / 0.5]);
+        expect(listGroundSteps(coach, glade)).toEqual([
+            coach.position[1] / 0.5,
+        ]);
         const trunks = [
-            ...Object.values(glade.props).flatMap(({ kind, position }) =>
-                kind === "tree" ? [{ x: position[0], z: position[1] }] : [],
-            ),
+            ...listTrunks(glade),
             //  A wood's tree is [x, z] or [x, y, z].
             ...gladeWoods.map(({ position }) => ({
                 x: position[0],
                 z: position[position.length - 1],
             })),
         ];
-        //  A trunk and a little of its crown's foot.
-        const inside = trunks.filter(
-            ({ x, z }) =>
-                x > west - 0.5 &&
-                x < east + 0.5 &&
-                z > north - 0.5 &&
-                z < south + 0.5,
-        );
-        expect(inside).toEqual([]);
+        expect(listTrunksUnder(coach, trunks)).toEqual([]);
+    });
+
+    it("stand nose down at the village's and the mine's roads south, on level ground clear of every trunk", () => {
+        for (const map of [FarmMap.Village, FarmMap.Mine]) {
+            const [coach] = listCoaches(map);
+            expect(coach.stance, map).not.toBe(CoachStance.SideOn);
+            const file = mapFiles[map];
+            if (!file) throw new Error(`no map file for ${map}`);
+            expect(listTrunksUnder(coach, listTrunks(file)), map).toEqual([]);
+            expect(listGroundSteps(coach, file), map).toEqual([
+                coach.position[1] / 0.5,
+            ]);
+        }
     });
 
     it("stand on the harbour's ground only once nobody stands on it", () => {
         const [coach] = listCoaches(FarmMap.Harbour);
-        const { west, east, north, south } = measureFootprint(coach.position);
+        const { west, east, north, south } = measureFootprint(coach);
         const middle = { x: (west + east) / 2, z: (north + south) / 2 };
         expect(isCoachGroundClear(coach, [])).toBe(true);
         expect(isCoachGroundClear(coach, [middle])).toBe(false);
@@ -248,9 +338,7 @@ describe("the sleeping coaches", () => {
         //  The farmer's longest cut, from the farmer's middle.
         const reach = Math.max(...swings.map((swing) => swing.reach));
         for (const coach of listCoaches(FarmMap.Farm)) {
-            const { west, east, north, south } = measureFootprint(
-                coach.position,
-            );
+            const { west, east, north, south } = measureFootprint(coach);
             for (const [area, { enemies }] of Object.entries(farmAreas))
                 for (const { id, position } of enemies) {
                     const [x, , z] = position;
@@ -286,7 +374,7 @@ describe("the sleeping coaches", () => {
         it("wakes for a player at the bench, far from the road's end", () => {
             const [coach] = listCoaches(FarmMap.Harbour);
             const [seatX] = coachSeat;
-            const { south } = measureFootprint(coach.position);
+            const { south } = measureFootprint(coach);
             //  Beside the bench, the capsule against the coach's side.
             const bench = {
                 x: coach.position[0] + seatX,
@@ -313,22 +401,21 @@ describe("the sleeping coaches", () => {
                 driverData,
                 readTagFrames(driverData, "jolt-left"),
             );
-            //  The toss's peak is its longest-held frame.
-            const durations = coachTossFrames.map(
-                (name) => horseData.frames[name].duration,
-            );
-            const peak = durations.indexOf(Math.max(...durations));
-            const tossPeak = sumSeconds(
-                horseData,
-                coachTossFrames.slice(0, peak),
-            );
             expect(secondsToTrigger).toBeGreaterThan(hatLanded);
-            expect(secondsToTrigger).toBeGreaterThan(tossPeak);
-            //  Neither clip is cut off where the player stops to watch.
-            expect(driverTiming.joltSeconds).toBeGreaterThanOrEqual(
-                sumSeconds(horseData, coachTossFrames),
-            );
             expect(driverTiming.joltSeconds).toBeGreaterThanOrEqual(hatLanded);
+            for (const frames of Object.values(coachTossFrames)) {
+                //  The toss's peak is its longest-held frame.
+                const durations = frames.map(
+                    (name) => horseData.frames[name].duration,
+                );
+                const peak = durations.indexOf(Math.max(...durations));
+                const tossPeak = sumSeconds(horseData, frames.slice(0, peak));
+                expect(secondsToTrigger).toBeGreaterThan(tossPeak);
+                //  Neither clip is cut off where the player stops to watch.
+                expect(driverTiming.joltSeconds).toBeGreaterThanOrEqual(
+                    sumSeconds(horseData, frames),
+                );
+            }
         });
 
         it("sleeps on while the road is shut, however near the player", () => {

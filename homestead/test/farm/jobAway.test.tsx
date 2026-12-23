@@ -20,9 +20,11 @@ import { openHiredFarm } from "./cartYard";
 import { countBaked, findHand, readLoaves } from "./farmJobYard";
 import { harvestCount, it, spendAwayFrom } from "./farmyard";
 
+//  Live play has her first bake in the crate at 129 s and her second at
+//  209 s, measured from the same start.
 it.for([
     { seconds: 120, loaves: 0 },
-    { seconds: 240, loaves: bakery.most - readWage(bakery.most) },
+    { seconds: 240, loaves: 2 * (bakery.most - readWage(bakery.most)) },
 ])(
     "makes $loaves loaves through $seconds s away",
     { timeout: 60_000 },

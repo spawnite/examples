@@ -112,6 +112,18 @@ describe("PackPicker", () => {
         expect(view.queryByRole("button", { name: "Unpack all" })).toBeNull();
     });
 
+    //  The town door, the send home and the fetch all open this sheet, and
+    //  its one press sends the load, so a typed amount would leave before
+    //  the player saw it capped.
+    it("shows the packed coins as a count, with no field to type them into", () => {
+        const { view } = openPicker({ pack: { goods: [], coins: 2 } });
+        expect(
+            view.getByRole("img", { name: "2 coins, your offer" }),
+        ).toBeInTheDocument();
+        expect(view.queryByRole("textbox")).toBeNull();
+        expect(view.getByRole("button", { name: "Clear coins" })).toBeEnabled();
+    });
+
     it("closes from the X in its corner, with no Cancel beside the main button", () => {
         const { view, onCancel } = openPicker({});
         fireEvent.click(view.getByRole("button", { name: "Close" }));

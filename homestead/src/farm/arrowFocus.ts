@@ -135,7 +135,7 @@ function moveArrowFocus(
     { area, findColumn, start }: ArrowWalk,
 ) {
     const controls = [...area.querySelectorAll<HTMLElement>("button")]
-        .filter((control) => !control.matches(":disabled"))
+        .filter((control) => !control.matches(":disabled, [inert] *"))
         .map((control) => ({
             control,
             box: control.getBoundingClientRect(),

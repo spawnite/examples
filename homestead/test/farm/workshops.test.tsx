@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { expect } from "vitest";
+import type { Position } from "@spawnite/engine";
 import {
     InteractTrait,
     NpcTrait,
@@ -124,6 +125,45 @@ it("builds the mill with its wood, stone and coins", async ({ scene }) => {
     expect(readHeldEvents(yard.farm.world, WorkshopBuiltEvent)).toContainEqual(
         expect.objectContaining({ by: yard.character }),
     );
+});
+
+//  A site has no door yet, so it takes a delivery from any side of its
+//  walls.
+it.for<[string, Position]>([
+    ["south, at the path's end", [17.6, 1.5, 13.3]],
+    ["south-east", [19.9, 1.5, 11.6]],
+    ["east", [19.6, 1.5, 8.4]],
+    ["north-east", [19.4, 1.5, 9.1]],
+    ["north, off the walls", [18.4, 1.5, 6.4]],
+    ["north, against the walls", [17.5, 1.5, 6.45]],
+    ["west", [15.6, 1.5, 11.1]],
+])(
+    "raises the mill's site pressed from the %s",
+    async ([, side], { scene }) => {
+        const yard = await openFarm(scene);
+        give(yard, mill.cost.items, mill.cost.coins);
+        await standAt(yard, side);
+        const workshop = findWorkshop(yard, mill.name);
+
+        press(yard, workshop);
+
+        expect(readStage(workshop)).toBe(1);
+    },
+);
+
+it("presses the built mill from before its door alone", async ({ scene }) => {
+    const yard = await openFarm(scene);
+    await build(yard, mill, millSidePosition);
+    give(yard, { [FarmItem.Wheat]: mill.input.count });
+    const workshop = findWorkshop(yard, mill.name);
+
+    await standAt(yard, [18.4, 1.5, 6.4]);
+    press(yard, workshop);
+    expect(WorkshopMachine.read(workshop).value).toBe("idle");
+
+    await standAt(yard, millSidePosition);
+    press(yard, workshop);
+    expect(WorkshopMachine.read(workshop).value).toBe("working");
 });
 
 it("splits the mill's cost over its stages, each taking wood or stone", () => {

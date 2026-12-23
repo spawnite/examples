@@ -19,13 +19,13 @@ import {
     HitKind,
     isCleared,
     isParting,
-    MarkPicture,
     markGround,
     readCutClearings,
     readMarks,
     strikeProp,
     worldDamageTuning,
 } from "../../src/combat/worldDamage";
+import { MarkPicture } from "../../src/combat/damage/markCards";
 import { SwordCraftedTrait } from "../../src/farm/benchWeapons";
 import { FarmMap, FarmMapTrait } from "../../src/farm/maps";
 import { Glade } from "../../src/scenes/Glade";

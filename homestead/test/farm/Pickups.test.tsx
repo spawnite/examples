@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect } from "vitest";
+import { afterEach, expect } from "vitest";
 import { findCharacter, stepSeconds, type Entity } from "@spawnite/engine/core";
 import { addPlayer, readHeldEvents } from "@spawnite/engine/testing";
 import {
@@ -28,6 +28,9 @@ import {
 
 //  In a room every page hears a gathering's event, so its pickups fly into
 //  the character that gathered, never each page's own.
+
+//  No test here lands its pickups.
+afterEach(() => usePickups.setState({ flights: [], run: null }));
 
 /** The farm with a second player, Bo, who gathers while Ada watches. */
 async function openGatherer(scene: Parameters<typeof openFarm>[0]) {

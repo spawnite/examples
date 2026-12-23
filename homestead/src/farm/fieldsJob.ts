@@ -42,7 +42,8 @@ import {
     type RateOptions,
 } from "./jobs";
 import { defineCrateOutlet } from "./crateOutlet";
-import { readStandingLand, type JobLand, type LandPlot } from "./jobLand";
+import { readStandingLand } from "./jobLand";
+import { type JobLand, type LandPlot } from "./jobs/land";
 import { addBakeryCropNeeds } from "./bakeryJob";
 import { FarmMap, FarmMapTrait, LeftMapTrait } from "./maps";
 import { isSprinkled } from "./upgrades";

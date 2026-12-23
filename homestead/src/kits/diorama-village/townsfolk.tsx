@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import {
     ActivationRefusal,
     addOrSetTrait,
+    CharacterCapsuleTrait,
     CharacterTrait,
     addTrait,
     DevWorldTrait,
@@ -75,6 +76,7 @@ import {
     type World,
     type RoutinesBuilder,
 } from "@spawnite/engine";
+import { characters as characterBodies } from "@spawnite/engine/characters";
 import { npcs } from "@spawnite/engine/npcs";
 import { isWorkerIdle, WorkerTrait } from "@spawnite/engine/orders";
 import { useEffect, useMemo, useRef } from "react";
@@ -1833,8 +1835,8 @@ function readWalkPoint(
 
 /** Starts the walks the villagers' routines asked for, to the stop each
  *  keeps now, eight a step, oldest due first. A walk a player stands in
- *  the way of stays asked for, held, so a crowd let go at once still
- *  starts eight a step. */
+ *  the way of stays asked for, held, until `holdVillagers` lets it go on
+ *  through them, so a crowd let go at once still starts eight a step. */
 function startWalks(step: AuthoritativeStep) {
     waitingWalks.length = 0;
     readEach(step.world, villagers, ([villager], entity) => {
@@ -1863,7 +1865,11 @@ function startWalks(step: AuthoritativeStep) {
         const position = npc.get(TransformTrait)?.position;
         if (!villager || !position) continue;
         const point = readWalkPoint(step, villager, position);
-        if (isPathBlocked(step, npc, point)) continue;
+        if (
+            !isGoingPast(step, npc, villager) &&
+            isPathBlocked(step, npc, point)
+        )
+            continue;
         started += 1;
         setWalkTarget(step, npc, point);
         setTrait(step, npc, VillagerTrait, {
@@ -2202,7 +2208,9 @@ function readPathTarget(
 /** Holds each villager's routine while a player stands on its path, and
  *  for 1.2 to 2.5 s after a talk ends, as Luminati's villagers linger.
  *  A walk to a stop held 3 s walks round the player by the path's
- *  shoulder where that is walkable, and waits, late-held, where not. */
+ *  shoulder where that is walkable, and waits, late-held, where not. Any
+ *  other walk held 3 s, such as an order's, whose way is not the kit's to
+ *  turn, goes on through the player. */
 function holdVillagers(step: AuthoritativeStep) {
     readEach(step.world, villagers, ([villager, npc], entity) => {
         const isTalking = entity.has(TalkingTrait);
@@ -2219,10 +2227,9 @@ function holdVillagers(step: AuthoritativeStep) {
             });
         }
         const isLingering = readSecondsUntil(step, resumeAtSeconds) > 0;
+        endPassing(step, entity);
         const isPathHeld =
             !isTalking && !isLingering && isPathBlocked(step, entity);
-        const isScheduledWalk =
-            !!villager.schedule && npc.routine === TownsfolkRoutine.Go;
         //  Indoors, the hold's time is the door step's, which the door's
         //  system keeps.
         if (
@@ -2237,31 +2244,103 @@ function holdVillagers(step: AuthoritativeStep) {
             !isTalking &&
             (isLingering ||
                 (isPathHeld &&
-                    !(isScheduledWalk && walkRound(step, entity, villager))));
+                    !(isWalkToStop(villager, npc.routine)
+                        ? walkRound(step, entity, villager)
+                        : walkPast(step, entity, villager))));
         if (isHeld === entity.has(MachinePausedTrait)) return;
         if (isHeld) addTrait(step, entity, MachinePausedTrait);
         else removeTrait(step, entity, MachinePausedTrait);
     });
 }
 
-/** Counts how long a player has held `npc`'s walk to its stop, and past
- *  3 s turns the walk round the player: a side step `shoulderOffset`
- *  metres off the path, away from the player where the navmesh reaches it
- *  and to the player's side where not, then on to the stop beside it.
- *  True once the walk turned, so the hold lifts; a shoulder out of reach
- *  is tried again each second. */
+/** Whether a villager in `routine` is on its way to its schedule's stop,
+ *  which goes round a player in its way. Any other walk goes through. */
+const isWalkToStop = (villager: VillagerRecord, routine: string) =>
+    !!villager.schedule && routine === TownsfolkRoutine.Go;
+
+/** Whether a player has held `villager`'s walk for its 3 s. */
+const hasWaitedForPlayer = (
+    step: AuthoritativeStep,
+    { playerHeldSinceSeconds }: VillagerRecord,
+) =>
+    playerHeldSinceSeconds >= 0 &&
+    readGameSecondsAfter(step, 0) - playerHeldSinceSeconds >=
+        shoulderWaitSeconds;
+
+/** Counts how long `npc` has waited for a player on its path. True once
+ *  that is 3 s, so its hold lifts and it goes on. */
+function waitForPlayer(
+    step: AuthoritativeStep,
+    npc: Entity,
+    villager: VillagerRecord,
+) {
+    if (villager.playerHeldSinceSeconds < 0)
+        setTrait(step, npc, VillagerTrait, {
+            playerHeldSinceSeconds: readGameSecondsAfter(step, 0),
+        });
+    return hasWaitedForPlayer(step, villager);
+}
+
+/** On a villager walking on through a player who stood in its way 3 s:
+ *  its capsule leaves out the players' layer. */
+const PassingPlayerTrait = defineTrait("villagerPassingPlayer");
+const passingMask = { except: [characterBodies.collisionLayers.players] };
+
+/** Whether `npc` goes on though a player stands in its way: it has waited
+ *  its 3 s, or passes them already. The hold and the queue of walks both
+ *  read it, so a walk let go also starts. Never on a walk to a stop. */
+const isGoingPast = (
+    step: AuthoritativeStep,
+    npc: Entity,
+    villager: VillagerRecord,
+) =>
+    !isWalkToStop(villager, npc.get(NpcTrait)?.routine ?? "") &&
+    (npc.has(PassingPlayerTrait) || hasWaitedForPlayer(step, villager));
+
+/** Sends `npc` on through a player who has held its walk 3 s. True once it
+ *  goes. The two pass without touching, since bodies that meet part by
+ *  moving the player, off the station they stand at. */
+function walkPast(
+    step: AuthoritativeStep,
+    npc: Entity,
+    villager: VillagerRecord,
+) {
+    if (!isGoingPast(step, npc, villager)) {
+        waitForPlayer(step, npc, villager);
+        return false;
+    }
+    //  A villager whose game gave it a mask of its own keeps it.
+    if (npc.get(CharacterCapsuleTrait)?.collisionMask === null) {
+        setTrait(step, npc, CharacterCapsuleTrait, {
+            collisionMask: passingMask,
+        });
+        addTrait(step, npc, PassingPlayerTrait);
+    }
+    return true;
+}
+
+/** Has `npc` meet players again once none stands within `yieldRadius` of
+ *  it, clear of both bodies, after it walked on through one. */
+function endPassing(step: AuthoritativeStep, npc: Entity) {
+    if (!npc.has(PassingPlayerTrait)) return;
+    const nearest = findNearestTarget(step.world, npc, { level: true });
+    if (nearest && nearest.distance <= yieldRadius) return;
+    setTrait(step, npc, CharacterCapsuleTrait, { collisionMask: null });
+    removeTrait(step, npc, PassingPlayerTrait);
+}
+
+/** Turns `npc`'s walk to its stop round a player who has held it 3 s: a
+ *  side step `shoulderOffset` metres off the path, away from the player
+ *  where the navmesh reaches it and to the player's side where not, then
+ *  on to the stop beside it. True once the walk turned, so the hold lifts;
+ *  a shoulder out of reach is tried again each second. */
 function walkRound(
     step: AuthoritativeStep,
     npc: Entity,
     villager: VillagerRecord,
 ) {
+    if (!waitForPlayer(step, npc, villager)) return false;
     const now = readGameSecondsAfter(step, 0);
-    if (villager.playerHeldSinceSeconds < 0) {
-        setTrait(step, npc, VillagerTrait, { playerHeldSinceSeconds: now });
-        return false;
-    }
-    if (now - villager.playerHeldSinceSeconds < shoulderWaitSeconds)
-        return false;
     const position = npc.get(TransformTrait)?.position;
     const target = readPathTarget(step, npc);
     const player = findNearestTarget(step.world, npc, {
@@ -3364,7 +3443,7 @@ export const townsfolk = definePlugin(() => ({
             name: "hold",
             phase: Phase.Rules,
             description:
-                "Holds a villager's routine while a player stands on its path, and for a moment after a talk.",
+                "Holds a villager's routine while a player stands on its path, 3 s at most where it can go on, and for a moment after a talk.",
             run: holdVillagers,
         }),
         defineSystem({

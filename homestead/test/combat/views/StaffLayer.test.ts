@@ -1,4 +1,4 @@
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { describe, expect, it } from "vitest";
 import {
     readCadencedSheet,
@@ -11,6 +11,8 @@ import {
 } from "../../../src/combat/kits/diorama-village";
 import { footstepMark } from "../../../src/combat/kits/diorama-village/strides";
 import { staffCarryClips, staffLayer } from "../../../src/combat/views/Staff";
+
+holdTestTempo();
 
 const body = requireAppearanceSheet({
     kind: CharacterPreset.Adventurer,

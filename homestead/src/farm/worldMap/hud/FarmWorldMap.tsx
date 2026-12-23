@@ -14,22 +14,22 @@ import {
     WorldMapArea,
 } from "@spawnite/engine";
 import { Footprints } from "lucide-react";
-import { readAreaCoins } from "./areaCoins";
-import { readCount } from "./countLooks";
-import { EnemyMarks } from "./EnemyMarks";
-import { farm } from "./farm.plugin";
-import { FarmMapMarks, readMapPaint } from "./FarmMinimap";
+import { readAreaCoins } from "../../areaCoins";
+import { readCount } from "../../countLooks";
+import { EnemyMarks } from "../../EnemyMarks";
+import { farm } from "../../farm.plugin";
+import { FarmMapMarks, readMapPaint } from "../../FarmMinimap";
 import {
     MapGoodMarks,
     readGoodIcon,
     readGoodName,
     useMapGoods,
 } from "./MapGoodMarks";
-import { countMapGoods, type MapGoodCount } from "./mapGoods";
-import { FarmMap, FarmMapTrait, isMapOpen, isSignpostMap } from "./maps";
-import { coinName } from "./Pickups";
-import { MapTravelRefusal, readMapTravelRefusal } from "./signposts";
-import { mapLabels } from "./worldLayout";
+import { countMapGoods, type MapGoodCount } from "../mapGoods";
+import { FarmMap, FarmMapTrait, isMapOpen, isSignpostMap } from "../../maps";
+import { coinName } from "../../Pickups";
+import { MapTravelRefusal, readMapTravelRefusal } from "../../signposts";
+import { mapLabels } from "../../worldLayout";
 import { closeWorldMap, toggleWorldMap, useWorldMapOpen } from "./worldMapOpen";
 
 //  Stardew Valley's and Hay Day's maps show each place's goods as their

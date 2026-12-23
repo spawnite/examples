@@ -1161,7 +1161,7 @@
         },
         "tree-61": {
             "kind": "tree",
-            "position": [28.9, 23.6],
+            "position": [26.8, 23.6],
             "seed": 740572,
             "fields": {
                 "height": 5.310550469863484
@@ -1239,7 +1239,7 @@
         },
         "tree-70": {
             "kind": "tree",
-            "position": [28.8, 25.9],
+            "position": [26.8, 25.9],
             "seed": 579708,
             "fields": {
                 "species": "pine",
@@ -1917,7 +1917,7 @@
         },
         "edge-tree-66": {
             "kind": "tree",
-            "position": [28.6, 20.6],
+            "position": [27.4, 19.6],
             "seed": 10943,
             "fields": {
                 "species": "birch",

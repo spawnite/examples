@@ -23,7 +23,7 @@ import {
 import { isBakerWorking, pastryItems } from "./bakeryJob";
 import { bakeryCounter, customerDays, jobDays } from "./days";
 import { FarmItem, itemPrices } from "./items";
-import type { JobLand, LandVillager } from "./jobLand";
+import type { JobLand, LandVillager } from "./jobs/land";
 import { findLandPlayer } from "./landPlayer";
 import {
     JobCrateTrait,

@@ -66,18 +66,12 @@ import { hitEffects, markEffects } from "../hitFeel";
 import {
     Burst,
     HitKind,
-    linePictures,
-    MarkPicture,
-    markVariants,
     measureMarkLayers,
     measureWornSize,
-    readCardTurn,
-    readSlants,
     readMarkRule,
     readMarkStrength,
     readWearThreshold,
     stagedPictures,
-    sweepPictures,
     SurfaceMaterial,
     SurfaceSound,
     SurfaceStruckEvent,
@@ -86,6 +80,14 @@ import {
     wornPictures,
     type Mark,
 } from "../worldDamage";
+import {
+    linePictures,
+    MarkPicture,
+    markVariants,
+    readCardTurn,
+    readSlants,
+    sweepPictures,
+} from "../damage/markCards";
 import { useCutClearings } from "./cutClearings";
 import { readCutTexels, readMarkLooks } from "./markPictures";
 

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { act, create } from "@react-three/test-renderer";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import type { Entity } from "@spawnite/engine";
@@ -15,6 +15,8 @@ import {
     SpinChargeCue,
     spinChargeFillName,
 } from "../../../src/combat/views/Combo";
+
+holdTestTempo();
 
 //  The engine's Emitter is pinned by its own tests; the mock reads the
 //  rate the cue hands it.

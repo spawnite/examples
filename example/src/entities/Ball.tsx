@@ -14,7 +14,11 @@ export function Ball({ position }: Required<Pick<EntityProps, "position">>) {
         <Entity
             position={position}
             body={{ bodyType: RigidBodyType.Dynamic }}
-            collider={{ shape: sphere({ radius: 0.5 }) }}
+            collider={{
+                shape: sphere({ radius: 0.5 }),
+                //  A ball is pushed and kicked, never stood on.
+                characterStepUp: false,
+            }}
             view={BallView}
         >
             <Roll spot={position} />

@@ -7,7 +7,8 @@ import { SwordCraftedTrait } from "../../src/farm/benchWeapons";
 import { AxePulledTrait } from "../../src/farm/gladeGoals";
 import { GuideStep, readGuideStep } from "../../src/farm/guide";
 import { FarmMap, FarmMapTrait, RoadGateTrait } from "../../src/farm/maps";
-import { gladeLandVersion, type SavedLand } from "../../src/farm/save";
+import { type SavedLand } from "../../src/farm/save";
+import { gladeLandVersion } from "../../src/farm/saves/migrations";
 import { Glade } from "../../src/scenes/Glade";
 import { findLandOwner, it, loadFarmWorld, readRecord } from "./farmyard";
 

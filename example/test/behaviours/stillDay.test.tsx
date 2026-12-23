@@ -58,8 +58,8 @@ let hideStillDay: (() => void) | undefined;
 
 /** A Landscape whose StillDay the case takes out, as an edit would. */
 function Toggled() {
-    const [isShown, setShown] = useState(true);
-    hideStillDay = () => setShown(false);
+    const [isShown, setIsShown] = useState(true);
+    hideStillDay = () => setIsShown(false);
     return <Landscape>{isShown && <StillDay />}</Landscape>;
 }
 
@@ -67,7 +67,8 @@ it(
     "lets the day run once StillDay is taken out",
     async ({ scene }) => {
         const mounted = await scene(Toggled);
-        const openingHour = findTimeOfDay(mounted.world)!;
+        const openingHour = findTimeOfDay(mounted.world);
+        if (openingHour === undefined) throw new Error("no time of day");
         stepSeconds(mounted, awaySeconds);
         expect(findTimeOfDay(mounted.world)).toBe(openingHour);
 

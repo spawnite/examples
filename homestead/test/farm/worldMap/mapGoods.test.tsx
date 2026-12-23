@@ -1,36 +1,36 @@
 // @vitest-environment node
 import { requireAuthority, setTrait } from "@spawnite/engine/core";
 import { expect } from "vitest";
-import { FarmCrop, CropChoice } from "../../src/farm/crops";
-import { hillPlaces, islaPlaces } from "../../src/farm/days";
-import { readFarmHours } from "../../src/farm/farmHours";
-import { FarmItem } from "../../src/farm/items";
-import { VillagerJob } from "../../src/farm/jobs";
-import { readJobLayout } from "../../src/farm/jobLayouts";
+import { FarmCrop, CropChoice } from "../../../src/farm/crops";
+import { hillPlaces, islaPlaces } from "../../../src/farm/days";
+import { readFarmHours } from "../../../src/farm/farmHours";
+import { FarmItem } from "../../../src/farm/items";
+import { VillagerJob } from "../../../src/farm/jobs";
+import { readJobLayout } from "../../../src/farm/jobLayouts";
 import {
     countMapGoods,
     MapGoodKind,
     readGoodWaypoint,
     readMapGoods,
     type MapGood,
-} from "../../src/farm/mapGoods";
-import { FarmMap } from "../../src/farm/maps";
-import { MineFindsTrait } from "../../src/farm/mineFinds";
-import { readGeodeKey } from "../../src/farm/mineInside";
-import { MineRoom } from "../../src/farm/mineRooms";
-import { orchardSpots } from "../../src/farm/orchard";
+} from "../../../src/farm/worldMap/mapGoods";
+import { FarmMap } from "../../../src/farm/maps";
+import { MineFindsTrait } from "../../../src/farm/mineFinds";
+import { readGeodeKey } from "../../../src/farm/mineInside";
+import { MineRoom } from "../../../src/farm/mineRooms";
+import { orchardSpots } from "../../../src/farm/orchard";
 import {
     quayRules,
     shipOrders,
     shipRules,
     type DockedShip,
-} from "../../src/farm/quay";
-import { createEmptySavedJob } from "../../src/farm/save";
-import { readPlaceKey } from "../../src/farm/villagePatches";
-import { harbourMeadowTrees } from "../../src/maps/harbourPlaces";
-import { geodeSpots, readRoomPoint } from "../../src/maps/mineInsidePlaces";
-import { mineQuarry, mineSeams } from "../../src/maps/minePlaces";
-import { villagePlots } from "../../src/scenes/Village";
+} from "../../../src/farm/quay";
+import { createEmptySavedJob } from "../../../src/farm/save";
+import { readPlaceKey } from "../../../src/farm/villagePatches";
+import { harbourMeadowTrees } from "../../../src/maps/harbourPlaces";
+import { geodeSpots, readRoomPoint } from "../../../src/maps/mineInsidePlaces";
+import { mineQuarry, mineSeams } from "../../../src/maps/minePlaces";
+import { villagePlots } from "../../../src/scenes/Village";
 import {
     it,
     loadFarmWorld,
@@ -39,8 +39,8 @@ import {
     readRecord,
     ripen,
     sow,
-} from "./farmyard";
-import { createEmptySavedMap, readLand } from "./landYard";
+} from "../farmyard";
+import { createEmptySavedMap, readLand } from "../landYard";
 
 //  One reader of what each map holds, for the world map's chips and its
 //  card's marks: the live tables on the map the player stands on, the

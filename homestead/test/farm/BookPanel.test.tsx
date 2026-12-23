@@ -241,10 +241,12 @@ it.for([
         expect(page().getByText("Forge the three tools")).toBeTruthy();
         expect(page().queryByText("Ships")).toBeNull();
 
+        openMap(yard, FarmMap.Harbour);
         forgeEveryTool(yard);
         await act(async () => stepSeconds(yard.farm, 0.1));
         expect(page().queryByText("Forge the three tools")).toBeNull();
         expect(page().getByText("Open the gallery")).toBeTruthy();
+        expect(page().queryByText("Ships")).toBeNull();
 
         openGalleryDoor(yard);
         await act(async () => stepSeconds(yard.farm, 0.1));
@@ -303,9 +305,10 @@ it(
         );
         //  The whole price left, over the stages that pay it.
         expect(book.getByText("Build the mill in 5 stages")).toBeTruthy();
+        //  The village's oven bakes it, a road away.
         expect(
-            book.getByRole("button", { name: "Bread pudding" }),
-        ).toBeTruthy();
+            book.queryByRole("button", { name: "Bread pudding" }),
+        ).toBeNull();
 
         fireEvent.click(book.getByRole("button", { name: "Flour" }));
         expect(
@@ -1005,6 +1008,15 @@ it(
         fireEvent.click(
             requireBook().getByRole("button", { name: goodName("Bread") }),
         );
+        //  Bram and Wren ask for none before they and their workshops
+        //  stand, as the board pins none.
+        expect(readOrders()).toEqual([]);
+
+        act(() => {
+            standWorkshopBuilt(yard, mill.name);
+            standWorkshopBuilt(yard, bakery.name);
+            stepSeconds(yard.farm, 0.1);
+        });
         //  The harbour's and the village's boards ask nothing before
         //  their roads open.
         expect(readOrders()).toEqual(["Bram wants5134"]);
@@ -1034,6 +1046,66 @@ it(
             requireBook().getByRole("button", { name: goodName("Pear") }),
         );
         expect(readOrders()).toEqual([]);
+    },
+);
+
+it(
+    "names what a good is made into once the map that makes it opens",
+    { timeout },
+    async ({ scene }) => {
+        const yard = await openFarm(scene);
+        openHud(yard);
+        const isShown = (words: string) =>
+            requireBook().queryByText(words) !== null;
+        const readUses = () => ({
+            pudding: isShown("Bread pudding"),
+            ships: isShown("Ships"),
+        });
+
+        pressKey("KeyJ");
+        fireEvent.click(
+            requireBook().getByRole("button", { name: goodName("Wheat") }),
+        );
+        //  The farm's own next step, though the mill does not stand yet.
+        expect(isShown("Flour")).toBe(true);
+        fireEvent.click(requireBook().getByRole("button", { name: "Back" }));
+        fireEvent.click(
+            requireBook().getByRole("button", { name: goodName("Bread") }),
+        );
+        expect(readUses()).toEqual({ pudding: false, ships: false });
+
+        act(() => {
+            openMap(yard, FarmMap.Village);
+            stepSeconds(yard.farm, 0.1);
+        });
+        expect(readUses()).toEqual({ pudding: true, ships: false });
+
+        act(() => {
+            openMap(yard, FarmMap.Harbour);
+            stepSeconds(yard.farm, 0.1);
+        });
+        expect(readUses()).toEqual({ pudding: true, ships: true });
+    },
+);
+
+it(
+    "names wood on the tree seed's page once the village road opens",
+    { timeout },
+    async ({ scene }) => {
+        const yard = await openFarm(scene);
+        openHud(yard);
+        pressKey("KeyJ");
+        fireEvent.click(
+            requireBook().getByRole("button", { name: goodName("Tree seed") }),
+        );
+        //  The farm's own oaks give wood, but none of them grows from a seed.
+        expect(requireBook().queryByText("Wood")).toBeNull();
+
+        act(() => {
+            openMap(yard, FarmMap.Village);
+            stepSeconds(yard.farm, 0.1);
+        });
+        expect(requireBook().queryByText("Wood")).not.toBeNull();
     },
 );
 

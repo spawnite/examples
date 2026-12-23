@@ -1,5 +1,9 @@
+import { Vector3 } from "three";
 import {
+    findPath,
     findTimeOfDay,
+    measureLength,
+    NavMeshTrait,
     readGameSeconds,
     setTrait,
     type AuthoritativeStep,
@@ -17,6 +21,7 @@ import {
     readPlotActSeconds,
     type JobCursor,
     type VillagerJob,
+    type WalkOptions,
 } from "./jobs";
 import { readKeptLand, readStandingLand } from "./jobLand";
 import { readJobLayout } from "./jobLayouts";
@@ -61,6 +66,32 @@ import { jobPlaces } from "./days";
 //  with the rules a night runs, so a span settled in parts lands what one
 //  settle would. The arrival runs the rest.
 
+//  Written in place by each read.
+const routeFrom = new Vector3();
+const routeTo = new Vector3();
+
+/** The seconds of a walk on the standing map's navmesh, where its route
+ *  runs longer than `measureWalkSeconds` charges, as round a building
+ *  from wherever a villager stands. */
+function measureRouteSeconds(world: World, options: WalkOptions) {
+    const { speed, from, to } = options;
+    const charged = measureWalkSeconds(options);
+    const handle = world.queryFirst(NavMeshTrait)?.get(NavMeshTrait)?.handle;
+    if (!handle || speed <= 0) return charged;
+    const { corners = [] } = findPath(handle, {
+        from: routeFrom.set(...from),
+        to: routeTo.set(...to),
+    });
+    let metres = 0;
+    let before = corners[0];
+    for (const corner of corners) {
+        if (before)
+            metres += measureLength(corner.x - before.x, corner.z - before.z);
+        before = corner;
+    }
+    return Math.max(charged, metres / speed);
+}
+
 /** `job`'s run as the player leaves its map: its first walk, and the
  *  oven's batch under way, read once while its villager stands; or
  *  undefined where no villager holds it. With a batch of the villager's
@@ -101,21 +132,41 @@ export function readLeavingCursor(
     //  A shift ahead starts after the walk from the stop before it, where
     //  an idle villager waits, so the walk from where it stands counts only
     //  where it is longer, as from a stop it has not reached.
-    const postSeconds =
-        isOffPlace && villager?.at
-            ? Math.max(
-                  findWorkSecond(
-                      readWorkHours(land, {
-                          job,
-                          fromHour: findTimeOfDay(world) ?? null,
-                      }),
-                      0,
-                  ),
-                  measureWalkSeconds({
-                      speed,
-                      from: villager.at,
-                      to: place.at,
+    //  A round's labour walks from the post with nothing to spare, so its
+    //  walk there is the map's route.
+    const roundPlace = station ? null : kind.readRoundPlace?.(land);
+    const walkToPost = isOffPlace &&
+        villager?.at && { speed, from: villager.at, to: place.at };
+    const postSeconds = walkToPost
+        ? Math.max(
+              findWorkSecond(
+                  readWorkHours(land, {
+                      job,
+                      fromHour: findTimeOfDay(world) ?? null,
                   }),
+                  0,
+              ),
+              roundPlace
+                  ? measureRouteSeconds(world, walkToPost)
+                  : measureWalkSeconds(walkToPost),
+          )
+        : 0;
+    //  A round that starts farther off than the post, such as at the mill,
+    //  starts later by what is left of its walk.
+    const roundSeconds =
+        at && place && roundPlace
+            ? Math.max(
+                  0,
+                  measureRouteSeconds(world, {
+                      speed,
+                      from: at,
+                      to: roundPlace,
+                  }) -
+                      measureWalkSeconds({
+                          speed,
+                          from: place.at,
+                          to: roundPlace,
+                      }),
               )
             : 0;
     const orderSeconds =
@@ -130,7 +181,7 @@ export function readLeavingCursor(
             ? (orderSeconds ??
                   measureWalkSeconds({ speed, from: at, to: station })) +
               longestFieldActSeconds
-            : 0);
+            : roundSeconds);
     return {
         labourFromSeconds: Math.max(firstWalkSeconds, collectSeconds),
         //  A batch of the villager's own holds its station, such as the

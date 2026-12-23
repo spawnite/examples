@@ -58,7 +58,7 @@ import { settleStrike, type PendingStrike } from "./strikes";
 /** A sound heard the same everywhere, as the refusal is. */
 const everywhere = { volume: 0.5 };
 
-//  Levels by `spawnite sound check`'s RMS loudness: the refusal reads
+//  Levels by `spawnite sound check`'s RMS level: the refusal reads
 //  -15.6 dBFS and plays at 0.5, -21.6 heard. The purchase reads -18.1, so
 //  0.65 hears it level with the refusal it answers at the same counters.
 //  The cards' slide and pick peak at -0.3 and -0.4, 13 dB over the

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { characters } from "@spawnite/engine/characters";
 import {
     Camera,
@@ -67,8 +67,12 @@ export function LobbyCamera() {
     //  the first step, or pressing A or D turns the camera too.
     const camera = useQueryFirst(CameraTrait);
     const writer = useViewWriter();
+    //  Once for each orbit, or an edit would turn the player's view back.
+    const framedRef = useRef<typeof camera>(undefined);
     useEffect(() => {
-        if (camera && framing) frameCamera(writer, framing);
+        if (!camera || !framing || framedRef.current === camera) return;
+        framedRef.current = camera;
+        frameCamera(writer, framing);
     }, [camera, framing, writer]);
 
     return (

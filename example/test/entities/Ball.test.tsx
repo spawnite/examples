@@ -9,7 +9,11 @@ import {
     sphere,
 } from "@spawnite/engine";
 import {
+    CharacterTrait,
+    ControlledTrait,
+    defaultAloneTickRate,
     trait,
+    TransformTrait,
     holdInput,
     requireAuthority,
     teleport,
@@ -53,6 +57,36 @@ it("keeps the ball resting on its spot until the character pushes it off", async
     //  Forward on the stick is toward negative z at heading zero.
     holdInput(game, characters.inputs.move, { x: 0, y: 1 });
     stepSeconds(game, 2);
+    expect(ball.has(RollMachine.is.pushed)).toBe(true);
+}, 30_000);
+
+it("rolls out from under a character that jumps onto it", async ({ scene }) => {
+    const [x, , z] = ballPosition;
+    const game = await scene(shotFrom([x, 0, z + 2]));
+    const ball = game.world.queryFirst(RollMachine.trait);
+    const character = game.world.queryFirst(ControlledTrait);
+    if (!ball || !character) throw new Error("no ball or no character");
+    stepSeconds(game, 1);
+
+    holdInput(game, characters.inputs.jump, true);
+    holdInput(game, characters.inputs.move, { x: 0, y: 1 });
+    let highest = 0;
+    for (let tick = 0; tick < 2 * defaultAloneTickRate; tick++) {
+        stepSeconds(game, 1 / defaultAloneTickRate);
+        holdInput(game, characters.inputs.jump, false);
+        const feet = character.get(TransformTrait)?.position;
+        if (!feet) throw new Error("no place for the character");
+        highest = Math.max(highest, feet.y);
+        //  Over the ball the stick is let go, so the character comes down
+        //  on it.
+        if (feet.z < z + 0.3)
+            holdInput(game, characters.inputs.move, { x: 0, y: 0 });
+        const { standingOn } = character.get(CharacterTrait) ?? {};
+        expect(standingOn === ball, "stands on the ball").toBe(false);
+    }
+    //  It cleared the ball's top, a metre up, and came down to the ground.
+    expect(highest).toBeGreaterThan(1);
+    expect(character.get(TransformTrait)?.position.y).toBeCloseTo(0, 1);
     expect(ball.has(RollMachine.is.pushed)).toBe(true);
 }, 30_000);
 

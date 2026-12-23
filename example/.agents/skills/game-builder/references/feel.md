@@ -44,6 +44,8 @@ A burst that belongs to one entity, such as the sparks where a coin is taken, co
 
 Every sound plays through the engine's mixer, so the player's volumes reach it. Music plays through `<Music>`, or a `<Sound>` on `bus="music"`, and a HUD's sound on `AudioBusName.Interface`.
 
+You cannot hear the mix, so measure it once the sounds are in, and again after the music: `spawnite play loudness start`, play, then `spawnite play loudness stop --seconds 30`. It prints how loud the game is against the platform's guide and what was loudest, and the page `engine/audio/mixing` says what to change for each line.
+
 ## Prove it
 
 Shoot each sized event with `screenshot` and `until` at its moment, and read its plays with `read_engine_state`. When a piece this file names is missing from the engine, say so to the creator, and build the event from the other pieces.

@@ -65,6 +65,9 @@ export const cottagePosition: Position = [-20.5, 1, -8.5];
 /** The plot's centre, west of the path in front of the farmhouse. */
 export const plotPosition: Position = [-5.5, 1, 1];
 
+/** Hazel's post, north of the home plot. */
+export const fieldsPostPosition: Position = [-5.5, 0, -3.2];
+
 /** The meadow patch's middle, south of the home plot beside the path:
  *  the farm's second plot once it is bought at its sign. */
 export const meadowPosition: Position = [-5.5, 1, 8];

@@ -258,6 +258,9 @@ export interface PackRowsProps {
     isLocked: boolean;
     /** Called with the whole new pick at each move. */
     onPackChange: (pack: TradeStock) => void;
+    /** Called with whether the coin field holds typing it has yet to
+     *  set. Left out, the coins have no field, as `OfferCoins` says. */
+    onTypingChange?: (isTyping: boolean) => void;
     /** The picked row's own classes, such as a rule above it. */
     className?: string;
 }
@@ -270,6 +273,7 @@ export function PackRows({
     pack,
     isLocked,
     onPackChange,
+    onTypingChange,
     className = "",
 }: PackRowsProps) {
     const sack = readSackImage();
@@ -323,6 +327,7 @@ export function PackRows({
                     onCoinsChange={(coins) =>
                         change(setOfferCoins(bag, pack, coins))
                     }
+                    onTypingChange={onTypingChange}
                 />
             </Stack>
             <Row

@@ -1046,21 +1046,42 @@ export async function compareFirstLanding(
     return { waitedSeconds, held, away };
 }
 
+/** A time away's start and end, in seconds after the first leaving. */
+interface AwaySpan {
+    from: number;
+    until: number;
+}
+
 /** What `compareMidBakeReturn` takes: as `compareFirstLanding`, with the
  *  workshop that bakes the job's batch, how many seconds before waiting's
  *  landing the time away ends, the units the crate gains by that landing,
  *  and what to read of each world once it has. */
-export interface MidBakeReturnOptions<Totals> extends FirstLandingOptions {
+export interface MidBakeReturnOptions<
+    Totals,
+    AtReturn = undefined,
+> extends FirstLandingOptions {
     recipe: string;
     earlySeconds: number;
     /** @defaultValue 1, the first landing */
     gain?: number;
+    /** The seconds after the leaving of a first return, from which the
+     *  player leaves again at once.
+     *  @defaultValue none: one time away */
+    leaveAgainAtSeconds?: number;
     readTotals?: (yard: Farmyard) => Totals;
+    /** What to read of the returned world as it arrives. */
+    readAtReturn?: (yard: Farmyard) => AtReturn;
+    /** Where given, the time away is the first of those this many seconds
+     *  apart, from `earlySeconds` before waiting's landing on, whose
+     *  return finds `recipe`'s workshop working, held by the job: the
+     *  run's own bake, where its pace differs from live play's.
+     *  @defaultValue none: `earlySeconds` before waiting's landing */
+    probeSeconds?: number;
 }
 
 /** The seconds of work `workshop`'s batch has left, or null where none
  *  works. */
-function readWorkLeft(world: World, workshop: Entity) {
+export function readWorkLeft(world: World, workshop: Entity) {
     const record = workshop.get(WorkshopTrait);
     if (record?.state !== "working" || record.waitStartAtSeconds === null)
         return null;
@@ -1069,14 +1090,30 @@ function readWorkLeft(world: World, workshop: Entity) {
     );
 }
 
+/** A second a crate's count changed at, from the leaving, and the units it
+ *  then held past those it held as the player left. */
+export interface CrateGain {
+    seconds: number;
+    units: number;
+}
+
+/** The units its crate held past the leaving's at the last read, the
+ *  seconds of this one, and the changes read so far. */
+interface ReadGainOptions extends CrateGain {
+    gains: CrateGain[];
+}
+
 /** The seconds a job's crate gains `gain` units waited on `map` from the
  *  world `open` stands, and the seconds it gains them when the same world
  *  spends the time away until `earlySeconds` before that and is then
  *  played on, with `readTotals` of each then. Also what the time away
  *  left: whether that landing had come, and `recipe`'s workshop's state,
  *  holder and work left at the return, beside the seconds from then until
- *  waiting's batch came ready, 0 where it was ready by then. */
-export async function compareMidBakeReturn<Totals>(
+ *  waiting's batch came ready, 0 where it was ready by then, the time
+ *  away, and `readAtReturn` of the return. `waitedGains` and
+ *  `returnedGains` are each change of the crate the farm played through,
+ *  waited and after the return. */
+export async function compareMidBakeReturn<Totals, AtReturn = undefined>(
     scene: Scene,
     {
         map,
@@ -1085,14 +1122,29 @@ export async function compareMidBakeReturn<Totals>(
         recipe,
         earlySeconds,
         gain = 1,
+        leaveAgainAtSeconds,
         readTotals,
-    }: MidBakeReturnOptions<Totals>,
+        readAtReturn,
+        probeSeconds,
+    }: MidBakeReturnOptions<Totals, AtReturn>,
 ) {
     const count = (yard: Farmyard) => countCrateGoods(findJobCrate(yard, job));
     const stayed = await open(scene);
     const held = count(stayed);
     const from = readGameSeconds(stayed.farm.world);
     const stayedWorkshop = findWorkshop(stayed, recipe);
+    /** Adds the crate's units past `held` to `gains` where they changed
+     *  from `units`, and returns them. */
+    const readGain = (
+        yard: Farmyard,
+        { gains, units, seconds }: ReadGainOptions,
+    ) => {
+        const now = count(yard) - held;
+        if (now !== units) gains.push({ seconds, units: now });
+        return now;
+    };
+    const waitedGains: CrateGain[] = [];
+    let waitedUnits = 0;
     /** The seconds waited its batch last came ready at, by that landing. */
     let readyAtSeconds: number | null = null;
     let wasWorking = false;
@@ -1103,27 +1155,66 @@ export async function compareMidBakeReturn<Totals>(
             if (wasWorking && state === "ready")
                 readyAtSeconds = readGameSeconds(stayed.farm.world) - from;
             wasWorking = state === "working";
-            return count(stayed) >= held + gain;
+            waitedUnits = readGain(stayed, {
+                gains: waitedGains,
+                units: waitedUnits,
+                seconds: readGameSeconds(stayed.farm.world) - from,
+            });
+            return waitedUnits >= gain;
         },
         { maxSeconds: 900 },
     );
     const waitedSeconds = readGameSeconds(stayed.farm.world) - from;
     const waitedTotals = readTotals?.(stayed);
     await stayed.farm.unmount();
-    const left = await open(scene);
-    const { world } = left.farm;
-    const day = world.queryFirst(DayClockTrait)?.get(DayClockTrait);
-    const hour = findTimeOfDay(world);
-    if (!day || hour === undefined) throw new Error("no day clock");
-    const seconds = waitedSeconds - earlySeconds;
-    setTimeOfDay(
-        requireAuthority(world),
-        hour + (seconds * 24) / day.dayLengthSeconds,
-    );
-    const back = await spendAwayFrom(scene, left, {
-        map,
-        seconds: seconds - leavingSeconds,
-    });
+    /** The world `open` stands, back after `seconds` away. */
+    const returnAfter = async (seconds: number) => {
+        const left = await open(scene);
+        const { world } = left.farm;
+        const day = world.queryFirst(DayClockTrait)?.get(DayClockTrait);
+        const hour = findTimeOfDay(world);
+        if (!day || hour === undefined) throw new Error("no day clock");
+        /** Leaves `yard` now, `from` seconds after the first leaving, and
+         *  returns `until` seconds after it. */
+        const leaveUntil = (yard: Farmyard, { from, until }: AwaySpan) => {
+            setTimeOfDay(
+                requireAuthority(yard.farm.world),
+                hour + (until * 24) / day.dayLengthSeconds,
+            );
+            return spendAwayFrom(scene, yard, {
+                map,
+                seconds: until - from - leavingSeconds,
+            });
+        };
+        if (leaveAgainAtSeconds === undefined)
+            return leaveUntil(left, { from: 0, until: seconds });
+        const between = await leaveUntil(left, {
+            from: 0,
+            until: leaveAgainAtSeconds,
+        });
+        //  The return stepped on 0.1 s past the arrival.
+        return leaveUntil(between, {
+            from: leaveAgainAtSeconds + 0.1,
+            until: seconds,
+        });
+    };
+    let seconds = waitedSeconds - earlySeconds;
+    let back = await returnAfter(seconds);
+    const isBaking = () => {
+        const workshop = findWorkshop(back, recipe);
+        return (
+            workshop.get(WorkshopTrait)?.state === "working" &&
+            workshop.get(JobHeldTrait)?.job === job
+        );
+    };
+    if (probeSeconds !== undefined)
+        while (!isBaking()) {
+            if (seconds > waitedSeconds + 900)
+                throw new Error(`no return finds the ${recipe} baking`);
+            await back.farm.unmount();
+            seconds += probeSeconds;
+            back = await returnAfter(seconds);
+        }
     //  The return stepped on 0.1 s past the arrival, which the waited
     //  read takes too.
     const readSeconds = seconds + 0.1;
@@ -1134,22 +1225,38 @@ export async function compareMidBakeReturn<Totals>(
         heldBy: workshop.get(JobHeldTrait)?.job ?? null,
     };
     const leftSeconds = readWorkLeft(back.farm.world, workshop);
+    const readAt = readAtReturn?.(back);
     const waitedLeftSeconds =
         readyAtSeconds === null
             ? null
             : Math.max(0, readyAtSeconds - readSeconds);
     const backFrom = readGameSeconds(back.farm.world) - 0.1;
-    stepUntil(back.farm, () => count(back) >= held + gain, {
-        maxSeconds: 900,
-    });
+    const returnedGains: CrateGain[] = [];
+    let returnedUnits = count(back) - held;
+    stepUntil(
+        back.farm,
+        () => {
+            returnedUnits = readGain(back, {
+                gains: returnedGains,
+                units: returnedUnits,
+                seconds: seconds + readGameSeconds(back.farm.world) - backFrom,
+            });
+            return returnedUnits >= gain;
+        },
+        { maxSeconds: 900 },
+    );
     const returnedSeconds =
         seconds + readGameSeconds(back.farm.world) - backFrom;
     const returnedTotals = readTotals?.(back);
     await back.farm.unmount();
     return {
         waitedSeconds,
+        awaySeconds: seconds,
         returnedSeconds,
+        waitedGains,
+        returnedGains,
         atReturn,
+        readAt,
         leftSeconds,
         waitedLeftSeconds,
         waitedTotals,

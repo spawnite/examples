@@ -8,6 +8,7 @@ import {
     readBestPlayer,
     readMatchName,
     readPointCredit,
+    readReturningSide,
     readRowId,
     readRowPlayer,
     tallyStats,
@@ -396,6 +397,39 @@ describe("readRowId", () => {
 
     it("reads a bot's row as its own", () => {
         expect(readRowPlayer("bot:orange:0")).toBe("bot:orange:0");
+    });
+});
+
+describe("readReturningSide", () => {
+    const { Orange, Blue } = Side;
+    const rows = {
+        ids: ["Ada@orange", "Bo@orange", "bot:blue:0", "Cy@blue", "Cy@orange"],
+        sides: [Orange, Orange, Blue, Blue, Orange],
+    };
+    it.each<{
+        what: string;
+        id: string;
+        privateSides?: Record<string, Side>;
+        side: Side | null;
+    }>([
+        { what: "the side of their row", id: "Ada", side: Orange },
+        { what: "the side they opened on, of two rows", id: "Cy", side: Blue },
+        { what: "nothing with no row", id: "Eve", side: null },
+        { what: "nothing for a bot's row", id: "bot:blue:0", side: null },
+        {
+            what: "their side in a private match, over their row",
+            id: "Ada",
+            privateSides: { Ada: Blue },
+            side: Blue,
+        },
+        {
+            what: "their row where a private match has no side for them",
+            id: "Ada",
+            privateSides: { Bo: Blue },
+            side: Orange,
+        },
+    ])("gives $what", ({ id, privateSides, side }) => {
+        expect(readReturningSide({ stats: rows, privateSides }, id)).toBe(side);
     });
 });
 

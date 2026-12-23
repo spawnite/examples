@@ -1,11 +1,13 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { describe, expect, it } from "vitest";
 import { readSheetDirections } from "../../../src/combat/kits/diorama-village/characters";
 import {
     playerDirections,
     playerSheet,
 } from "../../../src/combat/views/Swordplay";
+
+holdTestTempo();
 
 const diagonals = ["down-right", "down-left", "up-right", "up-left"] as const;
 

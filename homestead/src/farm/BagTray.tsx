@@ -1,4 +1,4 @@
-import { Stack } from "@spawnite/engine";
+import { isKeyRepeat, Stack } from "@spawnite/engine";
 import {
     AnimatePresence,
     domAnimation,
@@ -14,6 +14,7 @@ import {
     useState,
     type CSSProperties,
     type FocusEvent,
+    type KeyboardEvent,
     type Ref,
     type RefObject,
 } from "react";
@@ -677,7 +678,7 @@ function BagPagePlate({
             aria-label="Good"
             className={`${plateClass} ${onBack ? inTrayPlaceClass : "relative"} flex max-h-(--page-tallest) flex-col px-3 py-2.5 ${isPhone ? phonePageClass : widePageClass}`}
         >
-            {/*  First, so Tab goes on from it into the page. */}
+            {/*  First, so a reader goes on from it into the page. */}
             {onBack && (
                 <CornerClose
                     ref={backRef}
@@ -718,7 +719,8 @@ function BagPagePlate({
 //  phone game shows an item over its inventory with a way back.
 /** The bag open: a tray of square tiles that grows out of the bag's tile,
  *  as tall as its goods need, with the selected good's page beside it.
- *  The arrow keys walk its tiles while one holds the focus. */
+ *  The arrow keys walk its tiles and the page's presses while one holds
+ *  the focus, and Tab closes it. */
 export function BagTray({
     items,
     selected,
@@ -740,6 +742,31 @@ export function BagTray({
         if (startsFocused)
             tray?.querySelector("button")?.focus({ preventScroll: true });
     }, [startsFocused, tray]);
+    //  A focused control keeps Tab from the page's own keys, so the bag
+    //  shuts on it here, as the book does, and the arrows alone walk its
+    //  controls.
+    const takeKey = (event: KeyboardEvent<HTMLElement>) => {
+        const { nativeEvent } = event;
+        if (event.code === "Tab") {
+            //  Held from the press that opened the bag, it shuts nothing.
+            if (!isKeyRepeat(nativeEvent)) onClose();
+        } else if (
+            !takeArrowKey(nativeEvent, {
+                area: group,
+                //  Beside each other the tray and the page are a column
+                //  each, and one over the other they are one.
+                findColumn: (focused) =>
+                    place.side === BagPageSide.AboveTray
+                        ? (group ?? undefined)
+                        : [...(group?.children ?? [])].find((part) =>
+                              part.contains(focused),
+                          ),
+            })
+        )
+            return;
+        event.preventDefault();
+        event.stopPropagation();
+    };
     return (
         <LazyMotion features={domAnimation}>
             <m.div
@@ -748,6 +775,7 @@ export function BagTray({
                 {...readShrinking(isGone)}
                 style={{ ...grow.style, ...place.style }}
                 {...focus}
+                onKeyDown={takeKey}
                 className={`absolute right-0 bottom-full flex gap-x-[8px] gap-y-(--page-over-tray-gap) ${place.isPhone ? "flex-col items-stretch" : `items-end ${place.side === BagPageSide.AboveTray ? "flex-col" : ""}`}`}
             >
                 <AnimatePresence mode="popLayout" initial={false}>
@@ -779,16 +807,6 @@ export function BagTray({
                         role="group"
                         aria-label="Bag"
                         className={`${plateClass} grid max-h-(--tray-tallest) self-end grid-cols-[repeat(var(--tray-columns,4),64px)] gap-[6px] ${place.isPhone ? "justify-end" : ""} overflow-y-auto p-[8px]`}
-                        onKeyDown={(event) => {
-                            if (
-                                takeArrowKey(event.nativeEvent, {
-                                    area: tray,
-                                })
-                            ) {
-                                event.preventDefault();
-                                event.stopPropagation();
-                            }
-                        }}
                     >
                         {items.map((item) => (
                             <BagTile

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expect } from "vitest";
+import { expect, onTestFinished } from "vitest";
 import {
     findTimeOfDay,
     requireAuthority,
@@ -57,7 +57,8 @@ it("writes the record a load brought back while its jobs are still given back, t
     closeSaveFor(record, 30 * 60);
     const aged = readLand(record).savedAtSeconds;
 
-    const { session } = loadFarmWorld(record);
+    const { world, session } = loadFarmWorld(record);
+    onTestFinished(() => world.destroy());
     const early = readLand(readRecord(session));
     expect(early.savedAtSeconds).toBe(aged);
     expect(early.day).toBe(readLand(record).day);

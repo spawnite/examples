@@ -1,11 +1,13 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { act, create } from "@react-three/test-renderer";
 import type { Entity } from "@spawnite/engine";
 import type { SpriteSheet } from "@spawnite/engine/2d";
 import { afterEach, expect, it, vi } from "vitest";
 import type { HurtStage } from "../../../src/combat/hurtLooks";
 import { HurtLook } from "../../../src/combat/views/HurtLook";
+
+holdTestTempo();
 
 //  The engine's CharacterSprite is pinned by its own tests; the mock draws
 //  a group named for the sheet it was handed, so the trace reads which

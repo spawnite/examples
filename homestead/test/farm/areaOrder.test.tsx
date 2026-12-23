@@ -18,7 +18,8 @@ import {
 } from "../../src/farm/guide";
 import { findGoalRoute } from "../../src/kits/diorama-village/goalRoute";
 import { isFarmHeld, PlotMachine } from "../../src/farm/plot";
-import { bakeryLandVersion, type SavedLand } from "../../src/farm/save";
+import { type SavedLand } from "../../src/farm/save";
+import { bakeryLandVersion } from "../../src/farm/saves/migrations";
 import { Farm } from "../../src/scenes/Farm";
 import {
     findLandOwner,

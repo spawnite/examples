@@ -12,6 +12,35 @@ Homestead is also a template: `spawnite create <folder> --template homestead` wr
 | [`mine`](scene/mine.md)       | Walks the mountain's yard, its three mine mouths and its quarry, laid out for the mining a later layer brings.                                                                                                                                                             | It has no end yet: the road to it opens in a later layer.                                |
 | [`town`](scene/town.md)       | Meets the other players in the shared town's square, sees them walk with their names over their heads, and talks to them in the chat.                                                                                                                                      | It has no end: the road home leads back to the player's own farm.                        |
 
+## Where things live
+
+Homestead combines a farm you play alone with a town where players meet and trade. To build a game with both, copy the scene switch in `src/scenes/FarmOrTown.tsx` and choose your own progression instead of copying the farm's sequence of lessons.
+
+In a copy, run `pnpm dev` to play and `pnpm test` to run the tests. In the platform repository, run `pnpm dev:homestead` and `pnpm nx test @spawnite/homestead` from the root.
+
+Start at `src/main.tsx`. The page and the town room share the plugins in `src/game.ts`. The room starts at `src/room.ts`, and `src/products.ts` lists what the shop sells.
+
+- `src/app/` mounts the game, registers the scenes, and preloads their art.
+- `src/scenes/` ships the glade, farm, village, harbour, mine, and mine interior (`mine-inside`). In a room, `FarmOrTown` opens the shared town.
+- `src/maps/` holds each map's ground, objects, and positions for the scenes to use.
+- `src/farm/` runs the single-player maps, including crops, villagers' jobs, travel, and the land save.
+- `src/farm/guide/` checks costs, finds goods, and chooses which lesson to show. Its `hud/` draws the goal card, and `views/` picks a seat for the dog.
+- `src/farm/jobs/` defines how a villager reads the land on the current map or a map the player left.
+- `src/farm/saves/` keeps the save clock and the migrations for earlier farms.
+- `src/farm/worldMap/` finds the goods on each map. Its `hud/` folder draws the map, landmarks, and goods.
+- `src/town/` handles visits, each visitor's bag, and trades.
+- `src/combat/` holds weapons, enemies, and the damage a hit does to the surroundings.
+- `src/combat/damage/` defines the marks that hits leave and which props break.
+- `src/christmas/` sets the season for decorations and places them on the maps.
+- `src/views/` draws the farmer, villagers, and the grave where the farmer fell.
+- `src/kits/` holds the village kit that supplies the buildings, characters, and farming systems.
+- `src/assets/` holds the game's own art and sounds.
+- `src/devtools/` holds playtest actions and starting saves for each stage of the farm.
+- The repository also has a `workspace/` folder under `src/` for the Gatewick test area. A created game leaves it out.
+- `test/` groups tests by the features they cover.
+
+To change how much wheat the mill grinds, edit `mill.input.count` in `src/farm/workshops.ts`. The same file lists `mill` in `farmWorkshops`, which `src/game.ts` passes to `workshops`. Run `test/farm/workshops.test.tsx` to check what the mill takes and produces.
+
 ## The horse
 
 The shop sells a horse for 500 Spawnites. Its preview shows the farmer in the saddle, in the outfit the player wears. A player who owns the horse calls it with H, or with the round button at the bottom right, which shows the horse's head. The horse canters in from behind the farmer in 0.6 s, the farmer held still meanwhile, and then carries him at 7 m/s, where he walks at 2.2 and runs at 4. Its hooves sound on the three beats of each stride, sharper on cobbles than on dirt and grass.

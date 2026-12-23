@@ -1,5 +1,5 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { act, create } from "@react-three/test-renderer";
 import { StrictMode, useEffect } from "react";
 import type { Entity } from "@spawnite/engine";
@@ -12,6 +12,8 @@ import { ComboTrait, comboTuning } from "../../../src/combat/combo";
 import { WeaponCue, weaponCueBeat } from "../../../src/combat/views/Combo";
 import { swordLayerProps } from "../../../src/combat/views/Swordplay";
 import { WeaponTrait } from "../../../src/combat/weapons";
+
+holdTestTempo();
 
 //  A sprite the engine mounts beside another of its entity's, mid-walk,
 //  starts on that one's frame. So the cue's copy mounts only while a combo

@@ -1,9 +1,11 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { Color, DataTexture, InstancedBufferAttribute, Vector2 } from "three";
 import { ViewportTextureNode, type Node } from "three/webgpu";
 import { expect, it } from "vitest";
 import { createMarkMaterial } from "../../../src/combat/views/WorldMarks";
+
+holdTestTempo();
 
 function createLookMaterial(isStaged: boolean) {
     const maps = {

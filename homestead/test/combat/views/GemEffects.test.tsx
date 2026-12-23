@@ -1,11 +1,13 @@
 // @vitest-environment node
-import "../tempo";
+import { holdTestTempo } from "../tempo";
 import { act, create } from "@react-three/test-renderer";
 import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ChainAct, ChainBoltTrait } from "../../../src/combat/chainBolt";
 import { staffDefaults, StaffTrait } from "../../../src/combat/staff";
 import { GemClip, GemEffects } from "../../../src/combat/views/StaffEffects";
+
+holdTestTempo();
 
 //  The engine's Sprite and light are pinned by their own tests; the mock
 //  reads which clip the gem shows for the local character's traits.

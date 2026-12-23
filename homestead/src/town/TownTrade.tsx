@@ -32,7 +32,7 @@ import {
 } from "./trade.plugin";
 import { readBagStock, readOwnBag } from "./townBag";
 import { TradeAsk } from "./TradeAsk";
-import { changedOfferLine, tradeRefusalLines } from "./tradeLines";
+import { pendingOfferLine, tradeRefusalLines } from "./tradeLines";
 import { TradeWindow } from "./TradeWindow";
 
 /** A settled command's result, as `showCommandRefusal` reads it. */
@@ -205,7 +205,7 @@ export function TownTrade() {
                 //  and a Ready that named the last one would accept the
                 //  room's offer if the room refused the pending one.
                 if (isReady && sent) {
-                    showRefusalNotice(world, changedOfferLine);
+                    showRefusalNotice(world, pendingOfferLine);
                     return;
                 }
                 //  The revision the window shows: a change the room took

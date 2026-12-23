@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { act } from "react";
-import { expect } from "vitest";
+import { afterEach, expect } from "vitest";
 import {
     OneShotClipTrait,
     readGameSeconds,
@@ -41,6 +41,10 @@ import {
 //  stoop ends.
 
 const stepLength = 1 / 60;
+
+//  A card still in the air keeps its plot's prompt away, in the next
+//  test's farm too.
+afterEach(() => usePickups.setState({ flights: [], run: null }));
 
 function writeRipe({ farm }: Pick<Farmyard, "farm">, plot: Entity) {
     setTrait(requireAuthority(farm.world), plot, PlotTrait, {

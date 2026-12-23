@@ -7,13 +7,24 @@ import {
     RigidBodyType,
     type World,
 } from "@spawnite/engine";
-import type { Entity } from "@spawnite/engine/core";
+import {
+    createQuery,
+    findMapObject,
+    MapObjectTrait,
+    readEach,
+    readGameSeconds,
+    TransformTrait,
+    type Entity,
+} from "@spawnite/engine/core";
 import { type Camera, Euler, Quaternion, Vector3 } from "three";
+import { measureTree, tree } from "../kits/diorama-village";
 
 //  ponytail: the colliders stand in for what a prop draws, widened by
-//  `drawnReach`, so a board or a crown drawn further past its collider can
-//  still cover the dog. Lifted by an engine read of what the camera sees of
-//  a point, as spawnite play see reads it on a page.
+//  `drawnReach`, so a board drawn further past its collider can still cover
+//  the dog. A map's tree is read by its crown, since its trunk alone is
+//  solid, but a tree the player chops is not: the kit exports no look of
+//  its. Lifted by an engine read of what the camera sees of a point, as
+//  spawnite play see reads it on a page.
 
 /** Metres the seated or running dog stands across and high as drawn, and
  *  the metres its body starts above its floor, clear of the ground. */
@@ -163,18 +174,147 @@ export interface DogSightOptions {
     back: Vector3;
 }
 
-/** Whether a solid stands between the dog at `place` and a camera looking
- *  back along `back`, or the dog stands inside one: a sign, a post, a
- *  crate, a trunk. */
-export function isDogHidden(world: World, { place, back }: DogSightOptions) {
-    return !!sweepBody(world, {
-        place,
-        toward: back,
-        back,
-        metres: sightMetres,
-        shape: sightShape,
-        lift: dogBody.lift,
+type MeasuredTree = ReturnType<typeof measureTree>;
+/** A tree on the map: its foot, and its trunk and crown as its view draws
+ *  them. */
+interface StandingTree {
+    foot: Vector3;
+    measured: MeasuredTree;
+}
+const mapTrees = createQuery(MapObjectTrait, TransformTrait);
+/** Each map tree's measure, by the fields its entry holds, so a look at
+ *  the dog measures none twice. */
+const measuredTrees = new WeakMap<
+    object,
+    { seed: number; measured: MeasuredTree }
+>();
+/** The map's trees as last read, kept for the moment they were read at, so
+ *  a search over many spots reads them once. */
+const lastTrees = {
+    world: null as World | null,
+    seconds: -1,
+    trees: [] as StandingTree[],
+};
+
+/** The trees standing on the map now. */
+function readStandingTrees(world: World) {
+    const seconds = readGameSeconds(world);
+    if (lastTrees.world === world && lastTrees.seconds === seconds)
+        return lastTrees.trees;
+    lastTrees.world = world;
+    lastTrees.seconds = seconds;
+    lastTrees.trees = [];
+    readEach(world, mapTrees, ([, { position }], entity) => {
+        const placed = findMapObject(entity, tree);
+        if (!placed) return;
+        const { fields, seed } = placed;
+        let known = measuredTrees.get(fields);
+        if (known?.seed !== seed) {
+            known = { seed, measured: measureTree(fields, seed) };
+            measuredTrees.set(fields, known);
+        }
+        lastTrees.trees.push({
+            foot: new Vector3().copy(position),
+            measured: known.measured,
+        });
     });
+    return lastTrees.trees;
+}
+
+/** Metres `measured`'s crown reaches out from its trunk at `height` metres
+ *  up it, or none where it has no crown there. */
+function readCrownReach({ tiers, crown }: MeasuredTree, height: number) {
+    if (tiers.length === 0)
+        return Math.sqrt(
+            Math.max(crown.radius ** 2 - (height - crown.center[1]) ** 2, 0),
+        );
+    let reach = 0;
+    for (const tier of tiers) {
+        const share = (height - tier.base) / tier.height;
+        if (share >= 0 && share <= 1)
+            reach = Math.max(reach, tier.radius * (1 - share));
+    }
+    return reach;
+}
+
+/** Metres between two looks along the sight line through a crown, fine
+ *  enough for a pine tier's thin rim, and the metres up the dog's drawn
+ *  card the lines start from. */
+const crownLook = {
+    step: 0.15,
+    ups: [dogBody.lift, cardTop / 2, cardTop],
+};
+
+/** Whether the crown of a tree on the map stands between the dog at
+ *  `place` and a camera looking back along `back`. */
+export function isBehindCrown(world: World, { place, back }: DogSightOptions) {
+    const run = Math.hypot(back.x, back.z);
+    const slope = back.y / run;
+    //  The card leans back with the camera, so a point up it stands on the
+    //  sight line of one higher over the dog's floor.
+    const lean = Math.hypot(1, slope);
+    for (const { foot, measured } of readStandingTrees(world)) {
+        const { radius } = measured.crown;
+        const east = foot.x - place.x;
+        const south = foot.z - place.z;
+        //  Metres toward the camera, and off to the side of the sight line
+        //  past the dog's own half.
+        const along = (east * back.x + south * back.z) / run;
+        const aside = Math.max(
+            Math.abs(east * back.z - south * back.x) / run - dogBody.across / 2,
+            0,
+        );
+        if (along < -radius || along > sightMetres || aside >= radius) continue;
+        const end = along + radius;
+        for (
+            let gone = Math.max(along - radius, 0);
+            gone <= end;
+            gone += crownLook.step
+        ) {
+            const off = Math.hypot(along - gone, aside);
+            const rise = place.y - foot.y + gone * slope;
+            for (const up of crownLook.ups)
+                if (off < readCrownReach(measured, rise + up * lean))
+                    return true;
+        }
+    }
+    return false;
+}
+
+/** Whether a solid or a tree's crown stands between the dog at `place` and
+ *  a camera looking back along `back`, or the dog stands inside a solid: a
+ *  sign, a post, a crate, a trunk. */
+export function isDogHidden(world: World, { place, back }: DogSightOptions) {
+    return (
+        isBehindCrown(world, { place, back }) ||
+        !!sweepBody(world, {
+            place,
+            toward: back,
+            back,
+            metres: sightMetres,
+            shape: sightShape,
+            lift: dogBody.lift,
+        })
+    );
+}
+
+const framePoint = new Vector3();
+
+/** Whether the dog's drawn body at `place`, from its paws to the top of its
+ *  back, stands whole inside the frame `camera` draws. */
+export function isDogInFrame(place: Vector3, camera: Camera) {
+    //  The card stands in the camera's plane, so its sides and its top run
+    //  along the camera's own right and up.
+    for (const side of [-1, 1])
+        for (const high of [0, dogBody.lift + dogBody.high]) {
+            const { x, y, z } = framePoint
+                .set((side * dogBody.across) / 2, high, 0)
+                .applyQuaternion(camera.quaternion)
+                .add(place)
+                .project(camera);
+            if (Math.abs(x) > 1 || Math.abs(y) > 1 || z > 1) return false;
+        }
+    return true;
 }
 
 /** The dog's place, the way a camera looks back at it, the most metres
