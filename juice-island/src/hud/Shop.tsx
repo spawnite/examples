@@ -28,7 +28,7 @@ import { readAction, usePurchase } from "./usePurchase";
 
 /** Whether `card`, as the tab draws it, is the `recommended` one: the
  *  same row, or a copy the tab drew for the island's level, such as the
- *  next level's Upgrade island or a tree with its income. */
+ *  next level's Upgrade island or a tree with its harvest. */
 function isSameCard(card: ShopItem, recommended: ShopItem | null) {
     if (!recommended || card.kind !== recommended.kind) return false;
     return (
@@ -123,14 +123,30 @@ export function Shop() {
     });
 
     const isOpen = sheet === Sheet.Shop && pending === null;
+    // Only the first worker is recommended. The row survives a crew hire.
+    const best =
+        recommended?.kind === ShopItemKind.Worker && helpers?.workers
+            ? null
+            : recommended;
 
     return (
         <>
-            <Modal {...islandModal} open={isOpen} title="Shop" onClose={close}>
+            {/* Anchor the tabs and Close while the list below changes height. */}
+            <Modal
+                {...islandModal}
+                classNames={{
+                    ...islandModal.classNames,
+                    pane: `${islandModal.classNames?.pane} max-sm:px-2!`,
+                }}
+                dialogClassName={`${islandModal.dialogClassName} [--shop-top:max(0px,15dvh-4.5rem)] sm:[--shop-top:max(0px,21dvh-5rem)] mt-(--shop-top) max-h-[calc(100dvh-var(--shop-top)-1.5rem)]`}
+                open={isOpen}
+                title="Shop"
+                onClose={close}
+            >
                 <CloseButton onPress={close} />
                 <Text
                     as="div"
-                    className="flex w-[min(40em,88vw)] flex-col gap-2"
+                    className={`flex flex-col gap-2 ${tabs.length === 2 ? "w-[min(32em,88vw)]" : "w-[min(49em,88vw)]"}`}
                 >
                     <Text
                         as="div"
@@ -142,7 +158,7 @@ export function Shop() {
                                 variant={ButtonVariant.Plain}
                                 pressed={each.tab === tab}
                                 onPress={() => setTab(each.tab)}
-                                className="island-button island-button-wood island-outlined text-[0.95em]"
+                                className="island-button island-button-wood island-outlined text-[0.95em] max-sm:px-[0.4em]!"
                             >
                                 {each.label}
                             </Button>
@@ -150,7 +166,8 @@ export function Shop() {
                     </Text>
                     <Text
                         as="div"
-                        className="flex max-h-[55vh] flex-wrap justify-center gap-2.5 overflow-y-auto p-1 pt-3"
+                        key={tab}
+                        className="flex max-h-[55vh] flex-wrap justify-center gap-2.5 overflow-y-auto p-1 pt-4 max-sm:max-h-[68vh]"
                     >
                         {cards.map((item) => {
                             const price = readPrice(item);
@@ -161,10 +178,7 @@ export function Shop() {
                                     //  Picker cards, their plot.
                                     key={`${item.name}:${item.picture}:${item.kind === ShopItemKind.Helper ? item.place : ""}`}
                                     item={item}
-                                    isRecommended={isSameCard(
-                                        item,
-                                        recommended,
-                                    )}
+                                    isRecommended={isSameCard(item, best)}
                                     price={price}
                                     isOwned={isOwned(item)}
                                     {...(item.kind ===
@@ -173,9 +187,6 @@ export function Shop() {
                                             item.job,
                                             item.training,
                                         ),
-                                    })}
-                                    {...(item.kind === ShopItemKind.Worker && {
-                                        hired: helpers?.workers ?? 0,
                                     })}
                                     {...(item.kind === ShopItemKind.Helper && {
                                         hired: countHired(helpers, item.job),

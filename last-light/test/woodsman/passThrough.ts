@@ -927,8 +927,14 @@ async function readPassThrough(
     const ray = new Ray();
     const corners = [new Vector3(), new Vector3(), new Vector3()];
     const hitAt = new Vector3();
-    /** Each side's body faces near its wrist on the frame posed now. */
-    const nearWrist = { left: [] as number[], right: [] as number[] };
+    /** Each side's body faces near its wrist on the frame posed now, by
+     *  each centimetre of height a face spans, since a cloth line is
+     *  level. */
+    const nearWrist = {
+        left: new Map<number, number[]>(),
+        right: new Map<number, number[]>(),
+    };
+    const rowOf = (height: number) => Math.floor(height / 0.01);
     /** How far the coat's cloth stands out past the hand vertex at `x, y,
      *  z` on `side`, along a level line out from his middle; 0 where none
      *  does. */
@@ -946,7 +952,7 @@ async function readPassThrough(
             lowZ = Math.min(z, endZ),
             highZ = Math.max(z, endZ);
         let hit = Infinity;
-        for (const face of nearWrist[side]) {
+        for (const face of nearWrist[side].get(rowOf(y)) ?? []) {
             const first = clothTriangles[face] * 3,
                 second = clothTriangles[face + 1] * 3,
                 third = clothTriangles[face + 2] * 3;
@@ -999,7 +1005,8 @@ async function readPassThrough(
         hipsBone.getWorldPosition(middle);
         for (const side of ["left", "right"] as const) {
             wristBones[side]!.getWorldPosition(wrist);
-            const faces: number[] = [];
+            const rows = nearWrist[side];
+            rows.clear();
             //  A face is tried where its bounds meet the box round the
             //  wrist, whichever of its corners lies in it.
             const centre = [wrist.x, wrist.y, wrist.z];
@@ -1016,9 +1023,17 @@ async function readPassThrough(
                         Math.min(a, b, c) < centre[axis] + clothSearch &&
                         Math.max(a, b, c) > centre[axis] - clothSearch;
                 }
-                if (meets) faces.push(face);
+                if (!meets) continue;
+                const a = posed[first + 1];
+                const b = posed[second + 1];
+                const c = posed[third + 1];
+                const top = rowOf(Math.max(a, b, c));
+                for (let row = rowOf(Math.min(a, b, c)); row <= top; row++) {
+                    const faces = rows.get(row);
+                    if (faces) faces.push(face);
+                    else rows.set(row, [face]);
+                }
             }
-            nearWrist[side] = faces;
         }
         const { unpack, hook } = placePack(seconds);
         for (const list of depths.values()) list.fill(0);
@@ -1072,10 +1087,17 @@ async function readPassThrough(
                 .applyMatrix4(itemFrame);
             placed.toArray(gunPlaced, offset);
             local.copy(placed).applyMatrix4(unpack);
+            //  Only a depth past the target's deepest so far changes it.
+            const over = (target: Target) => gunDepths.get(target)?.depth;
             const reads: [Target, number][] = [
                 [
                     Target.Body,
-                    bodyDepth.readDepth(placed.x, placed.y, placed.z),
+                    bodyDepth.readDepth(
+                        placed.x,
+                        placed.y,
+                        placed.z,
+                        over(Target.Body),
+                    ),
                 ],
                 ...props.map(
                     ({ target, isOnBack }, index): [Target, number] => [
@@ -1085,11 +1107,13 @@ async function readPassThrough(
                                   local.x,
                                   local.y,
                                   local.z,
+                                  over(target),
                               )
                             : propDepths[index].readDepth(
                                   placed.x - hook.x,
                                   placed.y - hook.y,
                                   placed.z - hook.z,
+                                  over(target),
                               ),
                     ],
                 ),

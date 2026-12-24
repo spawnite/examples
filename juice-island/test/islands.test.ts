@@ -22,7 +22,7 @@ import {
 import { readFileSync } from "node:fs";
 import { join as joinPath } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { game } from "../src/game";
+import { game } from "../src/tapGame";
 
 //  Two islands of the base game, with the engine's default saves: the
 //  character's place and health on island B are island B's own. Back on island A the character's place and

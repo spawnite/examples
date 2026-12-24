@@ -19,6 +19,7 @@ import {
     type ChoreHole,
 } from "../controls/tutorials";
 import { findSeated } from "./crew";
+import { useHud } from "./hudStore";
 
 // A button covering the target prevents the engine from drawing the
 // pointer. Check mounted targets before the overlay picks its first one.
@@ -57,19 +58,58 @@ export function IslandTutorialTarget(props: IslandTutorialTargetProps) {
 export function useUpgradeArrow() {
     const world = useWorld();
     const arrow = useRef<HTMLButtonElement>(null);
+    const offset = useRef({ x: 0, y: 0 });
     useFrame(({ camera, size }) => {
         const button = arrow.current;
-        if (!button) return;
+        if (!button) {
+            offset.current.x = 0;
+            offset.current.y = 0;
+            return;
+        }
         const mounted = holes.get(world);
         let covered = false;
         let shift = 0;
-        if (mounted?.size) {
+        const goal = useHud.getState().goalPanel;
+        let down = 0;
+        if (mounted?.size || goal) {
             const box = button.getBoundingClientRect();
             // Test the unshifted position so an arrow stays clear on later frames.
-            const left = box.left - (parseFloat(button.style.translate) || 0);
+            const left = box.left - offset.current.x;
             const right = left + box.width;
+            const start = box.top - offset.current.y;
+            const card = goal?.getBoundingClientRect();
+            if (
+                card &&
+                left < card.right &&
+                right > card.left &&
+                start < card.bottom &&
+                start + box.height > card.top
+            )
+                down = Math.ceil(card.bottom - start) + 8;
+            // At the dock the orchard's Buy tag can sit over the press.
+            // Leave both targets usable when they meet at the top edge.
+            const markers = goal
+                ? button.ownerDocument.getElementsByClassName("island-prompt")
+                : [];
+            for (const marker of markers) {
+                const tag = marker.getBoundingClientRect();
+                if (
+                    left < tag.right &&
+                    right > tag.left &&
+                    start + down < tag.bottom + 8 &&
+                    start + down + box.height > tag.top - 8
+                ) {
+                    const below = Math.ceil(tag.bottom - start) + 12;
+                    down =
+                        start + below + box.height <= size.top + size.height
+                            ? below
+                            : Math.floor(tag.top - start - box.height) - 8;
+                }
+            }
+            const top = start + down;
+            const bottom = top + box.height;
             let inView = false;
-            for (const hole of mounted) {
+            for (const hole of mounted ?? []) {
                 const point = projectTutorialHole(hole, { camera, size });
                 if (!point) continue;
                 inView = true;
@@ -78,8 +118,8 @@ export function useUpgradeArrow() {
                 if (
                     x + point.radius > left &&
                     x - point.radius < right &&
-                    y + point.radius > box.top &&
-                    y - point.radius < box.bottom
+                    y + point.radius > top &&
+                    y - point.radius < bottom
                 ) {
                     covered = true;
                     break;
@@ -90,15 +130,18 @@ export function useUpgradeArrow() {
             const middleX = size.left + size.width / 2;
             const middleY = size.top + size.height / 2;
             if (
+                mounted?.size &&
                 !inView &&
                 left <= middleX &&
                 right >= middleX &&
-                box.top <= middleY &&
-                box.bottom >= middleY
+                top <= middleY &&
+                bottom >= middleY
             )
                 shift = Math.ceil(middleX - left) + 4;
         }
-        const translate = shift ? `${shift}px` : "";
+        offset.current.x = shift;
+        offset.current.y = down;
+        const translate = shift || down ? `${shift}px ${down}px` : "";
         if (button.style.translate !== translate)
             button.style.translate = translate;
         const visibility = covered ? "hidden" : "";

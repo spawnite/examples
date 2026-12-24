@@ -158,42 +158,109 @@ interface DrawRead {
     bodyNear: number;
 }
 
-/** The least distance between two point sets. */
+/** The coordinates of `points`, x, y and z in turn. The sweeps read them
+ *  millions of times, and as plain numbers they read as fast in a worker
+ *  that has run many files as in a new one. */
+function readCoordinates(points: readonly Vector3[]) {
+    const coordinates = new Float64Array(points.length * 3);
+    points.forEach((point, at) => point.toArray(coordinates, at * 3));
+    return coordinates;
+}
+
+/** The least distance between two point sets: `b` sorted by x, each of
+ *  `a` read outward from its own x until the gap in x alone is no nearer
+ *  than the least found, so the answer is every pair's. */
 function measureLeastDistance(a: readonly Vector3[], b: readonly Vector3[]) {
+    const from = readCoordinates(a);
+    const to = readCoordinates([...b].sort((p, q) => p.x - q.x));
     let best = Infinity;
-    for (const p of a)
-        for (const q of b) best = Math.min(best, p.distanceToSquared(q));
+    for (let point = 0; point < from.length; point += 3) {
+        const x = from[point];
+        const y = from[point + 1];
+        const z = from[point + 2];
+        let low = 0;
+        let high = b.length;
+        while (low < high) {
+            const middle = (low + high) >> 1;
+            if (to[middle * 3] < x) low = middle + 1;
+            else high = middle;
+        }
+        for (let at = low * 3; at < to.length; at += 3) {
+            const gap = (to[at] - x) ** 2;
+            if (gap >= best) break;
+            best = Math.min(
+                best,
+                gap + (to[at + 1] - y) ** 2 + (to[at + 2] - z) ** 2,
+            );
+        }
+        for (let at = low * 3 - 3; at >= 0; at -= 3) {
+            const gap = (to[at] - x) ** 2;
+            if (gap >= best) break;
+            best = Math.min(
+                best,
+                gap + (to[at + 1] - y) ** 2 + (to[at + 2] - z) ** 2,
+            );
+        }
+    }
     return Math.sqrt(best);
 }
 
-/** The grid cell of a point, as a key. */
-function readCell(point: Vector3) {
-    return point
-        .toArray()
-        .map((value) => Math.floor(value / bodyCell))
-        .join();
+/** The grid cell of a point along one axis. */
+const cellOf = (value: number) => Math.floor(value / bodyCell);
+
+/** A cell's key, for cells within 512 of the origin: 15 m of his chest. */
+const keyOf = (x: number, y: number, z: number) =>
+    ((x + 512) * 1024 + (y + 512)) * 1024 + (z + 512);
+
+/** The square of the least `value` can stand from cell `cell`, under it by
+ *  a hair so rounding never leaves out a cell. */
+function measureToCell(value: number, cell: number) {
+    const gap = Math.max(
+        cell * bodyCell - value,
+        value - (cell + 1) * bodyCell,
+        0,
+    );
+    return Math.max(0, gap - 1e-9) ** 2;
 }
+
+/** The cells a point's read looks in, its own first, so the ones past it
+ *  are mostly farther than what it found. */
+const reach = [0, -1, 1, -2, 2];
 
 /** The least distance from `points` to the grid's, capped at two cells,
  *  and how many of `points` stand within `bodyClearance` of it. */
 function measureGridDistance(
     points: readonly Vector3[],
-    grid: ReadonlyMap<string, Vector3[]>,
+    grid: ReadonlyMap<number, readonly number[]>,
 ) {
     let best = (2 * bodyCell) ** 2;
     let near = 0;
     for (const point of points) {
-        const [x, y, z] = point
-            .toArray()
-            .map((value) => Math.floor(value / bodyCell));
+        const x = cellOf(point.x);
+        const y = cellOf(point.y);
+        const z = cellOf(point.z);
         let least = (2 * bodyCell) ** 2;
-        for (let dx = -2; dx <= 2; dx++)
-            for (let dy = -2; dy <= 2; dy++)
-                for (let dz = -2; dz <= 2; dz++)
-                    for (const at of grid.get(
-                        `${x + dx},${y + dy},${z + dz}`,
-                    ) ?? [])
-                        least = Math.min(least, point.distanceToSquared(at));
+        for (const dx of reach) {
+            const gapX = measureToCell(point.x, x + dx);
+            if (gapX >= least) continue;
+            for (const dy of reach) {
+                const gapY = gapX + measureToCell(point.y, y + dy);
+                if (gapY >= least) continue;
+                for (const dz of reach) {
+                    if (gapY + measureToCell(point.z, z + dz) >= least)
+                        continue;
+                    const cell = grid.get(keyOf(x + dx, y + dy, z + dz));
+                    if (!cell) continue;
+                    for (let at = 0; at < cell.length; at += 3)
+                        least = Math.min(
+                            least,
+                            (cell[at] - point.x) ** 2 +
+                                (cell[at + 1] - point.y) ** 2 +
+                                (cell[at + 2] - point.z) ** 2,
+                        );
+                }
+            }
+        }
         best = Math.min(best, least);
         if (least < bodyClearance ** 2) near++;
     }
@@ -428,21 +495,26 @@ beforeAll(async () => {
         body.step(45);
         //  His trunk and legs in his axes over seven seconds of the idle,
         //  since a draw starts anywhere in its sway.
-        const swept = new Map<string, Vector3[]>();
+        const swept = new Map<number, number[]>();
+        const point = new Vector3();
         for (let sample = 0; sample < 60; sample++) {
             body.step(7);
             vrm.scene.updateMatrixWorld(true);
             const axes = readAxes();
             for (const vertex of bodyVertices) {
-                const point = readInAxes(
+                readInAxes(
                     mesh
-                        .getVertexPosition(vertex, new Vector3())
+                        .getVertexPosition(vertex, point)
                         .applyMatrix4(mesh.matrixWorld),
                     axes,
                 );
-                const cell = readCell(point);
+                const cell = keyOf(
+                    cellOf(point.x),
+                    cellOf(point.y),
+                    cellOf(point.z),
+                );
                 if (!swept.has(cell)) swept.set(cell, []);
-                swept.get(cell)!.push(point);
+                swept.get(cell)!.push(point.x, point.y, point.z);
             }
         }
         const frames: DrawRead[] = [];
@@ -569,8 +641,7 @@ beforeAll(async () => {
     };
     for (const gun of guns) reads.set(gun.id, await readDraw(gun, false));
     crouchedReads = await readDraw(guns[0], true);
-    //  A limit only for a hang: every reading is taken here. They take 90 s
-    //  alone, and took over 10 minutes in a whole run on a busy machine.
+    //  A limit only for a hang: every reading is taken here.
 }, 1_800_000);
 afterAll(() => {
     keeper.body.undress();

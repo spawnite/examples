@@ -59,7 +59,7 @@ import {
     trailheadZone,
     counterStand,
 } from "../src/land/layout";
-import { IslandScene } from "../src/scenes/IslandScene";
+import { IslandScene } from "../src/scenes/TapIsland";
 import {
     CustomerTrait,
     findStand,

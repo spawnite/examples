@@ -83,7 +83,7 @@ import {
 import { findTreasury } from "../../src/juice/treasury";
 import { boatRows, BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
 import { BottleBookTrait, findBottleBook } from "../../src/juice/bottleBook";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import {
     arrivalSpot,
     calculateHirePrice,
@@ -1133,12 +1133,41 @@ it("holds a boat whose wait ran out until a crate's handover is done", async () 
     expect(readTrait(boat, BoatTrait)?.state).toBe(BoatState.Away);
 });
 
+it("keeps the first deckhand aboard for the order even with crates waiting ashore", async () => {
+    const { world } = await openIsland();
+    const writer = requireAuthority(world);
+    const boat = findBoat(world)!;
+    const counter = findCounter(world);
+    setTrait(writer, counter, CounterTrait, { sold: 24 });
+    setTrait(writer, boat, BoatTrait, {
+        state: BoatState.Moored,
+        asks: [4, 0],
+        loaded: [0, 0],
+    });
+    const deckhand = spawnIslander(
+        world,
+        "Deckhand",
+        deckhandRoutines,
+        deckhandSpot,
+    );
+    play(world, 1);
+    expect(readTrait(counter, CounterTrait)?.fetched).toBe(0);
+    expect(readTrait(deckhand, NpcTrait)?.routine).toBe(DeckhandRoutine.Wait);
+    const coins = readCoins(world);
+    setTrait(writer, boat, BoatTrait, { loaded: [4, 0], loose: [4, 0] });
+    play(world, 10);
+    expect(readTrait(boat, BoatTrait)).toMatchObject({ sailed: 1, stacked: 1 });
+    expect(readCoins(world)).toBe(coins + 12);
+});
+
 it("sends the deckhand ashore for each twelve sold at the counter, and pays nothing more for the crate", async () => {
     const { world } = await openIsland();
     const counter = findCounter(world);
     setTrait(requireAuthority(world), counter, CounterTrait, { sold: 29 });
     setTrait(requireAuthority(world), findBoat(world)!, BoatTrait, {
         state: BoatState.Moored,
+        sailed: 1,
+        waitLeftSeconds: 300,
         asks: boatRows.map(() => 12),
         loaded: boatRows.map(() => 0),
     });

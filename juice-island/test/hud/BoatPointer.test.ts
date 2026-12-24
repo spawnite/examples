@@ -54,6 +54,12 @@ it("holds a marker above the menu stack's top, and leaves one above it", () => {
     expect(holdAbove({ y: 600, height: 40, tops: [] })).toBe(600);
 });
 
+it("keeps a marker below the goal when the camera pans to the dock", () => {
+    const bounds = { height: 40, tops: [more.top], goalBottom: 130 };
+    expect(holdAbove({ ...bounds, y: 100 })).toBe(158);
+    expect(holdAbove({ ...bounds, y: 225 })).toBe(225);
+});
+
 it("hides the boat under the Shop button, and not beside it", () => {
     expect(isBoatHidden({ x: 275, y: 566 }, { size, covers: [shop] })).toBe(
         true,

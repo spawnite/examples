@@ -29,7 +29,7 @@ import {
     walkTutorial,
     choreTutorials,
 } from "../../src/controls/tutorials";
-import { OrderKind } from "../../src/workers/helpers";
+import { HelpersTrait, OrderKind } from "../../src/workers/helpers";
 import { join, openBareIslandAt } from "../island";
 
 //  The next move's marker in the world: a hire or a training is bought in
@@ -51,6 +51,42 @@ afterEach(() => {
     cleanup();
     seat.player = undefined;
     useHud.setState(useHud.getInitialState(), true);
+});
+
+it("marks the unlocked dock even when the room offers another pick", async () => {
+    const { world } = await openBareIslandAt(2, null, 1_000_000);
+    seat.player = join(world).player;
+    const authority = requireAuthority(world);
+    setTrait(authority, findSocket(world, 0)!, SocketTrait, { planted: true });
+    setTrait(authority, findJuicery(world)!, JuiceryTrait, { goalCount: 2 });
+    setTrait(authority, findTreasury(world)!, TreasuryTrait, { coins: 25 });
+    editList(authority, seat.player, TutorialsTrait.fields.eligible).push(
+        choreTutorials[OrderKind.Pick].name,
+    );
+    render(
+        <WorldProvider world={world}>
+            <NextMoveMarker />
+        </WorldProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Buy" }));
+    expect(useHud.getState().selection?.kind).toBe(TapKind.Counter);
+});
+
+it("leaves the press upgrade arrow clear when the first worker starts", async () => {
+    const { world } = await openBareIslandAt(3, null, 1_000_000);
+    seat.player = join(world).player;
+    const authority = requireAuthority(world);
+    setTrait(authority, findSocket(world, 0)!, SocketTrait, { planted: true });
+    setTrait(authority, world.query(HelpersTrait)[0], HelpersTrait, {
+        workers: 1,
+    });
+    setTrait(authority, findTreasury(world)!, TreasuryTrait, { coins: 79 });
+    const { container } = render(
+        <WorldProvider world={world}>
+            <NextMoveMarker />
+        </WorldProvider>,
+    );
+    expect(container.textContent).toBe("");
 });
 
 it("marks nothing for an affordable presser, whose move opens the shop", async () => {

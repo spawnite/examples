@@ -50,7 +50,11 @@ import {
     PressTrait,
     readJuicery,
 } from "../juice/stations";
-import { calculateTreePrice, isPressOpen } from "../juice/upgrades";
+import {
+    calculateTreePrice,
+    isPressOpen,
+    readIslandLevel,
+} from "../juice/upgrades";
 import { isFruitStandOpen } from "../juice/treasury";
 import { LevelGoal } from "../land/levels";
 import {
@@ -99,7 +103,7 @@ import { findUpgradeCard, ShopItemKind, ShopTab } from "./shopCatalog";
 //  Once the second boat sails, the dock's board takes over. A spend step,
 //  the line under the next move's button the first time the treasury can
 //  pay for a tree, a press upgrade, a site or a hire, outlasts the
-//  opening, since a hire costs more than an opening earns.
+//  opening, since players can earn any of them later.
 
 export enum GuideAction {
     Plant = "plant",
@@ -335,7 +339,10 @@ function findDepositStep(
     )
         return null;
     const isFull = !isOrderOpenTo(own, OrderKind.Pick);
-    const isDue = isDropOffDue(world, self);
+    // A second harvest can ripen before the player sees the press.
+    // Keep the sale or drop-off in place until the dock opens.
+    const isDue =
+        isDropOffDue(world, self) || readIslandLevel(readJuicery(world)) <= 2;
     const deed = isStand
         ? `Sell ${held} at the stand`
         : isPressTakingFruit(world, own, press)
@@ -739,7 +746,7 @@ export function useSpendStepRecord({ step, isTeaching }: SpendRecordOptions) {
     }, [world, player, held, tutorial, offer, run, isShown]);
 }
 
-const guideOrders = {
+export const guideOrders = {
     [GuideAction.Plant]: null,
     [GuideAction.Pick]: OrderKind.Pick,
     [GuideAction.Deposit]: OrderKind.Deposit,

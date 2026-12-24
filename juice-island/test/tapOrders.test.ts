@@ -53,7 +53,6 @@ import {
     workers,
     OrderRefusal,
     readQueuedOrders,
-    readWorkerPrice,
 } from "../src/workers/workers";
 import {
     readHomeSpot,
@@ -77,6 +76,7 @@ import {
     HelpersTrait,
     HopperSide,
     mostWorkers,
+    readWorkerPrice,
     OrderKind,
     OrderStage,
 } from "../src/workers/helpers";
@@ -561,7 +561,7 @@ it("brings the pavilion the bottles its stage lacks from a spout, given in the s
     expect(readOrder(near)).toBeUndefined();
 });
 
-it("hires four workers, each the first's price dearer, and refuses a fifth", async () => {
+it("discounts only the first worker and refuses a fifth", async () => {
     const { world, player } = await openTapIsland();
     setTrait(requireAuthority(world), findTreasury(world)!, TreasuryTrait, {
         coins: 2000,
@@ -585,8 +585,12 @@ it("hires four workers, each the first's price dearer, and refuses a fifth", asy
     };
 
     expect(freeWorkers).toBe(0);
-    expect(readWorkerPrice(freeWorkers)).toBe(150);
-    for (const price of [150, 300, 450, 600])
+    expect(readWorkerPrice(freeWorkers)).toBe(30);
+    expect(hire(150)).toMatchObject({
+        status: CommandStatus.Refused,
+        reason: HireRefusal.PriceChanged,
+    });
+    for (const price of [30, 300, 450, 600])
         expect(hire(price)?.status).toBe(CommandStatus.Accepted);
     expect(hire(600)).toMatchObject({
         status: CommandStatus.Refused,
@@ -596,7 +600,7 @@ it("hires four workers, each the first's price dearer, and refuses a fifth", asy
         mostWorkers,
     );
     expect(readTrait(findTreasury(world)!, TreasuryTrait)?.coins).toBe(
-        2000 - 150 - 300 - 450 - 600,
+        2000 - 30 - 300 - 450 - 600,
     );
 });
 

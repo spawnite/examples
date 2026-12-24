@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { Ray, Vector3 } from "three";
 import { beforeAll, expect, it } from "vitest";
-import { measureShotDistance, type ShotTest } from "@spawnite/engine";
+import {
+    measureShotDistance,
+    type HitZone,
+    type ShotTest,
+} from "@spawnite/engine";
 import {
     ashenWardenFile,
     HeavyClip,
@@ -61,15 +65,51 @@ beforeAll(async () => {
     rowsOf = (clip, isIn) => listRows(head, clip, isIn);
 }, 120_000);
 
-/** The room's judgement of a ray from `origin` along `direction` at
- *  `pose`: whether it hits, and whether for double damage. */
-function judgeRay(origin: Vector3, direction: Vector3, pose: KindHead) {
+/** A zone the room holds, with the bounds of its shadow across a view, so
+ *  a ray outside them is never measured against it. */
+interface ViewedZone {
+    zone: HitZone;
+    lowX: number;
+    highX: number;
+    lowY: number;
+    highY: number;
+}
+
+/** `zones` as a view shot along (-`sin`, 0, `cos`) sees them. */
+function viewZones(
+    zones: readonly HitZone[],
+    cos: number,
+    sin: number,
+): ViewedZone[] {
+    return zones.map((zone) => {
+        const { at, to = at, radius } = zone;
+        const across = [at, to].map(({ x, z }) => x * cos + z * sin);
+        //  A micrometre over, so rounding never leaves a grazed zone out.
+        const reach = radius + 1e-6;
+        return {
+            zone,
+            lowX: Math.min(...across) - reach,
+            highX: Math.max(...across) + reach,
+            lowY: Math.min(at.y, to.y) - reach,
+            highY: Math.max(at.y, to.y) + reach,
+        };
+    });
+}
+
+/** The room's judgement of a ray from `origin` along `direction` at a
+ *  warden that holds `zones`: whether it hits, and whether for double
+ *  damage. */
+function judgeRay(
+    origin: Vector3,
+    direction: Vector3,
+    zones: readonly HitZone[],
+) {
     const test: ShotTest = {
         ray: new Ray(origin, direction),
         range: 100,
         feet: new Vector3(),
         body: shadeCapsules[ShadeKind.Warden],
-        zones: readKindZones(ShadeKind.Warden, pose),
+        zones,
     };
     const distance = measureShotDistance(test);
     return {
@@ -93,24 +133,33 @@ const views = [0, 90, 180, 270];
 /** The side of the cells `measureToDrawn` reads the drawn mesh in. */
 const cellSize = 0.05;
 
+/** A cell's key, for cells within 512 of the origin: 25 m of its feet. */
+const keyOf = (i: number, j: number, k: number) =>
+    ((i + 512) * 1024 + (j + 512)) * 1024 + (k + 512);
+
 /** The cell holding `x`, `y`, `z`, as a key. */
 const readCell = (x: number, y: number, z: number) =>
-    `${Math.round(x / cellSize)},${Math.round(y / cellSize)},${Math.round(z / cellSize)}`;
+    keyOf(
+        Math.round(x / cellSize),
+        Math.round(y / cellSize),
+        Math.round(z / cellSize),
+    );
 
 /** How far `point` stands from the nearest of the `drawn` cells, to the
  *  cell's middle, searched out to 1.2 m. */
-function measureToDrawn(drawn: ReadonlySet<string>, point: Vector3) {
+function measureToDrawn(drawn: ReadonlySet<number>, point: Vector3) {
     const ci = Math.round(point.x / cellSize);
     const cj = Math.round(point.y / cellSize);
     const ck = Math.round(point.z / cellSize);
     let best = Infinity;
     for (let r = 0; r <= 24 && best > (r - 0.5) * cellSize; r++)
         for (let i = -r; i <= r; i++)
-            for (let j = -r; j <= r; j++)
-                for (let k = -r; k <= r; k++) {
-                    if (Math.max(Math.abs(i), Math.abs(j), Math.abs(k)) !== r)
-                        continue;
-                    if (!drawn.has(`${ci + i},${cj + j},${ck + k}`)) continue;
+            for (let j = -r; j <= r; j++) {
+                //  The shell alone: its near and far cells, and every cell
+                //  between them on its other sides.
+                const isSide = Math.abs(i) === r || Math.abs(j) === r;
+                for (let k = -r; k <= r; k += isSide ? 1 : 2 * r) {
+                    if (!drawn.has(keyOf(ci + i, cj + j, ck + k))) continue;
                     best = Math.min(
                         best,
                         Math.hypot(
@@ -120,15 +169,21 @@ function measureToDrawn(drawn: ReadonlySet<string>, point: Vector3) {
                         ),
                     );
                 }
+            }
     return Math.min(best, 1.2);
 }
 
 /** The nearest of `points` to (`x`, `y`). */
-const measureNearest = (
+function measureNearest(
     points: readonly { x: number; y: number }[],
     x: number,
     y: number,
-) => Math.min(...points.map((p) => Math.hypot(p.x - x, p.y - y)));
+) {
+    let nearest = Infinity;
+    for (const point of points)
+        nearest = Math.min(nearest, Math.hypot(point.x - x, point.y - y));
+    return nearest;
+}
 
 /** How the room judges the grid's rays in each view of each of `frames`,
  *  a bake row and the pose the room holds at it: the share of rays on the
@@ -145,15 +200,16 @@ function measureFrames(frames: readonly (readonly [number, KindHead])[]) {
     let spill = 0;
     //  Per pose: the cells its mesh fills in any frame that holds it, and
     //  where a part's zone stopped a ray.
-    const drawn = new Map<string, Set<string>>();
-    const stops = new Map<string, Map<string, Vector3>>();
+    const drawn = new Map<string, Set<number>>();
+    const stops = new Map<string, Map<number, Vector3>>();
     for (const [row, pose] of frames) {
         const posed = poseRayMesh(mesh, row);
-        const cells = drawn.get(String(pose)) ?? new Set<string>();
+        const zones = readKindZones(ShadeKind.Warden, pose);
+        const cells = drawn.get(String(pose)) ?? new Set<number>();
         drawn.set(String(pose), cells);
         for (let i = 0; i < posed.length; i += 3)
             cells.add(readCell(posed[i], posed[i + 1], posed[i + 2]));
-        const stopped = stops.get(String(pose)) ?? new Map<string, Vector3>();
+        const stopped = stops.get(String(pose)) ?? new Map<number, Vector3>();
         stops.set(String(pose), stopped);
         const turned = new Float32Array(posed.length);
         for (const degrees of views) {
@@ -169,6 +225,7 @@ function measureFrames(frames: readonly (readonly [number, KindHead])[]) {
             const outline = starts.filter((_, i) => skullHits[i]);
             //  Each ray in the warden's own frame: the view's turn undone.
             const direction = new Vector3(-sin, 0, cos);
+            const viewed = viewZones(zones, cos, sin);
             starts.forEach(({ x, y }, i) => {
                 const origin = new Vector3(
                     x * cos + 12 * sin,
@@ -178,7 +235,15 @@ function measureFrames(frames: readonly (readonly [number, KindHead])[]) {
                 const { isHit, isDouble, isPart, distance } = judgeRay(
                     origin,
                     direction,
-                    pose,
+                    viewed
+                        .filter(
+                            (zone) =>
+                                x >= zone.lowX &&
+                                x <= zone.highX &&
+                                y >= zone.lowY &&
+                                y <= zone.highY,
+                        )
+                        .map(({ zone }) => zone),
                 );
                 const part = hits[i]?.part;
                 if (isPart) {

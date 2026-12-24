@@ -113,6 +113,16 @@ export function readLocalGroupView(world: World): GroupView | undefined {
     return readLocalPlayer(world)?.get(GroupViewTrait);
 }
 
+/** Who plants the group's packed home, as `view` holds it and
+ *  `findHomeRefusal` takes it: a player's id, null for any member, or
+ *  undefined while no home is packed. */
+export function readPackedPlanter(
+    view: GroupView | undefined,
+): string | null | undefined {
+    const packed = view?.packed;
+    return packed ? packed.planter || null : undefined;
+}
+
 /** The level of the local player's home, kept while it is packed, or null
  *  with no home: an invitation forms `group`, the player's own, before
  *  anyone has planted. */

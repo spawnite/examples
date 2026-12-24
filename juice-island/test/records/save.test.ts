@@ -14,7 +14,7 @@ import {
 import { z } from "@spawnite/schema";
 import { addPlayer } from "@spawnite/engine/testing";
 import { afterEach, expect, it } from "vitest";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import { readStamps } from "../../src/records/islandRecord";
 
 //  The island's records written before the plot upgrade left the game:

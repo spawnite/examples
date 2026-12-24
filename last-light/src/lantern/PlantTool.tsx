@@ -63,7 +63,7 @@ import {
     type LanternLight,
 } from "./lantern";
 import { findPlayerGroup } from "../group/group";
-import { readLocalGroupView } from "../group/view";
+import { readLocalGroupView, readPackedPlanter } from "../group/view";
 import { lanterns } from "./lanterns.plugin";
 import { usePlantTool, type PlantToolRefusal } from "./toolStore";
 
@@ -278,12 +278,11 @@ function Ghost() {
         groupRef.current?.position.set(x, hit.point.y, z);
         //  The room's read of who plants a packed lantern, since the
         //  leader's input stamp stays on the room.
-        const packed = readLocalGroupView(world)?.packed;
         const judged = judgePlanting(world, {
             player,
             x,
             z,
-            ...(packed && { homePlanter: packed.planter || null }),
+            homePlanter: readPackedPlanter(readLocalGroupView(world)),
         });
         let shown: PlantToolRefusal | null = judged.refusal;
         const kept = roomRefusalRef.current;

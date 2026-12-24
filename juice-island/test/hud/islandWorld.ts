@@ -10,7 +10,7 @@ import {
     settleHeadlessScene,
     setWorldStanding,
 } from "@spawnite/engine/testing";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import { topLevel } from "../../src/land/levels";
 import { IslandChain } from "../../src/scenes/IslandChain";
 import { settleAtLevel } from "../island";

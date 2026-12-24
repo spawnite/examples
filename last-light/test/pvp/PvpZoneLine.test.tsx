@@ -2,7 +2,7 @@
 import { act, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { WorldProvider } from "@spawnite/engine";
+import { useLoading, WorldProvider } from "@spawnite/engine";
 import { drainEvents } from "@spawnite/engine/testing";
 import {
     PvpZoneLine,
@@ -118,6 +118,32 @@ describe("the PvP zone's line", () => {
             expect(view.queryByText(pvpZoneLine)).not.toBeNull();
             moveTo(inLight);
             step(deepScene, 0.2);
+            expect(view.queryByText(pvpZoneLine)).toBeNull();
+        },
+    );
+
+    it(
+        "keeps its seconds for a player who comes back in the zone until the loading screen lifts",
+        { timeout },
+        async () => {
+            const deepScene = await openDeep();
+            deepScene.join("ada", ...inZone);
+            useLoading.setState({ covered: true });
+            onTestFinished(() => useLoading.setState({ covered: false }));
+            const view = render(
+                <WorldProvider world={deepScene.world}>
+                    <PvpZoneLine />
+                </WorldProvider>,
+            );
+            onTestFinished(view.unmount);
+            step(deepScene, 0.2);
+            step(deepScene, pvpZoneLineSeconds * 2);
+            act(() => useLoading.setState({ covered: false }));
+            step(deepScene, 0.2);
+            expect(view.queryByText(pvpZoneLine)).not.toBeNull();
+            step(deepScene, pvpZoneLineSeconds - 0.4);
+            expect(view.queryByText(pvpZoneLine)).not.toBeNull();
+            step(deepScene, 0.4);
             expect(view.queryByText(pvpZoneLine)).toBeNull();
         },
     );

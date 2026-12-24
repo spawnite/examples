@@ -4,11 +4,11 @@ import {
     addOrSetTrait,
     readGameSeconds,
     requireAuthority,
-    setTimeOfDay,
     setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import { addItem } from "@spawnite/engine/inventory";
+import type { Scene } from "@spawnite/engine/testing";
 import { WorkshopMachine, WorkshopTrait } from "../../src/kits/diorama-village";
 import { farmDaySeconds } from "../../src/farm/closedTime";
 import { jobHours } from "../../src/farm/days";
@@ -20,10 +20,12 @@ import { bakery } from "../../src/farm/workshops";
 import {
     findDoor,
     findWorkshop,
-    compareWaitedAndClosed,
+    holdToWait,
     it,
     press,
-    spendAwayFrom,
+    openPaceWait,
+    readPaceAway,
+    readPaceClosed,
     standAtDoorAt,
     type Farmyard,
 } from "./farmyard";
@@ -58,14 +60,30 @@ function setLoafInOven(yard: Farmyard) {
     stepSeconds(yard.farm, 0.05);
 }
 
+/** Waits on the farm until her crate and bag hold the oven's loaf and her
+ *  bag's bake, which is all she has to bake, `hours` at most. */
+function waitForLoaves(yard: Farmyard, hours: number) {
+    holdToWait({
+        farm: yard.farm,
+        count: () => countBaked(yard),
+        rows: [
+            {
+                name: "her loaf and her bag's bake, waited",
+                atLeast: loaves,
+                bySeconds: readHoursSeconds(yard, hours),
+            },
+        ],
+    });
+    expect(countBaked(yard)).toBe(loaves);
+}
+
 it("collects her loaf in the oven through a night from 18:00, then bakes her bag's flour, as waiting does", async ({
     scene,
 }) => {
     const stayed = await openHiredFarm(scene);
     await standAtDoorAt(stayed, 18);
     setLoafInOven(stayed);
-    stepSeconds(stayed.farm, readHoursSeconds(stayed, jobHours.end + 0.5 - 18));
-    const waited = countBaked(stayed);
+    waitForLoaves(stayed, jobHours.end + 0.5 - 18);
     await stayed.farm.unmount();
 
     const slept = await openHiredFarm(scene);
@@ -74,7 +92,6 @@ it("collects her loaf in the oven through a night from 18:00, then bakes her bag
     press(slept, findDoor(slept));
     stepSeconds(slept.farm, 1);
 
-    expect(waited).toBe(loaves);
     expect(
         slept.farm.world.get(NightReportTrait)?.night.stacked[
             VillagerJob.Farm
@@ -114,43 +131,25 @@ it("collects her batch five seconds from done through a night from 20:00, the ni
     expect(oven.has(JobHeldTrait)).toBe(false);
 }, 180_000);
 
-it("collects her loaf in the oven through a walk home two hours later, then bakes her bag's flour, as waiting does", async ({
+it("collects her loaf in the oven through a walk home two hours later or two hours the game stood closed, then bakes her bag's flour, as waiting does", async ({
     scene,
 }) => {
-    const stayed = await openHiredFarm(scene);
-    setLoafInOven(stayed);
-    const seconds = readHoursSeconds(stayed, 2);
-    stepSeconds(stayed.farm, seconds);
-    const waited = countBaked(stayed);
-    await stayed.farm.unmount();
-
-    const left = await openHiredFarm(scene);
-    setLoafInOven(left);
-    setTimeOfDay(requireAuthority(left.farm.world), jobHours.start + 2);
-    const back = await spendAwayFrom(scene, left, {
+    const open = async (opened: Scene) => {
+        const yard = await openHiredFarm(opened);
+        setLoafInOven(yard);
+        return yard;
+    };
+    const pace = {
         map: FarmMap.Farm,
-        seconds,
-    });
-
-    expect(waited).toBe(loaves);
-    expect(countBaked(back)).toBe(loaves);
-}, 240_000);
-
-it("collects her loaf in the oven through two hours the game stood closed, then bakes her bag's flour, as waiting does", async ({
-    scene,
-}) => {
-    const { waited, closed, back } = await compareWaitedAndClosed(scene, {
-        map: FarmMap.Farm,
-        open: async (opened) => {
-            const yard = await openHiredFarm(opened);
-            setLoafInOven(yard);
-            return yard;
-        },
+        open,
         count: countBaked,
         seconds: farmDaySeconds / 12,
-    });
+    };
+    expect(await readPaceAway(scene, pace), "walked home").toBe(loaves);
+    const { closed, back } = await readPaceClosed(scene, pace);
     await back.farm.unmount();
+    expect(closed, "closed").toBe(loaves);
 
-    expect(waited).toBe(loaves);
-    expect(closed).toBe(loaves);
+    const stayed = await openPaceWait(scene, open);
+    waitForLoaves(stayed, 2);
 }, 240_000);

@@ -124,6 +124,9 @@ const farOutside = 0.25;
  *  clusters their centroids stand in, built once for one pose of it. */
 export class SoupDepth {
     private readonly cells = new Map<number, number[]>();
+    /** Each triangle's bounds, its low corner then its high one, six
+     *  numbers in a row, filled with `cells`. */
+    private bounds = new Float32Array(0);
     private readonly clusters: FaceCluster[];
     /** Each cluster's centroid and area normal, six numbers in a row, for
      *  the far field's loop over every cluster. */
@@ -166,6 +169,7 @@ export class SoupDepth {
      *  before one. */
     private fillCells() {
         const { points, triangles } = this.soup;
+        this.bounds = new Float32Array(triangles.length * 2);
         for (let face = 0; face < triangles.length; face += 3) {
             const low = [Infinity, Infinity, Infinity];
             const high = [-Infinity, -Infinity, -Infinity];
@@ -175,6 +179,8 @@ export class SoupDepth {
                     low[axis] = Math.min(low[axis], value);
                     high[axis] = Math.max(high[axis], value);
                 }
+            this.bounds.set(low, face * 2);
+            this.bounds.set(high, face * 2 + 3);
             for (
                 let column = cellOf(low[0]);
                 column <= cellOf(high[0]);
@@ -202,26 +208,36 @@ export class SoupDepth {
      *  inside; a pack's open sheets wind round points outside it, so the
      *  nearest face's side speaks first.
      *  ponytail: a point inside behind an inner sheet that faces it reads
-     *  clear; a watertight body per prop would lift it. */
-    readDepth(x: number, y: number, z: number) {
+     *  clear; a watertight body per prop would lift it.
+     *
+     *  A caller that keeps the deepest of many points passes the depth it
+     *  holds as `over`: a point no deeper than that answers 0, and the
+     *  search ends at the first face that near. */
+    readDepth(x: number, y: number, z: number, over = 0) {
+        if (this.isFarOutside(x, y, z)) return 0;
+        this.point[0] = x;
+        this.point[1] = y;
+        this.point[2] = z;
+        const distance = this.readNearest(over);
+        if (over > 0 && distance <= over) return 0;
+        if (distance < reachMetres && this.side >= 0) return 0;
+        if (this.readWinding() <= 0.5) return 0;
+        return Math.min(distance, reachMetres);
+    }
+
+    /** Whether the point x, y, z reads outside at one look, by the soup's
+     *  bounds or its dipoles: `readDepth` answers 0 there. */
+    isFarOutside(x: number, y: number, z: number) {
         const { low, high } = this;
-        if (
+        return (
             x < low[0] - reachMetres ||
             y < low[1] - reachMetres ||
             z < low[2] - reachMetres ||
             x > high[0] + reachMetres ||
             y > high[1] + reachMetres ||
-            z > high[2] + reachMetres
-        )
-            return 0;
-        if (this.readFarWinding(x, y, z) < farOutside) return 0;
-        this.point[0] = x;
-        this.point[1] = y;
-        this.point[2] = z;
-        const distance = this.readNearest();
-        if (distance < reachMetres && this.side >= 0) return 0;
-        if (this.readWinding() <= 0.5) return 0;
-        return Math.min(distance, reachMetres);
+            z > high[2] + reachMetres ||
+            this.readFarWinding(x, y, z) < farOutside
+        );
     }
 
     /** Metres from the point x, y, z to the soup's surface: the distance
@@ -237,8 +253,9 @@ export class SoupDepth {
     }
 
     /** The distance from `point` to the nearest face, up to
-     *  `reachMetres`, searching the grid's cells in shells outward. */
-    private readNearest() {
+     *  `reachMetres`, searching the grid's cells in shells outward, or the
+     *  first distance found that is no more than `enough`. */
+    private readNearest(enough = 0) {
         const [x, y, z] = this.point;
         const column = cellOf(x),
             row = cellOf(y),
@@ -246,6 +263,7 @@ export class SoupDepth {
         if (this.cells.size === 0) this.fillCells();
         const shells = Math.ceil(reachMetres / cellMetres);
         let best = reachMetres * reachMetres;
+        const enoughSquared = enough * enough;
         this.side = 0;
         this.query += 1;
         for (let shell = 0; shell <= shells; shell++) {
@@ -274,12 +292,29 @@ export class SoupDepth {
                         for (const face of list) {
                             if (this.seen[face / 3] === this.query) continue;
                             this.seen[face / 3] = this.query;
+                            if (this.isPast(face, best)) continue;
                             best = this.readFace(face, best);
+                            if (best < enoughSquared) return Math.sqrt(best);
                         }
                     }
                 }
         }
         return Math.sqrt(best);
+    }
+
+    /** Whether face `face`'s bounds alone stand farther from `point` than
+     *  `best`, squared, by more than `readFace` counts as a tie. */
+    private isPast(face: number, best: number) {
+        const { bounds, point } = this;
+        let squared = 0;
+        for (let axis = 0; axis < 3; axis++) {
+            const at = point[axis];
+            const under = bounds[face * 2 + axis] - at;
+            const over = at - bounds[face * 2 + 3 + axis];
+            const gap = under > 0 ? under : over > 0 ? over : 0;
+            squared += gap * gap;
+        }
+        return squared > best + 2e-10;
     }
 
     /** `best` or face `face`'s squared distance to `point` where nearer,

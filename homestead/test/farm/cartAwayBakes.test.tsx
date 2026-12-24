@@ -27,7 +27,8 @@ import {
 } from "./cartAwayYard";
 
 //  The time away alone, read against what each trip and walk home must
-//  hold. cartAway.extended.test.tsx waits each farm out live beside it.
+//  hold. cartAwayTrips.extended.test.tsx and cartAwayBakes.extended.test.tsx
+//  wait each farm out live beside it.
 
 for (const isMeadowOpen of [false, true])
     it(`loads the afternoon's trip off the farm from what Hazel had under way at a leaving at 13:00, ${isMeadowOpen ? "with the meadow open" : "on one plot"}`, async ({

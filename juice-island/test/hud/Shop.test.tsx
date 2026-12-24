@@ -15,6 +15,14 @@ import {
     stepWorld,
     WorldProvider,
 } from "@spawnite/engine";
+import { setUnixSeconds } from "@spawnite/engine/testing";
+import {
+    drawWeather,
+    findWeather,
+    IslandWeatherTrait,
+    readWindow,
+    Weather,
+} from "../../src/weather/weather";
 import {
     openingStepReward,
     countPlantedTrees,
@@ -28,6 +36,7 @@ import {
     calculateTreePrice,
     JuiceryTrait,
     islandUpgrades,
+    startingCoins,
 } from "../../src/juice/upgrades";
 import { findTreasury } from "../../src/juice/treasury";
 import { spawn } from "@spawnite/engine/core";
@@ -41,8 +50,10 @@ import {
     mostWorkers,
     pickerPlots,
     readPlotName,
+    readWorkerPrice,
 } from "../../src/workers/helpers";
 import { PlotCrop } from "../../src/land/layout";
+import { islandLevels } from "../../src/land/levels";
 import { Placing, Sheet, useHud } from "../../src/hud/hudStore";
 import { Shop } from "../../src/hud/Shop";
 import { shopItems, ShopTab } from "../../src/hud/shopCatalog";
@@ -81,13 +92,9 @@ async function openShop(coins: number, visiting?: Visiting) {
     return world;
 }
 
-/** The open tab's Picker card whose plot reads `effect`, such as "picks
- *  the west limes", found by its info button. */
+/** The open tab's Picker card whose plot reads `effect`. */
 function findPickerCard(effect: string) {
-    const info = screen.getByRole("button", {
-        name: new RegExp(`hired\\. ${effect}$`),
-    });
-    const card = info.parentElement?.parentElement;
+    const card = screen.getByText(effect).parentElement?.parentElement;
     if (!card) throw new Error(`No Picker card that ${effect}.`);
     return within(card);
 }
@@ -99,6 +106,22 @@ function findCard(name: string) {
     return within(card);
 }
 
+it("shows the first planting's net balance without a spending warning", async () => {
+    const world = await openShop(startingCoins);
+    act(() => {
+        setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
+            level: 1,
+        });
+        stepWorld(world);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Buy Lime tree" }));
+    expect(screen.getByText("30")).toBeTruthy();
+    expect(screen.getByText("+2 limes/min normally · holds 6")).toBeTruthy();
+    expect(screen.getByText("90 coins left")).toBeTruthy();
+    expect(screen.queryByText(/of the treasury/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Not now" })).toBeTruthy();
+});
+
 it("asks before a lime tree that costs above a tenth of the treasury", async () => {
     await openShop(100);
     expect(screen.queryByText(/of the treasury/)).toBeNull();
@@ -108,6 +131,7 @@ it("asks before a lime tree that costs above a tenth of the treasury", async () 
     );
 
     expect(screen.getByText("Spends 30% of the treasury")).not.toBeNull();
+    expect(screen.getByText("85 coins left")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Not now" })).not.toBeNull();
 });
 
@@ -132,6 +156,9 @@ it("buys a lime tree with no question below a tenth of the treasury", async () =
 
 it("shows the orange tree locked until the island buys the Orange orchard", async () => {
     const world = await openShop(1000);
+    expect(
+        findCard("Orange tree").getByText("+2 oranges/min normally · holds 12"),
+    ).toBeTruthy();
     expect(
         findCard("Orange tree")
             .getByText("Needs Orange orchard")
@@ -255,7 +282,7 @@ it("buys the faster handle on the Juicery tab and shows its card owned", async (
     const world = await openShop(1000);
     act(() => useHud.getState().setTab(ShopTab.Juicery));
     expect(
-        findCard("Faster handle").getByText("15 s to 10 s a bottle"),
+        findCard("Faster handle").getByText("15s → 10s per bottle"),
     ).not.toBeNull();
 
     fireEvent.click(
@@ -278,7 +305,7 @@ it("buys the faster handle on the Juicery tab and shows its card owned", async (
 });
 
 it("shows the price and missing coins on a worker the treasury cannot afford", async () => {
-    await openShop(10);
+    await openShop(readWorkerPrice(0) - 10);
     act(() => useHud.getState().setTab(ShopTab.Helpers));
 
     const button = findCard("Island worker").getByRole("button", {
@@ -287,7 +314,7 @@ it("shows the price and missing coins on a worker the treasury cannot afford", a
     expect(button.hasAttribute("disabled")).toBe(true);
     expect(button.textContent).not.toContain("Not enough coins");
     expect(
-        findCard("Island worker").getByText("140 more coins").className,
+        findCard("Island worker").getByText("10 more coins").className,
     ).not.toContain("sr-only");
 });
 
@@ -303,8 +330,25 @@ it("locks better gearing until the faster handle, naming it", async () => {
         findCard("Better gearing").getByText("Needs Faster handle"),
     ).not.toBeNull();
     expect(
-        findCard("Lime labels").getByText("lime bottles 6 to 7"),
+        findCard("Lime labels").getByText("6 → 7 coins per bottle"),
     ).not.toBeNull();
+});
+
+it("compares a stocked press running alone and with a held handle before payment", async () => {
+    await openShop(100);
+    act(() => useHud.getState().setTab(ShopTab.Juicery));
+    const handle = findCard("Faster handle");
+    const handleRate = "With fruit, up to 6 bottles/min or 12 while held";
+    expect(handle.getByText(handleRate)).toBeTruthy();
+    expect(
+        findCard("Better gearing").getByText(
+            "With fruit, up to 8 bottles/min or 16 while held",
+        ),
+    ).toBeTruthy();
+    fireEvent.click(handle.getByRole("button", { name: "Buy Faster handle" }));
+    expect(screen.getByText("15s → 10s per bottle")).toBeTruthy();
+    expect(screen.getByText(handleRate)).toBeTruthy();
+    expect(screen.getByText("64 coins left")).toBeTruthy();
 });
 
 it("hires a picker for the plot its card names, one card for each plot with a tree and no picker", async () => {
@@ -334,11 +378,7 @@ it("hires a picker for the plot its card names, one card for each plot with a tr
     act(() => useHud.getState().openShop(ShopTab.Helpers));
 
     expect(readTrait(findTreasury(world)!, TreasuryTrait)?.coins).toBe(600);
-    expect(
-        screen.queryByRole("button", {
-            name: /picks the north-west oranges$/,
-        }),
-    ).toBeNull();
+    expect(screen.queryByText("picks the north-west oranges")).toBeNull();
     expect(
         findPickerCard("picks the west limes").getByText("600"),
     ).not.toBeNull();
@@ -403,35 +443,54 @@ it("says the place was taken when a crewmate staffs the plot before the confirm"
     expect(readTrait(findTreasury(world)!, TreasuryTrait)?.coins).toBe(1000);
 });
 
-it("says every worker is hired when a crewmate hires the last one before the confirm", async () => {
-    const world = await openShop(1000);
-    //  The island's first step settles its record, so the crewmate's
-    //  hire below lands on a settled one.
-    await act(async () => stepWorld(world));
+it("requires a fresh choice at the next worker price after a crewmate hires", async () => {
+    const world = await openShop(100);
+    const authority = requireAuthority(world);
     act(() => useHud.getState().setTab(ShopTab.Helpers));
-    fireEvent.click(
-        findCard("Island worker").getByRole("button", {
-            name: "Buy Island worker",
-        }),
-    );
-    act(() =>
-        setTrait(requireAuthority(world), findHelpers(world)!, HelpersTrait, {
-            workers: mostWorkers,
-        }),
-    );
-    fireEvent.click(
-        within(screen.getByTestId("actions")).getByRole("button", {
-            name: "Buy",
-        }),
-    );
-    await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Buy Island worker" }));
+    expect(screen.getByText("70 coins left")).toBeTruthy();
+    act(() => {
+        setTrait(authority, findHelpers(world)!, HelpersTrait, { workers: 1 });
         stepWorld(world);
-        stepWorld(world);
-        await Promise.resolve();
     });
+    expect(screen.queryByRole("button", { name: "Buy" })).toBeNull();
+    const worker = findCard("Island worker");
+    expect(worker.getByText("300")).toBeTruthy();
+    expect(worker.getByText("200 more coins")).toBeTruthy();
+    act(() => {
+        setTrait(authority, findTreasury(world)!, TreasuryTrait, {
+            coins: 500,
+        });
+        stepWorld(world);
+    });
+    expect(readTrait(findHelpers(world)!, HelpersTrait)?.workers).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Buy Island worker" }));
+    expect(screen.getByText("200 coins left")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Buy" })).toBeTruthy();
+    expect(readTrait(findTreasury(world)!, TreasuryTrait)?.coins).toBe(500);
+});
 
-    expect(screen.queryByText("Another islander took that place")).toBeNull();
-    expect(screen.getAllByText("All workers hired").length).toBeGreaterThan(1);
+it("withdraws the offer when a crewmate hires the last worker", async () => {
+    const world = await openShop(1000);
+    const helpers = findHelpers(world)!;
+    const authority = requireAuthority(world);
+    act(() => {
+        setTrait(authority, helpers, HelpersTrait, {
+            workers: mostWorkers - 1,
+        });
+        useHud.getState().setTab(ShopTab.Helpers);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Buy Island worker" }));
+    expect(screen.getByText("400 coins left")).toBeTruthy();
+    act(() => {
+        setTrait(authority, helpers, HelpersTrait, { workers: mostWorkers });
+        stepWorld(world);
+    });
+    expect(screen.queryByRole("button", { name: "Buy" })).toBeNull();
+    const worker = findCard("Island worker");
+    expect(worker.getByText("All workers hired")).toBeTruthy();
+    expect(worker.queryByRole("button")).toBeNull();
+    expect(readTrait(findTreasury(world)!, TreasuryTrait)?.coins).toBe(1000);
 });
 
 it("sells every hire and every training on the Helpers tab, which the bubbles no longer offer", async () => {
@@ -514,22 +573,23 @@ it("scrolls to the card the top button recommends and tags it, until the player 
 it("buys the level its Upgrade island card offered, never the one after it a crewmate's purchase leaves next", async () => {
     const { world } = await mountIsland(undefined, 1);
     const authority = requireAuthority(world);
-    setTrait(authority, findJuicery(world)!, JuiceryTrait, { goalCount: 10 });
-    setTrait(authority, findTreasury(world)!, TreasuryTrait, { coins: 200 });
+    setTrait(authority, findJuicery(world)!, JuiceryTrait, {
+        goalCount: islandLevels[1].goal!.count,
+    });
+    setTrait(authority, findTreasury(world)!, TreasuryTrait, { coins: 100 });
     useHud.setState({ sheet: Sheet.Shop, tab: ShopTab.Island });
     render(
         <WorldProvider world={world}>
             <Shop />
         </WorldProvider>,
     );
-    //  30 of 200 asks first.
     fireEvent.click(screen.getByRole("button", { name: "Buy Upgrade island" }));
     //  A crewmate buys level 2 meanwhile, and level 3's goal and price are
     //  met before the question is answered.
     act(() => {
         setTrait(authority, findJuicery(world)!, JuiceryTrait, {
             level: 2,
-            goalCount: 24,
+            goalCount: islandLevels[2].goal!.count,
         });
         stepWorld(world);
     });
@@ -545,10 +605,10 @@ it("buys the level its Upgrade island card offered, never the one after it a cre
     });
 
     expect(readTrait(findJuicery(world)!, JuiceryTrait)?.level).toBe(2);
-    expect(readTrait(findTreasury(world)!, TreasuryTrait)?.coins).toBe(200);
+    expect(readTrait(findTreasury(world)!, TreasuryTrait)?.coins).toBe(100);
 });
 
-it("reads a lime tree's income at the stand at level 1, and pressed into bottles from level 2", async () => {
+it("shows the harvest and its sale value as the stand gives way to the press", async () => {
     const { world } = await mountIsland(undefined, 1);
     useHud.setState({ sheet: Sheet.Shop, tab: ShopTab.Orchard });
     render(
@@ -556,7 +616,10 @@ it("reads a lime tree's income at the stand at level 1, and pressed into bottles
             <Shop />
         </WorldProvider>,
     );
-    expect(findCard("Lime tree").getByText("+10 / min")).not.toBeNull();
+    expect(findCard("Lime tree").getByText("2 limes per harvest")).toBeTruthy();
+    expect(
+        findCard("Lime tree").getByText("Base price 5 coins per lime"),
+    ).toBeTruthy();
 
     act(() => {
         setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
@@ -564,11 +627,168 @@ it("reads a lime tree's income at the stand at level 1, and pressed into bottles
         });
         stepWorld(world);
     });
-    expect(findCard("Lime tree").getByText("+12 / min")).not.toBeNull();
+    expect(findCard("Lime tree").getByText("6 coins per bottle")).toBeTruthy();
+    act(() => {
+        setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
+            premiumBottles: true,
+        });
+        stepWorld(world);
+    });
+    expect(findCard("Lime tree").getByText("7 coins per bottle")).toBeTruthy();
+    act(() => useHud.getState().setTab(ShopTab.Juicery));
+    expect(
+        findCard("Lime labels").getByText("7 → 8 coins per bottle"),
+    ).toBeTruthy();
+});
+
+it("prices new labels at the current sale price and press speed while the offer is open", async () => {
+    const world = await openShop(100);
+    const authority = requireAuthority(world);
+    const seed = 7;
+    let day = 1_500_000;
+    while (drawWeather(seed, day) !== Weather.Heat) day++;
+    const heat = readWindow(seed, day)!;
+    act(() => {
+        setTrait(authority, findWeather(world)!, IslandWeatherTrait, {
+            seed,
+            settledDay: day,
+            hotDay: day,
+            hotFruit: PlotCrop.Lime,
+        });
+        setUnixSeconds(world, heat.startsAtSeconds + 10);
+        stepWorld(world);
+        useHud.getState().setTab(ShopTab.Juicery);
+    });
+    const labels = findCard("Lime labels");
+    expect(labels.getByText("9 → 11 coins per bottle")).toBeTruthy();
+    expect(
+        labels.getByText("Sell 4 new lime bottles/min for +8 coins/min"),
+    ).toBeTruthy();
+    fireEvent.click(labels.getByRole("button", { name: "Buy Lime labels" }));
+    act(() => {
+        setTrait(authority, findJuicery(world)!, JuiceryTrait, {
+            fasterHandle: true,
+        });
+        setUnixSeconds(world, heat.endsAtSeconds + 1);
+        stepWorld(world);
+    });
+    expect(screen.getByText("6 → 7 coins per bottle")).toBeTruthy();
+    expect(
+        screen.getByText("Sell 6 new lime bottles/min for +6 coins/min"),
+    ).toBeTruthy();
+});
+
+it("quotes the press a worker can hold as the crew upgrades it", async () => {
+    const world = await openShop(100);
+    act(() => useHud.getState().setTab(ShopTab.Helpers));
+    const worker = findCard("Island worker");
+    expect(
+        worker.getByText("Up to 8 bottles/min while holding a stocked press"),
+    ).toBeTruthy();
+    fireEvent.click(worker.getByRole("button", { name: "Buy Island worker" }));
+    act(() => {
+        setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
+            fasterHandle: true,
+        });
+        stepWorld(world);
+    });
+    expect(
+        screen.getByText("Up to 12 bottles/min while holding a stocked press"),
+    ).toBeTruthy();
+    expect(screen.getByText("70 coins left")).toBeTruthy();
+});
+
+it("uses a newly labelled bottle to show what premium glass adds to a sale", async () => {
+    const world = await openShop(1000);
+    act(() => {
+        setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
+            limeLabels: true,
+            fasterHandle: true,
+        });
+        stepWorld(world);
+        useHud.getState().setTab(ShopTab.Juicery);
+    });
+    const premium = findCard("Premium bottles");
+    expect(
+        premium.getByText("Lime juice · 7 → 8 coins per bottle"),
+    ).toBeTruthy();
+    expect(
+        premium.getByText("Sell 6 new lime bottles/min for +6 coins/min"),
+    ).toBeTruthy();
+});
+
+it("shows the load per trip for carriers and the stocked rate for a presser", async () => {
+    const world = await openShop(1000);
+    act(() => {
+        plantOpening(world);
+        setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
+            fasterHandle: true,
+        });
+        setTrait(requireAuthority(world), findHelpers(world)!, HelpersTrait, {
+            pickerTraining: HelperTraining.Capacity,
+        });
+        stepWorld(world);
+        useHud.getState().setTab(ShopTab.Helpers);
+    });
+    expect(
+        findCard("West limes picker").getByText("Up to 18 fruit per trip"),
+    ).toBeTruthy();
+    expect(
+        findCard("Bottler").getByText("Up to 12 bottles per trip"),
+    ).toBeTruthy();
+    const presser = findCard("Presser");
+    expect(presser.getByText("Up to 12 bottles/min with fruit")).toBeTruthy();
+    fireEvent.click(presser.getByRole("button", { name: "Buy Presser" }));
+    expect(screen.getByText("Up to 12 bottles/min with fruit")).toBeTruthy();
+});
+
+it("previews what each opening level buys before the goal is met", async () => {
+    const world = await openShop(0);
+    function showLevel(level: number) {
+        act(() => {
+            setTrait(
+                requireAuthority(world),
+                findJuicery(world)!,
+                JuiceryTrait,
+                { level },
+            );
+            stepWorld(world);
+            useHud.getState().setTab(ShopTab.Island);
+        });
+        return findCard("Upgrade island");
+    }
+    const press = showLevel(1);
+    expect(
+        press.getByText(`Fruit sold 0/${islandLevels[1].goal!.count}`),
+    ).toBeTruthy();
+    expect(press.getByText(/Press and counter/)).toBeTruthy();
+    expect(
+        press.getByText(/Base prices · 5 coins per lime → 6 per bottle/),
+    ).toBeTruthy();
+    expect(
+        press.getByText("With fruit, up to 4 bottles/min or 8 while held"),
+    ).toBeTruthy();
+    const dock = showLevel(2);
+    expect(
+        dock.getByText(`Bottles sold 0/${islandLevels[2].goal!.count}`),
+    ).toBeTruthy();
+    expect(dock.getByText(/Dock, boats and workers/)).toBeTruthy();
+    expect(
+        dock.getByText("Load 4 lime bottles for a 12 coin bonus"),
+    ).toBeTruthy();
+    expect(
+        dock.getByText(`Hire a worker for ${readWorkerPrice(0)} coins`),
+    ).toBeTruthy();
 });
 
 it("shows the balance after a purchase as the shared treasury changes", async () => {
     const world = await openShop(100);
+    act(() => {
+        setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
+            isFirstTreePaid: true,
+        });
+        stepWorld(world);
+    });
     fireEvent.click(
         findCard("Lime tree").getByRole("button", { name: "Buy Lime tree" }),
     );
@@ -594,8 +814,32 @@ it("shows the balance after a purchase as the shared treasury changes", async ()
     expect(buy.hasAttribute("disabled")).toBe(false);
 });
 
+it("shows learned jobs on a worker card even when the price skips confirmation", async () => {
+    const world = await openShop(readWorkerPrice(0) * 10);
+    act(() => {
+        setTrait(requireAuthority(world), findHelpers(world)!, HelpersTrait, {
+            taughtChores: readChoreBit(OrderKind.Pick),
+        });
+        useHud.getState().setTab(ShopTab.Helpers);
+    });
+    const worker = findCard("Island worker");
+    expect(
+        worker.getByRole("status", { name: "Pick fruit, learned" }),
+    ).toBeTruthy();
+    expect(
+        worker.getByRole("status", { name: "Sell bottles, teach" }),
+    ).toBeTruthy();
+    fireEvent.click(worker.getByRole("button", { name: "Buy Island worker" }));
+    expect(screen.queryByText(/of the treasury/)).toBeNull();
+    await act(async () => {
+        stepWorld(world);
+        stepWorld(world);
+    });
+    expect(readTrait(findHelpers(world)!, HelpersTrait)?.workers).toBe(1);
+});
+
 it("shows what the first worker knows before the island pays", async () => {
-    const world = await openShop(200);
+    const world = await openShop(readWorkerPrice(0) + 50);
     const authority = requireAuthority(world);
     const helpers = findHelpers(world)!;
     act(() => {
@@ -644,5 +888,7 @@ it("keeps shortfalls on purchases still for sale when the crew already owns an u
     act(() => useHud.getState().setTab(ShopTab.Helpers));
     expect(findCard("Batch prep").getByText("Owned")).toBeTruthy();
     expect(findCard("Batch prep").queryByText(/more coins/)).toBeNull();
-    expect(findCard("Island worker").getByText("150 more coins")).toBeTruthy();
+    expect(
+        findCard("Island worker").getByText(`${readWorkerPrice(0)} more coins`),
+    ).toBeTruthy();
 });

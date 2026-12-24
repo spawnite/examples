@@ -8,8 +8,8 @@ import {
 } from "@spawnite/engine/testing";
 import { expect } from "vitest";
 import { islandDaySeconds } from "../../src/weather/dayClock";
-import { game } from "../../src/game";
-import { IslandScene } from "../../src/scenes/IslandScene";
+import { game } from "../../src/tapGame";
+import { IslandScene } from "../../src/scenes/TapIsland";
 
 const { plugins, worldSaves } = game;
 /** A moment on the wall clock, partway through an island day. */

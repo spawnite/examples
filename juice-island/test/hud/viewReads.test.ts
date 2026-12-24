@@ -15,7 +15,7 @@ import { BrandTrait } from "../../src/brand/brandRecord";
 import { JuiceryTrait } from "../../src/juice/upgrades";
 import { DockBoardTrait } from "../../src/dock/dockBoard";
 import { FairMark, FestivalTrait, findFestival } from "../../src/dock/festival";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import { HelpersTrait } from "../../src/workers/helpers";
 import { readBrandSheet } from "../../src/hud/BrandSheet";
 import { readFestivalSheet } from "../../src/hud/FestivalSheet";

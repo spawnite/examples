@@ -10,7 +10,7 @@ import { springs, useLiveReducedMotion } from "@spawnite/ui";
 import { domAnimation, LazyMotion, m } from "motion/react";
 import type { ReactNode } from "react";
 import { readCoins } from "../juice/treasury";
-import { readTapSpot, type TapTarget } from "../controls/tap";
+import { readTapSpot, TapKind, type TapTarget } from "../controls/tap";
 import { useIsPointerDue } from "./useIsPointerDue";
 import { Marker } from "./ArrivalPointers";
 import {
@@ -20,7 +20,7 @@ import {
     type BestMove,
 } from "./bestMove";
 import { Coin } from "./Coin";
-import { useHud } from "./hudStore";
+import { isSameTarget, useHud } from "./hudStore";
 import { IslandPicture } from "./IslandPicture";
 import {
     GuideLine,
@@ -29,12 +29,13 @@ import {
     isGuideStepShown,
     OpeningGuideMarker,
     readStepPicture,
-    useGuideStep,
     useReadGuideStep,
     useSpendStepRecord,
 } from "./OpeningGuide";
 import { goalNouns, goalPictures } from "./shopCatalog";
 import { useIsPhone } from "./useIsPhone";
+import { useOpeningGoal, useOpeningHints } from "./openingGoal";
+import { GoalButton } from "./GoalButton";
 import { readBubbleHeight, useIsGroundTarget } from "./TapBubble";
 
 //  The one next move: one button
@@ -58,8 +59,11 @@ export function NextMove() {
     const openRecommended = useHud((state) => state.openRecommended);
     const isPhone = useIsPhone();
     const coins = useWorldRead(readCoins);
-    useSpendStepRecord(reading);
-    if (!move && !step) return null;
+    const goal = useOpeningGoal(reading.step);
+    useSpendStepRecord(
+        goal ? { step: null, isTeaching: reading.isTeaching } : reading,
+    );
+    if (!goal && !move && !step) return null;
     return (
         <Panel
             slot={Slot.Top}
@@ -69,7 +73,13 @@ export function NextMove() {
             className={`island-hud items-center ${isPhone ? "mt-[3.75em]" : ""}`}
         >
             <LazyMotion features={domAnimation}>
-                {move ? (
+                {goal ? (
+                    <GoalButton
+                        goal={goal}
+                        isCentred={isPhone}
+                        isPointing={reading.isTeaching}
+                    />
+                ) : move ? (
                     <MoveButton
                         key={move.item.name}
                         move={move}
@@ -140,6 +150,7 @@ export function MoveButton({
     isCentred,
     onPress,
 }: MoveButtonProps) {
+    const setGoalPanel = useHud((state) => state.setGoalPanel);
     const { item, price, gain, missing, pairedWith, goal, limit } = move;
     const isAffordable = missing === 0;
     const held = price - missing;
@@ -153,9 +164,13 @@ export function MoveButton({
           : `${held} of ${price} coins`;
     //  The cap's picture says its words only to the eye, so the name the
     //  button speaks carries them too.
-    const label = `${name}: ${progress}${limit ? `, ${limitMarks[limit].label}` : ""}`;
+    const capacity = Math.round(gain);
+    const benefit =
+        capacity > 0 ? `, up to ${capacity} more coins per minute` : "";
+    const label = `${name}: ${progress}${limit ? `, ${limitMarks[limit].label}` : ""}${benefit}`;
     return (
         <m.div
+            ref={setGoalPanel}
             initial={{ scale: 0.4 }}
             animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 520, damping: 22 }}
@@ -191,13 +206,13 @@ export function MoveButton({
                         className="flex flex-col items-start leading-none"
                     >
                         <Text as="span">{item.name}</Text>
-                        {gain > 0 && (
+                        {capacity > 0 && (
                             <Text
                                 as="span"
                                 tabular
                                 className="island-ink-go mt-0.5 text-[0.75em]"
                             >
-                                +{Math.round(gain)}
+                                Up to +{capacity}
                                 <Text as="span" className="text-[0.75em]">
                                     /min
                                 </Text>
@@ -309,8 +324,23 @@ function ProgressTag({ total, held, children }: ProgressTagProps) {
  *  else over the move while the treasury can pay for it. */
 export function NextMoveMarker() {
     const move = useBestMove();
-    const step = useGuideStep();
-    if (useIsPointerDue()) return null;
+    const { step, goal, chore, isPlantTarget, isTeaching } = useOpeningHints();
+    if (useIsPointerDue(chore, isPlantTarget) || isTeaching) return null;
+    if (goal) {
+        if (goal.action.kind === "work") return <OpeningGuideMarker />;
+        if (goal.action.kind !== "buy") return null;
+        const { target } = goal.action;
+        // When the income ranking suggests a tree, the press already
+        // has its own upgrade arrow. A Buy marker covers that arrow.
+        if (
+            target.kind === TapKind.Press &&
+            (!move ||
+                typeof move.target === "string" ||
+                !isSameTarget(move.target, target))
+        )
+            return null;
+        return <BuyMarker target={target} picture={goal.picture} />;
+    }
     if (!move || isGuideMarkerShown(move, step)) return <OpeningGuideMarker />;
     if (!isMoveReady(move)) return null;
     //  A hire or a training stands in the shop, which the button opens,

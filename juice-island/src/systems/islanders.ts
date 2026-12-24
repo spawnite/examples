@@ -437,6 +437,9 @@ export function fetchCounterCrates(step: AuthoritativeStep) {
         !moored ||
         isCastOffDue(moored.boat) ||
         isStackOwed(moored.boat) ||
+        // The round trip ashore can outlast the entire first order.
+        // Keep the deckhand aboard and leave sold crates for boat two.
+        moored.boat.sailed === 0 ||
         countCounterCrates({ sold: record.sold, fetched }) === 0
     )
         return;

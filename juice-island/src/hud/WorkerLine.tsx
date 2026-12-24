@@ -4,6 +4,7 @@ import {
     readWorkerOrder,
     readWorkerProgress,
 } from "../workers/orderState";
+import { IdleTap } from "./IdleTap";
 import { PressLine } from "./PressLine";
 import { listTargetIslanders, TapKind, type TapTarget } from "../controls/tap";
 import { readIslanderName, readIslanderTag, readSenderColour } from "./crew";
@@ -42,7 +43,7 @@ function readWorkerWords(
  *  player's own: its job mark as the island draws it, which the open
  *  bubble hides, with who it is at its corner and its seconds over its
  *  picture while it walks, then an arrow as it takes the goods away. The
- *  ring is the value while it works. None while no islander works it. */
+ *  ring is the value while it works. An idle station shows its own state. */
 export function WorkerLine({ target }: WorkerLineProps) {
     const self = usePlayer();
     const line = useWorldRead((world) => {
@@ -99,7 +100,8 @@ export function WorkerLine({ target }: WorkerLineProps) {
             </SpokenAs>
         </Text>
     );
-    if (target.kind !== TapKind.Press) return mark;
+    if (target.kind !== TapKind.Press)
+        return mark ?? <IdleTap target={target} />;
     return (
         <PressLine
             press={target.index}

@@ -6,10 +6,11 @@ import {
     screen,
     waitFor,
 } from "@testing-library/react";
-import { expect, onTestFinished, vi } from "vitest";
+import { afterEach, expect, onTestFinished, vi } from "vitest";
 import {
     holdInput,
     InputType,
+    readGameSeconds,
     Slot,
     WorldProvider,
     type PanelProps,
@@ -19,6 +20,7 @@ import {
     sendCommand,
     setTrait,
     stepSeconds,
+    teleport,
     type World,
 } from "@spawnite/engine/core";
 import { characters } from "@spawnite/engine/characters";
@@ -31,10 +33,17 @@ import {
     isMomentDone,
     isMomentWaiting,
 } from "../../src/farm/moments";
+import { findPlayersCharacter } from "../../src/farm/guide";
 import { MoveCoach } from "../../src/farm/MoveCoach";
 import { moveLesson } from "../../src/farm/moveLesson";
 import { Glade } from "../../src/scenes/Glade";
-import { it, loadFarmWorld, openResumedFarm, readRecord } from "./farmyard";
+import {
+    it,
+    loadFarmWorld,
+    openResumedFarm,
+    readPosition,
+    readRecord,
+} from "./farmyard";
 import { OnPage } from "./onPage";
 
 //  The movement controls on a new glade: up once the title has left, for
@@ -51,10 +60,24 @@ import { OnPage } from "./onPage";
 //  draws in place, and the scene's own copy stays in its HUD.
 vi.mock("@spawnite/engine", async (importOriginal) => {
     const engine = await importOriginal<typeof import("@spawnite/engine")>();
-    const { use } = await import("react");
+    const { use, useRef } = await import("react");
     const { OnPage } = await import("./onPage");
     return {
         ...engine,
+        //  A view whose reads come several steps apart, which the engine may
+        //  do. A headless run reads after each step.
+        useWorldRead: <Value,>(read: (world: World) => Value) => {
+            const lastRef = useRef<{ tick: number; value: Value } | null>(null);
+            return engine.useWorldRead((world) => {
+                const tick = Math.round(engine.readGameSeconds(world) * 60);
+                const last = lastRef.current;
+                if (last && last.tick !== tick && tick % page.readSteps !== 0)
+                    return last.value;
+                const value = read(world);
+                lastRef.current = { tick, value };
+                return value;
+            });
+        },
         usePreferredInput: () => usePreferredStore((state) => state.inputType),
         Hud: (props: Pick<PanelProps, "children">) =>
             use(OnPage) ? <>{props.children}</> : <engine.Hud {...props} />,
@@ -65,6 +88,12 @@ vi.mock("@spawnite/engine", async (importOriginal) => {
                 <engine.Panel {...props} />
             ),
     };
+});
+
+/** How many steps pass between two reads of a view. */
+const page = vi.hoisted(() => ({ readSteps: 1 }));
+afterEach(() => {
+    page.readSteps = 1;
 });
 
 /** The input the test puts in the player's hand. */
@@ -317,6 +346,73 @@ it(
             expect(screen.queryByText(moveLesson.label)).toBeNull(),
         );
         expect(isMomentDone(farm.world, GuideMoment.Run)).toBe(true);
+    },
+);
+
+//  The steps of an eighth of a second, and of a quarter.
+it.for([8, 15])(
+    "ends where the view reads every %i steps",
+    { timeout },
+    async (readSteps, { scene }) => {
+        const { farm } = await openGladeAfterTitle(scene);
+        drawCoach(farm.world);
+        await waitOutCoach(farm);
+        page.readSteps = readSteps;
+
+        await walkFor(farm, 1);
+
+        await waitFor(() =>
+            expect(screen.queryByText(moveLesson.label)).toBeNull(),
+        );
+        expect(isMomentDone(farm.world, GuideMoment.Run)).toBe(true);
+    },
+);
+
+it(
+    "shows the controls to a player already walking, read every 15 steps",
+    { timeout },
+    async ({ scene }) => {
+        const { farm } = await openGladeAfterTitle(scene);
+        page.readSteps = 15;
+        holdInput(farm, characters.inputs.move, { x: 0, y: 1 });
+        drawCoach(farm.world);
+        await act(async () => undefined);
+        //  Up to the first read past the beat.
+        const tick = Math.round(readGameSeconds(farm.world) * 60);
+        const shownTick = Math.ceil((tick + 0.4 * 60) / 15) * 15;
+        stepSeconds(farm, (shownTick - tick) / 60);
+        await act(async () => undefined);
+        const isUpAtFirst = screen.queryByText(moveLesson.label) !== null;
+        const wasDoneAtFirst = isMomentDone(farm.world, GuideMoment.Run);
+        stepSeconds(farm, 0.5);
+        await act(async () => undefined);
+
+        expect(isUpAtFirst).toBe(true);
+        expect(wasDoneAtFirst).toBe(false);
+        expect(isMomentDone(farm.world, GuideMoment.Run)).toBe(true);
+    },
+);
+
+it.for([1, 4, 15])(
+    "counts no teleport as a walk, read every %i steps",
+    { timeout },
+    async (readSteps, { scene }) => {
+        const { farm } = await openGladeAfterTitle(scene);
+        drawCoach(farm.world);
+        await waitOutCoach(farm);
+        page.readSteps = readSteps;
+        const farmer = findPlayersCharacter(farm.world);
+        if (!farmer) throw new Error("No farmer in the glade");
+        const start = readPosition(farmer).clone();
+
+        teleport(requireAuthority(farm.world), farmer, {
+            position: start.clone().setX(start.x + 3),
+        });
+        await waitOutCoach(farm);
+
+        expect(readPosition(farmer).distanceTo(start)).toBeGreaterThan(2.5);
+        expect(screen.getByText(moveLesson.label)).toBeDefined();
+        expect(isMomentDone(farm.world, GuideMoment.Run)).toBe(false);
     },
 );
 

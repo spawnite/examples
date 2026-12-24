@@ -82,10 +82,9 @@ export interface IslandLevelRow {
     view: LevelView;
 }
 
-/** The levels in order: index 0 is level 1. Each price and goal is a
- *  first guess for the play check, so each level takes longer than the
- *  one before: about 4, 10, 20, 40 and 60 minutes from a fresh island,
- *  estimates the design page's levels give. */
+/** The levels in order, starting at level 1. One lime harvest sold at
+ *  the stand opens the press. One more sold as juice opens the dock,
+ *  leaving enough to hire a worker on a two-tree island. */
 export const islandLevels: readonly IslandLevelRow[] = [
     {
         name: "Fruit stand",
@@ -96,9 +95,9 @@ export const islandLevels: readonly IslandLevelRow[] = [
     },
     {
         name: "Press and counter",
-        picture: "third-press",
-        price: 30,
-        goal: { kind: LevelGoal.FruitSold, count: 10 },
+        picture: "faster-press",
+        price: 20,
+        goal: { kind: LevelGoal.FruitSold, count: 2 },
         opens: [IslandFeature.Juicery],
         closes: [IslandFeature.FruitStand],
         view: LevelView.Press,
@@ -106,8 +105,8 @@ export const islandLevels: readonly IslandLevelRow[] = [
     {
         name: "Dock, boats and workers",
         picture: "boat",
-        price: 100,
-        goal: { kind: LevelGoal.BottlesSold, count: 24 },
+        price: 25,
+        goal: { kind: LevelGoal.BottlesSold, count: 2 },
         opens: [IslandFeature.Dock, IslandFeature.Workers],
         view: LevelView.Dock,
     },

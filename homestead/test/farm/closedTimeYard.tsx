@@ -16,7 +16,7 @@ import {
 
 //  The harbour's spans the game stands closed through, shared by the
 //  standard file, which reads what each span's load pays, and the extended
-//  sweep, which also waits each span out live to compare.
+//  sweep, which holds each to the same span spent away.
 
 /** The stall at work with a good the day's ship does not ask. */
 export const stallSpan: HarbourPaceOptions = {

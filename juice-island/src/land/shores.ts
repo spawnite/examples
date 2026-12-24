@@ -281,9 +281,16 @@ function readPolygonDistance(
     return isInside ? nearest : -nearest;
 }
 
+/** Reads metres inland of `loop`'s own waterline, out to sea negative, for
+ *  a shore that belongs to no level. */
+export function createShoreReader(loop: ShoreLoop) {
+    const polygon = sampleShore(loop);
+    return (x: number, z: number) => readPolygonDistance(polygon, x, z);
+}
+
 /** Metres past a shore's points beyond which the ground is seabed: the
  *  shelf and the drop. */
-const seaReach = shelfWidth + dropWidth;
+export const seaReach = shelfWidth + dropWidth;
 
 /** Each shore's box, grown by `seaReach`: a point outside every box of
  *  its level lies on the seabed, read with no distance. */

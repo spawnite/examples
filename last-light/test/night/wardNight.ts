@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { expect, onTestFinished } from "vitest";
 import { Vector3 } from "three";
 import {
     addOrSetTrait,
@@ -7,7 +9,13 @@ import {
     writeCommand,
     type PlayerEntity,
 } from "@spawnite/engine/core";
-import { addPlayer, spawnBareCharacter } from "@spawnite/engine/testing";
+import {
+    addPlayer,
+    captureWorldForTest,
+    restoreWorldForTest,
+    spawnBareCharacter,
+    type WorldCheckpointForTest,
+} from "@spawnite/engine/testing";
 import { Material } from "../../src/gathering/kinds";
 import { cycleSeconds, nightSeconds } from "../../src/night/clock";
 import { night as nightPlugin } from "../../src/night/night.plugin";
@@ -18,7 +26,12 @@ import { readLanternLights } from "../../src/night/lanterns";
 import { bellLeadSeconds } from "../../src/night/table";
 import { readRiseCost } from "../../src/gathering/resources";
 import { giveMaterials } from "./saveFixture";
-import { openNight, type NightOptions, type NightScene } from "./scene";
+import {
+    mountNight,
+    type CloseKeeper,
+    type NightOptions,
+    type NightScene,
+} from "./scene";
 import { writeStart } from "./startNight";
 
 //  A ward night round the post at the origin, opened, its players on its
@@ -41,14 +54,62 @@ export function joinPlayer(night: NightScene, name: string, x: number, z = 0) {
     });
 }
 
-/** Steps `night` past its sieges' leads: the bell's own, then the first
+/** Plays `night` past its sieges' leads: the bell's own, then the first
  *  night's card where one waits for it. */
-export function stepToFirstWave(night: NightScene) {
+export function playToFirstWave(night: NightScene) {
     night.step(bellLeadSeconds);
     const isWaiting = night.world
         .query(SiegeTrait)
         .some((siege) => siege.get(SiegeTrait)?.stage === SiegeStage.Ready);
     if (isWaiting) night.step(nightCardLeadSeconds - bellLeadSeconds);
+}
+
+/** The first waves the running file's cases played to, each by the state
+ *  its night left the bell in. */
+const firstWaves = {
+    file: "",
+    byBell: new Map<string, WorldCheckpointForTest>(),
+};
+
+/** Every byte of `checkpoint` as one short name. */
+function nameCheckpoint({
+    image,
+    blobs,
+    tick: atTick,
+    schedule,
+}: WorldCheckpointForTest) {
+    const hash = createHash("sha256");
+    hash.update(JSON.stringify([image, atTick, schedule]));
+    for (const name of Object.keys(blobs).sort())
+        hash.update(name).update(blobs[name]);
+    return hash.digest("hex");
+}
+
+/** Stands `night` at its first wave, as `playToFirstWave` plays it there,
+ *  and answers whether it was restored. The first case of a file to leave
+ *  the bell in a state plays its lead and keeps the wave it reaches, and a
+ *  later case that leaves it in the same state, to the byte, restores that
+ *  wave into its own world. A state no case left it in is played, so a
+ *  case that sets anything of its own in the world before the wave never
+ *  meets another's. Only what the world holds counts: a case that sets a
+ *  spy or a module's state before the wave calls `playToFirstWave`. */
+export function stepToFirstWave(night: NightScene): boolean {
+    const file = expect.getState().testPath ?? "";
+    if (firstWaves.file !== file) {
+        firstWaves.file = file;
+        firstWaves.byBell.clear();
+    }
+    const bell = nameCheckpoint(captureWorldForTest(night.world));
+    const wave = firstWaves.byBell.get(bell);
+    if (!wave) {
+        playToFirstWave(night);
+        firstWaves.byBell.set(bell, captureWorldForTest(night.world));
+        return false;
+    }
+    const { problems } = restoreWorldForTest(night.world, wave);
+    if (problems.length > 0)
+        throw new Error(`The first wave's restore: ${problems.join(" ")}`);
+    return true;
 }
 
 /** Marks each of `players` as having seen the first night's card, as a
@@ -81,6 +142,7 @@ export async function openWardNight(
         role,
         level,
         beforeStart,
+        keepClose = (close) => onTestFinished(close),
     }: Pick<NightOptions, "map" | "role" | "level"> & {
         isInLead?: boolean;
         access?: SiegeAccess;
@@ -89,15 +151,15 @@ export async function openWardNight(
             players: readonly PlayerEntity[],
             world: NightScene["world"],
         ) => void;
+        /** Takes the night's close; the case's end closes it where left
+         *  out. */
+        keepClose?: CloseKeeper;
     } = {},
 ) {
-    const night = await openNight({
-        second: nightStart + 1,
-        lanterns,
-        map,
-        role,
-        level,
-    });
+    const night = await mountNight(
+        { second: nightStart + 1, lanterns, map, role, level },
+        keepClose,
+    );
     const players = Array.from({ length: defenders }, (_, index) => {
         const angle = (index / defenders) * Math.PI * 2;
         const player = joinPlayer(

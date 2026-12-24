@@ -346,6 +346,9 @@ export async function createHandInGunRead(keeper: Keeper, id: RifleId) {
             }
         }
         const deepest = new Map<string, InGunRead>();
+        /** What `deepest` holds of a hand's part in a drawn part. */
+        const findRead = (part: string, side: number, hand: HandPart) =>
+            deepest.get(`${part} ${handSides[side]} ${hand}`);
         const note = (
             part: string,
             side: number,
@@ -410,7 +413,13 @@ export async function createHandInGunRead(keeper: Keeper, id: RifleId) {
                             solid.name,
                             side,
                             hand,
-                            solid.depth.readDepth(x, y, z),
+                            //  Only a depth past the one held changes it.
+                            solid.depth.readDepth(
+                                x,
+                                y,
+                                z,
+                                findRead(solid.name, side, hand)?.depth,
+                            ),
                             x,
                             y,
                             z,
@@ -421,7 +430,12 @@ export async function createHandInGunRead(keeper: Keeper, id: RifleId) {
                         boltSolid.name,
                         side,
                         hand,
-                        boltSolid.depth.readDepth(at.x, at.y, at.z),
+                        boltSolid.depth.readDepth(
+                            at.x,
+                            at.y,
+                            at.z,
+                            findRead(boltSolid.name, side, hand)?.depth,
+                        ),
                         x,
                         y,
                         z,
@@ -481,18 +495,11 @@ export async function createHandInGunRead(keeper: Keeper, id: RifleId) {
                 z: number,
             ) => {
                 if (!isIn(x, y, z, low, high)) return;
-                const depth = skin.readDepth(x, y, z);
-                if (depth > 0)
-                    note(
-                        name,
-                        side,
-                        nearestPart(x, y, z),
-                        depth,
-                        x,
-                        y,
-                        z,
-                        true,
-                    );
+                if (skin.isFarOutside(x, y, z)) return;
+                const hand = nearestPart(x, y, z);
+                const held = findRead(name, side, hand)?.inSkin;
+                const depth = skin.readDepth(x, y, z, held);
+                if (depth > 0) note(name, side, hand, depth, x, y, z, true);
             };
             for (const solid of statics) {
                 if (!overlaps(solid.low, solid.high)) continue;

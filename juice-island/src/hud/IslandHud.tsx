@@ -1,3 +1,4 @@
+import { OrderKind } from "../workers/helpers";
 import { LobbyHud } from "../lobby/LobbyHud";
 import { useLobby } from "../lobby/lobbyStore";
 import { useNameNewIsland } from "../lobby/useNameNewIsland";
@@ -9,24 +10,20 @@ import { BoatPointer } from "./BoatPointer";
 import { BottleBook } from "./BottleBook";
 import { BasketChip } from "./BasketChip";
 import { LevelChip } from "./LevelChip";
-import { useActiveTutorial } from "@spawnite/engine/tutorials";
 import { ChoreTutorialTargets } from "./ChoreTutorialTargets";
 import { ChoreMarkers } from "./ChoreMarkers";
 import { PlantTutorialTarget } from "./PlantTutorialTarget";
 import { WalkTutorialTarget } from "./WalkTutorialTarget";
 import { ZoomHint } from "./ZoomHint";
+import { islandIntroTutorial } from "../controls/tutorials";
 import {
     IslandCaption,
     useEndLobbyCaption,
     useIsCaptionDue,
 } from "./SceneCaption";
-import { islandIntroTutorial } from "../controls/tutorials";
+import { useOpeningHints } from "./openingGoal";
 import { NextMove, NextMoveMarker } from "./NextMove";
-import {
-    isGuideMarkerShown,
-    useGuideStep,
-    useSpendRecordRetry,
-} from "./OpeningGuide";
+import { isGuideMarkerShown, useSpendRecordRetry } from "./OpeningGuide";
 import { useBestMove } from "./bestMove";
 import { DockBoardSheet } from "./DockBoardSheet";
 import { FairBanner } from "./FairBanner";
@@ -71,10 +68,10 @@ export function IslandHud() {
     const isPlacing = useHud((state) => state.placing !== Placing.None);
     //  A visitor the guide leads, on a public island, sees its marker
     //  rather than the arrival's, as the next move's marker reads it.
-    const isGuided = isGuideMarkerShown(useBestMove(), useGuideStep());
-    const isTeaching = useActiveTutorial() !== null;
-    //  The first tree's hand waits for the island's caption.
-    const isCaptionDue = useIsCaptionDue(islandIntroTutorial);
+    const { step, goal, chore, isPlantTarget, isTeaching } = useOpeningHints();
+    const isIntroDue = useIsCaptionDue(islandIntroTutorial);
+    const canPoint = !isPlacing && (!!goal || !isIntroDue);
+    const isGuided = isGuideMarkerShown(useBestMove(), step) || !!goal;
     //  The lobby's own buttons alone while it shows, over its sea.
     if (isLobbyOpen)
         return (
@@ -86,7 +83,7 @@ export function IslandHud() {
     return (
         <>
             <Hud>
-                <LevelChip />
+                <LevelChip hasGoal={!!goal} />
                 <BasketChip />
                 <KeepIslandLine />
                 {/*  Through placing too, so no purchase goes untold. */}
@@ -99,9 +96,11 @@ export function IslandHud() {
                         <ShopButton />
                         <MoreButton />
                         <NextMove />
-                        <StatusLine />
+                        <StatusLine
+                            isLoadShown={goal?.progress?.unit === "loaded"}
+                        />
                         <ZoomHint />
-                        <IslandCaption />
+                        <IslandCaption hasGoal={!!goal} />
                     </>
                 )}
                 <ArrivalCard />
@@ -124,13 +123,20 @@ export function IslandHud() {
                 <TouchControls hidden />
             </Hud>
             <PlacingBar />
-            <ArrivalPointers isHidden={isGuided || isTeaching} />
-            {!isPlacing && <BoatPointer />}
-            {!isPlacing && <NextMoveMarker />}
-            {!isPlacing && !isCaptionDue && <PlantTutorialTarget />}
-            {!isPlacing && <WalkTutorialTarget />}
-            {!isPlacing && <ChoreTutorialTargets />}
-            {!isPlacing && <ChoreMarkers />}
+            <ArrivalPointers
+                canPoint={canPoint}
+                isHidden={isGuided || isTeaching}
+            />
+            {!isPlacing && (
+                <BoatPointer
+                    showHand={canPoint && (chore === OrderKind.Load || !goal)}
+                />
+            )}
+            {canPoint && <NextMoveMarker />}
+            {canPoint && isPlantTarget && <PlantTutorialTarget />}
+            {canPoint && <WalkTutorialTarget />}
+            {canPoint && <ChoreTutorialTargets chore={chore} />}
+            {canPoint && !goal && <ChoreMarkers chore={chore} />}
         </>
     );
 }

@@ -10,10 +10,10 @@ import {
     setTimeOfDay,
     setTrait,
     stepSeconds,
-    stepUntil,
     teleport,
     type Entity,
 } from "@spawnite/engine/core";
+import { addItem } from "@spawnite/engine/inventory";
 import { BuildStageTrait } from "../../src/kits/diorama-village";
 import {
     findHillSite,
@@ -27,6 +27,8 @@ import { JobTrait, VillagerJobTrait } from "../../src/farm/jobs";
 import { FarmMap } from "../../src/farm/maps";
 import { findLarder, LarderKind, LarderTrait } from "../../src/farm/larder";
 import type { FarmItem } from "../../src/farm/items";
+import { stallJobRules } from "../../src/farm/harbourJobs";
+import { findTill, TillTrait } from "../../src/farm/till";
 import { stallGoods } from "../../src/farm/plot";
 import {
     BerthTrait,
@@ -42,6 +44,7 @@ import { MineDoor } from "../../src/farm/mineRooms";
 import { keepMouthOpen } from "../../src/farm/save";
 import {
     closeSaveFor,
+    holdToWait,
     leaveEarlier,
     leavingSeconds,
     onRoad,
@@ -259,6 +262,25 @@ export type HillJobYard = Awaited<ReturnType<typeof openHillJob>>;
 export const openStall = (scene: Parameters<typeof openHillJob>[0]) =>
     openHillJob(scene, HillHouse.Stallkeeper);
 
+/** The stallkeeper just after the first sale of a full tray, her next sale
+ *  half a minute off. */
+export async function openAfterFirstSale(
+    scene: Parameters<typeof openHillJob>[0],
+) {
+    const yard = await openStall(scene);
+    const { world } = yard.farm;
+    const authority = requireAuthority(world);
+    const till = findTill(world) ?? expect.unreachable("no till");
+    addItem(authority, yard.villager, {
+        item: findFreeGood(yard),
+        count: stallJobRules.tray - 1,
+    });
+    setTrait(authority, till, TillTrait, {
+        readyAtSeconds: readGameSeconds(world) + stallJobRules.saleSeconds,
+    });
+    return yard;
+}
+
 export const openQuay = (scene: Parameters<typeof openHillJob>[0]) =>
     openHillJob(scene, HillHouse.QuayHand);
 
@@ -304,22 +326,60 @@ async function spendAwayFromHarbour(
     return back;
 }
 
-/** What a hill job pays the wallet through `seconds` waited on the
- *  harbour and through `seconds` spent away from it on the village, each
- *  opened fresh by `open`, as `compareWaitedAndAway` does for the farm and
- *  the village. */
-export async function compareHarbourWaitedAndAway(
+/** A time away from the harbour, held to the same seconds waited there. */
+export interface HarbourAwayRow {
+    seconds: number;
+    /** The most coins the time away may pay under waiting.
+     *  @defaultValue no most */
+    within?: number;
+}
+
+/** What `holdHarbourToWait` takes: how to open the harbour with its job
+ *  working, and each time away held to one wait of it. */
+export interface HoldHarbourOptions extends Pick<HarbourPaceOptions, "open"> {
+    rows: HarbourAwayRow[];
+    /** Whether the wait jumps the night's still hours, as `holdToWait` takes
+     *  it. */
+    isNightJumped?: boolean;
+}
+
+/** Holds what a hill job pays the wallet through each of `rows`' times away
+ *  to one wait on the harbour: never more, and no less than a row's
+ *  `within` allows, each world opened fresh by `open`. Returns what each
+ *  time away paid, and the seconds waiting first paid at, where the wait
+ *  ran to it. */
+export async function holdHarbourToWait(
     scene: Parameters<typeof openSavedHarbour>[0],
-    { open, seconds }: HarbourPaceOptions,
+    { open, rows, isNightJumped }: HoldHarbourOptions,
 ) {
+    const aways: number[] = [];
+    for (const { seconds } of rows) {
+        const { away, back } = await readHarbourAway(scene, { open, seconds });
+        await back.farm.unmount();
+        aways.push(away);
+    }
     const stayed = await open(scene);
     const before = readCoins(stayed);
-    stepSeconds(stayed.farm, seconds);
-    const waited = readCoins(stayed) - before;
+    const from = readGameSeconds(stayed.farm.world);
+    let firstPaidSeconds: number | null = null;
+    holdToWait({
+        farm: stayed.farm,
+        isNightJumped,
+        count: () => {
+            const paid = readCoins(stayed) - before;
+            if (paid > 0)
+                firstPaidSeconds ??= readGameSeconds(stayed.farm.world) - from;
+            return paid;
+        },
+        rows: rows.map(({ seconds, within }, index) => ({
+            name: `${seconds} s waited on the harbour`,
+            atLeast: aways[index],
+            bySeconds: seconds,
+            within,
+        })),
+    });
     await stayed.farm.unmount();
-    const { away, back } = await readHarbourAway(scene, { open, seconds });
-    await back.farm.unmount();
-    return { waited, away };
+    return { aways, firstPaidSeconds: firstPaidSeconds as number | null };
 }
 
 /** What a hill job pays the wallet through `seconds` spent away from the
@@ -334,25 +394,6 @@ export async function readHarbourAway(
     const start = readCoins(left);
     const back = await spendAwayFromHarbour(scene, left, seconds);
     return { away: readCoins(back) - start, back };
-}
-
-/** What a hill job pays the wallet through `seconds` waited on the
- *  harbour and through `seconds` the game stood closed with the player
- *  there, each opened fresh by `open`, as `compareWaitedAndClosed` does
- *  for the farm and the village, and the load that followed the closed
- *  time, which the caller unmounts. */
-export async function compareHarbourWaitedAndClosed(
-    scene: Parameters<typeof openSavedHarbour>[0],
-    { open, seconds }: HarbourPaceOptions,
-) {
-    const stayed = await open(scene);
-    const before = readCoins(stayed);
-    stepSeconds(stayed.farm, seconds);
-    const waited = readCoins(stayed) - before;
-    await stayed.farm.unmount();
-    //  Both open at the same hour: the wait runs on from it, and the closed
-    //  time from the hour the save read.
-    return { waited, ...(await readHarbourClosed(scene, { open, seconds })) };
 }
 
 /** What a hill job pays the wallet through `seconds` the game stood
@@ -372,8 +413,8 @@ export async function readHarbourClosed(
     return { closed: readCoins(back) - start, back };
 }
 
-/** What `compareHarbourWaitedAndAway` takes: how to open the harbour
- *  with its job working, and the seconds waited or away. */
+/** How to open the harbour with its job working, and the seconds spent away
+ *  from it or closed. */
 export interface HarbourPaceOptions {
     open: (
         scene: Parameters<typeof openSavedHarbour>[0],
@@ -381,33 +422,26 @@ export interface HarbourPaceOptions {
     seconds: number;
 }
 
-/** The seconds a hill job first pays the wallet waited on the harbour
- *  from the world `open` stands, and what the same world's job pays once
- *  it spends those seconds away, a second short: through it the time
- *  away has paid nothing, since it never pays a sale or a load sooner
- *  than waiting, as `compareFirstLanding` does for a crate. */
-export async function compareHarbourFirstLanding(
+/** What `readHarbourAwayBeforePay` takes: how to open the harbour with its
+ *  job working, and the seconds waiting on it first pays at. */
+export interface BeforePayOptions extends Pick<HarbourPaceOptions, "open"> {
+    firstPaidSeconds: number;
+}
+
+/** What a hill job pays the wallet through a time away that ends a second
+ *  before waiting first pays, at `firstPaidSeconds`: nothing, since the time
+ *  away never pays a sale or a load sooner than waiting, as
+ *  `compareFirstLanding` finds for a crate. */
+export async function readHarbourAwayBeforePay(
     scene: Parameters<typeof openSavedHarbour>[0],
-    { open }: Pick<HarbourPaceOptions, "open">,
+    { open, firstPaidSeconds }: BeforePayOptions,
 ) {
-    const stayed = await open(scene);
-    const before = readCoins(stayed);
-    const from = readGameSeconds(stayed.farm.world);
-    stepUntil(stayed.farm, () => readCoins(stayed) > before, {
-        maxSeconds: 900,
+    const { away, back } = await readHarbourAway(scene, {
+        open,
+        seconds: firstPaidSeconds - 1 - leavingSeconds,
     });
-    const waitedSeconds = readGameSeconds(stayed.farm.world) - from;
-    await stayed.farm.unmount();
-    const left = await open(scene);
-    const start = readCoins(left);
-    const back = await spendAwayFromHarbour(
-        scene,
-        left,
-        waitedSeconds - 1 - leavingSeconds,
-    );
-    const away = readCoins(back) - start;
     await back.farm.unmount();
-    return { waitedSeconds, away };
+    return away;
 }
 
 /** The harbour with `house`'s villager at work and the store stocked:

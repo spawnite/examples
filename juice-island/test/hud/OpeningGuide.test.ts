@@ -181,6 +181,18 @@ it("sends a player's first fruit to the press before the next ripe tree", async 
     expect(step?.line).toBe("Drop 2 at the press");
 });
 
+it("keeps the first batch headed to the press when another harvest ripens", async () => {
+    const { world } = await openBareIslandAt(2, null, start);
+    const { player } = join(world);
+    const writer = requireAuthority(world);
+    const tree = findSocket(world, 0)!;
+    setTrait(writer, tree, SocketTrait, { planted: true });
+    addCargo(writer, tree, [{ cargo: lime }]);
+    completeTutorial(writer, player, choreTutorials[OrderKind.Pick]);
+    carry(world, player, 2);
+    expect(findGuideStep(world, player)?.action).toBe(GuideAction.Deposit);
+});
+
 it("sends a basket with room on to the next ripe tree once the player dropped fruit off, and to the press once it is full", async () => {
     const { world, player } = await openFresh();
     plantAndGrow(world);

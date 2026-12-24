@@ -90,7 +90,13 @@ import { openNextWave } from "../../src/devtools/night";
 import { BoardTallyTrait } from "../../src/board/tally";
 import { NightResultTrait } from "../../src/night/result";
 import { endWait, type NightScene } from "./scene";
-import { joinPlayer, openWardNight, stepToFirstWave, tick } from "./wardNight";
+import {
+    joinPlayer,
+    openWardNight,
+    playToFirstWave,
+    stepToFirstWave,
+    tick,
+} from "./wardNight";
 
 //  The cases stand homes and neighbours on the 100 m meadow, placed for a
 //  level-1 light of 12 m, so it stays 12 m here. The light's size has its
@@ -1616,6 +1622,44 @@ describe("the home night's runner", () => {
     }, 60_000);
 });
 
+describe("the first wave the other cases open at", () => {
+    it("is reached from the bell, and restores to the wave a night plays to", async () => {
+        /** Ten seconds past a night's first wave, reached by `reach`. */
+        const readNight = async (reach: (night: NightScene) => void) => {
+            //  Closed here, so the next night's world takes its place.
+            let close: (() => Promise<void>) | undefined;
+            const { night } = await openWardNight(1, undefined, {
+                isInLead: true,
+                keepClose: (given) => {
+                    close = given;
+                },
+            });
+            try {
+                expect(readSiege(night).stage).toBe(SiegeStage.Ready);
+                expect(living(night)).toHaveLength(0);
+                reach(night);
+                expect(readSiege(night).stage).toBe(SiegeStage.Wave);
+                night.step(10);
+                expect(living(night).length).toBeGreaterThan(0);
+                const {
+                    image,
+                    blobs,
+                    tick: at,
+                } = captureWorldForTest(night.world);
+                return { image, blobs, at };
+            } finally {
+                await close?.();
+            }
+        };
+        const played = await readNight(playToFirstWave);
+        await readNight(stepToFirstWave);
+        const restored = await readNight((night) => {
+            expect(stepToFirstWave(night)).toBe(true);
+        });
+        expect(restored).toEqual(played);
+    }, 60_000);
+});
+
 describe("the home night's spawn search", () => {
     it("passes unavailable samples to reach built floor in the same band", async () => {
         const { night } = await openWardNight(1, undefined, { isInLead: true });
@@ -1763,7 +1807,8 @@ describe("the home night's spawn search", () => {
                     return ground.SpawnCheck.Blocked;
                 });
             try {
-                stepToFirstWave(night);
+                //  Played: the search is changed for this case alone.
+                playToFirstWave(night);
                 night.step(2);
                 expect(distances).toContain(19);
                 expect(distances).toContain(17);

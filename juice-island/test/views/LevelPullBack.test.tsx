@@ -26,7 +26,7 @@ import {
 } from "../../src/juice/stations";
 import { JuiceryTrait, readIslandLevel } from "../../src/juice/upgrades";
 import { findTreasury } from "../../src/juice/treasury";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import { islandLevels } from "../../src/land/levels";
 import { frameIsland } from "../../src/views/IslandCamera";
 import {

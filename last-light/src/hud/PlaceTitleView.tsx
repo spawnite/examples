@@ -7,6 +7,7 @@ import {
     Text,
     TransformTrait,
     useCharacter,
+    useLoading,
     useSettings,
     useWorld,
     useWorldRead,
@@ -34,8 +35,8 @@ import {
 //  lines on a soft wash. It fades in, holds and fades out over its seconds,
 //  and draws nothing while a fight's own prompt holds the top of the
 //  screen: a lesson, a guardian's bar or a night near. A news line that
-//  outranks it stands its clock still, so it goes on after from where it
-//  stood. Its look is the `ll-place` classes in src/styles.css.
+//  outranks it, or a loading screen over the page, stands its clock still,
+//  so it goes on after from where it stood. Its look is the `ll-place` classes in src/styles.css.
 
 /** Whether a fight's own prompt holds the top of the screen for the
  *  reader standing at `at`. */
@@ -64,7 +65,7 @@ export function PlaceTitleView({ source }: { source: TitleSource }) {
             read,
             now,
             isTopHeld(read, at),
-            isNewsAbove(NewsRank.Place),
+            isNewsAbove(NewsRank.Place) || useLoading.getState().covered,
         );
         if (!showing || showing.title.source !== source) return null;
         return {

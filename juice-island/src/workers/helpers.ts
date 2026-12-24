@@ -119,6 +119,16 @@ export const mostWorkers = 4;
  *  which a save that names no count restores with. */
 export const workersBeforePurchase = 2;
 
+/** The first two bottle rewards cover a first worker. Further hires
+ *  keep their full price as the island grows. */
+const firstWorkerPrice = 30;
+const workerPriceStep = 150;
+
+/** The price of the next worker with `workers` already on the island. */
+export function readWorkerPrice(workers: number) {
+    return workers === 0 ? firstWorkerPrice : workerPriceStep * (workers + 1);
+}
+
 /** Whom the island has hired, which its record keeps: a bit for each of
  *  `pickerPlots` a picker works, how many pressers and bottlers, one a
  *  press each from the west press on, and each job's training. */

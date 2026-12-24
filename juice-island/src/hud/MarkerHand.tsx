@@ -1,4 +1,5 @@
 import { Icon } from "@spawnite/engine";
+import { useActiveTutorial } from "@spawnite/engine/tutorials";
 import { useLiveReducedMotion } from "@spawnite/ui";
 import { domAnimation, LazyMotion, m } from "motion/react";
 import { useEffect, useState } from "react";
@@ -32,6 +33,7 @@ export function MarkerHand({ toward = HandToward.Down }: MarkerHandProps) {
     const sign = toward === HandToward.Down ? 1 : -1;
     const [isDue, setDue] = useState(false);
     const isStill = useLiveReducedMotion();
+    const isPointing = useActiveTutorial() !== null;
     //  ponytail: timed from the marker's mount, not from the player's last
     //  tap; a tap elsewhere that leaves the marker standing keeps the
     //  hand, which only says the same thing again.
@@ -39,13 +41,13 @@ export function MarkerHand({ toward = HandToward.Down }: MarkerHandProps) {
         const timer = setTimeout(() => setDue(true), markerHandSeconds * 1000);
         return () => clearTimeout(timer);
     }, []);
-    if (!isDue) return null;
+    if (!isDue || isPointing) return null;
     return (
         <LazyMotion features={domAnimation}>
             <m.span
                 data-marker-hand
                 aria-hidden
-                initial={{ scale: 0.4 }}
+                initial={isStill ? false : { scale: 0.4 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 520, damping: 22 }}
                 style={{ transformOrigin: "top center" }}

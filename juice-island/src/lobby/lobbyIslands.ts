@@ -75,6 +75,9 @@ export interface ListLobbyIslandsOptions {
     /** The island the page plays in, with the players in its room, or
      *  null before it holds one. */
     here: LobbyHere | null;
+    /** The miniature budget limits 3D rows. A scrolling list can show them all. */
+    maxIslands?: number;
+    maxRecent?: number;
 }
 
 /** Sorts the player's directory into the lobby's rows, the island the page
@@ -82,6 +85,8 @@ export interface ListLobbyIslandsOptions {
 export function listLobbyIslands({
     directory,
     here: held,
+    maxIslands = mostLobbyIslands,
+    maxRecent = mostIslandsInRow,
 }: ListLobbyIslandsOptions): LobbyIslands {
     //  A public island never shows, the one the page plays in included.
     const here = held !== null && !isPublicIsland(held) ? held : null;
@@ -89,7 +94,7 @@ export function listLobbyIslands({
     const shown = new Set<WorldId>();
     //  The places left under the lobby's cap, one kept for the island the
     //  page plays in, wherever it shows.
-    let left = mostLobbyIslands - (here === null ? 0 : 1);
+    let left = maxIslands - (here === null ? 0 : 1);
     //  The row's islands no row before it shows, at most `most` and the
     //  places left, marked shown, so a later row leaves them out.
     const take = (islands: LobbyIsland[], most = Infinity) => {
@@ -98,7 +103,7 @@ export function listLobbyIslands({
             if (row.length >= most) break;
             if (shown.has(island.worldId)) continue;
             if (!island.isHere) {
-                if (left === 0) continue;
+                if (left <= 0) continue;
                 left--;
             }
             shown.add(island.worldId);
@@ -139,7 +144,7 @@ export function listLobbyIslands({
     ]);
     const recent = take(
         directory.recent.filter(isListable).map((world) => fromWorld(world)),
-        mostIslandsInRow,
+        maxRecent,
     );
     //  The island the page plays in always shows, so its pick stays there:
     //  first among the recent where no row holds it, as a link to an

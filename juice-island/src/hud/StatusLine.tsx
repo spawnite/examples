@@ -167,7 +167,11 @@ function readStatus(world: World, worker: ReturnType<typeof useQueryFirst>) {
     return JSON.stringify(reads);
 }
 
-export function StatusLine() {
+interface StatusLineProps {
+    isLoadShown?: boolean;
+}
+
+export function StatusLine({ isLoadShown }: StatusLineProps) {
     const openOffers = useHud((state) => state.openOffers);
     const worker = useQueryFirst(IslandWorkerTrait);
     const status = useWorldRead((world) => readStatus(world, worker));
@@ -181,9 +185,16 @@ export function StatusLine() {
         const seen = seenRef.current;
         seenRef.current = status;
         if (seen === null) return;
+        const after: StatusReads = JSON.parse(status);
+        // The goal already shows the loaded bottles and pending bonus.
+        // Keep the message for the actual payment when the boat leaves.
+        if (isLoadShown) {
+            after.boat = null;
+            after.loaded = undefined;
+        }
         const change = describeStatusChange(
             JSON.parse(seen) as StatusReads,
-            JSON.parse(status) as StatusReads,
+            after,
         );
         if (!change) return;
         setLines((before) => {
@@ -191,7 +202,7 @@ export function StatusLine() {
                 return [...before.filter((line) => line.isHeld), change];
             return before[0]?.isHeld ? before : [change];
         });
-    }, [status]);
+    }, [status, isLoadShown]);
     //  The shown line's own clock, so a read that goes away under it, such
     //  as the boat sailing, never holds it on screen.
     useEffect(() => {

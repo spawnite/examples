@@ -59,7 +59,7 @@ import { JuiceryTrait } from "../../src/juice/upgrades";
 import { findTreasury } from "../../src/juice/treasury";
 import { findOpeningLevel, IslandFeature } from "../../src/land/levels";
 import { findBottleBook } from "../../src/juice/bottleBook";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import {
     bookShelfZone,
     counterZone,
@@ -75,7 +75,7 @@ import {
     trailFootprint,
     workZones,
 } from "../../src/land/layout";
-import { IslandScene } from "../../src/scenes/IslandScene";
+import { IslandScene } from "../../src/scenes/TapIsland";
 
 //  The decoration on the island's own ground: a palm stands on a free cell
 //  of sand or grass, never in a working place, on a path or in the sea,

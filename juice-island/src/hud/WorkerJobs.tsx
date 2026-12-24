@@ -1,12 +1,16 @@
 import { Text, useWorldRead } from "@spawnite/engine";
+import { readJuicery } from "../juice/stations";
+import { readBottleSeconds } from "../juice/upgrades";
 import {
     isChoreTaught,
+    mostWorkers,
     OrderKind,
     teachableChores,
     type TeachableChore,
 } from "../workers/helpers";
 import { readHelpersView } from "../views/viewReads";
 import { IslandPicture } from "./IslandPicture";
+import { calculateBottlesPerMinute } from "./purchaseRates";
 
 const jobs: Record<TeachableChore, string> = {
     [OrderKind.Pick]: "Pick fruit",
@@ -25,14 +29,24 @@ const pictures: Record<TeachableChore, string> = {
 /** Workers inherit everything the island has learned, even from another player's taps. */
 export function WorkerJobs() {
     const helpers = useWorldRead(readHelpersView);
+    const bottles = useWorldRead((world) =>
+        calculateBottlesPerMinute(readBottleSeconds(readJuicery(world)), true),
+    );
+    const hired = helpers?.workers ?? 0;
     const isLearning = teachableChores.some(
         (job) => !isChoreTaught(helpers, job),
     );
     return (
         <Text
             as="div"
-            className="island-ink flex flex-col items-center gap-2 text-center"
+            className="island-ink flex flex-col items-center gap-1.5 text-center"
         >
+            {hired < mostWorkers && (
+                <Text className="island-ink-go text-[1.1em] leading-tight">
+                    {hired} → {hired + 1} {hired === 0 ? "worker" : "workers"}{" "}
+                    on duty
+                </Text>
+            )}
             <Text as="div" className="grid grid-cols-2 gap-1.5">
                 {teachableChores.map((job) => {
                     const learned = isChoreTaught(helpers, job);
@@ -41,12 +55,12 @@ export function WorkerJobs() {
                             as="output"
                             key={job}
                             aria-label={`${jobs[job]}, ${learned ? "learned" : "teach"}`}
-                            className={`flex items-center gap-1.5 rounded-xl border-2 px-2 py-1 ${learned ? "border-[#87b557] bg-[#eff9ce]" : "border-dashed border-[#c48c48]"}`}
+                            className={`flex items-center gap-1 rounded-xl border-2 px-1 py-1 ${learned ? "border-[#87b557] bg-[#eff9ce]" : "border-dashed border-[#c48c48]"}`}
                         >
                             <IslandPicture
                                 picture={pictures[job]}
                                 label=""
-                                className={`size-[2.2em] ${learned ? "" : "grayscale"}`}
+                                className={`size-[2em] ${learned ? "" : "grayscale"}`}
                             />
                             <Text
                                 as="span"
@@ -64,12 +78,15 @@ export function WorkerJobs() {
                     );
                 })}
             </Text>
-            <Text as="div" className="island-ink text-[0.95em] leading-tight">
-                {isLearning && (
-                    <Text as="div" className="island-ink">
-                        Do a job once to teach it.
-                    </Text>
-                )}
+            <Text as="div" className="island-ink text-[0.9em] leading-tight">
+                <Text as="div" className="island-ink-go text-balance">
+                    Up to {bottles} bottles/min while holding a stocked press
+                </Text>
+                <Text as="div" className="island-ink">
+                    {isLearning
+                        ? "Do a job once. Workers repeat it."
+                        : "Workers do these jobs for you."}
+                </Text>
                 Workers rest when everyone leaves.
             </Text>
         </Text>

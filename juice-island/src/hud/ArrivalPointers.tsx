@@ -121,13 +121,24 @@ export interface HoldAboveOptions {
     height: number;
     /** The tops of the buttons to keep clear of, in the canvas's pixels. */
     tops: number[];
+    /** The goal's lower edge in canvas pixels while it shows. */
+    goalBottom?: number;
 }
 
 /** The height a marker's centre stands at to keep `menuGap` above every
  *  top in `tops`, wherever it stands across, so a marker on the left keeps
  *  clear of the bottom left's line as well. */
-export function holdAbove({ y, height, tops }: HoldAboveOptions) {
-    return Math.min(y, ...tops.map((top) => top - height / 2 - menuGap));
+export function holdAbove({
+    y,
+    height,
+    tops,
+    goalBottom = 0,
+}: HoldAboveOptions) {
+    const margin = height / 2 + menuGap;
+    return Math.min(
+        Math.max(y, goalBottom + margin),
+        ...tops.map((top) => top - margin),
+    );
 }
 
 /** Where drei draws a marker that keeps clear of the menu stack: held
@@ -137,6 +148,7 @@ export function holdAbove({ y, height, tops }: HoldAboveOptions) {
 export function useHoldClearOfMenu(
     markerRef: RefObject<HTMLElement | null>,
 ): typeof holdOnScreen {
+    const goalPanel = useHud((state) => state.goalPanel);
     const shopButton = useHud((state) => state.shopButton);
     const moreButton = useHud((state) => state.moreButton);
     return (marker, camera, size) => {
@@ -157,7 +169,14 @@ export function useHoldClearOfMenu(
         );
         return [
             MathUtils.clamp(x, inset, size.width - inset),
-            holdAbove({ y, height: element.offsetHeight, tops }),
+            holdAbove({
+                y,
+                height: element.offsetHeight,
+                tops,
+                goalBottom: goalPanel
+                    ? goalPanel.getBoundingClientRect().bottom - canvasTop
+                    : 0,
+            }),
         ];
     };
 }
@@ -245,7 +264,7 @@ export function Marker({
     );
 }
 
-/** A place a visitor is shown, latched as reached once walked to. */
+/** A place a visitor is shown on arrival. */
 export interface ArrivalMarker {
     /** The place on the ground, where the visitor reaches it. */
     spot: Spot;
@@ -382,13 +401,11 @@ export function findArrivalMarkers(
     return marker ? [marker] : [];
 }
 
-/** The markers chosen on arriving, from where, for which chosen task,
- *  and which of them the visitor has reached. */
+/** The visitor's starting point, chosen task and markers. */
 interface Arrival {
     from: Pick<Vector3Like, "x" | "z">;
     task: string | null;
     markers: ArrivalMarker[];
-    reached: boolean[];
 }
 
 /** The chosen task's row and draw, so a choice or a finish that moves the
@@ -403,29 +420,54 @@ type ArrivalOptions = Pick<Arrival, "from" | "task">;
 
 function chooseArrival(world: World, { from, task }: ArrivalOptions): Arrival {
     const markers = findArrivalMarkers(world, from);
-    return { from, task, markers, reached: markers.map(() => false) };
+    return { from, task, markers };
 }
 
 /** Whether the markers hide while their clock runs, as they do while the
  *  opening guide shows the visitor its own. */
 interface ArrivalPointersProps {
     isHidden: boolean;
+    /** The introduction yields to the visitor's first hint. */
+    canPoint?: boolean;
 }
 
-export function ArrivalPointers({ isHidden }: ArrivalPointersProps) {
+interface ArrivalStartOptions {
+    canSend: boolean;
+    canPoint: boolean;
+    selectedBefore: TapTarget | null | undefined;
+    selection: TapTarget | null;
+}
+
+/** A visitor can start work before the first hint. Only taps after a
+ *  worker becomes available count. The hint gets its own twelve seconds. */
+function readArrivalStart({
+    canSend,
+    canPoint,
+    selectedBefore,
+    selection,
+}: ArrivalStartOptions) {
+    const hasTapped =
+        selectedBefore !== undefined &&
+        selection !== null &&
+        selection !== selectedBefore;
+    return {
+        startTracking: canSend && selectedBefore === undefined,
+        hasTapped,
+        startHints: canSend && canPoint && !hasTapped,
+    };
+}
+
+export function ArrivalPointers({
+    isHidden,
+    canPoint = true,
+}: ArrivalPointersProps) {
     const world = useWorld();
     const player = usePlayer();
     const tapWork = useWorkTap();
     const islander = useCharacter();
     const isVisitor = useIsVisitor(player);
-    //  The arrival reads from the plots' middle, and
-    //  the visitor's first tap anywhere is the visitor finding the way.
-    const at = isVisitor ? plotsMiddle : null;
     const selection = useHud((state) => state.selection);
-    //  What was selected as the arrival began: a tap made while the
-    //  visitor waited for the first worker found no way yet.
-    const [selectedBefore, setSelectedBefore] = useState(selection);
-    const hasTapped = selection !== null && selection !== selectedBefore;
+    const [selectedBefore, setSelectedBefore] = useState<TapTarget | null>();
     const isBoatMoored = useWorldRead((read) => {
         const boat = findBoat(read);
         return (boat && readTrait(boat, BoatTrait)?.state) === BoatState.Moored;
@@ -447,36 +489,39 @@ export function ArrivalPointers({ isHidden }: ArrivalPointersProps) {
             ? findArrivalMarkers(read, arrival.from).length
             : 0,
     );
-    //  The arrival is chosen once, again from the same place when the chosen
-    //  task moves on or while it found no station, and each place latches
-    //  as reached, all as the render reads the walk, which React redraws at
-    //  once. The markers still go on the first arrival's clock.
+    // A new task may change the markers but never restarts the visit.
     const next =
         arrival && (arrival.task !== task || stations > 0)
             ? chooseArrival(world, { from: arrival.from, task })
             : null;
-    //  The arrival waits for the island's first worker, so its clock and
-    //  its taps count from when a tap can send one.
-    if (isVisitor && at && !arrival && hasWorkers) {
-        setSelectedBefore(selection);
-        setArrival(chooseArrival(world, { from: at, task }));
-    } else if (
+    const { startTracking, hasTapped, startHints } = readArrivalStart({
+        canSend: isVisitor && hasWorkers && !isOver,
+        canPoint,
+        selectedBefore,
+        selection,
+    });
+    if (startTracking) setSelectedBefore(selection);
+    if (!arrival && startHints)
+        setArrival(chooseArrival(world, { from: plotsMiddle, task }));
+    else if (
         arrival &&
         next &&
         (arrival.task !== task || next.markers.length > 0)
     )
         setArrival(next);
-    else if (arrival && hasTapped && arrival.reached.some((each) => !each))
-        setArrival({ ...arrival, reached: arrival.markers.map(() => true) });
+    // A tap during the introduction counts even while the markers are hidden.
     useEffect(() => {
+        if (isOver) return;
+        const finish = () => useHud.setState({ areArrivalMarkersOver: true });
+        if (hasTapped) {
+            finish();
+            return;
+        }
         if (!hasArrived) return;
-        const timer = setTimeout(
-            () => useHud.setState({ areArrivalMarkersOver: true }),
-            arrivalSeconds * 1000,
-        );
+        const timer = setTimeout(finish, arrivalSeconds * 1000);
         return () => clearTimeout(timer);
-    }, [hasArrived]);
-    if (!arrival || isOver || isHidden) return null;
+    }, [hasArrived, hasTapped, isOver]);
+    if (!arrival || isOver || hasTapped || !canPoint || isHidden) return null;
     function tapArrival(target: TapTarget) {
         // The task marks the counter. Its bottles leave from a press.
         if (arrival?.task !== readChosenKey(world)) return;
@@ -525,8 +570,7 @@ export function ArrivalPointers({ isHidden }: ArrivalPointersProps) {
     return (
         <>
             {arrival.markers.map(
-                (marker, index) =>
-                    !arrival.reached[index] &&
+                (marker) =>
                     (!marker.isBoat || isBoatMoored) && (
                         <Marker
                             key={`${arrival.task}:${marker.label}`}

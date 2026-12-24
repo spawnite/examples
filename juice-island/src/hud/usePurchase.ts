@@ -32,13 +32,14 @@ import {
 } from "../juice/upgrades";
 import { readCoins } from "../juice/treasury";
 import { findNextLevel, islandLevels } from "../land/levels";
-import { workers, readWorkerPrice } from "../workers/workers";
+import { workers } from "../workers/workers";
 import { readHelpersView, readJuiceryView } from "../views/viewReads";
 import {
     calculateHirePrice,
     countHired,
     freeWorkers,
     mostWorkers,
+    readWorkerPrice,
     HelperJob,
     HelperTraining,
     pickerPlots,
@@ -55,6 +56,7 @@ import { PlotCrop, plotsMiddle, sockets, type Fruit } from "../land/layout";
 import {
     isLargePurchase,
     readCarrierTrainingEffect,
+    readHireEffect,
     readPrepEffect,
     findUpgradeCard,
     describeGoal,
@@ -213,10 +215,21 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
     const [isPlanting, setPlanting] = useState(false);
     const [pending, setPending] = useState<PendingPurchase | null>(null);
     const [line, setLine] = useState<string | null>(null);
+    const hired = helpers?.workers ?? freeWorkers;
+    const workerPrice = hired < mostWorkers ? readWorkerPrice(hired) : null;
+
+    // A crewmate hired while the question was open. Return to the card
+    // before showing the next worker alongside the previous price.
+    if (
+        pending?.item.kind === ShopItemKind.Worker &&
+        pending.price !== workerPrice
+    ) {
+        setPending(null);
+        setLine("Your crew hired a worker");
+    }
 
     function readPrice(item: ShopItem) {
-        if (item.kind === ShopItemKind.Worker)
-            return readWorkerPrice(helpers?.workers ?? freeWorkers);
+        if (item.kind === ShopItemKind.Worker) return workerPrice;
         if (item.kind === ShopItemKind.Helper)
             return calculateHirePrice(item.job, countHired(helpers, item.job));
         if (item.kind === ShopItemKind.Tree) return treePrice;
@@ -233,6 +246,7 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
     }
 
     function isOwned(item: ShopItem) {
+        if (item.kind === ShopItemKind.Worker) return workerPrice === null;
         if (item.kind === ShopItemKind.IslandLevel)
             return item.level === undefined || item.level <= level;
         if (item.kind === ShopItemKind.Training)
@@ -264,12 +278,7 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
             levelProgress &&
             levelProgress.done < levelProgress.goal
         )
-            return `${describeGoal(nextLevel.goal)}: ${levelProgress.done} of ${levelProgress.goal}`;
-        if (
-            item.kind === ShopItemKind.Worker &&
-            (helpers?.workers ?? freeWorkers) >= mostWorkers
-        )
-            return "All workers hired";
+            return describeGoal(nextLevel.goal, levelProgress.done);
         if (
             item.kind === ShopItemKind.Palm &&
             isVisitor &&
@@ -407,6 +416,10 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
 
     function buy(item: ShopItem, price: number) {
         setLine(null);
+        const place =
+            item.kind === ShopItemKind.Helper
+                ? (item.place ?? nextHires[item.job] ?? undefined)
+                : undefined;
         const purchase = {
             item:
                 item.kind === ShopItemKind.Helper
@@ -414,7 +427,8 @@ export function usePurchase({ socket, onAccepted, onPlace }: PurchaseOptions) {
                       //  planting before the confirm never moves it.
                       {
                           ...item,
-                          place: item.place ?? nextHires[item.job] ?? undefined,
+                          place,
+                          effect: readHireEffect(item.job, place),
                       }
                     : item.kind === ShopItemKind.Training
                       ? {

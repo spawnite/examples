@@ -38,7 +38,7 @@ import {
 import { countOpenPresses } from "../src/juice/hoppers";
 import { findTreasury } from "../src/juice/treasury";
 import { saleSites } from "../src/land/forSale";
-import { game } from "../src/game";
+import { game } from "../src/tapGame";
 import { describeAction, readActionPicture } from "../src/hud/islandLog";
 import { readIslandLog } from "../src/records/islandRecord";
 import { PlotCrop, presses, sockets } from "../src/land/layout";

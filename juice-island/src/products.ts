@@ -8,7 +8,8 @@ import { defineProducts, SubscriberAccess } from "@spawnite/engine";
 //  island earns the same whoever bought what. Hay Day and Township sell
 //  decorations and looks beside a farm that plays the same without them.
 //  The engine's standard shop sells and wears them from the fields below,
-//  and opens from the More sheet's Outfits and boats row.
+//  and opens from the menu's Shop row, or in the tap game from the More
+//  sheet's Outfits and boats row.
 
 /** The slot an outfit fills: the player's islander, hat to shoes. */
 export const outfitSlot = "outfit";

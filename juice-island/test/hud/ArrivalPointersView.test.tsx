@@ -22,9 +22,9 @@ import {
     dockTasks,
     findDockBoard,
 } from "../../src/dock/dockBoard";
-import { addCargo } from "@spawnite/engine/carrying";
+import { addCargo, countCargo, removeCargo } from "@spawnite/engine/carrying";
 import { limeJuice, orangeJuice, citrusTwist } from "../../src/juice/cargo";
-import { findPressPart } from "../../src/juice/stations";
+import { findPressPart, SocketTrait } from "../../src/juice/stations";
 import { workers } from "../../src/workers/workers";
 import {
     HelpersTrait,
@@ -136,6 +136,62 @@ it.each([
             workers.commands.sendOrder,
             { kind: OrderKind.Carry, index },
         );
+});
+
+function arrivalPage(world: Island["world"], canPoint: boolean) {
+    return (
+        <WorldProvider world={world}>
+            <ArrivalPointers isHidden={false} canPoint={canPoint} />
+        </WorldProvider>
+    );
+}
+
+it.each([false, true])(
+    "remembers work during the introduction when the dock task changes (tapped %s)",
+    async (tapped) => {
+        const { world, ada } = await mountIsland({ isPublic: false });
+        seat.player = ada;
+        await act(async () => stepWorld(world));
+        hireWorker(world);
+        choose(world, "sell-bottles", 0);
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+        const { rerender } = render(arrivalPage(world, false));
+        expect(screen.queryByText("Sell")).toBeNull();
+        if (tapped) {
+            act(() =>
+                useHud.getState().select({ kind: TapKind.Socket, index: 0 }),
+            );
+            act(() => useHud.getState().select(null));
+        }
+        // Settings covers the first eight seconds, then the caption takes five.
+        act(() => void vi.advanceTimersByTime(13_000));
+        rerender(arrivalPage(world, true));
+        expect(screen.queryByText("Sell") !== null).toBe(!tapped);
+        act(() => void vi.advanceTimersByTime(6_000));
+        act(() => choose(world, "sell-orange", 1));
+        expect(screen.queryByText("Sell") !== null).toBe(!tapped);
+        act(() => void vi.advanceTimersByTime(6_000));
+        expect(screen.queryByText("Sell")).toBeNull();
+    },
+);
+
+it("waits to choose a ripe tree until the visitor can see its marker", async () => {
+    const { world, ada } = await mountIsland({ isPublic: false });
+    seat.player = ada;
+    await act(async () => stepWorld(world));
+    hireWorker(world);
+    plantOpening(world);
+    choose(world, "pick-oranges", 0);
+    await act(async () => stepWorld(world));
+    const { rerender } = render(arrivalPage(world, false));
+    const trees = world
+        .query(SocketTrait)
+        .filter((tree) => countCargo(tree) > 0);
+    expect(trees.length).toBeGreaterThan(0);
+    for (const tree of trees)
+        removeCargo(requireAuthority(world), tree, { count: countCargo(tree) });
+    rerender(arrivalPage(world, true));
+    expect(screen.queryByText("Pick")).toBeNull();
 });
 
 it("follows a task chosen after the visitor arrived", async () => {

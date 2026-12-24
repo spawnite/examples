@@ -74,6 +74,7 @@ import {
     IslandWorkerTrait,
     HelpersTrait,
     mostWorkers,
+    readWorkerPrice,
     OrderKind,
     OrderStage,
     findCreditedPlayer,
@@ -915,17 +916,6 @@ function hireWorkers(step: AuthoritativeStep) {
             command.accept();
         }
     }
-}
-
-/** The first worker's price: about three minutes of the opening's four
- *  lime trees, 48 coins a minute, as Restaurant Tycoon 2's first worker
- *  costs 200 beside its first minutes' earnings. */
-const firstWorkerPrice = 150;
-
-/** The price of the next worker with `workers` already on the island:
- *  the first's, and each after it the first's more. */
-export function readWorkerPrice(workers: number) {
-    return firstWorkerPrice * (workers + 1);
 }
 
 /** The dearest worker, which a command's price may name. */

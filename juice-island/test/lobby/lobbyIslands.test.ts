@@ -5,9 +5,9 @@ import {
     WorldInfoStanding,
     WorldInfoState,
     WorldRequestOutcome,
-    type WorldDirectory,
     type WorldInfo,
 } from "@spawnite/engine";
+import { directory, island } from "../fixtures/worlds";
 import { mostPreviews } from "../../src/lobby/lobby";
 import {
     isNameSettled,
@@ -23,39 +23,6 @@ import {
 //  enters, online friends first, and the recent ones, and never a public
 //  island, and no row with no island but My islands for Create new.
 
-/** An island as the directory lists it. */
-function island(id: string, fields: Partial<WorldInfo> = {}): WorldInfo {
-    return {
-        id: requireWorldId(id),
-        name: `${id} island`,
-        kind: "",
-        standing: WorldInfoStanding.Visitor,
-        isPrimaryOwner: false,
-        ownerPlayerId: null,
-        ownerName: null,
-        isCreatorOwned: false,
-        state: WorldInfoState.Ready,
-        isStranded: false,
-        isRunning: false,
-        playerCount: 0,
-        maxPlayers: 6,
-        friendCount: 0,
-        region: "bhs",
-        isListed: false,
-        isOpenToFriends: true,
-        isApprovalRequired: false,
-        joinRequestCount: 0,
-        isFavorite: false,
-        lastVisitAt: null,
-        deletedAt: null,
-        expiresAt: null,
-        settings: null,
-        browseSettings: {},
-        codes: null,
-        ...fields,
-    };
-}
-
 /** A public island, which the game's creator owns and Browse lists. */
 function publicIsland(id: string, fields: Partial<WorldInfo> = {}) {
     return island(id, { isCreatorOwned: true, isListed: true, ...fields });
@@ -69,27 +36,6 @@ function here(id: string, playerCount = 1, isPublic = false) {
         playerCount,
         isCreatorOwned: isPublic,
         isListed: isPublic,
-    };
-}
-
-function directory(fields: Partial<WorldDirectory> = {}): WorldDirectory {
-    return {
-        rules: {
-            isCreationAllowed: true,
-            isListingAllowed: false,
-            kinds: [
-                { name: "", isCreationAllowed: true, isListingAllowed: false },
-            ],
-            worldsLeft: 2,
-        },
-        mine: [],
-        shared: [],
-        recent: [],
-        favorites: [],
-        deleted: [],
-        requested: [],
-        friendsOnline: [],
-        ...fields,
     };
 }
 

@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+    within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
     emitEvent,
@@ -31,6 +38,7 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
 }));
 
 afterEach(async () => {
+    cleanup();
     vi.useRealTimers();
     vi.restoreAllMocks();
     useLobby.setState(useLobby.getInitialState(), true);
@@ -40,8 +48,8 @@ afterEach(async () => {
     document.body.replaceChildren();
 });
 
-async function drawTreasury(isWelcomed = true) {
-    const { world } = await mountIsland();
+async function drawTreasury(isWelcomed = true, level?: number) {
+    const { world } = await mountIsland(undefined, level);
     useRoom.setState({ status: RoomStatus.Joined });
     if (isWelcomed) {
         world.add(WelcomesTrait({ count: 1 }));
@@ -76,6 +84,27 @@ const sell = (world: Awaited<ReturnType<typeof drawTreasury>>, count: number) =>
         coins: count * 6,
     });
 
+it("shows zero from arrival and counts the first sale without projecting it", async () => {
+    const world = await drawTreasury(true, 1);
+    expect(screen.getByText("0/min")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Treasury/ }));
+    const details = within(screen.getByTestId("pane"));
+    expect(details.getByText("0 coins/min")).toBeTruthy();
+    expect(details.getByText("0 coins/sec")).toBeTruthy();
+    act(() => {
+        emitEvent(requireAuthority(world), TreasuryReceiptEvent, {
+            cargo: "lime",
+            unit: 5,
+            count: 2,
+            coins: 10,
+        });
+        drainEvents(world);
+    });
+    expect(screen.getByText("+10/min")).toBeTruthy();
+    expect(details.getByText("10 coins/min")).toBeTruthy();
+    expect(details.getByText("0.17 coins/sec")).toBeTruthy();
+});
+
 it("groups close sales and separates gifts and spending from the rolling gross rate", async () => {
     const world = await drawTreasury();
     act(() => {
@@ -89,12 +118,15 @@ it("groups close sales and separates gifts and spending from the rolling gross r
         sell(world, 3);
         drainEvents(world);
     });
-    expect(screen.getByText("4 Lime juice × 6 = 24")).toBeTruthy();
-    expect(screen.getByText("Last sale +24")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Treasury/ }));
+    expect(
+        screen.getByText("Lime juice · 4 bottles × 6 = 24 coins"),
+    ).toBeTruthy();
+    act(() => useHud.getState().close());
+    expect(screen.getByText("+24/min")).toBeTruthy();
     act(() => {
-        vi.advanceTimersByTime(59500);
+        vi.advanceTimersByTime(58500);
     });
-    expect(screen.queryByText("4 Lime juice × 6 = 24")).toBeNull();
     await act(async () => {
         sell(world, 2);
         emitEvent(requireAuthority(world), TreasuryReceiptEvent, {
@@ -108,22 +140,27 @@ it("groups close sales and separates gifts and spending from the rolling gross r
         });
         drainEvents(world);
     });
-    expect(screen.getByText("≈48/min")).toBeTruthy();
+    expect(screen.getByText("+48/min")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Treasury/ }));
     const details = within(screen.getByTestId("pane"));
-    expect(details.getByText("2 Lime juice × 6 = 12")).toBeTruthy();
+    expect(
+        details.getByText("Lime juice · 2 bottles × 6 = 12 coins"),
+    ).toBeTruthy();
     expect(details.getByText("+36")).toBeTruthy();
     expect(details.getByText("+12")).toBeTruthy();
     expect(details.getByText("+15")).toBeTruthy();
     expect(details.getByText("−50")).toBeTruthy();
+    expect(details.getByText("0.8 coins/sec")).toBeTruthy();
     act(() => {
-        vi.advanceTimersByTime(241000);
+        vi.advanceTimersByTime(1000);
     });
-    expect(screen.getByText("≈5/min")).toBeTruthy();
+    expect(screen.getByText("+42/min")).toBeTruthy();
     act(() => {
-        vi.advanceTimersByTime(60000);
+        vi.advanceTimersByTime(59000);
     });
-    expect(screen.getByText("≈0/min")).toBeTruthy();
+    expect(screen.getByText("0/min")).toBeTruthy();
+    expect(details.getByText("0 coins/sec")).toBeTruthy();
+    expect(details.getByText("+36")).toBeTruthy();
 });
 
 it("starts a new sample after a rejoin to the same island", async () => {
@@ -132,7 +169,7 @@ it("starts a new sample after a rejoin to the same island", async () => {
         sell(world, 1);
         drainEvents(world);
     });
-    expect(screen.getByText("Last sale +6")).toBeTruthy();
+    expect(screen.getByText("+6/min")).toBeTruthy();
     act(() => useRoom.setState({ status: RoomStatus.Reconnecting }));
     act(() => useRoom.setState({ status: RoomStatus.Joined }));
     await act(async () => {
@@ -142,9 +179,9 @@ it("starts a new sample after a rejoin to the same island", async () => {
         world.set(WelcomesTrait, { count: 2 });
         stepWorld(world);
     });
-    expect(screen.queryByText("Last sale +6")).toBeNull();
+    expect(screen.getByText("0/min")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Treasury/ }));
-    expect(screen.queryByText("1 Lime juice · +6")).toBeNull();
+    expect(screen.queryByText("Lime juice · 1 bottle · 6 coins")).toBeNull();
     const details = within(screen.getByTestId("pane"));
     expect(details.queryByText("−30")).toBeNull();
     await act(async () => {
@@ -165,7 +202,7 @@ it("keeps the same visit when browsing other islands without sailing", async () 
     act(() => useLobby.getState().open());
     expect(screen.queryByRole("button", { name: /Treasury/ })).toBeNull();
     act(() => useLobby.getState().close());
-    expect(screen.getByText("1 Lime juice · +6")).toBeTruthy();
+    expect(screen.getByText("+6/min")).toBeTruthy();
     act(() => useLobby.getState().open());
     act(() => {
         vi.advanceTimersByTime(30000);
@@ -173,8 +210,11 @@ it("keeps the same visit when browsing other islands without sailing", async () 
         drainEvents(world);
     });
     act(() => useLobby.getState().close());
-    expect(screen.getByText("≈36/min")).toBeTruthy();
-    expect(screen.getByText("2 Lime juice × 6 = 12")).toBeTruthy();
+    expect(screen.getByText("+18/min")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Treasury/ }));
+    expect(
+        screen.getByText("Lime juice · 2 bottles × 6 = 12 coins"),
+    ).toBeTruthy();
 });
 
 it("starts at the settled balance after the hidden frame's queued payments", async () => {
@@ -219,10 +259,10 @@ it("starts at the settled balance after the hidden frame's queued payments", asy
     expect(details.getByText("+6")).toBeTruthy();
     expect(details.getByText("−7")).toBeTruthy();
     expect(details.getAllByText("0")).toHaveLength(2);
-    expect(details.queryByText(/coins\/min/)).toBeNull();
+    expect(details.getByText("6 coins/min")).toBeTruthy();
 });
 
-it("labels the last sale when the boat bonus lands before the rate", async () => {
+it("includes the boat bonus in earnings without inflating the last sale", async () => {
     const world = await drawTreasury();
     act(() => {
         sell(world, 4);
@@ -234,7 +274,11 @@ it("labels the last sale when the boat bonus lands before the rate", async () =>
         });
         drainEvents(world);
     });
-    expect(screen.getByText("Last sale +24")).toBeTruthy();
+    expect(screen.getByText("+36/min")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Treasury/ }));
+    expect(
+        screen.getByText("Lime juice · 4 bottles × 6 = 24 coins"),
+    ).toBeTruthy();
 });
 
 it("counts payments after a new snapshot even when they share its frame", async () => {
@@ -332,3 +376,30 @@ it.each([
         }
     },
 );
+
+it("shows the repeatable value of a lime harvest before the first sale", async () => {
+    await drawTreasury(true, 1);
+    fireEvent.click(screen.getByRole("button", { name: /Treasury/ }));
+    const details = within(screen.getByTestId("pane"));
+    expect(details.getByText("2 limes × 5 = 10 coins")).toBeTruthy();
+    expect(details.queryByText("Last sale")).toBeNull();
+});
+
+it("explains the actual price per lime and never makes one up for mixed prices", async () => {
+    const world = await drawTreasury();
+    const sellLimes = (count: number, unit: number) => {
+        emitEvent(requireAuthority(world), TreasuryReceiptEvent, {
+            cargo: "lime",
+            unit,
+            count,
+            coins: count * unit,
+        });
+        drainEvents(world);
+    };
+    act(() => sellLimes(2, 5));
+    fireEvent.click(screen.getByRole("button", { name: /Treasury/ }));
+    const details = within(screen.getByTestId("pane"));
+    expect(details.getByText("2 limes × 5 = 10 coins")).toBeTruthy();
+    act(() => sellLimes(1, 50));
+    expect(details.getByText("3 limes · 60 coins")).toBeTruthy();
+});

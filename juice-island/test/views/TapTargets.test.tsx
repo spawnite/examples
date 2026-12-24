@@ -1,5 +1,6 @@
 // @vitest-environment node
 import {
+    CommandStatus,
     Landscape,
     mountHeadlessScene,
     sendCommand,
@@ -16,10 +17,14 @@ import { Ray, Vector3 } from "three";
 import { afterEach, expect, it, vi } from "vitest";
 import { addCargo } from "@spawnite/engine/carrying";
 import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
-import { findPressPart } from "../../src/juice/stations";
+import {
+    findPressPart,
+    findSocket,
+    SocketTrait,
+} from "../../src/juice/stations";
 import { limeJuice } from "../../src/juice/cargo";
 import { settleAtLevel, step } from "../island";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import type { Tutorial } from "@spawnite/engine/tutorials";
 import { readTapKey, useHud } from "../../src/hud/hudStore";
 import { plateau, type Spot } from "../../src/land/layout";
@@ -31,7 +36,11 @@ import {
 } from "../../src/controls/tap";
 import { choreTutorials, walkTutorial } from "../../src/controls/tutorials";
 import { OrderKind } from "../../src/workers/helpers";
-import { readQueuedOrders, workers } from "../../src/workers/workers";
+import {
+    OrderRefusal,
+    readQueuedOrders,
+    workers,
+} from "../../src/workers/workers";
 import { TapTargets } from "../../src/views/TapTargets";
 
 //  A tap on empty ground walks the player's islander to where the tap's
@@ -52,6 +61,9 @@ vi.mock("@spawnite/engine", async (importOriginal) => {
 });
 vi.mock("@react-three/fiber", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@react-three/fiber")>()),
+    useFrame: (run: () => void) => {
+        frame = run;
+    },
     //  The page's camera, which only a chore step's hole reads, and which
     //  the hole's own test in tutorials.test.ts projects for real.
     useThree: (select: (state: { get: () => object }) => unknown) =>
@@ -64,8 +76,19 @@ vi.mock("../../src/hud/crew", async (importOriginal) => ({
 }));
 vi.mock("@spawnite/engine/core", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@spawnite/engine/core")>()),
+    isNavMeshBaking: () => baking,
+    readInput: () => ({ x: moving ? 1 : 0, y: 0 }),
     //  The walk a tap sends, which the test reads rather than runs.
     sendWalk: vi.fn(() => null),
+}));
+
+vi.mock("@spawnite/engine/orders", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@spawnite/engine/orders")>()),
+    isWorkerIdle: () => idle,
+}));
+vi.mock("../../src/workers/orderState", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("../../src/workers/orderState")>()),
+    isOrderOpenTo: () => true,
 }));
 
 vi.mock("@spawnite/engine/tutorials", async (importOriginal) => ({
@@ -101,6 +124,10 @@ vi.mock("../../src/controls/tutorials", async (importOriginal) => ({
 }));
 
 const islander = { id: () => 1 };
+let frame: () => void;
+let baking = false;
+let moving = false;
+let idle = true;
 const seat = { id: () => 2 };
 let activeTutorial: Tutorial | null = null;
 let holeTap = -1;
@@ -118,6 +145,9 @@ function rayThrough(point: Vector3) {
 }
 
 afterEach(() => {
+    baking = false;
+    moving = false;
+    idle = true;
     activeTutorial = null;
     holeTap = -1;
     isHoldingFruit = false;
@@ -125,6 +155,113 @@ afterEach(() => {
     crewOnTarget = null;
     vi.clearAllMocks();
 });
+
+it("answers Pick at once but sends it once the upgraded shore has a route", async () => {
+    activeTutorial = choreTutorials[OrderKind.Pick];
+    const world = createGameWorld(game);
+    const scene = await mountHeadlessScene(() => <TapTargets />, world);
+    try {
+        baking = true;
+        holeTap = 3;
+        const { onTap } = vi.mocked(useCanvasTap).mock.lastCall![0];
+        onTap({ target: null, ray: rayThrough(new Vector3()) } as never);
+        expect(useHud.getState().selection).toEqual({
+            kind: TapKind.Socket,
+            index: 3,
+        });
+        expect(vi.mocked(sendCommand).mock.calls.length).toBe(0);
+        frame();
+        expect(vi.mocked(sendCommand).mock.calls.length).toBe(0);
+        baking = false;
+        frame();
+        frame();
+        expect(vi.mocked(sendCommand).mock.calls).toEqual([
+            [
+                world,
+                workers.commands.sendOrder,
+                { kind: OrderKind.Pick, index: 3 },
+            ],
+        ]);
+    } finally {
+        await scene.unmount();
+        world.destroy();
+    }
+});
+
+it("lets a ground tap replace a waiting job, then walks only to the last spot", async () => {
+    activeTutorial = choreTutorials[OrderKind.Pick];
+    const world = createGameWorld(game);
+    const scene = await mountHeadlessScene(
+        () => (
+            <Landscape map="island">
+                <TapTargets />
+            </Landscape>
+        ),
+        world,
+    );
+    try {
+        baking = true;
+        const { onTap } = vi.mocked(useCanvasTap).mock.lastCall![0];
+        holeTap = 3;
+        onTap({ target: null, ray: rayThrough(new Vector3()) } as never);
+        holeTap = -1;
+        for (const x of [-5, 5])
+            onTap({
+                target: null,
+                ray: rayThrough(new Vector3(x, plateau, 7)),
+            } as never);
+        expect(vi.mocked(sendWalk).mock.calls.length).toBe(0);
+        baking = false;
+        frame();
+        frame();
+        expect(vi.mocked(sendCommand).mock.calls.length).toBe(0);
+        expect(sendWalk).toHaveBeenCalledTimes(1);
+        expect(vi.mocked(sendWalk).mock.lastCall![2]?.x).toBeCloseTo(5);
+    } finally {
+        await scene.unmount();
+        world.destroy();
+    }
+});
+
+it.each(["movement", "deselection", "level change", "unmount"])(
+    "forgets a waiting Pick on %s",
+    async (cancel) => {
+        activeTutorial = choreTutorials[OrderKind.Pick];
+        const world = createGameWorld(game);
+        const mount = () =>
+            mountHeadlessScene(
+                () => (
+                    <>
+                        <IslandChain />
+                        <TapTargets />
+                    </>
+                ),
+                world,
+            );
+        let scene = await mount();
+        try {
+            baking = true;
+            holeTap = 3;
+            const { onTap } = vi.mocked(useCanvasTap).mock.lastCall![0];
+            onTap({ target: null, ray: rayThrough(new Vector3()) } as never);
+            if (cancel === "movement") moving = true;
+            if (cancel === "deselection") useHud.getState().select(null);
+            if (cancel === "level change") settleAtLevel(world, 2);
+            if (cancel === "unmount") {
+                await scene.unmount();
+                scene = await mount();
+            }
+            frame();
+            moving = false;
+            baking = false;
+            frame();
+            expect(vi.mocked(sendCommand).mock.calls.length).toBe(0);
+        } finally {
+            await scene.unmount();
+            world.destroy();
+        }
+    },
+);
 
 it("walks a tap on empty ground to where its ray meets the island: the plateau, the slope north of the plots on the ray, and nowhere at the sky", async () => {
     //  Inside the island's Landscape, as the scene mounts the view.
@@ -257,6 +394,25 @@ it("says why a tap on a thing with no work sends nobody: the boat at sea, short 
         //  its sheets.
         expect(tap({ kind: TapKind.Socket, index: 0 })).toBeNull();
         expect(tap({ kind: TapKind.Counter, index: 0 })).toBeNull();
+
+        // The last bottle can leave before the room gets a tap on the press.
+        vi.mocked(sendCommand).mockResolvedValueOnce({
+            requestId: 1,
+            isPredicted: false,
+            status: CommandStatus.Refused,
+            payload: { kind: OrderKind.Carry, index: 0 },
+            reason: OrderRefusal.NothingToDo,
+        });
+        setTrait(requireAuthority(world), findBoat(world)!, BoatTrait, {
+            state: BoatState.Away,
+        });
+        await tap({ kind: TapKind.Press, index: 0 });
+        expect(vi.mocked(sendCommand)).toHaveBeenCalled();
+        expect(useHud.getState().orderLine).toBeNull();
+        setTrait(requireAuthority(world), findSocket(world, 0)!, SocketTrait, {
+            planted: true,
+        });
+        expect(tap({ kind: TapKind.Socket, index: 0 })).toBeNull();
     } finally {
         useHud.getState().select(null);
         await scene.unmount();
@@ -291,6 +447,10 @@ it("answers each tap on a thing, a second tap on it as well, and neither a tap o
 });
 
 it("sends the load step's order for a tap in its hole that meets only ground, and walks nobody there", async () => {
+    // A hire can go while the player's own islander is busy and the
+    // page is still rebuilding the shore.
+    idle = false;
+    baking = true;
     activeTutorial = choreTutorials[OrderKind.Load];
     holeTap = 0;
     const world = createGameWorld(game);

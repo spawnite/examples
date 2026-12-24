@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useLoading } from "@spawnite/engine";
 import { act, render } from "@testing-library/react";
 import { StrictMode, useState } from "react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -153,6 +154,39 @@ describe("the top of the screen's fixed rows", () => {
         expect(news()).toBe("Bank");
         advance(1);
         expect(news()).toBe("Cache");
+    });
+
+    it("counts none of a one-time notice's seconds while the loading screen covers the page", () => {
+        useFakeClock();
+        useLoading.setState({ covered: true });
+        onTestFinished(() => useLoading.setState({ covered: false }));
+        function Packed() {
+            const { due, onShown } = useOnceNews("packed");
+            return due === null ? null : (
+                <Notice showSeconds={5} onShown={onShown}>
+                    Your home is packed
+                </Notice>
+            );
+        }
+        const view = render(
+            <>
+                <Rows />
+                <Packed />
+            </>,
+        );
+        const news = () => view.getByLabelText("News").textContent;
+        advance(60_000);
+        act(() => useLoading.setState({ covered: false }));
+        expect(news()).toBe("Your home is packed");
+        advance(2000);
+        //  A scene change covers the page again: the rest waits too.
+        act(() => useLoading.setState({ covered: true }));
+        advance(60_000);
+        act(() => useLoading.setState({ covered: false }));
+        advance(2999);
+        expect(news()).toBe("Your home is packed");
+        advance(1);
+        expect(news()).toBe("");
     });
 
     it("keeps a one-time line waiting behind another of its rank until that one goes", () => {

@@ -709,9 +709,10 @@ export function sellAtCounter({
 
 export const chain = definePlugin(() => ({
     name: "chain",
-    //  ponytail: the welcome omits replicated events. Refuse an older
-    //  page before its first unknown receipt until the engine checks them.
-    options: { treasuryReceipts: true },
+    //  ponytail: the welcome omits replicated events and game prices.
+    //  Refuse a page with unknown receipts or a different opening price
+    //  list before it offers a purchase the room would charge differently.
+    options: { treasuryReceipts: true, openingPrices: 2 },
     commands: {
         plantTree: defineCommand(
             {

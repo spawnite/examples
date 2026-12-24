@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished } from "vitest";
 import {
     destroy,
     readPlayerId,
@@ -31,6 +31,7 @@ import {
     useObjectivePlace,
     type StandHold,
 } from "../../src/hud/objectivePlaces";
+import { findCurrentStep } from "../../src/hud/starterChain";
 import { StepPlace } from "../../src/hud/stepPlace";
 import { findFirstCamp } from "../../src/hud/stepSites";
 import { PieceTrait } from "@spawnite/engine/building";
@@ -387,6 +388,83 @@ describe("the current step's place on a page", () => {
             expect(useObjectivePlace.getState().shown?.place).toBe(
                 StepPlace.Plot,
             );
+        },
+    );
+
+    it(
+        "leads a level 2 party's list with the plant for whoever may plant its packed home, and with the former step for the rest and once a home stands",
+        { timeout: 30_000 },
+        async () => {
+            const night = await openNight({
+                second: 300,
+                lanterns: [[80, 80]],
+            });
+            //  Bea joins first, so the page reads her.
+            const bea = joinKeeper(night.world, { name: "bea" });
+            const ada = joinKeeper(night.world, { name: "ada" });
+            night.step(1 / 60);
+            const at = bea.character.get(TransformTrait)!.position;
+            const stopKeeping = keepPageScatter(
+                night.world,
+                createNodeScatter([
+                    {
+                        id: "near",
+                        kind: NodeKind.MarkedTree,
+                        x: at.x,
+                        y: 0,
+                        z: at.z + 12,
+                        reach: 2,
+                    },
+                ]),
+            );
+            onTestFinished(stopKeeping);
+            /** The leading step and the mark, once the room has written the
+             *  members' views of their group. */
+            const readLead = () => {
+                for (let each = 0; each < 30; each++) night.step(1 / 60);
+                refreshObjectivePlace(night.world);
+                return [
+                    findCurrentStep(night.world)?.key,
+                    useObjectivePlace.getState().shown?.place,
+                ];
+            };
+            const group = spawnTestGroup(night.world, {
+                level: 2,
+                leader: readPlayerId(ada.player),
+                members: [readPlayerId(ada.player), readPlayerId(bea.player)],
+            });
+            const home = spawnTestLantern(night.world, {
+                group,
+                position: [at.x - 20, 0, at.z],
+                emptyAtSeconds: 0,
+            });
+            expect(readLead()).toEqual(["build-wood", StepPlace.Wood]);
+            runAuthoritativeSystemForTest(
+                { world: night.world, step: () => night.step(1 / 60) },
+                (step) => {
+                    expect(
+                        packHome(step, home, PackTrigger.ByHand, "ada"),
+                    ).toHaveProperty("packed");
+                },
+            );
+            //  The leader plants it while active, so Bea is asked for
+            //  nothing she would be refused.
+            expect(readLead()).toEqual(["build-wood", StepPlace.Wood]);
+            addOrSetTrait(
+                requireAuthority(night.world),
+                ada.player,
+                InputStampTrait,
+                {
+                    atSeconds: readUnixSeconds(night.world) - idleSeconds - 1,
+                    angles: [],
+                },
+            );
+            expect(readLead()).toEqual(["plant", StepPlace.Plot]);
+            spawnTestLantern(night.world, {
+                group,
+                position: [at.x - 20, 0, at.z],
+            });
+            expect(readLead()).toEqual(["build-wood", StepPlace.Wood]);
         },
     );
 

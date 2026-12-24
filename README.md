@@ -1,6 +1,6 @@
 # Spawnite examples
 
-This repository holds the games you can start a Spawnite game from, one project per folder, for you and your agent to read, copy and build on. Each folder is the project that `create` writes from the template of the same name at release 0.2.3 of the `@spawnite` packages.
+This repository holds the games you can start a Spawnite game from, one project per folder, for you and your agent to read, copy and build on. Each folder is the project that `create` writes from the template of the same name at release 0.2.4 of the `@spawnite` packages.
 
 Spawnite is the multiplayer game engine and platform built for your agent. Your agent writes the game in TypeScript and React on the Spawnite engine, and runs it headless from the command line to step it, take screenshots and test it. You publish the game to players on the web. A game for several players runs in a room the server steps, and a game for one player needs none.
 
@@ -9,7 +9,7 @@ Spawnite is the multiplayer game engine and platform built for your agent. Your 
 To start a game from one of these folders, run the following command:
 
 ```sh
-npx @spawnite/cli@0.2.3 create my-game --template minimal
+npx @spawnite/cli@0.2.4 create my-game --template minimal
 ```
 
 Replace `minimal` with any folder name from the table below. The command runs the release that wrote this repository, so the table and the templates match. `create` writes the game into `my-game` and installs its packages from npm. Then run `npm run dev` in `my-game`, which prints the address to open in your browser. [Install Spawnite](https://wiki.spawnite.com/learn/install/) lists the Node version and the tools you need, and what else `create` takes, such as `--room` for a game friends join.
@@ -24,12 +24,12 @@ Each row is a folder of this repository, and `--template` takes its name:
 | --- | --- | --- |
 | `example` | Kick a ball through three rings or climb five platforms in a meadow. | Alone, or in a room with `--room` |
 | `homestead` | A farm in a pixel diorama: plant a wheat plot, watch it grow, harvest it and sell it at the market stall. | Alone |
-| `juice-island` | A tycoon on a tropical island a crew of friends owns together: fruit to juice to the dock. | In a room |
+| `juice-island` | A busy beach market on a tropical island friends run together: pick fruit, press juice, stock the stalls and serve the customers. | In a room |
 | `last-light` | A persistent world where players gather by day, build homes in their lanterns' light and hold them through the night. | In a room |
 | `minimal` | One scene on a plain grid with a character the player controls. | Alone, or in a room with `--room` |
 | `boosted-volleyball` | 2v2 car volleyball on a beach court at sunset: drive, boost, jump, climb and roll into the ball. | In a room |
 
-`npx @spawnite/cli@0.2.3 list` prints the same templates with the parts `spawnite add` writes, which [spawnite/templates](https://github.com/spawnite/templates) holds.
+`npx @spawnite/cli@0.2.4 list` prints the same templates with the parts `spawnite add` writes, which [spawnite/templates](https://github.com/spawnite/templates) holds.
 
 Each release replaces every folder here whole, so a change sent to this repository does not last.
 

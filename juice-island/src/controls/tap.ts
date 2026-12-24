@@ -11,7 +11,8 @@ import {
 } from "@spawnite/engine/core";
 import { CargoStoreTrait, readCargo } from "@spawnite/engine/carrying";
 import { OrderTrait, WorkerTrait } from "@spawnite/engine/orders";
-import { Box3, Plane, Vector3, type Ray } from "three";
+import { Box3, Matrix4, Plane, Vector3, Ray } from "three";
+import { BoatState, BoatTrait, findBoat } from "../dock/boat";
 import { IslandFeature, LevelGoal } from "../land/levels";
 import { isPlotOpen, isSocketOpen } from "../juice/chain";
 import {
@@ -43,7 +44,10 @@ import {
     readHutCentre,
 } from "../views/pressHut";
 import {
+    boatDeck,
     boatLoadSpot,
+    dockTurn,
+    mooring,
     bookShelfSpot,
     counterSpot,
     counterZone,
@@ -328,6 +332,31 @@ function hasCrateGoods(world: World) {
     return !!crate && (readField(crate, IslandCrateTrait, "count") ?? 0) > 0;
 }
 
+/** The boat's hull and sail turn with the dock. The ray through either
+ *  can meet the ground several metres beyond the pier. Keep the water
+ *  beside the mast clear above the cabin. */
+const toBerth = new Matrix4()
+    .makeRotationY(dockTurn)
+    .setPosition(mooring.centre[0], 0, mooring.centre[1])
+    .invert();
+const berthRay = new Ray();
+const hull = new Box3(
+    new Vector3(-1.6, 0, -4.2),
+    new Vector3(1.6, boatDeck + 1, 4.2),
+);
+const sail = new Box3(
+    new Vector3(-1.6, boatDeck, -1.5),
+    new Vector3(1.6, 8.2, 1.5),
+);
+
+function hitsMooredBoat(world: World, ray: Ray) {
+    berthRay.copy(ray).applyMatrix4(toBerth);
+    if (!berthRay.intersectsBox(hull) && !berthRay.intersectsBox(sail))
+        return false;
+    const boat = findBoat(world);
+    return !!boat && readField(boat, BoatTrait, "state") === BoatState.Moored;
+}
+
 const hut = new Box3();
 
 /** The standing press whose hut or speed tiers `ray` passes through,
@@ -413,6 +442,7 @@ export function findTapTarget(
         };
     const press = findTappedPress(world, ray);
     if (press >= 0) return { kind: TapKind.Press, index: press };
+    if (hitsMooredBoat(world, ray)) return { kind: TapKind.Boat, index: 0 };
     const target = isOnGround ? findGroundTarget(world, groundHit) : null;
     if (target) return target;
     return padded >= 0 ? { kind: TapKind.Socket, index: padded } : null;
@@ -624,11 +654,6 @@ const orderTapKinds: Record<OrderKind, TapKind> = {
     [OrderKind.Search]: TapKind.Trail,
     [OrderKind.Deposit]: TapKind.Press,
 };
-
-/** The kinds of thing whose tap sends an islander while it has work. */
-export const workTapKinds: ReadonlySet<TapKind> = new Set(
-    Object.values(orderTapKinds),
-);
 
 /** The thing a tap on which sends an order of `kind` at `index`: the
  *  tree, the press, or the station a delivery or the crate names. */

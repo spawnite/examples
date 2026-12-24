@@ -69,5 +69,8 @@ it("cuts no plot of hers that ripened while the player was away, for a return wi
 it("keeps every sack of grain a first bake from her plot took but her wage, for a return before and after it", async ({
     scene,
 }) => {
-    await expectFirstBakeKeepsGrain(scene, BakeSource.Plot);
+    await expectFirstBakeKeepsGrain(scene, {
+        source: BakeSource.Plot,
+        earlierHours: [0.1],
+    });
 }, 360_000);

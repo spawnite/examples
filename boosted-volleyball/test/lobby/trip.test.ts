@@ -1235,9 +1235,11 @@ it(
         const queue = createTestQueue();
         let expire = false;
         const timer = resultsDeadline(() => expire);
+        const resultSeconds = 10;
         const { lobby, match, page } = await openSoloResults(
             queue,
             timer.plugin,
+            { resultSeconds, celebrationSeconds: 1 },
         );
         await page.drop();
         expire = true;
@@ -1247,13 +1249,13 @@ it(
         await page.rejoin();
         const returnedAt = readGameSeconds(match.world);
         await match.play(0.75);
-        expect(readPageResultsSeconds(page)).toBeGreaterThan(28);
-        expect(readPageResultsSeconds(page)).toBeLessThanOrEqual(30);
+        expect(readPageResultsSeconds(page)).toBeGreaterThan(resultSeconds - 2);
+        expect(readPageResultsSeconds(page)).toBeLessThanOrEqual(resultSeconds);
         expect(readMatchResultsState(page.player).backToLobby.state).toBe(
             MatchReturnState.Idle,
         );
         expect(isCourtResultOpen(match.world, page.player)).toBe(true);
-        await match.play(28);
+        await match.play(resultSeconds - 2);
         expect(timer.requests).toEqual([]);
         expect(lobby.pages).toHaveLength(1);
         await match.playUntil(() => lobby.pages.length === 2, {
@@ -1261,9 +1263,9 @@ it(
         });
         expect(
             readGameSeconds(match.world) - returnedAt,
-        ).toBeGreaterThanOrEqual(29);
+        ).toBeGreaterThanOrEqual(resultSeconds - 1);
         expect(readGameSeconds(match.world) - returnedAt).toBeLessThanOrEqual(
-            31,
+            resultSeconds + 1,
         );
         expect(timer.requests).toHaveLength(1);
     },

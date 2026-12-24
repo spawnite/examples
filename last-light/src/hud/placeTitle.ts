@@ -74,7 +74,8 @@ export interface TitleQueue {
     shown: ShownTitle | null;
     waiting: readonly WaitingTitle[];
     /** The game second a pause began, while a higher line of the top's
-     *  news holds the row: the queue's clock stands still until it ends. */
+     *  news holds the row or a loading screen covers the page: the queue's
+     *  clock stands still until it ends. */
     pausedAtSeconds?: number;
 }
 
@@ -163,9 +164,9 @@ const noQuiet: ReadonlySet<TitleSource> = new Set();
  *  goes back to wait with what is left of its seconds as a deadline, and
  *  another source's may show meanwhile. A title shown as a hold starts
  *  keeps its clock, and only hides. While `isPaused`, as a higher line of
- *  the top's news holds the row, the queue's clock stands still: a title
- *  shown or waiting goes on after it from where it stood, so none is lost
- *  to a line that held the row. A deadline still runs. */
+ *  the top's news holds the row or a loading screen covers the page, the
+ *  queue's clock stands still: a title shown or waiting goes on after it
+ *  from where it stood, so none is lost unseen. A deadline still runs. */
 export function advanceTitles(
     queue: TitleQueue,
     now: number,

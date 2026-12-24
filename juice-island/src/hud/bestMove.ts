@@ -44,12 +44,12 @@ import {
     isChoreTaught,
     OrderKind,
     prepRate,
+    readWorkerPrice,
     trainingPrices,
     type Helpers,
 } from "../workers/helpers";
 import { PlotCrop, plotsMiddle, sockets, type Fruit } from "../land/layout";
 import { levelGoalStations, TapKind, type TapTarget } from "../controls/tap";
-import { readWorkerPrice } from "../workers/workers";
 import { findSeated } from "./crew";
 import {
     findUpgradeCard,

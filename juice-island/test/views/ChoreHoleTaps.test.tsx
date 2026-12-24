@@ -17,12 +17,14 @@ import { lime, limeJuice } from "../../src/juice/cargo";
 import { OrderKind } from "../../src/workers/helpers";
 import { ChoreTutorialTargets } from "../../src/hud/ChoreTutorialTargets";
 import { useHud } from "../../src/hud/hudStore";
-import { plateau, sockets } from "../../src/land/layout";
+import { findNearestEmptySocket } from "../../src/juice/chain";
+import { plateau, PlotCrop, plotsMiddle, sockets } from "../../src/land/layout";
 import { IslandChain } from "../../src/scenes/IslandChain";
 import { findTapTarget, TapKind } from "../../src/controls/tap";
 import {
     choreTutorials,
     findChoreHoleTap,
+    plantTutorial,
     readChoreHole,
     readChoreHoleCircle,
 } from "../../src/controls/tutorials";
@@ -47,6 +49,7 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
 vi.mock("@react-three/fiber", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@react-three/fiber")>()),
     //  The page's camera and canvas, which a headless scene has not.
+    useFrame: vi.fn(),
     useThree: (select: (state: typeof view) => unknown) => select(view),
 }));
 vi.mock("../../src/hud/crew", async (importOriginal) => ({
@@ -159,6 +162,26 @@ async function ripenTree(world: Parameters<typeof step>[0]) {
     step(world);
     await renderIsland(world);
 }
+
+it("opens the highlighted plot even at the edge of the plant hole", async () => {
+    const { world, onTap } = await openWithTaps(plantTutorial);
+    const index = findNearestEmptySocket(world, {
+        from: plotsMiddle,
+        fruit: PlotCrop.Lime,
+    })!;
+    const [x, z] = sockets[index].spot;
+    const centre = new Vector3(x, plateau, z);
+    aim(eye, centre);
+    const pixel = readPixel(centre);
+    // At this distance the ring is narrower than the engine's 32 px touch radius.
+    const ray = rayAtPixel(pixel.x - 30, pixel.y);
+    const target = findTapTarget(world, ray, { isRingShown: true });
+    const plot = { kind: TapKind.Socket, index };
+    expect(target).not.toEqual(plot);
+    onTap({ target, ray } as never);
+    expect(useHud.getState().selection).toEqual(plot);
+    expect(sendCommand).not.toHaveBeenCalled();
+});
 
 it("sends the carry step's order for a press in its hole that the crate in front of the press would take", async () => {
     const { world, onTap } = await openWithTaps(

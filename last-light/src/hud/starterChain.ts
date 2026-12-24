@@ -52,10 +52,10 @@ import { readBanked, readPurse } from "../gathering/purse";
 import { hotbarSlotActions } from "../gathering/hotbarKeys";
 import { findBestToolSlot } from "../gathering/swingPrompt";
 import { findStash, stashChestPositions, StashTrait } from "../gathering/stash";
-import { pinePosition } from "../lantern/claims";
+import { findHomeRefusal, pinePosition } from "../lantern/claims";
 import { findPlayerGroup, GroupTrait } from "../group/group";
 import { groups } from "../group/groups.plugin";
-import { GroupViewTrait } from "../group/view";
+import { GroupViewTrait, readPackedPlanter } from "../group/view";
 import { kilnRecipes } from "../home/kiln";
 import { readGuideStep } from "../home/buildGuide";
 import { Facing, findFacingRow, HomePiece, pieceRows } from "../home/pieces";
@@ -102,9 +102,11 @@ import { readRoundGainLine } from "../weapons/slotRounds";
 //  4 to 6 (C-04), and last the Pine's stash, opened once (B-29).
 //  Each step reads what the world already holds, the lanterns, the bag,
 //  the pieces, the group's level and the stash: a group past a card's
-//  level reads it done whatever its bag holds now. Its records are
-//  the page's memory of the first build, `firstBuildsSeen`, and of the
-//  plant, `plantedSeen`. No card's words or reads assume the night's rule.
+//  level reads it done whatever its bag holds now, but for the plant,
+//  which leads again while the player may plant a packed home. Its
+//  records are the page's memory of the first build, `firstBuildsSeen`,
+//  and of the plant, `plantedSeen`. No card's words or reads assume the
+//  night's rule.
 
 /** What a piece costs of a material, from its own row, which names its
  *  materials by the same item names. */
@@ -1588,13 +1590,19 @@ export function readStarterObjectives(
     //  It is the plant's own line, since the tracker draws no step that
     //  comes in done.
     const isGrouped = (record?.members.length ?? 0) >= 2;
-    const isPlanted = home !== null || isPast(2);
     const view = player.get(GroupViewTrait);
+    //  A packed home's plant leads again at any level, for a player the
+    //  plant tool would let plant it: another member keeps their own step.
+    const planter = readPackedPlanter(view);
+    const mayPlantPacked =
+        planter !== undefined &&
+        findHomeRefusal(world, playerId, planter) === null;
+    const isPlanted = home !== null || (isPast(2) && !mayPlantPacked);
     if (isPlanted) plantedSeen.set(world, groupId);
     const hasInviteNote = isInviteNoteShown({
         isPlanted,
         wasSeenPlanted: plantedSeen.get(world) === groupId,
-        isPacked: (view?.packed ?? null) !== null,
+        isPacked: planter !== undefined,
         waiting: view?.waiting ?? null,
     });
     //  Rung before and not standing now: the first night was lost, since a

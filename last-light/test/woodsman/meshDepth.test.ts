@@ -47,6 +47,27 @@ describe("the depth of a point inside drawn faces", () => {
         expect(new SoupDepth(readSoup(box)).readDepth(0, 0, 0)).toBe(0.15);
     });
 
+    it("reads a point deeper than the depth its caller holds the same, and any other as 0", () => {
+        const second = new BoxGeometry(0.3, 0.3, 0.3).translate(0.2, 0.1, 0.05);
+        const depth = new SoupDepth(readSoup(box, second));
+        const steps = Array.from(
+            { length: 9 },
+            (_, index) => index * 0.053 - 0.237,
+        );
+        let inside = 0;
+        for (const x of steps)
+            for (const y of steps)
+                for (const z of steps) {
+                    const whole = depth.readDepth(x, y, z);
+                    if (whole > 0) inside++;
+                    for (const held of [whole * 0.98, whole, whole + 0.001])
+                        expect(depth.readDepth(x, y, z, held)).toBe(
+                            whole > held ? whole : 0,
+                        );
+                }
+        expect(inside).toBeGreaterThan(100);
+    });
+
     it("reads a point behind an open sheet as 0", () => {
         //  A skirt's sheet, its back toward the point: no body winds
         //  round it.

@@ -10,9 +10,10 @@ import { createLobbySailboatMaterial } from "../lobby/LobbySailboat";
 import models from "../models.json";
 import { listPlayerBoats, type PlayerBoat } from "../cosmetics/playerBoats";
 
-//  The players' own boats at anchor in the bay west of the dock, each a
-//  product its player wears in the boat slot: half the trading boat's
-//  size, so nobody takes one for the boat that brings an order.
+//  The players' own boats at anchor, each a product its player wears in the
+//  boat slot. In the tap game they lie in the bay west of the dock, half
+//  the trading boat's size, so nobody takes one for the boat that brings
+//  an order. In the market they lie off the beach by the pier.
 
 /** Each boat's turn at anchor, bow to the sea and a little off it by its
  *  anchor's place, so a row of boats does not stand in step. */
@@ -42,20 +43,30 @@ function readSwell(anchor: number) {
     return swell;
 }
 
-export function PlayerBoats() {
-    const boats = useWorldRead(listPlayerBoats);
-    return boats.map((boat) => (
+export interface AnchoredBoatProps {
+    boat: PlayerBoat;
+    yawRadians: number;
+    scale?: number;
+}
+
+/** One player's boat, rolling at its anchor. */
+export function AnchoredBoat({
+    boat,
+    yawRadians,
+    scale = 1,
+}: AnchoredBoatProps) {
+    return (
         <group
-            key={boat.playerId}
             name="player-boat"
             //  The engine stands a model on its keel, so it is lowered by
             //  the keel's depth to float on its waterline.
             position={[
                 boat.x,
-                models[boat.model as keyof typeof models].bounds.min[1],
+                scale * models[boat.model as keyof typeof models].bounds.min[1],
                 boat.z,
             ]}
-            rotation-y={readBoatYaw(boat)}
+            rotation-y={yawRadians}
+            scale={scale}
         >
             <IdleMotion motion={readSwell(boat.anchor)}>
                 {/*  The lobby's material, whose sail glows a little so
@@ -66,5 +77,16 @@ export function PlayerBoats() {
                 />
             </IdleMotion>
         </group>
+    );
+}
+
+export function PlayerBoats() {
+    const boats = useWorldRead((world) => listPlayerBoats(world));
+    return boats.map((boat) => (
+        <AnchoredBoat
+            key={boat.playerId}
+            boat={boat}
+            yawRadians={readBoatYaw(boat)}
+        />
     ));
 }

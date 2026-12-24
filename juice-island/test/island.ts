@@ -51,7 +51,7 @@ import {
 import { basketCapacity, carryPlacements } from "../src/juice/cargo";
 import { fallSeconds } from "../src/juice/recipes";
 import { JuiceryTrait } from "../src/juice/upgrades";
-import { game } from "../src/game";
+import { game } from "../src/tapGame";
 import { topLevel } from "../src/land/levels";
 import { workers } from "../src/workers/workers";
 import { readHomeSpot, readTreeStand } from "../src/workers/workplaces";

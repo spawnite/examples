@@ -26,9 +26,10 @@ import { game } from "../../src/game";
 import { startMatch } from "../../src/rules/rally";
 import { Side, SideTrait } from "../../src/rules/sides";
 import { Court } from "../../src/scenes/Court";
-import { readCountdownSeconds } from "../../src/rules/match";
+import { MatchPhase, readMatch } from "../../src/rules/match";
 import { tuningDefaults } from "../../src/tuning/defaults";
 import { findTuningEntity, TuningTrait } from "../../src/tuning/tuning";
+import { advancePhase } from "../lobby/matchPoint";
 import { startPracticeRoom } from "../practice/practiceRoom";
 
 //  The set in a match on a real room, with the rules: a seated car's set
@@ -101,18 +102,7 @@ it(
 
         //  Blue's idle server times out, and the room's lob starts the
         //  rally.
-        await started.playUntil(
-            () => readRally(started).rally.phase === RallyPhase.Rally,
-            {
-                maxSeconds:
-                    readCountdownSeconds(
-                        { orange: 0, blue: 0 },
-                        tuningDefaults,
-                    ) +
-                    tuningDefaults.serveClockSeconds +
-                    2,
-            },
-        );
+        await advancePhase(started, MatchPhase.Countdown);
 
         //  Ada sets: orange's touch, and orange's set spent.
         await feedAda(started, car);
@@ -170,12 +160,16 @@ it(
         //  The ball lands, the point is played out, and the next rally
         //  gives orange its set back.
         await started.playUntil(
+            () => readMatch(started.world)?.phase === MatchPhase.Countdown,
+        );
+        await advancePhase(started, MatchPhase.Countdown);
+        await started.playUntil(
             () =>
                 readRally(started).rally.phase === RallyPhase.Rally &&
                 readRally(started).rally.phaseAtSeconds > 0 &&
                 readRally(started).rally.setPossession === spentRally &&
                 !isSideSetSpent(ball, Side.Orange),
-            { maxSeconds: 30 },
+            { maxSeconds: 1 },
         );
         await feedAda(started, car);
         expect(await pressSet(started, ada)).toMatchObject({

@@ -1,4 +1,5 @@
 import {
+    Fragment,
     type RefObject,
     useCallback,
     useEffect,
@@ -10,18 +11,21 @@ import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import leafBurst from "@spawnite/assets/particles/leaf-burst.json";
 import meleePuff from "@spawnite/assets/particles/melee-puff.json";
-import { type Group, type Vector3Tuple } from "three";
+import { type Group } from "three";
 import {
     Anchor,
+    defineSoundConcurrency,
     foliage,
     InstancedModel,
     type InstancePlacement,
     ModelView,
+    Music,
     Panel,
-    readTrait,
+    playSound,
+    preloadSound,
     Sound,
     Text,
-    TransformTrait,
+    WelcomesTrait,
     useEntity,
     useEvent,
     useParticles,
@@ -29,6 +33,7 @@ import {
     useTrait,
     useWorld,
     type Entity,
+    type Tick,
 } from "@spawnite/engine";
 import { CargoMovedEvent, CargoStoreTrait } from "@spawnite/engine/carrying";
 import {
@@ -41,9 +46,11 @@ import {
     treePlant as planting,
 } from "@spawnite/assets/sounds";
 import {
-    CounterTrait,
+    TreasuryReceiptEvent,
     EastHopperTrait,
     IslandCrateTrait,
+    OpeningStep,
+    OpeningStepPaidEvent,
     PressTrait,
     SocketTrait,
     SpoutTrait,
@@ -61,11 +68,14 @@ import { type Fruit, plateau, presses, sockets } from "../land/layout";
 import { bareSwayingTree, cropTrees, layOrchardTree } from "./orchardTrees";
 import { GlintPoints } from "./glints";
 import { useIslandSeconds } from "./islandSeconds";
+import { islandTrack } from "./islandTrack";
 import { useIsPastOpening } from "./opening";
+import { PurchaseSounds } from "./PurchaseSounds";
+import { TapSounds } from "./TapSounds";
 import { hashPoint } from "./scatter";
 import fruitStarts from "../fruitStarts.json";
 import { TapKind } from "../controls/tap";
-import { useHud } from "../hud/hudStore";
+import { useHud, useIsBubbleOpen } from "../hud/hudStore";
 import { formatClock } from "../hud/BoatOrderCard";
 import { calculateGrowthSeconds } from "../weather/weather";
 import {
@@ -531,10 +541,9 @@ function PoppingTree({
             {isFirstFruit && (
                 <Sound
                     url={fruitPlop}
-                    volume={soundVolumes[fruitPlop]}
+                    volume={0.32}
                     position={[0, 0, 0]}
-                    minDistance={fullVolumeDistance}
-                    maxDistance={silentDistance}
+                    {...stationRange}
                 />
             )}
         </group>
@@ -589,6 +598,28 @@ export function GrowRing() {
     //  Just over the crown, rising with a sapling as it grows.
     const scale = socket.grown === 0 ? readSaplingScale(share) : 1;
     const height = grownCrownTop * scale + ringClearance;
+    return (
+        <GrowCountdown
+            index={socket.socket}
+            height={height}
+            left={left}
+            share={share}
+        />
+    );
+}
+
+interface GrowCountdownProps {
+    index: number;
+    height: number;
+    left: number;
+    share: number;
+}
+
+/** Only a running countdown watches the selection. The selected tree's
+ *  bubble already tells the player when it will bear fruit. */
+function GrowCountdown({ index, height, left, share }: GrowCountdownProps) {
+    const isOpen = useIsBubbleOpen({ kind: TapKind.Socket, index });
+    if (isOpen) return null;
     return (
         <Html
             style={{ pointerEvents: "none" }}
@@ -778,85 +809,138 @@ export function useJuicery() {
     return useTrait(juicery, JuiceryTrait);
 }
 
-/** How loud each of the chain's sounds plays. The library holds no
- *  press's squeeze, so the press keeps the steam, low. */
-const soundVolumes: Record<string, number> = {
-    [pickup]: 0.6,
-    [fruitPlop]: 0.6,
-    [leafRustle]: 0.6,
-    [bottleClink]: 0.6,
-    [saleSound]: 0.6,
-    [steam]: 0.1,
-    [planting]: 0.7,
+// The island starts Effects at 50 and Music at 60. Leave room for
+// the shortest clinks and the attacks of the cash register.
+const islandMusic = {
+    island: {
+        url: islandTrack,
+        volume: 0.52,
+        loop: true,
+        fadeInSeconds: 1.4,
+        fadeOutSeconds: 0.6,
+    },
 };
 
-/** Metres from the camera within which a station's sound plays whole: the
- *  tycoon camera's distance at work. */
-const fullVolumeDistance = 16;
-/** Metres from the camera at which it falls silent: past the overview's
- *  distance, so a press across the island is not heard. */
-const silentDistance = 55;
+// The camera starts at 46 m, opens the dock at 62 m and can pull back
+// to 86 m. Keep the first stations clear and fade the far shore.
+const stationRange = { minDistance: 62, maxDistance: 110 };
 
-/** One play of a sound: how many times it has played, and where from;
- *  none for a sound heard everywhere. */
-interface Play {
-    count: number;
-    position?: Vector3Tuple;
-}
+preloadSound([planting, saleSound]);
+preloadSound([leafRustle, pickup, fruitPlop, steam, bottleClink], {
+    placed: true,
+});
 
-/** Where `entity` stands, for a sound it makes or a mark over it. */
-function readPosition(entity: Entity): Vector3Tuple | undefined {
-    return readTrait(entity, TransformTrait)?.position.toArray();
-}
+// Workers can unload a crate one bottle at a time. Keep the attack of
+// the first coin clear when several payments arrive in the same frame.
+const coins = defineSoundConcurrency({
+    name: "treasury",
+    maxCount: 2,
+    cooldownSeconds: 0.16,
+});
 
-/** A sound for each step of the chain: a pick, a shaken tree, a fruit
- *  into a hopper, a press starting a batch, a bottle from a spout, a sale
- *  and a tree planted. Each comes from the station it happens at, fading with the
- *  camera's distance, but the player's own sale and planting, heard in
- *  the player's ear. Each sound has a slot of its own, so a quick run of one cuts
- *  off no other. */
-export function ChainSounds() {
-    const [plays, setPlays] = useState<Record<string, Play>>({});
-    const isPastOpening = useIsPastOpening();
-    const play = useCallback(
-        (url: string, position?: Vector3Tuple) =>
-            isPastOpening.current &&
-            setPlays((played) => ({
-                ...played,
-                [url]: { count: (played[url]?.count ?? 0) + 1, position },
-            })),
-        [isPastOpening],
-    );
-    useEvent(CargoMovedEvent, ({ record: { from, to } }) => {
-        if (from?.has(SocketTrait)) play(pickup, readPosition(from));
-        else if (to?.has(PressTrait) || to?.has(EastHopperTrait))
-            play(fruitPlop, readPosition(to));
-        else if (from?.has(SpoutTrait)) play(bottleClink, readPosition(from));
-        else if (to?.has(CounterTrait)) play(saleSound, readPosition(to));
+function ringCoins(delaySeconds = 0) {
+    playSound(saleSound, {
+        volume: 2.65,
+        pitch: [0.97, 1.09],
+        delaySeconds,
+        concurrency: coins,
     });
-    useEvent(TreePlantedEvent, () => play(planting));
-    //  Every shake rustles, a pick's and a full basket's alike.
-    useEvent(TreeShakenEvent, ({ record: { socket } }) =>
-        play(leafRustle, treePlacements[socket]?.position),
-    );
+}
+
+interface BottleSoundsProps {
+    spout: Entity;
+    isPastOpening: RefObject<boolean>;
+}
+
+/** Pouring adds cargo directly. A flight from the spout is a later pickup. */
+function BottleSounds({ spout, isPastOpening }: BottleSoundsProps) {
+    const count = useTrait(spout, CargoStoreTrait)?.items.length;
+    const seen = useRef(count);
+    useEffect(() => {
+        const previous = seen.current;
+        seen.current = count;
+        if (
+            !isPastOpening.current ||
+            previous === undefined ||
+            count === undefined ||
+            count <= previous
+        )
+            return;
+        playSound(bottleClink, {
+            entity: spout,
+            ...stationRange,
+            volume: 0.72,
+            pitch: [0.93, 1.04],
+        });
+    }, [spout, count, isPastOpening]);
+    return null;
+}
+
+export function ChainSounds() {
+    const isPastOpening = useIsPastOpening();
+    const welcome = useTrait(useWorld(), WelcomesTrait)?.count ?? 0;
+    // Each fruit flies separately, even when a whole basket moves at once.
+    const lastMove = useRef(new Map<Entity, Tick>());
+    useEvent(CargoMovedEvent, ({ record: { from, to }, tick }) => {
+        if (!isPastOpening.current) return;
+        const tree = from?.has(SocketTrait) ? from : null;
+        const station =
+            tree ??
+            (to?.has(PressTrait) || to?.has(EastHopperTrait) ? to : null);
+        if (!station || lastMove.current.get(station) === tick) return;
+        lastMove.current.set(station, tick);
+        playSound(tree ? pickup : fruitPlop, {
+            entity: station,
+            ...stationRange,
+            volume: tree ? 1.1 : 0.48,
+            pitch: [0.94, 1.08],
+        });
+    });
+    useEvent(TreasuryReceiptEvent, () => {
+        if (isPastOpening.current) ringCoins();
+    });
+    useEvent(OpeningStepPaidEvent, ({ record }) => {
+        // The first bottle sale already rings for its receipt.
+        if (isPastOpening.current && record.opening !== OpeningStep.BottleSold)
+            ringCoins(0.22);
+    });
+    useEvent(TreePlantedEvent, () => {
+        if (isPastOpening.current)
+            playSound(planting, { volume: 0.78, pitch: [0.97, 1.03] });
+    });
+    useEvent(TreeShakenEvent, ({ record: { socket } }) => {
+        if (isPastOpening.current)
+            playSound(leafRustle, {
+                position: treePlacements[socket].position,
+                ...stationRange,
+                volume: 0.5,
+                pitch: [0.95, 1.05],
+            });
+    });
     useEvent(PressStartedEvent, ({ record: { press } }) => {
+        if (!isPastOpening.current) return;
         const [x, z] = presses[press].centre;
-        play(steam, [x, plateau + 1, z]);
+        playSound(steam, {
+            position: [x, plateau + 1, z],
+            ...stationRange,
+            volume: 0.36,
+            pitch: 1.25,
+        });
     });
     return (
         <>
-            {Object.entries(plays).map(([url, { count, position }]) => (
-                <Sound
-                    key={`${url}#${count}`}
-                    url={url}
-                    volume={soundVolumes[url]}
-                    {...(position && {
-                        position,
-                        minDistance: fullVolumeDistance,
-                        maxDistance: silentDistance,
-                    })}
-                />
-            ))}
+            <Music states={islandMusic} state="island" />
+            <Fragment key={welcome}>
+                <TapSounds />
+                <PurchaseSounds isPastOpening={isPastOpening} />
+                {useQuery(SpoutTrait).map((spout) => (
+                    <BottleSounds
+                        key={spout}
+                        spout={spout}
+                        isPastOpening={isPastOpening}
+                    />
+                ))}
+            </Fragment>
         </>
     );
 }

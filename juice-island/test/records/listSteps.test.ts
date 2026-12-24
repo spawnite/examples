@@ -5,7 +5,7 @@ import {
     readEachSaveRecords,
     writeEachSaveRecords,
 } from "@spawnite/engine/testing";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import { checkpoint, openIsland } from "../island";
 
 //  Each save whose lists were plain arrays at its last published version

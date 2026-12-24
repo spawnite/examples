@@ -72,6 +72,7 @@ import {
     readTuning,
     TuningTrait,
 } from "../../src/tuning/tuning";
+import { advancePhase } from "../lobby/matchPoint";
 import { startPracticeRoom } from "../practice/practiceRoom";
 /** A match's score before its first point: its countdown is the first
  *  serve's. */
@@ -379,13 +380,11 @@ it(
         await started.runAuthoritativeSystem((step) =>
             resetCar(step, adaCar, { x: -25, z: 14, yaw: 0 }),
         );
-        const { serveClockSeconds } = tuningDefaults;
+        await advancePhase(started, MatchPhase.Countdown);
         await playUntil(
             started,
             () => readMatch(started.world)?.phase === MatchPhase.Point,
-            readCountdownSeconds(noPoints, tuningDefaults) +
-                serveClockSeconds +
-                8,
+            8,
         );
         expect(readMatch(started.world)).toMatchObject({
             pointSide: Side.Blue,
@@ -963,11 +962,7 @@ it(
             setTrait(step, record, TuningTrait, { sideClockSeconds: 1 });
             expect(startMatch(step, { first: Side.Orange })).toBe(true);
         });
-        await started.play(
-            readCountdownSeconds(noPoints, tuningDefaults) +
-                tuningDefaults.serveClockSeconds +
-                0.5,
-        );
+        await advancePhase(started, MatchPhase.Countdown);
         const ball = findBall(started.world);
         if (!ball) throw new Error("No ball.");
         expect(readTrait(ball, RallyTrait)?.phase).toBe(RallyPhase.Rally);

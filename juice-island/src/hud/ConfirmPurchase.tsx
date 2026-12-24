@@ -1,8 +1,18 @@
-import { Button, ButtonVariant, Modal, Text } from "@spawnite/engine";
+import {
+    Button,
+    ButtonVariant,
+    Modal,
+    Text,
+    useWorldRead,
+} from "@spawnite/engine";
+import { openingStepReward, readJuicery } from "../juice/stations";
+import { isFeatureOpen } from "../juice/upgrades";
+import { IslandFeature } from "../land/levels";
 import { WorkerJobs } from "./WorkerJobs";
+import { ShopBenefit } from "./ShopBenefit";
 import { describeBalance } from "./purchaseBalance";
 import { Coin } from "./Coin";
-import { IslandPicture } from "./IslandPicture";
+import { ShopPicture } from "./ShopPicture";
 import { islandModal } from "./islandModal";
 import { ShopItemKind, type ShopItem } from "./shopCatalog";
 
@@ -21,6 +31,47 @@ interface ConfirmPurchaseProps {
     onCancel: () => void;
 }
 
+type PurchaseBalanceProps = Pick<ConfirmPurchaseProps, "coins"> & {
+    pending: PendingPurchase;
+};
+
+/** The first planting earns a bonus in the same step, but the island
+ *  still needs the whole price up front. */
+function PurchaseBalance({
+    pending: { item, price },
+    coins,
+}: PurchaseBalanceProps) {
+    const { earnsBonus, isOpening } = useWorldRead((world) => {
+        const juicery = readJuicery(world);
+        const earnsBonus =
+            item.kind === ShopItemKind.Tree &&
+            juicery?.isFirstTreePaid === false;
+        return {
+            earnsBonus,
+            isOpening:
+                earnsBonus && isFeatureOpen(juicery, IslandFeature.FruitStand),
+        };
+    });
+    const bonus = earnsBonus && coins >= price ? openingStepReward : 0;
+    return (
+        <Text as="div" className="flex flex-col items-center leading-tight">
+            {bonus > 0 && (
+                <Text className="island-ink-go">
+                    First tree bonus +{bonus} coins
+                </Text>
+            )}
+            <Text tabular className="island-ink text-[1.1em]">
+                {describeBalance(coins + bonus, price)}
+            </Text>
+            {!isOpening && price <= coins && coins > 0 && (
+                <Text className="text-[0.9em] island-ink-sun">
+                    Spends {Math.round((price / coins) * 100)}% of the treasury
+                </Text>
+            )}
+        </Text>
+    );
+}
+
 /** The one question before a purchase above a tenth of the treasury: what
  *  it costs, what it adds, and the share of the crew's coins it spends,
  *  with Buy and Not now under the card. */
@@ -30,8 +81,6 @@ export function ConfirmPurchase({
     onBuy,
     onCancel,
 }: ConfirmPurchaseProps) {
-    const share =
-        pending && coins > 0 ? Math.round((pending.price / coins) * 100) : 0;
     // The dialog provides its own shade. A second spotlight over Buy
     // would obscure the cost and block Not now.
     return (
@@ -61,22 +110,23 @@ export function ConfirmPurchase({
             }
         >
             {pending && (
-                //  Wide enough on a desktop for the plaque above to hold a
-                //  tree's name whole at its 1.6em; a phone keeps the narrower
-                //  card and its name truncates.
                 <Text
                     as="div"
-                    className="flex min-w-[15em] flex-col items-center gap-2 sm:min-w-[22em]"
+                    className="flex w-[min(23em,74vw)] flex-col items-center gap-2 text-center"
                 >
-                    <IslandPicture
-                        picture={pending.item.picture}
-                        label={pending.item.name}
+                    <ShopPicture
+                        item={pending.item}
                         className={
                             pending.item.kind === ShopItemKind.Worker
                                 ? "size-[min(4.5em,12vh)]"
                                 : "size-[min(7em,22vh)]"
                         }
                     />
+                    {pending.item.kind === ShopItemKind.Worker ? (
+                        <WorkerJobs />
+                    ) : (
+                        <ShopBenefit item={pending.item} />
+                    )}
                     <Text as="span" className="flex items-center gap-2">
                         <Coin className="size-[2em]" />
                         <Text
@@ -87,34 +137,13 @@ export function ConfirmPurchase({
                             {pending.price.toLocaleString("en")}
                         </Text>
                     </Text>
-                    {pending.item.kind === ShopItemKind.Worker ? (
-                        <WorkerJobs />
-                    ) : (
-                        pending.item.effect && (
-                            <Text className="island-ink-go">
-                                {pending.item.effect}
-                            </Text>
-                        )
-                    )}
                     {pending.item.kind === ShopItemKind.Training && (
                         <Text className="text-[0.95em] island-ink">
                             For good, and for every {pending.item.job} hired
                             later
                         </Text>
                     )}
-                    <Text
-                        as="div"
-                        className="flex flex-col items-center leading-tight"
-                    >
-                        <Text tabular className="island-ink text-[1.1em]">
-                            {describeBalance(coins, pending.price)}
-                        </Text>
-                        {pending.price <= coins && (
-                            <Text className="text-[0.9em] island-ink-sun">
-                                Spends {share}% of the treasury
-                            </Text>
-                        )}
-                    </Text>
+                    <PurchaseBalance pending={pending} coins={coins} />
                 </Text>
             )}
         </Modal>

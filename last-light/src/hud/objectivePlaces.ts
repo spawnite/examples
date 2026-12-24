@@ -27,7 +27,7 @@ import {
 import { findPlayerGroup } from "../group/group";
 import { findGroupHome, readLanternLight } from "../lantern/lantern";
 import { findHomeRefusal, lineRadius, pinePosition } from "../lantern/claims";
-import { readLocalGroupView } from "../group/view";
+import { readLocalGroupView, readPackedPlanter } from "../group/view";
 import type { MapPoint } from "../map/mapMarks";
 import { readReaderId } from "../map/mapPicture";
 import { readGroundHeight } from "../night/ground";
@@ -293,22 +293,22 @@ function hasLanternToPlant(world: World): boolean {
     if (group && findGroupHome(world, group)) return false;
     //  The room's read of who plants a packed lantern, as the plant tool
     //  reads it.
-    const packed = readLocalGroupView(world)?.packed;
     return (
         findHomeRefusal(
             world,
             playerId,
-            packed ? packed.planter || null : undefined,
+            readPackedPlanter(readLocalGroupView(world)),
         ) === null
     );
 }
 
 /** Writes the current step's place into `useObjectivePlace`: open ground
  *  for the planting, the home for a step at it, the held stand for the
- *  wood and the ore steps, and none for a step that names no place. A
- *  player with no home and a lantern to plant, such as one whose home
- *  packed, is shown open ground where the step names the home or no
- *  place, and only such a player is shown it. Writes only a change. */
+ *  wood and the ore steps, and none for a step that names no place. Only
+ *  a player with no home and a lantern to plant is shown open ground. The
+ *  plant step leads for one whose home packed. One whose group has neither
+ *  a home nor a packed view yet is shown it where the step names the home
+ *  or no place. Writes only a change. */
 export function refreshObjectivePlace(world: World): void {
     const state = useObjectivePlace.getState();
     const step = findCurrentStep(world);

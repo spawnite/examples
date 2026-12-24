@@ -1,4 +1,4 @@
-import { Gap, Stack } from "@spawnite/engine";
+import { Gap, Stack, useLoading } from "@spawnite/engine";
 import {
     useCallback,
     useEffect,
@@ -190,8 +190,8 @@ export function TopSlot({
  *  in the news row while it is the line that shows. A live line, such as
  *  an offer with its countdown, stands while its part draws it. A line of
  *  one-time news passes `showMs`: once it has shown that long, its time
- *  counted only while it is the line that shows, `onShown` tells its part
- *  to take it down. So a line a higher one holds back waits in its part
+ *  counted only while it is the line that shows and no loading screen
+ *  covers the page, `onShown` tells its part to take it down. So a line a higher one holds back waits in its part
  *  for its turn, and nothing outlives the part that drew it. */
 export function TopNews({
     rank,
@@ -206,6 +206,8 @@ export function TopNews({
 }) {
     const id = useId();
     const isShown = useTopSlots((state) => findShownNews(state.news) === id);
+    const isCovered = useLoading((state) => state.covered);
+    const isSeen = isShown && !isCovered;
     const time = useRef(notShown);
     const done = useRef(onShown);
     done.current = onShown;
@@ -214,7 +216,7 @@ export function TopNews({
     }, [id, rank]);
     useLayoutEffect(() => () => leaveNews(id), [id]);
     useEffect(() => {
-        if (!isShown) return;
+        if (!isSeen) return;
         time.current = spendShown(time.current, true, performance.now());
         const timer =
             showMs === undefined
@@ -227,6 +229,6 @@ export function TopNews({
             clearTimeout(timer);
             time.current = spendShown(time.current, false, performance.now());
         };
-    }, [isShown, showMs]);
+    }, [isSeen, showMs]);
     return isShown ? <TopSlot place={TopPlace.News}>{children}</TopSlot> : null;
 }

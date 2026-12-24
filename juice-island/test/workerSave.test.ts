@@ -14,7 +14,7 @@ import {
     isChoreTaught,
     teachableChores,
 } from "../src/workers/helpers";
-import { game } from "../src/game";
+import { game } from "../src/tapGame";
 import { readActionPicture } from "../src/hud/islandLog";
 import { IslandAction } from "../src/records/islandRecord";
 import { checkpoint, openBareIsland, openIsland, step } from "./island";

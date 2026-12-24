@@ -1,0 +1,63 @@
+{
+    "world": {
+        "engine": {
+            "levels": { "version": 1, "state": { "finished": {} } },
+            "random": {
+                "version": 1,
+                "state": [-927223746, -113127187, 1064613489, 2141751582]
+            }
+        },
+        "each": {
+            "versions": { "game.treasury": 2, "game.juicery": 9 },
+            "next": 1,
+            "encoding": 2,
+            "layouts": [
+                {
+                    "id": "c1aa4e625e431804",
+                    "key": "game.treasury",
+                    "version": 2,
+                    "fields": [
+                        ["built", "uint8"],
+                        ["cashierLevel", "uint8"],
+                        ["cashierPaid", "uint16"],
+                        ["coins", "float64"],
+                        ["compost", "boolean"],
+                        ["displayLevel", "uint8"],
+                        ["displayPaid", "uint16"],
+                        ["extraBuilt", "boolean"],
+                        ["extraPaid", "uint8"],
+                        ["firstFruit", "uint8"],
+                        ["hopper", "uint8"],
+                        ["juiceSales", "uint32"],
+                        ["paid", "uint8"],
+                        ["pressLevel", "uint8"],
+                        ["pressPaid", "uint16"],
+                        ["sales", "uint32"],
+                        ["secondFruit", "uint8"],
+                        ["shelfBottles", "uint8"],
+                        ["shelfFruit", "uint8"],
+                        ["slots", "uint8"],
+                        ["spout", "uint8"],
+                        ["started", "boolean"],
+                        ["stocked", "boolean"],
+                        ["tillCoins", "uint32"],
+                        ["treeLevel", "uint8"],
+                        ["treePaid", "uint16"]
+                    ]
+                },
+                {
+                    "id": "393f23970761ac16",
+                    "key": "game.juicery",
+                    "version": 9,
+                    "fields": [["bonus", "uint8"]]
+                }
+            ],
+            "pages": [
+                {
+                    "id": 1,
+                    "bytes": "U1BSRwIAAAABAAAAAgAAAKkAAABYFAAAAHNjZW5lOjAvMC8yL3RyZWFzdXJ5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8BAMGqTmJeQxgEMgAAAP///wMIAQAAAAAAAAAAQ0AAAQAAAAADABcAAABHARwAMwAAAAIAAAUAAQESAAAAAQAAeAAAAFgTAAAAc2NlbmU6MC8wLzIvanVpY2VyeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AQA5PyOXB2GsFgIAAAABAA=="
+                }
+            ]
+        }
+    }
+}

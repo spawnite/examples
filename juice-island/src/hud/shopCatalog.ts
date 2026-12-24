@@ -1,3 +1,4 @@
+import { calculateBonus, firstOrder, fullLoadBonus } from "../dock/boat";
 import {
     betterGearingSeconds,
     blendRecipes,
@@ -7,6 +8,7 @@ import {
     fasterHandleSeconds,
     fruits,
     IslandUpgrade,
+    mostHarvests,
 } from "../juice/recipes";
 import { findLearnUpgrade, islandUpgrades } from "../juice/upgrades";
 import {
@@ -25,12 +27,17 @@ import {
     prepRate,
     readPlotName,
     readPressName,
+    readWorkerPrice,
     trainedCapacity,
     trainedSpeed,
     nameTraining,
     type JobTraining,
 } from "../workers/helpers";
 import { PlotCrop, type Fruit } from "../land/layout";
+import {
+    calculateBottlesPerMinute,
+    calculateFruitPerMinute,
+} from "./purchaseRates";
 
 //  What the shop shows on each tab. A row
 //  whose mechanic waits shows as coming soon, without a price, so the
@@ -94,6 +101,8 @@ interface ShopRow {
     picture: string;
     /** What it adds, shown before the player buys it. */
     effect?: string;
+    output?: string;
+    detail?: string;
     /** The part of the island it belongs to, whose level shows it; none
      *  shows from level 1. An upgrade's row reads its upgrade's. */
     feature?: IslandFeature;
@@ -118,6 +127,7 @@ export interface PlainShopItem extends ShopRow {
 export interface LevelShopItem extends ShopRow {
     kind: ShopItemKind.IslandLevel;
     level?: number;
+    secondPicture?: string;
 }
 
 /** An Orchard row, and the fruit its tree bears. */
@@ -154,40 +164,32 @@ export type ShopItem =
     | HelperShopItem
     | TrainingShopItem;
 
-/** A bottle's seconds as a card reads them: "7.5 s". */
-function formatSeconds(seconds: number) {
-    return `${seconds} s`;
-}
-
-/** What a fruit's labels change: its bottle's price, one more. */
-function readLabelEffect(fruit: Fruit) {
-    const { bottlePrice } = fruits[fruit];
-    return `${fruit} bottles ${bottlePrice} to ${bottlePrice + 1}`;
-}
-
 /** What learning a blend adds: its bottles' price, from its ratio. */
 function readBlendEffect(recipe: Blend) {
     const { west, east, bottlePrice } = blends[recipe];
     return `${west.count} ${west.fruit} + ${east.count} ${east.fruit}, ${bottlePrice} a bottle`;
 }
 
-/** Coins a minute a tree of `fruit` earns once its fruit is sold: its
- *  harvest at the fruit stand's price while the stand buys, else pressed
- *  into bottles at their price, over its grow time. */
-function readTreeIncome(fruit: Fruit, isStandOpen = false) {
-    const { perHarvest, bottlePrice, standPrice, growSeconds } = fruits[fruit];
-    const price = isStandOpen ? standPrice : bottlePrice;
-    return Math.round((perHarvest * price * 60) / growSeconds);
+/** Harvest times vary through the opening. Show one harvest and the
+ *  stand's price until the press opens and bottle upgrades set the price. */
+export function readTreeItem(item: TreeShopItem, level: number): TreeShopItem {
+    const { fruit } = item;
+    const { perHarvest, standPrice } = fruits[fruit];
+    const plural = fruit === PlotCrop.Mango ? "mangoes" : `${fruit}s`;
+    return {
+        ...item,
+        effect: `${perHarvest} ${perHarvest === 1 ? fruit : plural} per harvest`,
+        output: `+${calculateFruitPerMinute(fruit)} ${plural}/min normally · holds ${perHarvest * mostHarvests}`,
+        detail: isFeatureOpenAt(level, IslandFeature.FruitStand)
+            ? `Base price ${standPrice} coins per ${fruit}`
+            : undefined,
+    };
 }
 
-/** A tree's card as island `level` shows it: what it earns where the
- *  island sells its fruit at that level, the stand or the counter. */
-export function readTreeItem(item: TreeShopItem, level: number): TreeShopItem {
-    const income = readTreeIncome(
-        item.fruit,
-        isFeatureOpenAt(level, IslandFeature.FruitStand),
-    );
-    return { ...item, effect: `+${income} / min` };
+function describePressOutput(seconds: number) {
+    const plain = calculateBottlesPerMinute(seconds, false);
+    const held = calculateBottlesPerMinute(seconds, true);
+    return `With fruit, up to ${plain} bottles/min or ${held} while held`;
 }
 
 export const shopItems: Record<ShopTab, ShopItem[]> = {
@@ -197,7 +199,6 @@ export const shopItems: Record<ShopTab, ShopItem[]> = {
             picture: "lime-tree",
             kind: ShopItemKind.Tree,
             fruit: PlotCrop.Lime,
-            effect: `+${readTreeIncome(PlotCrop.Lime)} / min`,
         },
         {
             name: "Orange orchard",
@@ -211,7 +212,6 @@ export const shopItems: Record<ShopTab, ShopItem[]> = {
             picture: "orange-tree",
             kind: ShopItemKind.Tree,
             fruit: PlotCrop.Orange,
-            effect: `+${readTreeIncome(PlotCrop.Orange)} / min`,
             feature: IslandFeature.WestSide,
         },
         {
@@ -226,7 +226,6 @@ export const shopItems: Record<ShopTab, ShopItem[]> = {
             picture: "mango-tree",
             kind: ShopItemKind.Tree,
             fruit: PlotCrop.Mango,
-            effect: `+${readTreeIncome(PlotCrop.Mango)} / min`,
             feature: IslandFeature.Island,
         },
         {
@@ -256,28 +255,28 @@ export const shopItems: Record<ShopTab, ShopItem[]> = {
             picture: "faster-press",
             kind: ShopItemKind.IslandUpgrade,
             upgrade: IslandUpgrade.FasterHandle,
-            effect: `${formatSeconds(bottleSeconds)} to ${formatSeconds(fasterHandleSeconds)} a bottle`,
+            effect: `${bottleSeconds}s → ${fasterHandleSeconds}s per bottle`,
+            output: describePressOutput(fasterHandleSeconds),
         },
         {
             name: "Lime labels",
             picture: "lime-labels",
             kind: ShopItemKind.IslandUpgrade,
             upgrade: IslandUpgrade.LimeLabels,
-            effect: readLabelEffect(PlotCrop.Lime),
         },
         {
             name: "Better gearing",
             picture: "better-gearing",
             kind: ShopItemKind.IslandUpgrade,
             upgrade: IslandUpgrade.BetterGearing,
-            effect: `${formatSeconds(fasterHandleSeconds)} to ${formatSeconds(betterGearingSeconds)} a bottle`,
+            effect: `${fasterHandleSeconds}s → ${betterGearingSeconds}s per bottle`,
+            output: describePressOutput(betterGearingSeconds),
         },
         {
             name: "Orange labels",
             picture: "orange-labels",
             kind: ShopItemKind.IslandUpgrade,
             upgrade: IslandUpgrade.OrangeLabels,
-            effect: readLabelEffect(PlotCrop.Orange),
         },
         {
             name: "Third press",
@@ -291,14 +290,13 @@ export const shopItems: Record<ShopTab, ShopItem[]> = {
             picture: "mango-labels",
             kind: ShopItemKind.IslandUpgrade,
             upgrade: IslandUpgrade.MangoLabels,
-            effect: readLabelEffect(PlotCrop.Mango),
         },
         {
             name: "Premium bottles",
             picture: "premium-bottles",
             kind: ShopItemKind.IslandUpgrade,
             upgrade: IslandUpgrade.PremiumBottles,
-            effect: "every bottle +1",
+            effect: "+1 base coin per new bottle",
         },
         //  The blends, learned once for the island, then set on a press
         //  at the recipe board.
@@ -331,7 +329,6 @@ export const shopItems: Record<ShopTab, ShopItem[]> = {
             name: "Island worker",
             picture: "island-worker",
             kind: ShopItemKind.Worker,
-            effect: "Does the chores you have done once",
             feature: IslandFeature.Workers,
         },
         {
@@ -498,7 +495,7 @@ export function readCarrierTrainingEffect(training: HelperTraining) {
 /** What batch prep changes at each press with a presser, `plainSeconds`
  *  a plain bottle unheld: "West press: 16 to 20 a minute", held. */
 export function readPrepEffect(pressers: number, plainSeconds: number) {
-    const held = 60 / (plainSeconds / 2);
+    const held = calculateBottlesPerMinute(plainSeconds, true);
     return Array.from(
         { length: pressers },
         (_, press) =>
@@ -571,10 +568,9 @@ export function listShownTabs(level: number) {
     return shopTabs.filter(({ tab }) => listShownItems(tab, level).length > 0);
 }
 
-/** A level's goal as its card and the guide say it: "Sell 10 fruit at
- *  the stand". */
-export function describeGoal({ kind, count }: LevelGoalRow) {
-    return goalLines[kind](count);
+/** Keep the count together under the locked price. */
+export function describeGoal({ kind, count }: LevelGoalRow, done: number) {
+    return `${goalLines[kind]} ${done}/${count}`;
 }
 
 /** Each goal's picture: what it counts. */
@@ -596,12 +592,12 @@ export const goalNouns: Record<LevelGoal, string> = {
 };
 
 /** Each goal's line, by what it counts. */
-const goalLines: Record<LevelGoal, (count: number) => string> = {
-    [LevelGoal.FruitSold]: (count) => `Sell ${count} fruit at the stand`,
-    [LevelGoal.BottlesSold]: (count) => `Sell ${count} bottles at the counter`,
-    [LevelGoal.BoatsLoaded]: (count) => `Load ${count} boats in full`,
-    [LevelGoal.WorkerTrips]: (count) => `Workers make ${count} trips`,
-    [LevelGoal.BlendsSold]: (count) => `Sell ${count} blend bottles`,
+const goalLines: Record<LevelGoal, string> = {
+    [LevelGoal.FruitSold]: "Fruit sold",
+    [LevelGoal.BottlesSold]: "Bottles sold",
+    [LevelGoal.BoatsLoaded]: "Boats filled",
+    [LevelGoal.WorkerTrips]: "Worker trips",
+    [LevelGoal.BlendsSold]: "Blends sold",
 };
 
 /** The "Upgrade island" card as island `level` shows it: the next level's
@@ -612,10 +608,27 @@ export function readLevelItem(
 ): LevelShopItem {
     const next = findNextLevel(level);
     if (!next) return item;
-    return {
+    const offer = {
         ...item,
         level: level + 1,
         picture: next.picture,
-        effect: `Level ${level + 1}: ${next.name}`,
+        effect: `Level ${level + 1} · ${next.name}`,
     };
+    if (next.opens.includes(IslandFeature.Juicery)) {
+        const lime = fruits[PlotCrop.Lime];
+        return {
+            ...offer,
+            secondPicture: "juice-bottle",
+            output: describePressOutput(bottleSeconds),
+            detail: `Base prices · ${lime.standPrice} coins per lime → ${lime.bottlePrice} per bottle`,
+        };
+    }
+    if (next.opens.includes(IslandFeature.Workers))
+        return {
+            ...offer,
+            secondPicture: "island-worker",
+            output: `Load ${firstOrder} lime bottles for a ${calculateBonus([firstOrder], fullLoadBonus)} coin bonus`,
+            detail: `Hire a worker for ${readWorkerPrice(0)} coins`,
+        };
+    return offer;
 }

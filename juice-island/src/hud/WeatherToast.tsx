@@ -33,9 +33,9 @@ type ShownWindow = WeatherWindow & { hotFruit: Fruit | null };
 
 function describeWindow({ weather, hotFruit }: ShownWindow) {
     return weather === Weather.Rain
-        ? `Rain! The orchards grow ${weathers.rain.multiplier} times as fast`
+        ? `Rain! Trees grow at ${weathers.rain.multiplier}× speed`
         : hotFruit
-          ? `Hot afternoon! ${nameFruit(hotFruit)} juice sells for ${weathers.heat.multiplier} times its price`
+          ? `Heat! ${nameFruit(hotFruit)} juice pays ${weathers.heat.multiplier}×`
           : "Hot afternoon!";
 }
 
@@ -55,10 +55,14 @@ export function WeatherToast() {
     }, [windowId, world]);
     if (!shown) return null;
     return (
-        <Panel slot={Slot.Left} order={1} className="island-hud items-start">
+        <Panel
+            slot={Slot.Top}
+            order={6}
+            className="island-hud pointer-events-none items-center"
+        >
             <Text
                 as="output"
-                className="island-parchment island-ink flex items-center whitespace-nowrap gap-1.5 px-2 py-0.5 text-[0.95em]"
+                className="island-parchment island-ink flex items-center text-balance max-w-[90vw] gap-1.5 px-2 py-0.5 text-[0.95em]"
             >
                 <IslandPicture
                     picture={

@@ -66,6 +66,7 @@ import {
     BoatTrait,
     boatRows,
     findBoat,
+    firstBoatSeconds,
     sailSeconds,
 } from "../../src/dock/boat";
 import {
@@ -87,9 +88,13 @@ import {
     westBare,
     westHopperSpot,
 } from "../../src/land/layout";
-import { readWorkerPrice, workers } from "../../src/workers/workers";
+import { workers } from "../../src/workers/workers";
 import { readSpoutStand } from "../../src/workers/workplaces";
-import { HopperSide, OrderKind } from "../../src/workers/helpers";
+import {
+    HopperSide,
+    OrderKind,
+    readWorkerPrice,
+} from "../../src/workers/helpers";
 import {
     findPavilion,
     isPavilionOpen,
@@ -109,7 +114,7 @@ import { readBottleBook } from "../../src/juice/bottleBook";
 import { brand, BrandRefusal } from "../../src/brand/brand";
 import { isBoatOrderShown } from "../../src/hud/BoatOrderCard";
 import { IslandChain } from "../../src/scenes/IslandChain";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import { HelpersTrait } from "../../src/workers/helpers";
 import {
     calmGame,
@@ -233,7 +238,7 @@ it("opens a fresh island at level 1: the stand buys limes, and no press, counter
     expect(
         send(world, player, {
             command: workers.commands.hireWorker,
-            payload: { price: 150 },
+            payload: { price: readWorkerPrice(0) },
         }),
     ).toEqual({ accepted: false, reason: HireRefusal.Level });
     //  The brand and the boat's order wait for their levels too.
@@ -245,6 +250,38 @@ it("opens a fresh island at level 1: the stand buys limes, and no press, counter
     ).toEqual({ accepted: false, reason: BrandRefusal.Level });
     setJuicery(world, { isFirstFruitPicked: true });
     expect(isBoatOrderShown(world)).toBe(false);
+});
+
+it("funds a worker from one plain harvest at the stand and one through the press", async () => {
+    const { world } = await openBareIsland();
+    const { player, character } = join(world);
+    await stepRendered(world);
+    expect(
+        send(world, player, {
+            command: chain.commands.plantTree,
+            payload: { socket: 0, price: 30 },
+        }),
+    ).toEqual({ accepted: true });
+
+    walkIn(world, character, fruitStandSpot, lime, 2);
+    expect(upgradeIsland(world, player, 2)).toEqual({ accepted: true });
+    await stepRendered(world);
+    walkIn(world, character, westHopperSpot(0), lime, 2);
+    wait(world, 2 * bottleSeconds + 1);
+    standAt(character, spoutSpot(0));
+    play(world, 3);
+    expect(countCargo(character)).toBe(2);
+    walkIn(world, character, counterSpot, limeJuice, 0);
+    expect(upgradeIsland(world, player, 3)).toEqual({ accepted: true });
+    expect(
+        send(world, player, {
+            command: workers.commands.hireWorker,
+            payload: { price: 30 },
+        }),
+    ).toEqual({ accepted: true });
+    expect(readHelpers(world)?.workers).toBe(1);
+    //  105 to start, three 15-coin rewards, 10 for limes, 12 for juice.
+    expect(coins(world)).toBe(105 + 45 + 10 + 12 - 30 - 20 - 25 - 30);
 });
 
 it("sells level 2 once its goal is met, which opens the press and the counter and closes the stand", async () => {
@@ -287,7 +324,7 @@ it("sells level 2 once its goal is met, which opens the press and the counter an
     walkIn(world, character, counterSpot, limeJuice, 1);
     expect(readCargo(character)).toEqual([]);
     //  The boat still waits for the dock.
-    play(world, 30);
+    wait(world, firstBoatSeconds + sailSeconds);
     expect(readTrait(findBoat(world)!, BoatTrait)?.arrivesAtSeconds).toBe(0);
 });
 
@@ -304,9 +341,9 @@ it("sells level 3 once the counter's goal is met, and the first boat sails in", 
         reason: LevelRefusal.Goal,
     });
     const { character } = join(world, { name: "Bea" });
-    walkIn(world, character, counterSpot, limeJuice, 4);
+    walkIn(world, character, counterSpot, limeJuice, 1);
     expect(readLevelProgress(world)).toEqual({
-        done: 4,
+        done: 1,
         goal: dock.goal!.count,
     });
     setJuicery(world, { goalCount: dock.goal!.count });
@@ -322,7 +359,11 @@ it("sells level 3 once the counter's goal is met, and the first boat sails in", 
     expect(
         readTrait(findBoat(world)!, BoatTrait)?.arrivesAtSeconds,
     ).toBeGreaterThan(0);
-    play(world, 30);
+    wait(world, firstBoatSeconds);
+    expect(readTrait(findBoat(world)!, BoatTrait)?.state).toBe(
+        BoatState.Arriving,
+    );
+    wait(world, sailSeconds);
     expect(readTrait(findBoat(world)!, BoatTrait)?.state).toBe(
         BoatState.Moored,
     );
@@ -574,7 +615,9 @@ it("raises the level on the room for every page, and a page that joins later see
     setJuicery(room.world, { goalCount: islandLevels[2].goal!.count });
     fill(room.world, islandLevels[2].price);
     expect(upgradeIsland(room.world, owner, 3)).toEqual({ accepted: true });
-    play(room.world, 30);
+    step(room.world);
+    wait(room.world, firstBoatSeconds);
+    wait(room.world, sailSeconds);
     expect(readTrait(findBoat(room.world)!, BoatTrait)?.state).toBe(
         BoatState.Moored,
     );
@@ -989,8 +1032,9 @@ it("reopens a level 2 island saved with its bottles on the counter alone with th
     const again = await openBareIsland(checkpoint(first), 1_000_100);
     step(again.world);
 
+    expect(readJuicery(again.world)?.goalCount).toBe(23);
     expect(readLevelProgress(again.world)).toEqual({
-        done: 23,
+        done: islandLevels[2].goal!.count,
         goal: islandLevels[2].goal!.count,
     });
 });
@@ -1011,8 +1055,9 @@ it("reopens a saved island at its level, with its goal's count where it stood", 
     const atLevelTwo = await openBareIsland(checkpoint(atLevelOne), 1_000_200);
     step(atLevelTwo.world);
     expect(readIslandLevel(readJuicery(atLevelTwo.world))).toBe(2);
+    expect(readJuicery(atLevelTwo.world)?.goalCount).toBe(7);
     expect(readLevelProgress(atLevelTwo.world)).toEqual({
-        done: 7,
+        done: islandLevels[2].goal!.count,
         goal: islandLevels[2].goal!.count,
     });
 });

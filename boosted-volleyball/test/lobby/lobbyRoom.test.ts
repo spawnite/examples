@@ -73,7 +73,11 @@ import {
     PrivateMatchTrait,
 } from "../../src/lobby/matchRoomRecord";
 import { tuningDefaults } from "../../src/tuning/defaults";
-import { playShortMatchPoint, shortReturnSeconds } from "./matchPoint";
+import {
+    advancePhase,
+    playShortMatchPoint,
+    shortReturnSeconds,
+} from "./matchPoint";
 
 /** A match's score before its first point: its countdown is the first
  *  serve's. */
@@ -87,13 +91,6 @@ const noPoints = { orange: 0, blue: 0 };
 
 /** A case steps up to about three minutes of game time. */
 const timeout = 240_000;
-/** Seconds the bots may keep a point alive: a rally of theirs runs past
- *  the serve clock, 79 s in the friend's case on seed 1. */
-const rallySeconds = 120;
-/** The friend's case waits out a whole point of the bots' as well: it ran
- *  186 to 239 s at loads of 40 to 58, so a loaded machine gets twice the
- *  common bound. */
-const friendTimeout = 480_000;
 const link = { latencyMilliseconds: 60, jitterMilliseconds: 10 };
 
 let room: TestRoom | undefined;
@@ -303,7 +300,7 @@ it(
         //  The ball is back on its Free play spot.
         expectBallAt(started, readBallHold(tuningDefaults));
     },
-    friendTimeout,
+    timeout,
 );
 
 it(
@@ -670,13 +667,7 @@ it(
             const ball = findBall(started.world);
             return ball && readTrait(ball, RallyTrait)?.phase;
         };
-        await stepUntil(
-            started,
-            () => readRally() === RallyPhase.Rally,
-            readCountdownSeconds(noPoints, tuningDefaults) +
-                tuningDefaults.serveClockSeconds +
-                2,
-        );
+        await advancePhase(started, MatchPhase.Countdown);
         await bo.leave();
         await started.play(0.5);
         const readBoSeat = () =>
@@ -687,10 +678,12 @@ it(
         expect(readRally()).toBe(RallyPhase.Rally);
         expect(readBoSeat()).toHaveLength(0);
         //  A bot takes it for the next point, as Ada's partner.
+        await advancePhase(started, MatchPhase.Playing);
+        expect(readBoSeat()).toHaveLength(0);
         await stepUntil(
             started,
             () => readMatch(started.world)?.phase === MatchPhase.Countdown,
-            20 + rallySeconds,
+            tuningDefaults.betweenPointsSeconds + 1,
         );
         await stepUntil(started, () => readBoSeat()[0]?.isFiller === false, 1);
         const [boSeat] = readBoSeat();
@@ -1148,13 +1141,7 @@ it(
             const ball = findBall(started.world);
             return ball && readTrait(ball, RallyTrait)?.phase;
         };
-        await stepUntil(
-            started,
-            () => readRally() === RallyPhase.Rally,
-            readCountdownSeconds(noPoints, tuningDefaults) +
-                tuningDefaults.serveClockSeconds +
-                2,
-        );
+        await advancePhase(started, MatchPhase.Countdown);
 
         //  Bo arrives mid-rally: the point plays out with its bots.
         const bo = await started.joinPage({ name: "Bo", link, seed: 2 });
@@ -1165,10 +1152,10 @@ it(
                 (each) => each.car === car,
             );
         };
-        if (readRally() === RallyPhase.Rally) {
-            expect(readBots(started.world)).toHaveLength(3);
-            expect(readBoSeat()).toBeUndefined();
-        }
+        expect(readRally()).toBe(RallyPhase.Rally);
+        expect(readBots(started.world)).toHaveLength(3);
+        expect(readBoSeat()).toBeUndefined();
+        await advancePhase(started, MatchPhase.Playing);
         //  At the next point a bot across gives Bo its seat, and the one
         //  left beside Bo plays as Bo's partner.
         await stepUntil(
@@ -1178,11 +1165,10 @@ it(
                 readRoles().join() ===
                     [BotRole.Partner, BotRole.Partner].join(),
             tuningDefaults.betweenPointsSeconds +
-                tuningDefaults.countdownSeconds +
-                rallySeconds,
+                tuningDefaults.countdownSeconds,
         );
         expect(readBoSeat()?.isFiller).toBe(false);
         expect(readSeatedCars(started.world)).toHaveLength(4);
     },
-    friendTimeout,
+    timeout,
 );

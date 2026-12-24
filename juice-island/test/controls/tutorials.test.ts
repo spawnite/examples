@@ -88,6 +88,7 @@ import {
 } from "../../src/workers/workplaces";
 import {
     boatLoadSpot,
+    calculateDockPoint,
     counterStand,
     handleSpot,
     sockets,
@@ -599,6 +600,29 @@ it("holds the pick's pointer back until the walk step ends", async () => {
     ]);
 });
 
+it("lets the player go straight to the stand after picking without the walk tap", async () => {
+    const { world } = await openBareIslandAt(1);
+    const { player, character } = join(world);
+    addWorker(requireAuthority(world), character);
+    step(world);
+    expect(plant(world, character, limeSocket)).toBe(CommandStatus.Accepted);
+    step(world);
+    expect(isWalkEligible(player)).toBe(true);
+    wait(world, firstHarvestSeconds + 1);
+    expect(sendOrder(world, player, OrderKind.Pick, limeSocket)).toEqual({
+        accepted: true,
+    });
+    step(world);
+    expect(isWalkEligible(player)).toBe(false);
+    walkThrough(world, character, [
+        readTreeStand(limeSocket),
+        readTreeStand(limeSocket),
+    ]);
+    expect(countCargo(character)).toBe(2);
+    expect(isTutorialCompleted(player, walkTutorial)).toBe(true);
+    expect(findGuideStep(world, player)?.action).toBe(GuideAction.Deposit);
+});
+
 it("points a crewmate's walk step beside the sapling the crewmate planted", async () => {
     const { world } = await openBareIslandAt(topLevel);
     const ada = join(world);
@@ -832,6 +856,30 @@ function walkThrough(world: World, character: Entity, spots: Spot[]) {
         play(world, 1);
     }
 }
+
+it("lights the bow, sail and pier inside one Load target", () => {
+    const size = { width: 1440, height: 900 };
+    const camera = new PerspectiveCamera(
+        40,
+        size.width / size.height,
+        0.1,
+        500,
+    );
+    camera.position.set(4, 24, 60);
+    camera.lookAt(4, 0, 31);
+    camera.updateMatrixWorld();
+    const circle = readChoreHoleCircle(OrderKind.Load, 0, { camera, size })!;
+    for (const spot of [
+        boatLoadSpot,
+        calculateDockPoint({ along: 18, across: 4.4, height: 0.55 }),
+        calculateDockPoint({ along: 14, across: 4.4, height: 6 }),
+    ]) {
+        const point = new Vector3(...spot).project(camera);
+        const dx = ((1 + point.x) * size.width) / 2 - circle.x;
+        const dy = ((1 - point.y) * size.height) / 2 - circle.y;
+        expect(Math.hypot(dx, dy)).toBeLessThan(circle.radius);
+    }
+});
 
 it("walks a fresh island's whole tutorial, every press in each step's hole doing what the step asks", async () => {
     const { world } = await openBareIslandAt(2);

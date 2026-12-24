@@ -31,13 +31,21 @@ export async function setMatchPoint(room: TestRoom) {
     });
 }
 
+/** Whether the room's ball is in play. */
+function isRallying(room: TestRoom) {
+    const ball = findBall(room.world);
+    return ball?.get(RallyTrait)?.phase === RallyPhase.Rally;
+}
+
 /** Give a lobby test a real winning point without waiting for the bots
- *  to miss. The referee still decides who wins and records the result. */
+ *  to miss. The referee still decides who wins and records the result. A
+ *  point already in play becomes the winning one. */
 export async function playShortMatchPoint(room: TestRoom) {
     await room.playUntil(() => {
         const match = readMatch(room.world);
         return (
-            match?.phase === MatchPhase.Countdown && !match.isWaitingForPages
+            isRallying(room) ||
+            (match?.phase === MatchPhase.Countdown && !match.isWaitingForPages)
         );
     });
     await setMatchPoint(room);
@@ -46,7 +54,7 @@ export async function playShortMatchPoint(room: TestRoom) {
         if (!tuning) throw new Error("No tuning.");
         setTrait(step, tuning, TuningTrait, shortEnd);
     });
-    await advancePhase(room, MatchPhase.Countdown);
+    if (!isRallying(room)) await advancePhase(room, MatchPhase.Countdown);
     await advancePhase(room, MatchPhase.Playing);
 }
 

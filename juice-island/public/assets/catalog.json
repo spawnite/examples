@@ -3344,5 +3344,177 @@
         "style": "low-poly",
         "licence": "platform",
         "credit": "Sunset Skiff icon, free on Spawnite"
+    },
+    "sounds/island-theme.mp3": {
+        "name": "Juice Island theme",
+        "category": "sounds",
+        "tags": [
+            "music",
+            "loop",
+            "tropical",
+            "guitar",
+            "marimba"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Juice Island theme by Spawnite, free on Spawnite"
+    },
+    "sounds/pick.mp3": {
+        "name": "Lime pickup",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "pick"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Lime pickup by Spawnite, free on Spawnite"
+    },
+    "sounds/drop.mp3": {
+        "name": "Lime landing",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "drop"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Lime landing by Spawnite, free on Spawnite"
+    },
+    "sounds/pay.mp3": {
+        "name": "Deposit",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "pay"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Deposit by Spawnite, free on Spawnite"
+    },
+    "sounds/build.mp3": {
+        "name": "Purchase complete",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "build"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Purchase complete by Spawnite, free on Spawnite"
+    },
+    "sounds/sweep.mp3": {
+        "name": "Coin sweep",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "sweep"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Coin sweep by Spawnite, free on Spawnite"
+    },
+    "sounds/hire.mp3": {
+        "name": "New hire",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "hire"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "New hire by Spawnite, free on Spawnite"
+    },
+    "sounds/press.mp3": {
+        "name": "Press filling",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "press"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Press filling by Spawnite, free on Spawnite"
+    },
+    "sounds/sale.mp3": {
+        "name": "Customer payment",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "sale"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Customer payment by Spawnite, free on Spawnite"
+    },
+    "sounds/lift.mp3": {
+        "name": "Bottle pickup",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "lift"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Bottle pickup by Spawnite, free on Spawnite"
+    },
+    "sounds/glass.mp3": {
+        "name": "Bottle landing",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "glass"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Bottle landing by Spawnite, free on Spawnite"
+    },
+    "sounds/cap.mp3": {
+        "name": "Bottle ready",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "cap"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Bottle ready by Spawnite, free on Spawnite"
+    },
+    "sounds/miss.mp3": {
+        "name": "Blocked action",
+        "category": "sounds",
+        "tags": [
+            "market",
+            "miss"
+        ],
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Blocked action by Spawnite, free on Spawnite"
     }
 }

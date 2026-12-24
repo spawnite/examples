@@ -1794,7 +1794,7 @@ function spawnPair(made: Site, piece: "wall" | "chest", lantern: Entity) {
 /** Ends `siege` once its sweep has taken the pair, with a keeper inside
  *  both where they return, and answers which of the two went back first:
  *  the first box the keeper meets sets the ways out it tries, the wall's
- *  out past it, the chest's up onto its top. */
+ *  out past it, the chest's along the wall to the ground beside the chest. */
 function returnPairOverKeeper(
     made: Site,
     siege: Entity,
@@ -1823,9 +1823,10 @@ function returnPairOverKeeper(
     expect(pair.wall.has(HomeGoneTrait)).toBe(false);
     expect(pair.chest.has(HomeGoneTrait)).toBe(false);
     const feet = bo.get(TransformTrait)!.position;
-    if (feet.x > pairAt.wall.x && Math.abs(feet.y - groundY) < 0.05)
-        return "wall";
-    if (feet.x < pairAt.wall.x && feet.y > groundY + 0.5) return "chest";
+    if (Math.abs(feet.y - groundY) >= 0.05) return "neither";
+    if (feet.x > pairAt.wall.x) return "wall";
+    //  Past the chest's side, 0.4 m from its middle, by the capsule's 0.35 m.
+    if (Math.abs(feet.z - pairAt.chest.z) > 0.75) return "chest";
     return "neither";
 }
 

@@ -26,7 +26,7 @@ import {
 } from "../../src/lantern/sweepBeat";
 import { spawnTestLantern } from "../group/fixtures";
 
-//  A page's dressing writes the canopy once a mount. A dev page renders
+//  A page's dressing writes the canopy once a mount. A game may render
 //  under StrictMode, which calls a render's memos twice, so the write
 //  stands outside them. The page loads no model or image here.
 const drawn = vi.hoisted(() => ({

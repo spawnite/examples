@@ -24,8 +24,8 @@ export interface HeldClearings {
 export function useClearings(): HeldClearings {
     const world = useWorld();
     const key = useWorldRead(() => writeClearingsKey(readHomeClearings(world)));
-    //  The clearings the last commit drew, so a render run twice, as a dev
-    //  page's StrictMode runs one, reads the same fresh ones.
+    //  The clearings the last commit drew, so a render run twice, as
+    //  StrictMode runs one, reads the same fresh ones.
     const drawnRef = useRef<HeldClearings | null>(null);
     const held = useMemo((): HeldClearings => {
         const clearings = readHomeClearings(world);

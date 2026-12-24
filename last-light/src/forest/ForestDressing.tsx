@@ -193,8 +193,8 @@ const lowLevels = [QualityLevel.Minimum, QualityLevel.Low];
 
 /** Each ground's plantings, by the world and the end each was planted
  *  for, kept while the ground lives: a room's at once, a page's when its
- *  worker answers. A dev page's StrictMode calls a render's memo and a
- *  mount's effects twice by design, so the second call takes the first's
+ *  worker answers. StrictMode calls a render's memo and a mount's effects
+ *  twice by design, so the second call takes the first's
  *  planting rather than planting again, 1.7 s and more on the forest edge. */
 const plantings = new WeakMap<
     DeepReadonly<HeightfieldSurface>,
@@ -628,7 +628,7 @@ export function ForestDressing() {
 
     //  The canopy a page's light reads, written or installed where the
     //  page's entry filled its slot: a room loads no page entry, so it
-    //  builds none. An effect, not a memo, since a dev page's StrictMode
+    //  builds none. An effect, not a memo, since StrictMode
     //  calls a render's memos twice, and the write takes most of a second
     //  on the valley. Each is taken once.
     useEffect(() => {

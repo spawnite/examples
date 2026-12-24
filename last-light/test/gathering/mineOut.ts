@@ -1,11 +1,8 @@
-// @vitest-environment node
-import { afterAll, afterEach, expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { Ray, Vector3 } from "three";
 import {
     holdInput,
     InteractChoiceTrait,
-    readControlled,
-    readLocalCharacter,
     readLocalPlayer,
     sendCommand,
     teleport,
@@ -13,15 +10,9 @@ import {
     type Entity,
 } from "@spawnite/engine/core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- a game's network test runs a room, as the room's testing entry serves it
-import {
-    startTestRoom,
-    type TestPage,
-    type TestRoom,
-} from "@spawnite/room/testing";
+import type { TestPage, TestRoom } from "@spawnite/room/testing";
 import { characters } from "@spawnite/engine/characters";
 import { addItem, inventory, InventoryTrait } from "@spawnite/engine/inventory";
-import { game } from "../../src/game";
-import { Valley } from "../../src/scenes/Valley";
 import { readGroundHeight } from "../../src/night/ground";
 import { gathering } from "../../src/gathering/gathering.plugin";
 import {
@@ -49,6 +40,7 @@ import {
 import { isToolCarried } from "../../src/woodsman/toolCarry";
 import { forestEdgeCamera } from "../../src/scenes/forestEdgeCamera";
 import models from "../../src/models.json";
+import { readyValley } from "./valleyRoom";
 
 //  A player mines each kind of rock out to nothing from where a walk into
 //  it stops, through the page's own click: the crosshair on the piece, or
@@ -60,22 +52,9 @@ import models from "../../src/models.json";
 //  this file holds the same over every stage, bearing and slope on one
 //  rock.
 
-vi.hoisted(() => {
-    process.env.SCENE_GAME_MAP = "valley";
-});
-afterAll(() => {
-    delete process.env.SCENE_GAME_MAP;
-});
-
-/** The room opens on the valley, and each rock is walked to and mined
- *  four times: about 3 minutes at a load of 30 on 16 CPUs (2026-12-05). */
+/** A limit only for a hang: each rock is walked to and mined four times,
+ *  about 3 minutes at a load of 30 on 16 CPUs (2026-12-05). */
 const roomTestMilliseconds = 900_000;
-
-let room: TestRoom | undefined;
-afterEach(async () => {
-    await room?.close();
-    room = undefined;
-}, 120_000);
 
 /** Metres the ground rises a metre across `site`, the steepest way. */
 function readSlope(world: TestRoom["world"], site: PlacedSite) {
@@ -134,15 +113,13 @@ function readCrosshair(feet: Vector3, target: Vector3, isLevel: boolean) {
     );
 }
 
-/** A valley room with Ada's page, her keeper holding the pick. */
+/** The valley's room with Bea's page, whose link has no round trip, her
+ *  keeper holding the pick. */
 async function openPick() {
-    room = await startTestRoom({ game, scene: Valley });
-    const opened = room;
-    const [ada] = await opened.joinPages([{ name: "Ada" }]);
-    const [keeper] = readControlled(opened.world, ada.player);
-    if (!keeper) throw new Error("Ada's page has no keeper.");
-    const own = readLocalCharacter(ada.world);
-    if (!own) throw new Error("Ada's page has no own keeper.");
+    const {
+        opened,
+        bea: { page: bea, keeper, own },
+    } = await readyValley({ isAdaAway: true });
     await opened.runAuthoritativeSystem((step) =>
         addItem(step, keeper, { item: Tool.Pick, count: 1 }),
     );
@@ -150,7 +127,7 @@ async function openPick() {
         (stack) => stack?.item === Tool.Pick,
     );
     const equipped = sendCommand(
-        ada.world,
+        bea.world,
         inventory.commands.select,
         { hotbarSlot: slot },
         { entity: own },
@@ -159,17 +136,17 @@ async function openPick() {
     await opened.playUntil(() => isToolCarried(own, Tool.Pick), {
         maxSeconds: 5,
     });
-    return { opened, ada, keeper, own };
+    return { opened, bea, keeper, own };
 }
 
-/** Ada's keeper walks in to `site` along `bearing` from 3 m out, with the
+/** Bea's keeper walks in to `site` along `bearing` from 3 m out, with the
  *  rock at `health`, until the walk stops closing on it, and lets go.
- *  Answers the most metres over the ground Ada's page stood the keeper on
+ *  Answers the most metres over the ground Bea's page stood the keeper on
  *  the way, read each tenth of a second, and the fields of the keeper's
  *  pose any correction on the way took back. */
 async function walkInto(
     opened: TestRoom,
-    ada: TestPage,
+    bea: TestPage,
     keeper: Entity,
     own: Entity,
     site: PlacedSite,
@@ -200,8 +177,8 @@ async function walkInto(
     );
     await opened.play(0.3);
     //  The move's x is the map's x, and its y the map's negative z.
-    holdInput(ada, characters.inputs.move, { x: -away.x, y: away.z });
-    const corrected = ada.corrections.fields.length;
+    holdInput(bea, characters.inputs.move, { x: -away.x, y: away.z });
+    const corrected = bea.corrections.fields.length;
     let closest = Infinity;
     let highest = 0;
     for (let seconds = 0; seconds < 3; seconds += 0.1) {
@@ -216,32 +193,32 @@ async function walkInto(
         if (seconds > 0.3 && distance > closest - 0.01) break;
         closest = Math.min(closest, distance);
     }
-    holdInput(ada, characters.inputs.move, { x: 0, y: 0 });
+    holdInput(bea, characters.inputs.move, { x: 0, y: 0 });
     await opened.play(0.3);
     //  What the room took back of the page's walk: none of where the
     //  keeper stood, so the height sampled between the room's answers
     //  is the page's own prediction.
-    const moved = ada.corrections.fields
+    const moved = bea.corrections.fields
         .slice(corrected)
         .filter((field) => /transform/i.test(field));
     return { highest, moved };
 }
 
-/** Ada's click at `site` as her page reads it: the crosshair on the piece,
+/** Bea's click at `site` as her page reads it: the crosshair on the piece,
  *  or level toward it, then the interaction's choice where it aims at no
  *  node. */
 function readClick(
-    ada: TestPage,
+    bea: TestPage,
     own: Entity,
     site: PlacedSite,
     isLevel: boolean,
 ) {
-    const scatter = readPageScatter(ada.world);
+    const scatter = readPageScatter(bea.world);
     const at = own.get(TransformTrait)?.position;
-    if (!scatter || !at) throw new Error("Ada's page holds no scatter.");
+    if (!scatter || !at) throw new Error("Bea's page holds no scatter.");
     const feet = new Vector3(at.x, at.y, at.z);
     const readHealth = (id: string) =>
-        findNodeEntity(ada.world, id)?.get(GatherNodeTrait)?.health ??
+        findNodeEntity(bea.world, id)?.get(GatherNodeTrait)?.health ??
         nodeHealth;
     const ray = readCrosshair(
         feet,
@@ -252,63 +229,131 @@ function readClick(
         (other) =>
             Math.hypot(other.x - feet.x, other.z - feet.z) < 12 &&
             isSwingTarget(
-                ada.world,
+                bea.world,
                 other,
-                findNodeEntity(ada.world, other.id),
+                findNodeEntity(bea.world, other.id),
                 own,
             ),
     );
     const aimed = findAimedSite(candidates, ray, { readHealth });
-    const choice = readLocalPlayer(ada.world)?.get(InteractChoiceTrait);
+    const choice = readLocalPlayer(bea.world)?.get(InteractChoiceTrait);
     const chosen = choice?.interactable?.has(GatherNodeTrait)
-        ? readChosenSite(ada.world, scatter, choice.interactable, own)
+        ? readChosenSite(bea.world, scatter, choice.interactable, own)
         : null;
     return readPressedSwing(own, aimed, chosen);
 }
 
-/** The steepest rock of `kind` on Ada's page. */
-function findSteepest(opened: TestRoom, ada: TestPage, kind: NodeKind) {
-    const steepest = readPageScatter(ada.world)
+/** The steepest rock of `kind` on Bea's page. */
+function findSteepest(opened: TestRoom, bea: TestPage, kind: NodeKind) {
+    const steepest = readPageScatter(bea.world)
         ?.sites.filter((site) => site.kind === kind && site.rock)
         .map((site) => ({ site, slope: readSlope(opened.world, site) }))
         .sort((a, b) => b.slope - a.slope)[0];
-    if (!steepest) throw new Error(`No ${kind} rock on Ada's page.`);
+    if (!steepest) throw new Error(`No ${kind} rock on Bea's page.`);
     return steepest.site;
 }
 
-it(
-    "mines an ore rock and a sulfur vein out to nothing from where a walk into each stops, from its high side and its low side",
-    async () => {
-        const { opened, ada, keeper, own } = await openPick();
-        for (const kind of [NodeKind.OreOutcrop, NodeKind.SulfurVein]) {
-            const site = findSteepest(opened, ada, kind);
-            const uphill = readUphill(opened.world, site);
-            for (const bearing of [uphill, uphill + Math.PI]) {
-                await walkInto(
-                    opened,
-                    ada,
-                    keeper,
-                    own,
-                    site,
-                    bearing,
-                    nodeHealth,
-                );
-                let health = nodeHealth;
-                for (let strike = 0; strike < 8 && health > 0; strike++) {
-                    //  Never on the stone: the feet stand on the ground.
+/** Mines a rock of each kind out: cases of the file that calls it, on its
+ *  one valley (`openValleyForFile`). */
+export function testMineOut() {
+    it(
+        "mines an ore rock and a sulfur vein out to nothing from where a walk into each stops, from its high side and its low side",
+        async () => {
+            const { opened, bea, keeper, own } = await openPick();
+            for (const kind of [NodeKind.OreOutcrop, NodeKind.SulfurVein]) {
+                const site = findSteepest(opened, bea, kind);
+                const uphill = readUphill(opened.world, site);
+                for (const bearing of [uphill, uphill + Math.PI]) {
+                    await walkInto(
+                        opened,
+                        bea,
+                        keeper,
+                        own,
+                        site,
+                        bearing,
+                        nodeHealth,
+                    );
+                    let health = nodeHealth;
+                    for (let strike = 0; strike < 8 && health > 0; strike++) {
+                        //  Never on the stone: the feet stand on the ground.
+                        const at = own.get(TransformTrait)?.position;
+                        if (!at)
+                            throw new Error("Bea's keeper stands nowhere.");
+                        expect(
+                            at.y - readGroundHeight(opened.world, at.x, at.z),
+                        ).toBeLessThan(0.1);
+                        //  The last strike aimed level over the low piece.
+                        const node = findNodeEntity(bea.world, site.id);
+                        const left = node?.get(GatherNodeTrait)?.health ?? 0;
+                        const pressed = readClick(bea, own, site, left <= 3);
+                        expect(pressed.command).toBe("swing");
+                        expect(pressed.site?.id).toBe(site.id);
+                        const answer = sendCommand(
+                            bea.world,
+                            gathering.commands.swing,
+                            {
+                                kind: site.kind,
+                                x: Math.round(site.x * 10),
+                                z: Math.round(site.z * 10),
+                            },
+                            { entity: own },
+                        );
+                        expect((await opened.playUntil(answer)).status).toBe(
+                            "accepted",
+                        );
+                        await opened.play(chopSeconds + 0.4);
+                        const after =
+                            findNodeEntity(opened.world, site.id)?.get(
+                                GatherNodeTrait,
+                            )?.health ?? 0;
+                        expect(after).toBeLessThan(health);
+                        health = after;
+                    }
+                    expect(health).toBe(0);
+                }
+            }
+        },
+        roomTestMilliseconds,
+    );
+
+    it(
+        "walks into a last piece and stands beside it, never on it, as the page predicts, and breaks it with one swing, on the steepest rock of each kind, from every side",
+        async () => {
+            const { opened, bea, keeper, own } = await openPick();
+            for (const kind of [NodeKind.OreOutcrop, NodeKind.SulfurVein]) {
+                const site = findSteepest(opened, bea, kind);
+                for (let side = 0; side < 6; side++) {
+                    const { highest, moved } = await walkInto(
+                        opened,
+                        bea,
+                        keeper,
+                        own,
+                        site,
+                        (side * Math.PI) / 3,
+                        //  A last piece one first-tier swing breaks.
+                        nodeHealth / firstTierSwings,
+                    );
+                    //  The page never stood the keeper on it, and the room
+                    //  took back nothing of where the page walked it.
+                    expect(highest).toBeLessThan(0.1);
+                    expect(moved).toEqual([]);
                     const at = own.get(TransformTrait)?.position;
-                    if (!at) throw new Error("Ada's keeper stands nowhere.");
+                    if (!at) throw new Error("Bea's keeper stands nowhere.");
                     expect(
                         at.y - readGroundHeight(opened.world, at.x, at.z),
                     ).toBeLessThan(0.1);
-                    //  The last strike aimed level over the low piece.
-                    const node = findNodeEntity(ada.world, site.id);
-                    const left = node?.get(GatherNodeTrait)?.health ?? 0;
-                    const pressed = readClick(ada, own, site, left <= 3);
+                    //  The page walked where the room did: no correction.
+                    const held = keeper.get(TransformTrait)?.position;
+                    if (!held)
+                        throw new Error("The room's keeper stands nowhere.");
+                    expect(
+                        Math.hypot(at.x - held.x, at.y - held.y, at.z - held.z),
+                    ).toBeLessThan(0.05);
+                    const pressed = readClick(bea, own, site, false);
                     expect(pressed.command).toBe("swing");
                     expect(pressed.site?.id).toBe(site.id);
                     const answer = sendCommand(
-                        ada.world,
+                        bea.world,
                         gathering.commands.swing,
                         {
                             kind: site.kind,
@@ -321,75 +366,14 @@ it(
                         "accepted",
                     );
                     await opened.play(chopSeconds + 0.4);
-                    const after =
+                    expect(
                         findNodeEntity(opened.world, site.id)?.get(
                             GatherNodeTrait,
-                        )?.health ?? 0;
-                    expect(after).toBeLessThan(health);
-                    health = after;
+                        )?.health,
+                    ).toBe(0);
                 }
-                expect(health).toBe(0);
             }
-        }
-    },
-    roomTestMilliseconds,
-);
-
-it(
-    "walks into a last piece and stands beside it, never on it, as the page predicts, and breaks it with one swing, on the steepest rock of each kind, from every side",
-    async () => {
-        const { opened, ada, keeper, own } = await openPick();
-        for (const kind of [NodeKind.OreOutcrop, NodeKind.SulfurVein]) {
-            const site = findSteepest(opened, ada, kind);
-            for (let side = 0; side < 6; side++) {
-                const { highest, moved } = await walkInto(
-                    opened,
-                    ada,
-                    keeper,
-                    own,
-                    site,
-                    (side * Math.PI) / 3,
-                    //  A last piece one first-tier swing breaks.
-                    nodeHealth / firstTierSwings,
-                );
-                //  The page never stood the keeper on it, and the room
-                //  took back nothing of where the page walked it.
-                expect(highest).toBeLessThan(0.1);
-                expect(moved).toEqual([]);
-                const at = own.get(TransformTrait)?.position;
-                if (!at) throw new Error("Ada's keeper stands nowhere.");
-                expect(
-                    at.y - readGroundHeight(opened.world, at.x, at.z),
-                ).toBeLessThan(0.1);
-                //  The page walked where the room did: no correction.
-                const held = keeper.get(TransformTrait)?.position;
-                if (!held) throw new Error("The room's keeper stands nowhere.");
-                expect(
-                    Math.hypot(at.x - held.x, at.y - held.y, at.z - held.z),
-                ).toBeLessThan(0.05);
-                const pressed = readClick(ada, own, site, false);
-                expect(pressed.command).toBe("swing");
-                expect(pressed.site?.id).toBe(site.id);
-                const answer = sendCommand(
-                    ada.world,
-                    gathering.commands.swing,
-                    {
-                        kind: site.kind,
-                        x: Math.round(site.x * 10),
-                        z: Math.round(site.z * 10),
-                    },
-                    { entity: own },
-                );
-                expect((await opened.playUntil(answer)).status).toBe(
-                    "accepted",
-                );
-                await opened.play(chopSeconds + 0.4);
-                expect(
-                    findNodeEntity(opened.world, site.id)?.get(GatherNodeTrait)
-                        ?.health,
-                ).toBe(0);
-            }
-        }
-    },
-    roomTestMilliseconds,
-);
+        },
+        roomTestMilliseconds,
+    );
+}

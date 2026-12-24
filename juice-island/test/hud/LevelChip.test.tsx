@@ -1,7 +1,21 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { requireAuthority, setTrait, WorldProvider } from "@spawnite/engine";
+import { setWorldStanding } from "@spawnite/engine/testing";
+import { useOpeningHints } from "../../src/hud/openingGoal";
+import {
+    requireAuthority,
+    setTrait,
+    stepWorld,
+    WorldProvider,
+    WorldStanding,
+} from "@spawnite/engine";
 import { findJuicery } from "../../src/juice/stations";
 import { JuiceryTrait } from "../../src/juice/upgrades";
 import { useHud } from "../../src/hud/hudStore";
@@ -14,8 +28,8 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
     ...(await import("@spawnite/testing/hud")).fakeHud(),
 }));
 
-//  The level chip at its widest count says it whole. jsdom lays nothing
-//  out, so the layout's proof is a still at 390x844, in the PR body.
+//  The first goal belongs to the opening card. After the first boat the
+//  chip names the work that opens the next level.
 
 afterEach(async () => {
     cleanup();
@@ -23,37 +37,66 @@ afterEach(async () => {
     await unmountIslands();
 });
 
-it("says a level's widest count, 10/10, whole beside Lv. 1", async () => {
+function IslandLevel() {
+    const { goal } = useOpeningHints();
+    return <LevelChip hasGoal={!!goal} />;
+}
+
+it.each([1, 2, 3])(
+    "keeps level %i for a visitor until promotion gives them a goal",
+    async (level) => {
+        const { world, ada } = await mountIsland({ isPublic: false }, level);
+        const page = () => (
+            <WorldProvider world={world}>
+                <IslandLevel />
+            </WorldProvider>
+        );
+        const hud = render(page());
+        expect(
+            screen.getByRole("button", {
+                name: new RegExp("Island level " + level),
+            }),
+        ).toBeTruthy();
+        act(() => {
+            setWorldStanding(world, ada, WorldStanding.Member);
+            stepWorld(world);
+        });
+        hud.rerender(page());
+        expect(screen.queryByRole("button")).toBeNull();
+    },
+);
+
+it("leaves the opening goal to the guide even after the sale", async () => {
     const { world } = await mountIsland(undefined, 1);
     setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
         goalCount: 10,
     });
     render(
         <WorldProvider world={world}>
-            <LevelChip />
+            <IslandLevel />
         </WorldProvider>,
     );
 
-    const chip = screen.getByLabelText(/Island level 1: 10 of 10/);
-    expect(chip.textContent).toBe("Lv. 110/10");
+    expect(screen.queryByRole("button")).toBeNull();
 });
 
 it("selects the station its goal counts at, whose bubble buys the next level", async () => {
-    const { world } = await mountIsland(undefined, 1);
+    const { world } = await mountIsland(undefined, 4);
     setTrait(requireAuthority(world), findJuicery(world)!, JuiceryTrait, {
         goalCount: 10,
     });
     render(
         <WorldProvider world={world}>
-            <LevelChip />
+            <IslandLevel />
         </WorldProvider>,
     );
 
-    fireEvent.click(screen.getByLabelText(/Island level 1/));
+    const chip = screen.getByRole("button", { name: /10 of 40 trips/ });
+    expect(chip.textContent).toContain("trips");
+    fireEvent.click(chip);
 
-    //  Level 2's goal counts fruit sold at the fruit stand.
     expect(useHud.getState().selection).toEqual({
-        kind: TapKind.FruitStand,
+        kind: TapKind.Counter,
         index: 0,
     });
 });

@@ -124,6 +124,9 @@ interface HudState {
      *  stack, while the boat's own marker shows the way to it. */
     isBoatOutOfSight: boolean;
     setBoatOutOfSight: (isBoatOutOfSight: boolean) => void;
+    /** The current goal, above the world markers when the camera pans. */
+    goalPanel: HTMLElement | null;
+    setGoalPanel: (goalPanel: HTMLElement | null) => void;
     /** The Shop button's element, which the markers keep clear of. */
     shopButton: HTMLElement | null;
     setShopButton: (shopButton: HTMLElement | null) => void;
@@ -252,12 +255,14 @@ export const useHud = create<HudState>()((set, get) => ({
         set({
             selection,
             isTradeView: true,
-            isUpgradeHidden: false,
+            isUpgradeHidden: true,
             orderLine: null,
             litWorkers: [],
         }),
     isBoatOutOfSight: false,
     setBoatOutOfSight: (isBoatOutOfSight) => set({ isBoatOutOfSight }),
+    goalPanel: null,
+    setGoalPanel: (goalPanel) => set({ goalPanel }),
     shopButton: null,
     setShopButton: (shopButton) => set({ shopButton }),
     moreButton: null,

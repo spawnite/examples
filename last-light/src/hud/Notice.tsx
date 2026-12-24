@@ -45,8 +45,9 @@ export interface NoticeProps {
     rank?: NewsRank;
     /** For one-time news, such as a cache paid on return or a guardian cleared,
      *  which no later event says again: the seconds it shows in the news
-     *  row, counted only while it is the line that shows, after which
-     *  `onShown` tells its part to take it down. `useOnceNews` gives both.
+     *  row, counted only while it is the line that shows and no loading
+     *  screen covers it, after which `onShown` tells its part to take it
+     *  down. `useOnceNews` gives both.
      *  A live notice, such as a countdown, passes neither and stands while
      *  its part draws it. */
     showSeconds?: number;

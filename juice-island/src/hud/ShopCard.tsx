@@ -1,9 +1,11 @@
 import { Button, ButtonVariant, Text } from "@spawnite/engine";
 import { domAnimation, LazyMotion, m } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Coin } from "./Coin";
-import { IslandPicture } from "./IslandPicture";
+import { ShopPicture } from "./ShopPicture";
 import { SunTag } from "./SunTag";
+import { WorkerJobs } from "./WorkerJobs";
+import { ShopBenefit } from "./ShopBenefit";
 import { ShopItemKind, type ShopItem } from "./shopCatalog";
 import { usePlantTarget } from "./usePlantTarget";
 
@@ -35,10 +37,7 @@ export interface ShopCardProps {
 const footClass =
     "island-outlined mt-auto flex h-[2.6em] w-full items-center justify-center px-2 text-center leading-tight";
 
-/** One cream card of the shop: the name, the picture and a button that
- *  carries the price, pinned to the card's foot; what it adds behind an
- *  "i" in the corner. A row with no mechanic yet greyed with "Coming
- *  soon", and an upgrade the island owns with "Owned". */
+/** Keep the benefit above the price even when one tap buys the item. */
 export function ShopCard({
     item,
     price,
@@ -51,7 +50,8 @@ export function ShopCard({
     onBuy,
 }: ShopCardProps) {
     const isComingSoon = item.kind === ShopItemKind.ComingSoon;
-    const [isInfoOpen, setInfoOpen] = useState(false);
+    const isWorker = item.kind === ShopItemKind.Worker;
+    const isLevel = item.kind === ShopItemKind.IslandLevel && !isOwned;
     //  A span that covers the card, so the list scrolls to it once, as it
     //  first gains a box: the shop's dialog opens a render after its cards
     //  mount, and a card in a closed dialog has no box to scroll to. Once,
@@ -72,12 +72,11 @@ export function ShopCard({
         item.kind === ShopItemKind.RecipeBoard ||
         item.kind === ShopItemKind.Pavilion;
     const hasAction = isOpener || (!isOwned && !isComingSoon && price !== null);
-    //  An owned upgrade's effect is already the island's.
-    const infoLines = isOwned
-        ? []
-        : [hired !== undefined && `${hired} hired`, effect].filter(
-              (line): line is string => typeof line === "string",
-          );
+    const width = isWorker
+        ? "w-full sm:grid sm:grid-cols-[1fr_2fr] sm:justify-items-center"
+        : isLevel
+          ? "w-full max-w-[23em]"
+          : "w-[min(11.5em,calc(50%-0.35rem))] only:w-full only:max-w-[20em]";
     //  A buy button carries the coin and the price alone, so a player
     //  always knows what to save for; a refusal stands under it.
     const buttonText = isOpener ? (
@@ -93,7 +92,7 @@ export function ShopCard({
     return (
         <Text
             as="div"
-            className={`island-parchment relative flex min-h-[12em] w-[9.5em] flex-col items-center gap-0.5 px-2 pt-1.5 pb-2 ${isComingSoon ? "opacity-70" : ""} ${isRecommended ? "island-parchment-best" : ""}`}
+            className={`island-parchment group relative flex min-h-[12em] flex-col items-center gap-1 px-2 pt-3 pb-2 text-center ${width} ${isComingSoon ? "opacity-70" : ""} ${isRecommended ? "island-parchment-best" : ""}`}
         >
             {isRecommended && (
                 <>
@@ -113,47 +112,34 @@ export function ShopCard({
                     />
                 </>
             )}
-            {infoLines.length > 0 && (
-                //  Press toggles it, so a phone with no hover reads it too.
-                <Text as="div" className="group absolute top-1 right-1">
-                    <Button
-                        variant={ButtonVariant.Plain}
-                        label={infoLines.join(". ")}
-                        pressed={isInfoOpen}
-                        onPress={() => setInfoOpen(!isInfoOpen)}
-                        className="island-wood size-[1.4em] rounded-full text-[0.8em]"
-                    >
-                        i
-                    </Button>
-                    <Text
-                        as="span"
-                        className={`island-parchment island-ink-go absolute top-full right-0 z-10 mt-1 w-[10.5em] flex-col px-2 py-1 text-[0.85em] leading-tight group-hover:flex ${isInfoOpen ? "flex" : "hidden"}`}
-                    >
-                        {infoLines.map((line) => (
-                            <Text as="span" key={line}>
-                                {line}
-                            </Text>
-                        ))}
-                    </Text>
-                </Text>
-            )}
             <Text
                 as="span"
-                className="island-ink px-4 text-center text-[1.05em]"
+                className="island-ink text-[1.05em] leading-tight text-balance"
             >
                 {item.name}
             </Text>
-            <IslandPicture
-                picture={item.picture}
-                label={item.name}
-                className={`size-[min(5.5em,13vh)] ${isComingSoon ? "grayscale" : ""}`}
+            <ShopPicture
+                item={item}
+                className={`${isWorker ? "size-[min(4.5em,12vh)]" : "size-[min(5.5em,13vh)]"} ${isComingSoon ? "grayscale" : ""}`}
             />
+            {isWorker ? (
+                <Text
+                    as="div"
+                    className="my-1 sm:col-start-2 sm:row-span-4 sm:row-start-1"
+                >
+                    <WorkerJobs />
+                </Text>
+            ) : (
+                !isOwned && (
+                    <ShopBenefit item={item} effect={effect} hired={hired} />
+                )
+            )}
             {isOwned && !isOpener ? (
                 <Text
                     as="span"
                     className={`island-button island-button-cream text-[1.05em] ${footClass}`}
                 >
-                    Owned
+                    {isWorker ? "All workers hired" : "Owned"}
                 </Text>
             ) : !hasAction ? (
                 <Text
@@ -171,16 +157,16 @@ export function ShopCard({
                     //  Named by the item, refused or not, so two cards on
                     //  a tab never read alike; the refusal reads after it.
                     label={`${isOpener ? "Open" : action} ${item.name}`}
-                    className={`island-button island-button-go text-[1.1em] ${footClass}`}
+                    className={`island-button island-button-go text-[1.1em] disabled:opacity-100! ${footClass}`}
                 >
                     {buttonText}
                 </Button>
             )}
-            {/*  Kept the same height on every card, so the buttons of a
-                 row line up whether or not a card is refused. */}
+            {/* Reserve two lines for refusals on cards that share a row. */}
             <Text
                 as="span"
-                className="island-ink flex h-[2.2em] items-center text-center text-[0.75em] leading-tight"
+                tabular
+                className={`island-ink-sun flex items-center text-center text-[0.9em] leading-tight empty:pt-0 pt-1 ${isWorker || isLevel ? "min-h-[1.65em] empty:hidden" : "min-h-[2.5em] group-only:empty:hidden"}`}
             >
                 {hasAction && refusal}
             </Text>

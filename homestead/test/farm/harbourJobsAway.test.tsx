@@ -1,20 +1,14 @@
 // @vitest-environment node
 import { expect } from "vitest";
-import {
-    readGameSeconds,
-    requireAuthority,
-    setTrait,
-} from "@spawnite/engine/core";
-import { addItem } from "@spawnite/engine/inventory";
 import { farmDaySeconds } from "../../src/farm/closedTime";
 import { HillHouse } from "../../src/farm/hill";
 import { readTillPay, stallJobRules } from "../../src/farm/harbourJobs";
 import { FarmItem } from "../../src/farm/items";
 import { readDayOrder } from "../../src/farm/quay";
-import { findTill, TillTrait } from "../../src/farm/till";
 import { it } from "./farmyard";
 import {
     findFreeGood,
+    openAfterFirstSale,
     openHillJob,
     setClock,
     readShip,
@@ -34,19 +28,8 @@ it.for([45, 10])(
         let good = FarmItem.BreadPudding;
         const { away, back } = await readHarbourAway(scene, {
             open: async (each) => {
-                const yard = await openStall(each);
+                const yard = await openAfterFirstSale(each);
                 good = findFreeGood(yard);
-                const { world } = yard.farm;
-                const authority = requireAuthority(world);
-                const till = findTill(world) ?? expect.unreachable("no till");
-                addItem(authority, yard.villager, {
-                    item: good,
-                    count: stallJobRules.tray - 1,
-                });
-                setTrait(authority, till, TillTrait, {
-                    readyAtSeconds:
-                        readGameSeconds(world) + stallJobRules.saleSeconds,
-                });
                 return yard;
             },
             seconds,

@@ -7,7 +7,7 @@ export type OutfitProduct = ProductKeyInSlot<typeof outfitSlot>;
 /** Each outfit's body, by its product key: the player's character built
  *  again in the outfit's colours, a model of its own in `models/`, since
  *  the islanders are painted on their corners and wear no texture. */
-export const outfitModels: Record<OutfitProduct, string> = {
+const outfitModels: Record<OutfitProduct, string> = {
     hibiscusOutfit: "player-hibiscus",
     orchidOutfit: "player-orchid",
 };

@@ -690,7 +690,7 @@ it("plays the planting's sound once at the press and runs its ring of embers on 
     expect(beat()).toBeUndefined();
 }, 60_000);
 
-it("runs the post, the flame and the ring on the planting's one clock under a dev page's StrictMode, and ends it as the view goes", async () => {
+it("runs the post, the flame and the ring on the planting's one clock under StrictMode, and ends it as the view goes", async () => {
     const { renderer, postHeight, ring, beat } = await plantLater(0, {
         isStrict: true,
     });

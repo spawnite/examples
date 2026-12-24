@@ -11,7 +11,7 @@ import {
     setOwnedProductsForTest,
 } from "@spawnite/engine/testing";
 import { afterEach, expect } from "vitest";
-import { game } from "../src/game";
+import { game } from "../src/tapGame";
 import { isInZone, mooring, sandbar, trailFootprint } from "../src/land/layout";
 import models from "../src/models.json";
 import { findOutfitModel } from "../src/cosmetics/outfits";

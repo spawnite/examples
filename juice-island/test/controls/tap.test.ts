@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
+import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
 import { topLevel } from "../../src/land/levels";
 import { PerspectiveCamera, Ray, Vector3 } from "three";
 import { requireAuthority, setTrait } from "@spawnite/engine/core";
@@ -18,6 +19,8 @@ import { calculateGrowthSeconds } from "../../src/weather/weather";
 import { saleSites } from "../../src/land/forSale";
 import { findTrailIndex } from "../../src/workers/trailStops";
 import {
+    boatLoadSpot,
+    calculateDockPoint,
     counterLampFoot,
     crateSpot,
     fruitStandSpot,
@@ -52,6 +55,23 @@ const eye = new Vector3(1, 51, 68);
 function rayThrough(point: Vector3) {
     return new Ray(eye.clone(), point.clone().sub(eye).normalize());
 }
+
+it("takes taps on the moored boat's bow and sail as well as the dock", async () => {
+    const { world } = await openBareIslandAt(3);
+    const boat = findBoat(world)!;
+    const writer = requireAuthority(world);
+    setTrait(writer, boat, BoatTrait, { state: BoatState.Moored });
+    const bow = calculateDockPoint({ along: 18, across: 4.4, height: 0.55 });
+    const sail = calculateDockPoint({ along: 14, across: 4.4, height: 6 });
+    for (const spot of [boatLoadSpot, bow, sail]) {
+        expect(findTapTarget(world, rayThrough(new Vector3(...spot)))).toEqual({
+            kind: TapKind.Boat,
+            index: 0,
+        });
+    }
+    setTrait(writer, boat, BoatTrait, { state: BoatState.Away });
+    expect(findTapTarget(world, rayThrough(new Vector3(...bow)))).toBeNull();
+});
 
 it("offers recovery only for the count a page receives from the room", async () => {
     const { world } = await openBareIsland();

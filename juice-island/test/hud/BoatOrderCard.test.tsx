@@ -120,6 +120,31 @@ it("replaces the frozen deadline with the crew's work when fully loaded", async 
     ).toBeTruthy();
 });
 
+it("leaves a load to the active goal but still announces departure", async () => {
+    const { world } = await mountIsland(undefined, 3);
+    const boat = findBoat(world)!;
+    const writer = requireAuthority(world);
+    setTrait(writer, boat, BoatTrait, {
+        state: BoatState.Moored,
+        asks: [4],
+        loaded: [2],
+    });
+    render(
+        <WorldProvider world={world}>
+            <StatusLine isLoadShown />
+        </WorldProvider>,
+    );
+    await act(async () => setTrait(writer, boat, BoatTrait, { loaded: [3] }));
+    expect(screen.queryByRole("status")).toBeNull();
+    await act(async () => setTrait(writer, boat, BoatTrait, { loaded: [4] }));
+    expect(screen.queryByRole("status")).toBeNull();
+    await act(async () => {
+        setTrait(writer, boat, BoatTrait, { state: BoatState.Away, sailed: 1 });
+        setTrait(writer, findJuicery(world)!, JuiceryTrait, { goalCount: 1 });
+    });
+    expect(screen.getByRole("status").textContent).toBe("1/3 boats · +12");
+});
+
 it("names the pending bonus when loaded and credits only the actual departure", async () => {
     const { world } = await mountIsland(undefined, 3);
     const boat = findBoat(world)!;

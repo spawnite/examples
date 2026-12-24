@@ -30,6 +30,7 @@ import {
 } from "@spawnite/engine/tutorials";
 import {
     isSocketOpen,
+    findNearestEmptySocket,
     findNearestPlantedTree,
     findNearestSapling,
 } from "../juice/chain";
@@ -55,6 +56,8 @@ import {
     type TeachableChore,
 } from "../workers/helpers";
 import {
+    boatDeck,
+    mooring,
     plateau,
     PlotCrop,
     plotsMiddle,
@@ -62,7 +65,12 @@ import {
     treeSpacing,
     type Spot,
 } from "../land/layout";
-import { findTapOrder, readOrderTarget, readTapSpot } from "./tap";
+import {
+    findTapOrder,
+    readOrderTarget,
+    readTapSpot,
+    socketTapReach,
+} from "./tap";
 import { Vector3, type Camera, type Ray } from "three";
 import type { Size } from "@react-three/fiber";
 import { BoatState, BoatTrait, findBoat } from "../dock/boat";
@@ -113,10 +121,7 @@ export function isTeaching(player: Entity) {
     );
 }
 
-/** The island's caption: one line over the island as the player first
- *  meets it, as Hay Day and Township open on a line before the first
- *  hand. It points at nothing, so the engine draws no step for it, and
- *  the page holds the first tree's hand back until it completes. */
+/** The first live goal or the timed island caption introduces the island. */
 export const islandIntroTutorial = defineTutorial("island-intro", {
     when: ({ player }) => isTaughtHere(player),
     until: { page: true },
@@ -197,6 +202,13 @@ const walkSpotScratch: Spot = [0, 0, 0];
 function isWalkDone(world: World, player: PlayerEntity) {
     const islander = findCharacter(world, player);
     if (!islander) return false;
+    // A pick walks to the tree too. Don't send a player back to the
+    // ground beside it when the next job is to sell the fruit.
+    if (
+        readWorkerOrder(islander)?.kind === OrderKind.Pick ||
+        readCargo(islander).some(({ cargo }) => readFruitKind(cargo))
+    )
+        return true;
     const move = readInput(islander, characterInputs.move);
     if (move.x !== 0 || move.y !== 0) return true;
     const tree = findWalkTree(world, player);
@@ -348,12 +360,25 @@ const grownTreeHeight = 4.4;
 /** Metres round a press's or the boat's tap spot the pointer's hole
  *  frames: a press hut's front, and the boat's loading side. */
 const pressHoleRadius = 1.8;
-const boatHoleRadius = 2.5;
+// The 8.4 m hull, its sail and the loading place 3.3 m away on the pier.
+const boatHoleRadius = 5.3;
 
 /** The sphere a chore's step frames, in metres, which its hole shows. */
 export interface ChoreHole {
     position: Spot;
     radius: number;
+}
+
+/** The plot the hand and the tap share, including the overlay's padding. */
+export function findPlantHole(world: World) {
+    const index = findNearestEmptySocket(world, {
+        from: plotsMiddle,
+        fruit: PlotCrop.Lime,
+    });
+    if (index === null) return null;
+    const [x, z] = sockets[index].spot;
+    const position: Spot = [x, plateau, z];
+    return { index, position, radius: socketTapReach };
 }
 
 /** The sphere `chore`'s step frames round the thing at `index` a tap
@@ -367,10 +392,12 @@ export function readChoreHole(chore: TeachableChore, index: number): ChoreHole {
             position: [x, y + grownTreeHeight / 2, z],
             radius: grownTreeHeight / 2,
         };
-    return {
-        position: [x, y, z],
-        radius: chore === OrderKind.Load ? boatHoleRadius : pressHoleRadius,
-    };
+    if (chore === OrderKind.Load)
+        return {
+            position: [mooring.centre[0], boatDeck + 1, mooring.centre[1]],
+            radius: boatHoleRadius,
+        };
+    return { position: [x, y, z], radius: pressHoleRadius };
 }
 
 /** Pixels across the least hole the tutorials overlay draws round a world
@@ -474,13 +501,22 @@ export function findChoreHoleTap(
 ): number {
     const index = findChorePointer(world, player, chore);
     if (index < 0) return -1;
-    const circle = readChoreHoleCircle(chore, index, { camera, size });
-    if (!circle) return -1;
+    return hitsTutorialHole(readChoreHole(chore, index), { ray, camera, size })
+        ? index
+        : -1;
+}
+
+export function hitsTutorialHole(
+    hole: ChoreHole,
+    { ray, camera, size }: Omit<ChoreHoleTapOptions, "chore">,
+) {
+    const circle = projectTutorialHole(hole, { camera, size });
+    if (!circle) return false;
     ray.at(1, tapPoint).project(camera);
     const x = ((tapPoint.x + 1) / 2) * size.width - circle.x;
     const y = ((1 - tapPoint.y) / 2) * size.height - circle.y;
     const reach = circle.radius + tapTravelPixels;
-    return x * x + y * y <= reach * reach ? index : -1;
+    return x * x + y * y <= reach * reach;
 }
 
 /** Where `chore`'s wordless marker stands for `player`: the thing a tap

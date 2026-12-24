@@ -323,18 +323,31 @@ export const readCardLoaves = ({ farm }: Yard) =>
         FarmItem.Bread
     ] ?? 0;
 
-/** Checks Hazel's grain on both sides of the first bake from `source`,
- *  returned 6 minutes and `landedHours` after a leaving at 13:00. */
+/** The hours from a leaving at 13:00 by which the first bake from `source`
+ *  is in the crate and her next round has put no bake in. */
+const readLandedHours = (source: BakeSource) =>
+    //  A first bake from her mill lands by 15:25, and her next round puts
+    //  its bake in by 17:00.
+    source === BakeSource.Mill ? 3 : 4;
+
+/** What `expectFirstBakeKeepsGrain` takes: where her first bake comes
+ *  from, and the hours after a leaving at 13:00 it returns at before the
+ *  one that finds the bake landed. */
+interface FirstBakeGrainOptions {
+    source: BakeSource;
+    earlierHours: readonly number[];
+}
+
+/** Checks Hazel's grain at each return before, during and after the first
+ *  bake from `source`. */
 export async function expectFirstBakeKeepsGrain(
     scene: Scene,
-    source: BakeSource,
-    landedHours = 4,
+    { source, earlierHours }: FirstBakeGrainOptions,
 ) {
     //  The wage is a loaf's two sacks, kept once the first bake lands.
-    //  By `landedHours` the next round has put no bake in.
     const wageFlour = readWage(bakery.most) * bakery.input.count;
     let isLanded = false;
-    for (const hours of [0.1, landedHours]) {
+    for (const hours of [...earlierHours, readLandedHours(source)]) {
         const farm = await openFirstBake(scene, { source });
         const left = countFlourWorth(farm);
         const village = await travel(scene, farm, farmRoadPosition);

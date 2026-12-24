@@ -70,7 +70,11 @@ export function isBoatHidden(
     );
 }
 
-export function BoatPointer() {
+interface BoatPointerProps {
+    showHand?: boolean;
+}
+
+export function BoatPointer({ showHand = true }: BoatPointerProps) {
     const isSelected = useIsBubbleOpen(boatMarker.target);
     const isOutOfSight = useHud((state) => state.isBoatOutOfSight);
     const label = useWorldRead((world) => {
@@ -129,19 +133,21 @@ export function BoatPointer() {
                 <Text as="div" className="relative">
                     <Button
                         variant={ButtonVariant.Plain}
-                        label={
-                            label === "Boat"
-                                ? "Show the boat"
-                                : `Show the boat, ${label}`
-                        }
+                        label={label === "Boat" ? "Show the boat" : undefined}
                         className="pointer-events-auto"
                         //  A new selection each tap, so a second tap after a pan
                         //  away brings the trade into view again.
                         onPress={() => selectTrade({ ...boatMarker.target })}
                     >
+                        {/* Changing Button's label crossfades the timer every second. */}
+                        {label !== "Boat" && (
+                            <Text as="span" className="sr-only">
+                                Show the boat,{" "}
+                            </Text>
+                        )}
                         <MarkerTag picture={boatMarker.picture} label={label} />
                     </Button>
-                    <MarkerHand />
+                    {showHand && <MarkerHand />}
                 </Text>
             </Text>
         </Html>

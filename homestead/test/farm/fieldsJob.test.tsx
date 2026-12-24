@@ -49,6 +49,7 @@ import {
     closeSaveFor,
     findLandOwner,
     harvestCount,
+    holdToWait,
     it,
     openResumedFarm,
     openSavedFarm,
@@ -57,12 +58,14 @@ import {
     farmRoadPosition,
     leaveEarlier,
     compareFirstLanding,
-    compareWaitedAndAway,
+    openPaceWait,
+    readPaceAway,
     spendAwayFrom,
     travel,
     villageRoadPosition,
 } from "./farmyard";
 import {
+    countHarvested,
     chooseEvery,
     fieldsPace,
     openCornFields,
@@ -342,11 +345,11 @@ it("sows by Auto through time closed on the village what the requests pinned at 
 it("gives no more through a time away than through the same time waited on the village, within a harvest", async ({
     scene,
 }) => {
-    const { waited, away } = await compareWaitedAndAway(scene, {
+    const waitedSeconds = 70;
+    const away = await readPaceAway(scene, {
         ...fieldsPace,
-        waitedSeconds: 70,
         seconds:
-            70 +
+            waitedSeconds +
             measureWalkSeconds({
                 speed: villagerWalkSpeed,
                 from:
@@ -358,9 +361,19 @@ it("gives no more through a time away than through the same time waited on the v
 
     expect(away).toBeGreaterThan(0);
     expect(away).toBeLessThan(fieldsRules.crateRoom);
-    expect(away - waited).toBeLessThanOrEqual(
-        harvestCount - readWage(harvestCount),
-    );
+
+    const stayed = await openPaceWait(scene, fieldsPace.open);
+    holdToWait({
+        farm: stayed.farm,
+        count: () => countHarvested(stayed),
+        rows: [
+            {
+                name: "the time away, less a harvest",
+                atLeast: away - (harvestCount - readWage(harvestCount)),
+                bySeconds: waitedSeconds,
+            },
+        ],
+    });
 }, 180_000);
 
 /** The village under corn signs at the start of his afternoon, as he

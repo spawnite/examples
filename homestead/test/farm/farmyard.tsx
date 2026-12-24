@@ -12,6 +12,7 @@ import {
     InactiveTrait,
     quaternionToYaw,
     readGameSeconds,
+    readTickRate,
     requireAuthority,
     setTimeOfDay,
     setTrait,
@@ -60,6 +61,7 @@ import {
 import { farmRequests, requestWaitSeconds } from "../../src/farm/requests";
 import { HoeState, HoeTrait } from "../../src/farm/hoe";
 import { cropChoices, FarmCrop, farmCrops } from "../../src/farm/crops";
+import { farmDaySeconds } from "../../src/farm/closedTime";
 import { jobHours } from "../../src/farm/days";
 import { FarmItem } from "../../src/farm/items";
 import {
@@ -918,31 +920,137 @@ export async function spendAwayFrom(
 export interface PaceOptions extends AwayOptions {
     open: (scene: Scene) => Promise<Farmyard>;
     count: (yard: Farmyard) => number;
-    /** The seconds waited, where the wait starts a villager at work that
-     *  the time away walks there first.
-     *  @defaultValue `seconds` */
-    waitedSeconds?: number;
 }
 
-/** What a job gives through `waitedSeconds` waited on `map` and through
+/** What a time away gave, held to the same world waited on: the wait must
+ *  hold `atLeast` by `bySeconds` after its start. */
+export interface AwayRow {
+    /** What a failure names the row by. */
+    name: string;
+    atLeast: number;
+    bySeconds: number;
+    /** What to count for this row alone.
+     *  @defaultValue the wait's own `count` */
+    count?: () => number;
+    /** The most the wait may hold past `atLeast` at `bySeconds`, where the
+     *  time away must also give nearly what waiting does.
+     *  @defaultValue no most: the wait goes no further than `atLeast` */
+    within?: number;
+}
+
+/** What `holdToWait` takes: the farm waited on, what to count of it, and
+ *  the rows held to it. */
+export interface HoldToWaitOptions extends Pick<Farmyard, "farm"> {
+    count: () => number;
+    rows: AwayRow[];
+    /** Whether the clock jumps the hours of the night in which nobody
+     *  works, counted as waited.
+     *  @defaultValue false */
+    isNightJumped?: boolean;
+}
+
+/** The hours no villager works or walks to work in: from the last bag
+ *  stacked past the day's end to the first one's way out. */
+const stillNight = { from: jobHours.end + 0.5, until: 5.5 };
+
+/** Jumps the clock to the still night's end where it stands in one, six
+ *  hours a step at most so the calendar meets its midnight, and returns the
+ *  seconds jumped. */
+function jumpStillNight(farm: Farmyard["farm"]) {
+    const hour = findTimeOfDay(farm.world);
+    if (hour === undefined || hour < stillNight.from) return 0;
+    const hours = 24 - hour + stillNight.until;
+    for (const passed of [hours / 2, hours]) {
+        setTimeOfDay(requireAuthority(farm.world), hour + passed);
+        stepSeconds(farm, 1 / readTickRate(farm.world));
+    }
+    return (hours * farmDaySeconds) / 24;
+}
+
+/** Steps `farm` once through the spans of all its `rows`, each no further
+ *  than it needs: a time away gave no more than waiting once `count` holds
+ *  as much and keeps it for a second, so the rest of that span has nothing
+ *  left to show. */
+export function holdToWait({
+    farm,
+    count: countAll,
+    rows,
+    isNightJumped = false,
+}: HoldToWaitOptions) {
+    let from = readGameSeconds(farm.world);
+    const inOrder = [...rows].sort(
+        (one, other) => one.bySeconds - other.bySeconds,
+    );
+    for (const row of inOrder) from -= holdRow(row);
+
+    /** Steps through the rest of a row's span and returns the seconds of
+     *  night jumped in it. */
+    function holdRow({
+        name,
+        atLeast,
+        bySeconds,
+        within,
+        count = countAll,
+    }: AwayRow) {
+        let heldFrom: number | null = null;
+        let jumped = 0;
+        stepUntil(
+            farm,
+            () => {
+                if (isNightJumped) jumped += jumpStillNight(farm);
+                const passed = readGameSeconds(farm.world) - from + jumped;
+                //  Half a tick early, for a span that is no whole tick.
+                if (passed >= bySeconds - 0.5 / readTickRate(farm.world))
+                    return true;
+                heldFrom = count() < atLeast ? null : (heldFrom ?? passed);
+                return (
+                    within === undefined &&
+                    heldFrom !== null &&
+                    passed - heldFrom >= 1
+                );
+            },
+            { maxSeconds: bySeconds + 1 },
+        );
+        const waited = count();
+        expect.soft(waited, name).toBeGreaterThanOrEqual(atLeast);
+        if (within !== undefined)
+            expect.soft(waited, name).toBeLessThanOrEqual(atLeast + within);
+        return jumped;
+    }
+}
+
+/** What a job gives through `seconds` waited on `map` and through
  *  `seconds` spent away from it, each opened fresh by `open` and counted
  *  by `count`. */
-export async function compareWaitedAndAway(
-    scene: Scene,
-    { open, count, map, seconds, waitedSeconds = seconds }: PaceOptions,
-) {
-    //  Both start as the villagers' work does, so the seconds compared
-    //  are their hours and not their night.
-    const stayed = await open(scene);
-    setTimeOfDay(requireAuthority(stayed.farm.world), jobHours.start);
-    stepSeconds(stayed.farm, waitedSeconds);
+export async function compareWaitedAndAway(scene: Scene, options: PaceOptions) {
+    const { open, count, seconds } = options;
+    const stayed = await openPaceWait(scene, open);
+    stepSeconds(stayed.farm, seconds);
     const waited = count(stayed);
     await stayed.farm.unmount();
+    return { waited, away: await readPaceAway(scene, options) };
+}
+
+/** The world `open` stands as the villagers' work starts, to wait on beside
+ *  `readPaceAway` and `readPaceClosed`, so the seconds compared are their
+ *  hours and not their night. */
+export async function openPaceWait(scene: Scene, open: PaceOptions["open"]) {
+    const stayed = await open(scene);
+    setTimeOfDay(requireAuthority(stayed.farm.world), jobHours.start);
+    return stayed;
+}
+
+/** What a job gives through `seconds` spent away from `map` from the start
+ *  of the villagers' work, opened fresh by `open` and counted by `count`. */
+export async function readPaceAway(
+    scene: Scene,
+    { open, count, map, seconds }: PaceOptions,
+) {
     const left = await open(scene);
     const day = left.farm.world.queryFirst(DayClockTrait)?.get(DayClockTrait);
     if (!day) throw new Error("no day clock");
-    //  The time away ends at the hour the wait does, so both span the same
-    //  hours of the villagers' day.
+    //  The time away ends at the hour a wait as long does, so both span the
+    //  same hours of the villagers' day.
     setTimeOfDay(
         requireAuthority(left.farm.world),
         jobHours.start + (seconds * 24) / day.dayLengthSeconds,
@@ -950,7 +1058,7 @@ export async function compareWaitedAndAway(
     const back = await spendAwayFrom(scene, left, { map, seconds });
     const away = count(back);
     await back.farm.unmount();
-    return { waited, away };
+    return away;
 }
 
 /** Moves the wall clock `record`'s land was read at back by `seconds`, as
@@ -962,25 +1070,20 @@ export function closeSaveFor(record: unknown, seconds: number) {
     land.savedAtSeconds -= seconds;
 }
 
-/** What `compareWaitedAndClosed` takes: as `compareWaitedAndAway`, with
+/** What `readPaceClosed` takes: as `readPaceAway`, with
  *  `map` opened on a save the page keeps. */
 export interface ClosedPaceOptions extends Omit<PaceOptions, "open"> {
     open: (scene: Scene) => Promise<Farmyard & { session: SaveSession }>;
 }
 
-/** What a job gives through `seconds` waited on `map` and through
- *  `seconds` the game stood closed with the player on it, each opened
- *  fresh by `open` and counted by `count`, and the load that followed the
- *  closed time, which the caller unmounts. */
-export async function compareWaitedAndClosed(
+/** What a job gives through `seconds` the game stood closed with the
+ *  player on `map` from the start of the villagers' work, opened fresh by
+ *  `open` and counted by `count`, and the load that followed, which the
+ *  caller unmounts. */
+export async function readPaceClosed(
     scene: Scene,
     { open, count, map, seconds }: ClosedPaceOptions,
 ) {
-    const stayed = await open(scene);
-    setTimeOfDay(requireAuthority(stayed.farm.world), jobHours.start);
-    stepSeconds(stayed.farm, seconds);
-    const waited = count(stayed);
-    await stayed.farm.unmount();
     const left = await open(scene);
     //  The closed time runs on from the hour the save read, as the wait
     //  runs on from the hour it starts at, so both span the same hours of
@@ -991,7 +1094,7 @@ export async function compareWaitedAndClosed(
     closeSaveFor(record, seconds);
     const back = await openSavedFarm(scene, record, mapScenes[map]);
     stepSeconds(back.farm, 0.1);
-    return { waited, closed: count(back), back };
+    return { closed: count(back), back };
 }
 
 /** What `compareFirstLanding` takes: the map, how to open it with its

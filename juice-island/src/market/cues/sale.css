@@ -1,0 +1,42 @@
+.market-sale {
+    pointer-events: none;
+    position: fixed;
+    translate: -50% -50%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-family: var(--island-font);
+    font-weight: 800;
+    font-size: clamp(29px, 4.5vmin, 34px);
+    filter: drop-shadow(0 2px 0 #542608) drop-shadow(0 3px 2px #47270755);
+}
+
+.market-sale canvas {
+    width: 1em;
+    height: 1em;
+    rotate: -10deg;
+}
+
+.market-sale .market-sold-count,
+.market-sale .market-sold-price {
+    -webkit-text-stroke: 0.15em #3b1f0b;
+    paint-order: stroke fill;
+    text-shadow: none;
+    color: #fff9df;
+    font-size: 0.72em;
+    line-height: 1;
+}
+
+.market-sale .market-sold-price {
+    margin-inline: 0.24em 0.06em;
+    color: #ffdf50;
+    font-size: 1em;
+}
+
+.market-sale .market-sold-gold {
+    position: relative;
+    font-size: 1em;
+    width: 0.94em;
+    height: 0.94em;
+    rotate: 9deg;
+}

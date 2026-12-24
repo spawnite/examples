@@ -16,16 +16,17 @@ import { domAnimation, LazyMotion, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { islandIntroTutorial, lobbyIntroTutorial } from "../controls/tutorials";
 import { useIslandSeconds } from "../views/islandSeconds";
+import { useIsIslandCovered } from "./useIsIslandCovered";
 
 //  Each scene's caption: one short line the first time the player meets
 //  the island and the lobby, so the first seconds say what the place is
 //  for before a hand points at what to do. It takes no tap.
 
 /** Seconds the island's caption stands before it goes for good. */
-export const islandCaptionSeconds = 5;
+const islandCaptionSeconds = 5;
 
 /** What the island is for. */
-export const islandCaptionLine = "Grow fruit, press juice, sell bottles";
+const islandCaptionLine = "Grow fruit, press juice, sell bottles";
 /** What the lobby is for, and how to make an island. */
 export const lobbyCaptionLine = "Sail to an island or create one";
 
@@ -42,28 +43,38 @@ interface CaptionStart {
     at: number;
 }
 
-/** The island's caption, over the island's upper middle, which goes on its
- *  own after `islandCaptionSeconds` and lets the first tree's hand come. */
-export function IslandCaption() {
+interface IslandCaptionProps {
+    hasGoal: boolean;
+}
+
+/** The opening goal explains the island to the player who can act on
+ *  it. Visitors and later arrivals get the timed introduction. */
+export function IslandCaption({ hasGoal }: IslandCaptionProps) {
     const isDue = useIsCaptionDue(islandIntroTutorial);
-    const isCovered = useLoading((state) => state.covered);
+    const isLoading = useLoading((state) => state.covered);
+    const isCovered = useIsIslandCovered();
+    if (!isDue || (hasGoal ? isLoading : isCovered)) return null;
+    return <IslandIntroduction hasGoal={hasGoal} />;
+}
+
+function IslandIntroduction({ hasGoal }: IslandCaptionProps) {
     const complete = useCompleteTutorial(islandIntroTutorial);
-    const run = useTrait(usePlayer(), TutorialsTrait)?.run ?? 0;
-    const isShown = isDue && !isCovered;
-    //  Timed on the room's clock, which a held playtest holds too, from
-    //  the second it shows in the player's tutorials run, as the zoom hint
-    //  is; hidden, or in a new run after Show tutorials again, it starts
-    //  over.
+    const run = useTrait(usePlayer(), TutorialsTrait)?.run;
     const now = useIslandSeconds();
     const [start, setStart] = useState<CaptionStart | null>(null);
-    if (isShown && start?.run !== run) setStart({ run, at: now });
-    if (!isShown && start !== null) setStart(null);
+    if (run !== undefined && start?.run !== run) setStart({ run, at: now });
     const isDone =
-        isShown && start?.run === run && now - start.at >= islandCaptionSeconds;
+        hasGoal ||
+        (start?.run === run &&
+            start !== null &&
+            now - start.at >= islandCaptionSeconds);
+    const sent = useRef<number | undefined>(undefined);
     useEffect(() => {
-        if (isDone) void complete();
-    }, [isDone, complete]);
-    if (!isShown || isDone) return null;
+        if (!isDone || run === undefined || sent.current === run) return;
+        sent.current = run;
+        void complete();
+    }, [isDone, run, complete]);
+    if (isDone) return null;
     return (
         <Panel
             slot={Slot.Center}

@@ -14,7 +14,7 @@ import {
     setWorldRole,
     WorldRole,
 } from "@spawnite/engine/testing";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 import { chain } from "../../src/juice/chain";
 import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
 import { limeJuice, orangeJuice } from "../../src/juice/cargo";
@@ -48,6 +48,39 @@ it("refuses a page from before receipts at welcome, before any sale", async () =
         page.destroy();
     }
 });
+
+it.each(["room", "page"])(
+    "asks for a reload at welcome when only the %s uses the old opening prices",
+    async (older) => {
+        const {
+            tickRate: _tickRate,
+            composition: _composition,
+            ...options
+        } = game;
+        const previous = defineGame({
+            ...options,
+            plugins: game.plugins.map((plugin) =>
+                plugin === chain
+                    ? { ...chain, options: { treasuryReceipts: true } }
+                    : plugin,
+            ),
+        });
+        const { world } = await openBareIslandAt(
+            1,
+            null,
+            undefined,
+            older === "room" ? previous : game,
+            WorldRole.Room,
+        );
+        const page = createGameWorld(older === "page" ? previous : game);
+        setWorldRole(page, WorldRole.Page);
+        try {
+            expect(() => joinPage(world, page)).toThrow(/reload the page/);
+        } finally {
+            page.destroy();
+        }
+    },
+);
 
 it("welcomes matching pages and delivers only the island sale to each once, without replay on a later join", async () => {
     const { world } = await openBareIslandAt(

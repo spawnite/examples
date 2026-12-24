@@ -10,7 +10,21 @@ import models from "./models.json";
 //  Every model file the game serves, under its id, and the asset library's
 //  models it draws, at the size the library measured each. The scene
 //  imports this module, so a room registers the same entries a page does.
-for (const [id, model] of Object.entries(models)) registerModel(id, model);
+
+// All three outfits share a walk. Use the start phases and the midpoint
+// of the stop range from spawnite model check to skip sampling at load.
+const islanderStride = {
+    startPhases: { forward: 0.15, backward: 0.95 },
+    stopFadeSeconds: 0.3,
+};
+/** The player's own body, which `playerPaint.ts` registers again in each
+ *  player colour. */
+export const playerModel = { ...models.player, ...islanderStride };
+for (const [id, model] of Object.entries(models)) {
+    const islander =
+        id === "player" || id === "player-hibiscus" || id === "player-orchid";
+    registerModel(id, islander ? { ...model, ...islanderStride } : model);
+}
 //  The collision meshes the bake keeps beside the manifest, which the
 //  physics fetches when the scene first builds a body.
 registerCollisionMeshes(

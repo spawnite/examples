@@ -12,7 +12,8 @@ import {
     useWorldRead,
     Views,
 } from "@spawnite/engine";
-import { TutorialsTrait } from "@spawnite/engine/tutorials";
+import { TutorialsTrait, useActiveTutorial } from "@spawnite/engine/tutorials";
+import { choreTutorials } from "../controls/tutorials";
 import { useEffect, useRef, type Ref } from "react";
 import { toolNames } from "../scenes/ToolRack";
 import { useUpgradeArrow } from "./IslandTutorialTarget";
@@ -23,7 +24,7 @@ import { toolRack } from "../workers/tools";
 import { type IslandUpgrade } from "../juice/recipes";
 import { isRecipeBoardOpen } from "../juice/upgrades";
 import { saleSites } from "../land/forSale";
-import { IslandTool } from "../workers/helpers";
+import { IslandTool, OrderKind } from "../workers/helpers";
 import { sockets } from "../land/layout";
 import {
     isSocketPlanted,
@@ -87,10 +88,22 @@ export function TapBubbleAt({ kind, index }: TapTarget) {
  *  pit, its tail on the ground's mark. */
 function SelectedBubble({ target }: TapBubbleProps) {
     const isOnGround = useIsGroundTarget(target);
+    const tutorial = useActiveTutorial();
+    // The goal already shows the order. Leave the sail and hull clear
+    // while the hand points at the boat.
+    if (
+        target.kind === TapKind.Boat &&
+        tutorial === choreTutorials[OrderKind.Load]
+    )
+        return null;
     return (
         <group
             position-y={
-                isOnGround ? groundBubbleHeight : readBubbleHeight(target.kind)
+                isOnGround
+                    ? groundBubbleHeight
+                    : target.kind === TapKind.Press
+                      ? batchBubbleHeight
+                      : readBubbleHeight(target.kind)
             }
         >
             <TapBubble target={target} />
@@ -110,6 +123,8 @@ const stationBubbleHeight = 2.5;
 /** Metres over an empty tree spot its bubble's tail ends: on the pit the
  *  ground marks, so the bubble reads as the spot's label. */
 const groundBubbleHeight = 0.3;
+// The wide batch line must clear the growth ring on the nearest tree.
+const batchBubbleHeight = 6;
 
 /** Whether `target`'s bubble and marker stand on the ground: an empty
  *  tree spot's, which has no tree to stand over. */

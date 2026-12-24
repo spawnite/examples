@@ -3,11 +3,7 @@ import {
     isTutorialCompleted,
     useActiveTutorial,
 } from "@spawnite/engine/tutorials";
-import {
-    OrderKind,
-    teachableChores,
-    type TeachableChore,
-} from "../workers/helpers";
+import { OrderKind, type TeachableChore } from "../workers/helpers";
 import { handleSpot, spoutSpot } from "../land/layout";
 import { readOrderTarget, readTapSpot } from "../controls/tap";
 import {
@@ -23,6 +19,7 @@ import {
 } from "./ArrivalPointers";
 import { readChoreCue } from "./ChoreTutorialTargets";
 import { findSeated } from "./crew";
+import { usePointedChores, type ChoreHintsProps } from "./useIsPointerDue";
 
 /** Metres each chore's marker bobs over its thing. */
 const markerHeights: Record<TeachableChore, number> = {
@@ -36,11 +33,7 @@ export interface ChoreMarkerProps {
     chore: TeachableChore;
 }
 
-/** A wordless marker over where `chore` is done whenever its own pointer
- *  is not drawn: the pointer's thing behind another tutorial's step, or a
- *  thing a worker works. It takes
- *  no tap and shows until the player
- *  completes or skips the chore's tutorial. */
+/** A wordless marker over the current job while no hand is showing. */
 function ChoreMarker({ chore }: ChoreMarkerProps) {
     const self = usePlayer();
     const active = useActiveTutorial();
@@ -55,7 +48,7 @@ function ChoreMarker({ chore }: ChoreMarkerProps) {
             return -1;
         return findChoreMarker(world, player, chore);
     });
-    if (index < 0 || active === tutorial) return null;
+    if (index < 0 || active) return null;
     const target = readOrderTarget(chore, index);
     const [x, y, z] = readChoreMarkerSpot(chore, index);
     return (
@@ -69,10 +62,11 @@ function ChoreMarker({ chore }: ChoreMarkerProps) {
 }
 
 /** Each chore's wordless marker. */
-export function ChoreMarkers() {
+export function ChoreMarkers({ chore: goal }: ChoreHintsProps) {
+    const pointed = usePointedChores(goal);
     return (
         <>
-            {teachableChores.map((chore) => (
+            {pointed.map((chore) => (
                 <ChoreMarker key={chore} chore={chore} />
             ))}
         </>

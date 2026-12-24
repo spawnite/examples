@@ -14,25 +14,35 @@ import {
     stepWorld,
     WorldProvider,
 } from "@spawnite/engine";
+import { setUnixSeconds } from "@spawnite/engine/testing";
 import { addTrait, editList, removeTrait } from "@spawnite/engine/core";
-import { addCargo } from "@spawnite/engine/carrying";
+import { addCargo, removeCargo } from "@spawnite/engine/carrying";
 import { spawnWorker, wait } from "../island";
 import { findHopper } from "../../src/juice/hoppers";
-import { lime, limeJuice } from "../../src/juice/cargo";
+import { basketCapacity, lime, limeJuice } from "../../src/juice/cargo";
 import { OrderQueueTrait } from "@spawnite/engine/orders";
 import { PerspectiveCamera, Vector3 } from "three";
 import { useFrame } from "@react-three/fiber";
-import { skipTutorials, TutorialsTrait } from "@spawnite/engine/tutorials";
 import {
+    skipTutorials,
+    TutorialsTrait,
+    type Tutorial,
+} from "@spawnite/engine/tutorials";
+import {
+    findIslandCrate,
+    IslandCrateTrait,
+    PressTrait,
     findJuicery,
     findPressPart,
     findSocket,
     SocketTrait,
     TreasuryTrait,
 } from "../../src/juice/stations";
-import { IslandUpgrade } from "../../src/juice/recipes";
+import { IslandUpgrade, Recipe } from "../../src/juice/recipes";
 import { JuiceryTrait, type Juicery } from "../../src/juice/upgrades";
 import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
+import { findStand, StandTrait } from "../../src/juice/stand";
+import { boardIndex } from "../../src/workers/trailStops";
 import { findTreasury } from "../../src/juice/treasury";
 import { saleSites } from "../../src/land/forSale";
 import {
@@ -43,6 +53,7 @@ import {
 import { choreTutorials, plantTutorial } from "../../src/controls/tutorials";
 import { useHud } from "../../src/hud/hudStore";
 import { TapBubbleAt } from "../../src/hud/TapBubble";
+import { MarkerTag } from "../../src/hud/ArrivalPointers";
 import { QueueFullLine } from "../../src/hud/QueuedBadge";
 import { PlantTutorialTarget } from "../../src/hud/PlantTutorialTarget";
 import { findNearestEmptySocket } from "../../src/juice/chain";
@@ -63,6 +74,7 @@ vi.mock("@react-three/fiber", async (original) => ({
 vi.mock("@spawnite/engine/tutorials", async (original) => ({
     ...(await original<typeof import("@spawnite/engine/tutorials")>()),
     TutorialTarget: () => null,
+    useActiveTutorial: () => activeTutorial,
 }));
 
 //  The bubble a tap opens over an island with no room: each purchase's
@@ -78,7 +90,10 @@ vi.mock("@spawnite/engine", async (importOriginal) => {
     };
 });
 
+let activeTutorial: Tutorial | null = null;
+
 afterEach(async () => {
+    activeTutorial = null;
     useHud.setState(useHud.getInitialState(), true);
     await unmountIslands();
     document.body.replaceChildren();
@@ -151,14 +166,14 @@ it("keeps the price out of the tutorial until the room answers Buy", async () =>
 });
 
 it("gives the tap's line way to a buy in the bubble, whose refusal stands there next", async () => {
-    useHud.setState({ orderLine: "Nothing to do" });
+    useHud.setState({ orderLine: "Busy" });
     await openBubble(30, { kind: TapKind.Socket, index: limeSocket });
-    expect(screen.getByText("Nothing to do")).not.toBeNull();
+    expect(screen.getByText("Busy")).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Buy Lime tree" }));
 
     expect(useHud.getState().orderLine).toBeNull();
-    expect(screen.queryByText("Nothing to do")).toBeNull();
+    expect(screen.queryByText("Busy")).toBeNull();
 });
 
 it("shows a tap the full queue refused as the queued mark and one word, named in full for a screen reader", async () => {
@@ -197,6 +212,134 @@ it("writes any other refusal under the button, outside it", async () => {
     expect(
         screen.getByText("Needs Orange orchard").closest("button"),
     ).toBeNull();
+});
+
+it("shows the first tree's harvest value and counts down to ripe fruit without a second tap", async () => {
+    const { world } = await mountIsland(undefined, 1);
+    const writer = requireAuthority(world);
+    const tree = findSocket(world, limeSocket)!;
+    setUnixSeconds(world, 101);
+    setTrait(writer, findJuicery(world)!, JuiceryTrait, { rampHarvests: 0 });
+    setTrait(writer, tree, SocketTrait, {
+        planted: true,
+        growStartedAtSeconds: 100,
+    });
+    const target = { kind: TapKind.Socket, index: limeSocket };
+    useHud.getState().selectWork(target);
+    render(
+        <WorldProvider world={world}>
+            <TapBubbleAt {...target} />
+        </WorldProvider>,
+    );
+    expect(screen.getByText("Ripe in 7s")).toBeTruthy();
+    expect(screen.getByText("2 limes")).toBeTruthy();
+    expect(screen.getByText("10")).toBeTruthy();
+    act(() => {
+        setUnixSeconds(world, 104);
+        stepWorld(world);
+    });
+    expect(screen.getByText("Ripe in 4s")).toBeTruthy();
+    act(() => {
+        addCargo(writer, tree, [{ cargo: lime }]);
+        stepWorld(world);
+    });
+    expect(screen.queryByText(/Ripe in/)).toBeNull();
+    expect(screen.getByText("1 lime")).toBeTruthy();
+    expect(screen.getByText("5")).toBeTruthy();
+});
+
+it.each([true, false])(
+    "explains a blocked pick and clears the reason when the press can take fruit (full %s)",
+    async (full) => {
+        const { world } = await mountIsland(undefined, 2);
+        const writer = requireAuthority(world);
+        const tree = findSocket(world, limeSocket)!;
+        setTrait(writer, tree, SocketTrait, { planted: true });
+        addCargo(writer, tree, [{ cargo: lime }]);
+        const west = findHopper(world, { press: 0, side: HopperSide.West })!;
+        if (full) {
+            for (const side of [HopperSide.West, HopperSide.East]) {
+                const hopper = findHopper(world, { press: 0, side })!;
+                addCargo(
+                    writer,
+                    hopper,
+                    Array.from({ length: basketCapacity }, () => ({
+                        cargo: lime,
+                    })),
+                );
+            }
+        } else
+            setTrait(writer, west, PressTrait, { recipe: Recipe.MangoTango });
+        const target = { kind: TapKind.Socket, index: limeSocket };
+        useHud.getState().selectWork(target);
+        render(
+            <WorldProvider world={world}>
+                <TapBubbleAt {...target} />
+            </WorldProvider>,
+        );
+        expect(
+            screen.getByText(
+                full
+                    ? "Ripe · Make room at the press"
+                    : "Ripe · Switch to plain juice",
+            ),
+        ).toBeTruthy();
+        act(() => {
+            if (full) removeCargo(writer, west, { count: 1 });
+            else setTrait(writer, west, PressTrait, { recipe: Recipe.Plain });
+            stepWorld(world);
+        });
+        expect(screen.getByText("Ripe")).toBeTruthy();
+    },
+);
+
+it("explains the price at the fruit stand before a pick", async () => {
+    await openBubble(0, { kind: TapKind.FruitStand, index: 0 });
+    expect(screen.getByText("From 5 coins per lime")).toBeTruthy();
+});
+
+it("gives the bottle counter a use before its book opens", async () => {
+    await openBubble(0, { kind: TapKind.Counter, index: 0 });
+    expect(screen.getByText("Sells juice")).toBeTruthy();
+});
+
+it("keeps the recovery count current as the crate empties", async () => {
+    const { world } = await mountIsland();
+    const target = { kind: TapKind.Crate, index: 0 };
+    setTrait(
+        requireAuthority(world),
+        findIslandCrate(world)!,
+        IslandCrateTrait,
+        {
+            count: 3,
+        },
+    );
+    useHud.getState().selectWork(target);
+    render(
+        <WorldProvider world={world}>
+            <TapBubbleAt {...target} />
+        </WorldProvider>,
+    );
+    expect(screen.getByText("3 to collect")).toBeTruthy();
+    act(() => stepWorld(world));
+    expect(screen.getByText("Crate empty")).toBeTruthy();
+});
+
+it("names an empty trail board", async () => {
+    await openBubble(0, { kind: TapKind.Trail, index: boardIndex });
+    expect(screen.getByText("Trail board")).toBeTruthy();
+});
+
+it("shows the time to the next bell while the tasting stand rests", async () => {
+    const { world } = await openBubble(0, { kind: TapKind.Stand, index: 0 });
+    act(() => {
+        setUnixSeconds(world, 100);
+        setTrait(requireAuthority(world), findStand(world)!, StandTrait, {
+            readyAtSeconds: 132,
+        });
+        stepWorld(world);
+    });
+    expect(screen.getByText("Bell in 32s")).toBeTruthy();
 });
 
 it("offers a planted tree no hire, which the shop's Helpers tab sells", async () => {
@@ -584,6 +727,46 @@ it("keeps an affordable arrow clear of the lesson as the camera moves", async ()
     await setDue(false);
     frame();
     expect(screen.queryByRole("button", { name: "Upgrade" })).toBe(arrow);
+
+    // Panning to the dock puts the upgrade beside the goal's left edge.
+    const goal = document.createElement("div");
+    vi.spyOn(goal, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(300, 230, 220, 100),
+    );
+    act(() => useHud.getState().setGoalPanel(goal));
+    box.mockImplementation(
+        () =>
+            new DOMRect(
+                279,
+                279 + (parseFloat(arrow.style.translate.split(" ")[1]) || 0),
+                42,
+                42,
+            ),
+    );
+    frame();
+    frame();
+    expect(arrow.getBoundingClientRect().top).toBeGreaterThan(330);
+
+    const sailing = render(<MarkerTag picture="boat" label="Sailing in" />);
+    vi.spyOn(
+        screen.getByText("Sailing in"),
+        "getBoundingClientRect",
+    ).mockReturnValue(new DOMRect(50, 400, 100, 42));
+    const marker = render(<MarkerTag picture="lime-tree" label="Buy" />);
+    vi.spyOn(screen.getByText("Buy"), "getBoundingClientRect").mockReturnValue(
+        new DOMRect(240, 362, 96, 42),
+    );
+    frame();
+    frame();
+    expect(arrow.getBoundingClientRect().top).toBeGreaterThan(404);
+    marker.container.after(sailing.container);
+    frame();
+    expect(arrow.getBoundingClientRect().top).toBeGreaterThan(404);
+    sailing.unmount();
+    marker.unmount();
+    act(() => useHud.getState().setGoalPanel(null));
+    frame();
+    expect(arrow.getBoundingClientRect().top).toBe(279);
 });
 
 it("stands no arrow over a station whose upgrade the treasury cannot pay", async () => {
@@ -628,6 +811,28 @@ it("stands no arrow over a station while another thing's bubble is open", async 
     );
 
     expect(screen.queryByRole("button", { name: "Upgrade" })).toBeNull();
+});
+
+it("clears the locked upgrade and order from the sail while the hand teaches loading", async () => {
+    const { world } = await mountIsland(undefined, 3);
+    const target = { kind: TapKind.Boat, index: 0 };
+    useHud.getState().selectTrade(target);
+    const berth = () => (
+        <WorldProvider world={world}>
+            <TapBubbleAt {...target} />
+        </WorldProvider>
+    );
+    const { rerender } = render(berth());
+    const upgrade = { name: "Buy Upgrade island" };
+    expect(screen.queryByRole("button", upgrade)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Upgrade" }));
+    expect(screen.getByRole("button", upgrade)).toBeDefined();
+    activeTutorial = choreTutorials[OrderKind.Load];
+    rerender(berth());
+    expect(screen.queryByRole("button", upgrade)).toBeNull();
+    activeTutorial = null;
+    rerender(berth());
+    expect(screen.getByRole("button", upgrade)).toBeDefined();
 });
 
 it("keeps a selected berth live through arrival, loading and cast-off without a second tap", async () => {

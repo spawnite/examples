@@ -481,20 +481,20 @@ const loopTaught = readChoreBit(OrderKind.Pick) | readChoreBit(OrderKind.Carry);
 it("offers the first worker ahead of every move once the loop was done by hand and the treasury can pay", () => {
     const move = chooseBestMove(
         createEconomy({
-            coins: 150,
+            coins: 30,
             trees: { lime: 2 },
             helpers: { taughtChores: loopTaught },
         }),
     );
 
     expect(move?.item.kind).toBe(ShopItemKind.Worker);
-    expect(move?.price).toBe(150);
+    expect(move?.price).toBe(30);
     expect(move?.target).toBe(ShopTab.Helpers);
 });
 
 it("names no worker the treasury cannot pay for, even when it can pay for nothing else", () => {
     //  No lime spot is left and both presses stand, so every move that
-    //  earns costs more than 149 coins, and the worker is a coin away.
+    //  earns costs more than 29 coins, and the worker is a coin away.
     const economy = (coins: number) =>
         createEconomy({
             coins,
@@ -508,10 +508,10 @@ it("names no worker the treasury cannot pay for, even when it can pay for nothin
             emptySockets: { lime: null },
         });
 
-    const short = chooseBestMove(economy(149));
+    const short = chooseBestMove(economy(29));
     expect(short?.item.kind).not.toBe(ShopItemKind.Worker);
     expect(short?.missing).toBeGreaterThan(0);
-    expect(chooseBestMove(economy(150))?.item.kind).toBe(ShopItemKind.Worker);
+    expect(chooseBestMove(economy(30))?.item.kind).toBe(ShopItemKind.Worker);
 });
 
 it("offers no worker before the loop was done by hand, nor a second one", () => {

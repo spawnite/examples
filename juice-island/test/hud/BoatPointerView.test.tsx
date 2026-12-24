@@ -18,11 +18,13 @@ import {
 } from "@spawnite/engine";
 import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
 import { BoatPointer } from "../../src/hud/BoatPointer";
+import { markerHandSeconds } from "../../src/hud/MarkerHand";
 import { useHud } from "../../src/hud/hudStore";
 import { mountIsland, unmountIslands } from "./islandWorld";
 
 afterEach(async () => {
     cleanup();
+    vi.useRealTimers();
     useHud.setState(useHud.getInitialState(), true);
     await unmountIslands();
 });
@@ -38,6 +40,34 @@ vi.mock("@react-three/fiber", async (original) => ({
     ...(await original<typeof import("@react-three/fiber")>()),
     useFrame: () => undefined,
 }));
+
+it("keeps the boat shortcut tappable without a second hand during another goal", async () => {
+    const { world } = await mountIsland(undefined, 3);
+    setTrait(requireAuthority(world), findBoat(world)!, BoatTrait, {
+        state: BoatState.Moored,
+        asks: [4],
+        loaded: [0],
+    });
+    act(() => useHud.getState().setBoatOutOfSight(true));
+    vi.useFakeTimers();
+    const pointer = (showHand: boolean) => (
+        <WorldProvider world={world}>
+            <BoatPointer showHand={showHand} />
+        </WorldProvider>
+    );
+    const { container, rerender } = render(pointer(false));
+    act(() => {
+        vi.advanceTimersByTime(markerHandSeconds * 1000);
+    });
+    expect(container.querySelector("[data-marker-hand]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Show the boat" }));
+    expect(useHud.getState().isTradeView).toBe(true);
+    rerender(pointer(true));
+    act(() => {
+        vi.advanceTimersByTime(markerHandSeconds * 1000);
+    });
+    expect(container.querySelector("[data-marker-hand]")).not.toBeNull();
+});
 
 it("marks the first approach from the dock upgrade until the boat is visible in its berth", async () => {
     const { world } = await mountIsland(undefined, 3);

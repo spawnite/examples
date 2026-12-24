@@ -31,7 +31,6 @@
     "test/gathering/gather.test.ts",
     "test/gathering/harvestRule.room.test.ts",
     "test/gathering/homeStones.test.ts",
-    "test/gathering/mineOut.room.test.ts",
     "test/gathering/ownGainLines.room.test.tsx",
     "test/gathering/ownStrike.test.tsx",
     "test/gathering/rockSlope.test.ts",

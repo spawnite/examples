@@ -291,15 +291,20 @@ it.each(["Play again", "Back to setup"])(
 //  room's hold, passes the lead on: the engine's party succession gives it
 //  to the next member within its 30-second cap, and the room frees the
 //  seat at its own 30-second hold, so the member who stayed holds Rematch
-//  and End from there.
-it.each(["Play again", "Back to setup"])(
-    "hands Play again and End to the next leader when the leader who left is gone from the room, and %s works",
-    async (label) => {
+//  and End from there. One case waits the hold out, and in the other the
+//  leader's page leaves, which frees the seat at once.
+it.each([
+    ["Play again", "loses the connection past the hold"],
+    ["Back to setup", "leaves the room"],
+])(
+    "hands Play again and End to the next leader, and %s works, when the leader who left %s",
+    async (label, gone) => {
         const { lobby, ada, bo } = await openPrivateMatch();
         await leaveThenFinish(lobby, ada);
         const epoch = readPrivate(lobby)?.contestEpoch ?? -1;
         const adaId = readPlayerId(ada.player);
-        await ada.drop();
+        if (gone === "leaves the room") await ada.leave();
+        else await ada.drop();
         await lobby.playUntil(
             () => {
                 const party = readLobbyParty(lobby.world);

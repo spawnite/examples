@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { Landscape, mountHeadlessScene } from "@spawnite/engine";
 import { createGameWorld } from "@spawnite/engine/core";
-import { game } from "../../src/game";
+import { game } from "../../src/tapGame";
 
 /** The island's ground alone, mounted headless as the room mounts it, so
  *  a read of the map's material answers as it does on a page. */

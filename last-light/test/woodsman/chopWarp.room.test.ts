@@ -57,7 +57,7 @@ const plot = { x: 0, z: 83 };
  *  ticks after the press. */
 const latencyMilliseconds = 400;
 /** A room on the valley with two pages: 40 to 52 s at a load of 17 on 24
- *  CPUs (2026-11-16), as test/gathering/gather.room.test.ts gives its own. */
+ *  CPUs (2026-11-16). */
 const roomTestMilliseconds = 400_000;
 
 let room: TestRoom | undefined;

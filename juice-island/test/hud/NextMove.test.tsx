@@ -11,6 +11,7 @@ import { LevelGoal, topLevel } from "../../src/land/levels";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import {
+    addTrait,
     readUnixSeconds,
     requireAuthority,
     sendCommand,
@@ -30,6 +31,7 @@ import {
 import { isSocketOpen } from "../../src/juice/chain";
 import {
     findJuicery,
+    findPressPart,
     findSocket,
     SocketTrait,
     TreasuryTrait,
@@ -47,10 +49,15 @@ import { useSpendHold, useSpendRecordRetry } from "../../src/hud/OpeningGuide";
 import { Shop } from "../../src/hud/Shop";
 import { ShopItemKind, shopItems, ShopTab } from "../../src/hud/shopCatalog";
 import { sockets } from "../../src/land/layout";
-import { HelpersTrait } from "../../src/workers/helpers";
+import { HelpersTrait, OrderKind, OrderStage } from "../../src/workers/helpers";
+import { OrderTrait } from "@spawnite/engine/orders";
+import { spawnWorker } from "../island";
+import { BoatState, BoatTrait, findBoat } from "../../src/dock/boat";
 import { TapKind } from "../../src/controls/tap";
 import {
     SpendStep,
+    findPlantHole,
+    plantTutorial,
     spendTutorials,
     walkTutorial,
 } from "../../src/controls/tutorials";
@@ -73,6 +80,7 @@ vi.mock("@spawnite/engine/tutorials", async (importOriginal) => ({
 let activeTutorial: Tutorial | null = null;
 
 afterEach(async () => {
+    cleanup();
     vi.unstubAllGlobals();
     activeTutorial = null;
     useHud.setState(useHud.getInitialState(), true);
@@ -80,6 +88,17 @@ afterEach(async () => {
     await unmountIslands();
     document.body.replaceChildren();
 });
+
+// jsdom has no ResizeObserver for scrolling the recommended card into view.
+function stubCardObserver() {
+    vi.stubGlobal(
+        "ResizeObserver",
+        class {
+            observe = vi.fn();
+            disconnect = vi.fn();
+        },
+    );
+}
 
 async function renderMove(coins: number, visiting?: Visiting) {
     const { world } = await mountIsland(visiting);
@@ -122,12 +141,197 @@ async function runRetry(world: WritableWorld) {
     settle(world);
 }
 
+it("opens the lit plot from the goal without spending while the planting hand teaches", async () => {
+    const { world } = await mountIsland(undefined, 1);
+    activeTutorial = plantTutorial;
+    render(
+        <WorldProvider world={world}>
+            <NextMove />
+        </WorldProvider>,
+    );
+    const goal = screen.getByRole("button", {
+        name: /Plant a lime tree.*2 limes/,
+    });
+    fireEvent.click(goal);
+    expect(useHud.getState().selection).toEqual({
+        kind: TapKind.Socket,
+        index: findPlantHole(world)!.index,
+    });
+    settle(world);
+    expect(readTreasury(world)?.coins).toBe(105);
+});
+
+it.each([
+    { level: 1, place: TapKind.FruitStand, goal: /Build the press/, price: 20 },
+    { level: 2, place: TapKind.Counter, goal: /Open the dock/, price: 25 },
+])(
+    "shows the unlock at level $level and takes the player to its purchase",
+    async ({ level, place, goal, price }) => {
+        const { world } = await mountIsland(undefined, level);
+        const authority = requireAuthority(world);
+        setTrait(authority, findSocket(world, 0)!, SocketTrait, {
+            planted: true,
+        });
+        setTrait(authority, findJuicery(world)!, JuiceryTrait, {
+            goalCount: 2,
+        });
+        setTrait(authority, findTreasury(world)!, TreasuryTrait, {
+            coins: price,
+        });
+        render(
+            <WorldProvider world={world}>
+                <NextMove />
+            </WorldProvider>,
+        );
+        const buy = screen.getByRole("button", { name: goal });
+        expect(buy.textContent).toContain(String(price));
+        fireEvent.click(buy);
+        expect(useHud.getState().selection).toEqual({ kind: place, index: 0 });
+        expect(readTreasury(world)?.coins).toBe(price);
+    },
+);
+
+it("shows what the dock costs while the player is earning it", async () => {
+    const { world } = await mountIsland(undefined, 2);
+    const authority = requireAuthority(world);
+    setTrait(authority, findSocket(world, 0)!, SocketTrait, { planted: true });
+    render(
+        <WorldProvider world={world}>
+            <NextMove />
+        </WorldProvider>,
+    );
+    expect(screen.getByText("0/2 bottles sold")).toBeTruthy();
+    expect(screen.getByText(/dock.*25 coins/i)).toBeTruthy();
+});
+
+it("shows a worker at the handle while the first order needs bottles", async () => {
+    const { world } = await mountIsland(undefined, 3);
+    const writer = requireAuthority(world);
+    setTrait(writer, findSocket(world, 0)!, SocketTrait, { planted: true });
+    setTrait(writer, findJuicery(world)!, JuiceryTrait, { fasterHandle: true });
+    setTrait(writer, world.query(HelpersTrait)[0], HelpersTrait, {
+        workers: 1,
+    });
+    setCoins(world, 31);
+    setTrait(writer, findBoat(world)!, BoatTrait, {
+        state: BoatState.Moored,
+        asks: [4],
+        loaded: [1],
+    });
+    const worker = spawnWorker(world, 0, [0, 0, 0]);
+    addTrait(writer, worker, OrderTrait, {
+        kind: OrderKind.Hold,
+        station: findPressPart(world, { part: "handle", press: 0 })!,
+        stage: OrderStage.Fetch,
+    });
+    render(
+        <WorldProvider world={world}>
+            <NextMove />
+        </WorldProvider>,
+    );
+    const button = screen.getByRole("button");
+    expect(button.textContent).toMatch(/Worker 1.*press.*1\/4 loaded/i);
+    fireEvent.click(button);
+    expect(useHud.getState().selection?.kind).toBe(TapKind.Press);
+});
+
+it("follows the worker finishing the order instead of switching to another purchase", async () => {
+    const { world } = await mountIsland(undefined, 3);
+    const writer = requireAuthority(world);
+    setTrait(writer, findSocket(world, 0)!, SocketTrait, { planted: true });
+    setTrait(writer, findJuicery(world)!, JuiceryTrait, { fasterHandle: true });
+    setTrait(writer, world.query(HelpersTrait)[0], HelpersTrait, {
+        workers: 1,
+    });
+    setTrait(writer, findBoat(world)!, BoatTrait, {
+        state: BoatState.Moored,
+        asks: [4],
+        loaded: [3],
+    });
+    const worker = spawnWorker(world, 0, [0, 0, 0]);
+    addTrait(writer, worker, OrderTrait, {
+        kind: OrderKind.Load,
+        station: findPressPart(world, { part: "spout", press: 0 })!,
+        stage: OrderStage.Fetch,
+    });
+    render(
+        <WorldProvider world={world}>
+            <NextMove />
+        </WorldProvider>,
+    );
+    const button = screen.getByRole("button", {
+        name: /Worker 1.*loading.*3\/4 loaded/i,
+    });
+    fireEvent.click(button);
+    expect(useHud.getState().selection?.kind).toBe(TapKind.Boat);
+});
+
+it("shows the full order and the pending bonus before suggesting a hire", async () => {
+    const { world } = await mountIsland(undefined, 3);
+    const writer = requireAuthority(world);
+    setTrait(writer, findSocket(world, 0)!, SocketTrait, { planted: true });
+    setTrait(writer, findBoat(world)!, BoatTrait, {
+        state: BoatState.Moored,
+        asks: [4, 0],
+        loaded: [4, 0],
+    });
+    render(
+        <WorldProvider world={world}>
+            <NextMove />
+        </WorldProvider>,
+    );
+    const loaded = screen.getByRole("button", { name: /4\/4 loaded/ });
+    expect(loaded.textContent).toMatch(/12 coins on departure/);
+    fireEvent.click(loaded);
+    expect(useHud.getState().selection?.kind).toBe(TapKind.Boat);
+});
+
+it.each([false, true])(
+    "withdraws the first hire recommendation when a crewmate hires (confirming %s)",
+    async (confirming) => {
+        stubCardObserver();
+        const { world } = await mountIsland(undefined, 3);
+        const authority = requireAuthority(world);
+        setTrait(authority, findSocket(world, 0)!, SocketTrait, {
+            planted: true,
+        });
+        setTrait(authority, findTreasury(world)!, TreasuryTrait, {
+            coins: 100,
+        });
+        render(
+            <WorldProvider world={world}>
+                <NextMove />
+                <Shop />
+            </WorldProvider>,
+        );
+        fireEvent.click(screen.getByRole("button", { name: /Hire a worker/ }));
+        expect(useHud.getState().tab).toBe(ShopTab.Helpers);
+        expect(useHud.getState().recommended?.kind).toBe(ShopItemKind.Worker);
+        expect(screen.getByText("Best move")).toBeTruthy();
+        if (confirming) {
+            fireEvent.click(
+                screen.getByRole("button", { name: "Buy Island worker" }),
+            );
+            expect(screen.getByText("70 coins left")).toBeTruthy();
+        }
+        act(() => {
+            setTrait(authority, world.query(HelpersTrait)[0], HelpersTrait, {
+                workers: 1,
+            });
+            stepWorld(world);
+        });
+        const worker = within(screen.getByText("Island worker").parentElement!);
+        expect(worker.getByText("200 more coins")).toBeTruthy();
+        expect(screen.queryByText("Best move")).toBeNull();
+    },
+);
+
 it("selects the move's place on a tap and leaves the treasury as it was", async () => {
     const world = await renderMove(30);
 
     fireEvent.click(
         screen.getByRole("button", {
-            name: "Lime tree: 30 coins, 30 held, Trees short",
+            name: "Lime tree: 30 coins, 30 held, Trees short, up to 12 more coins per minute",
         }),
     );
 
@@ -138,7 +342,7 @@ it("selects the move's place on a tap and leaves the treasury as it was", async 
 it("selects the place afresh on each press, so a second press after a pan brings it back", async () => {
     await renderMove(30);
     const button = screen.getByRole("button", {
-        name: "Lime tree: 30 coins, 30 held, Trees short",
+        name: "Lime tree: 30 coins, 30 held, Trees short, up to 12 more coins per minute",
     });
 
     fireEvent.click(button);
@@ -181,15 +385,7 @@ it("opens the shop's Helpers tab for a hire, which no bubble sells", async () =>
         });
     });
 
-    //  jsdom has no ResizeObserver, which the move's card waits on to
-    //  scroll into view.
-    vi.stubGlobal(
-        "ResizeObserver",
-        class {
-            observe = vi.fn();
-            disconnect = vi.fn();
-        },
-    );
+    stubCardObserver();
     //  A press's bubble is open as the player taps the button.
     act(() => useHud.getState().select({ kind: TapKind.Press, index: 0 }));
     render(
@@ -204,9 +400,8 @@ it("opens the shop's Helpers tab for a hire, which no bubble sells", async () =>
     expect(useHud.getState().recommended?.name).toBe("Presser");
     expect(useHud.getState().selection).toBeNull();
     //  The shop's own Presser card, whose buy is open to the player.
-    const card = screen.getByRole("button", {
-        name: "0 hired. west press twice as fast",
-    }).parentElement?.parentElement;
+    const card = screen.getByText("west press twice as fast").parentElement
+        ?.parentElement;
     expect(
         within(card!)
             .getByRole("button", { name: /^Buy / })
@@ -219,7 +414,7 @@ it("shows the coins held toward the price, with the price, not the coins it lack
     await renderMove(12);
 
     const button = screen.getByRole("button", {
-        name: "Lime tree: 12 of 30 coins, Trees short",
+        name: "Lime tree: 12 of 30 coins, Trees short, up to 12 more coins per minute",
     });
     expect(button.textContent).toContain("30");
     expect(button.textContent).not.toContain("more");
@@ -230,7 +425,7 @@ it("names the price and the coins held once the treasury holds more than the pri
 
     expect(
         screen.getByRole("button", {
-            name: "Lime tree: 30 coins, 40 held, Trees short",
+            name: "Lime tree: 30 coins, 40 held, Trees short, up to 12 more coins per minute",
         }),
     ).toBeTruthy();
 });
@@ -559,12 +754,12 @@ it("names a planned pair with its partner's picture and the pair's gain", () => 
     const button = renderButton({ pairedWith: betterGearing });
 
     expect(button.getAttribute("aria-label")).toBe(
-        "Lime tree with Better gearing: 40 of 46 coins",
+        "Lime tree with Better gearing: 40 of 46 coins, up to 14 more coins per minute",
     );
     expect(
         button.querySelector('img[alt="with Better gearing"]'),
     ).not.toBeNull();
-    expect(button.textContent).toContain("+14/min");
+    expect(button.textContent).toContain("Up to +14/min");
 });
 
 it("stands the gain small under the name, its /min smaller still, so the button stays narrow", () => {
@@ -583,12 +778,14 @@ it("marks what caps the island's income with a picture, in no words but the name
     expect(press.querySelector('img[alt="Press full"]')).not.toBeNull();
     expect(press.textContent).not.toMatch(/full|short/);
     expect(press.getAttribute("aria-label")).toBe(
-        "Lime tree: 40 of 46 coins, Press full",
+        "Lime tree: 40 of 46 coins, Press full, up to 14 more coins per minute",
     );
     cleanup();
     expect(
         renderButton({ limit: IncomeLimit.Trees }).getAttribute("aria-label"),
-    ).toBe("Lime tree: 40 of 46 coins, Trees short");
+    ).toBe(
+        "Lime tree: 40 of 46 coins, Trees short, up to 14 more coins per minute",
+    );
 });
 
 it("names the level's goal with its count in place of a price", () => {

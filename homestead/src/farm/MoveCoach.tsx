@@ -27,6 +27,7 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { farm } from "./farm.plugin";
+import { farmerSpeeds } from "./farmer";
 import { findPlayersCharacter } from "./guide";
 import { GuideMoment, isMomentWaiting } from "./moments";
 import { moveCapSets, moveLesson, type MoveCaps } from "./moveLesson";
@@ -78,16 +79,18 @@ const push: Transition = {
     repeatDelay: 0.3,
 };
 
-/** A move between two reads longer than this, in metres, is a spawn or
- *  a teleport rather than steps, so the walk leaves it out: the run's
- *  4 m/s covers a seventh of it in one frame at 60 fps, and it stays
- *  under `moveLesson.walkMetres`, so no one jump ends the lesson. */
-const jumpMetres = 0.5;
+/** A move between two reads faster than this, in metres a second of game
+ *  time, is a spawn or a teleport rather than steps, so the walk leaves it
+ *  out. Twice the run, which no walk nears. By speed and not by length,
+ *  since several steps can pass between two reads: a quarter of a second
+ *  of the run is a whole metre. */
+const jumpSpeed = farmerSpeeds.run * 2;
 
-/** The coach's walk: the game second it started, the character's place
- *  at the last read and the metres walked since. */
+/** The coach's walk: the game second it started, the game second and the
+ *  character's place at the last read, and the metres walked since. */
 interface CoachWalk {
     at: number;
+    readAt: number;
     x: number;
     z: number;
     walked: number;
@@ -125,18 +128,26 @@ export function MoveCoach() {
         const now = readGameSeconds(world);
         walkRef.current ??= {
             at: now,
+            readAt: now,
             x: position.x,
             z: position.z,
             walked: 0,
         };
         const walk = walkRef.current;
-        //  The steps walked, summed, so a turn back still counts them.
+        //  The straight lines between reads, summed, so a turn back still
+        //  counts. A turn between two reads is cut short, which the lesson
+        //  can bear: it asks for a step or two. A walk that must be exact
+        //  adds up in a system, as `moveLesson` says.
         const step = Math.hypot(position.x - walk.x, position.z - walk.z);
+        const longest = jumpSpeed * (now - walk.readAt);
+        //  The walk counts from where the coach shows, so the read that
+        //  first shows it adds nothing: its steps came before.
+        const wasShown = walk.readAt - walk.at >= coachWaitSeconds;
+        walk.readAt = now;
         walk.x = position.x;
         walk.z = position.z;
-        //  The walk counts from where the coach shows.
         if (now - walk.at < coachWaitSeconds) return CoachPhase.Waiting;
-        if (step < jumpMetres) walk.walked += step;
+        if (wasShown && step < longest) walk.walked += step;
         return walk.walked < moveLesson.walkMetres
             ? CoachPhase.Shown
             : CoachPhase.Over;

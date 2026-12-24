@@ -1,345 +1,187 @@
 {
     "screenDraws": 1,
-    "renderTargetDraws": 118,
+    "renderTargetDraws": 71,
     "screenTriangles": 1,
-    "renderTargetTriangles": 214578,
+    "renderTargetTriangles": 68437,
     "screenInstances": 0,
-    "renderTargetInstances": 2041,
+    "renderTargetInstances": 547,
     "screenMultiDraws": 0,
     "renderTargetMultiDraws": 0,
     "screenSubDraws": 0,
     "renderTargetSubDraws": 0,
-    "programs": 51,
-    "programLinks": 5,
-    "textureUploads": 1,
-    "bufferUploads": 149,
-    "garbageBytesPerFrame": 843835,
-    "paintsPerSecond": 2.9,
-    "rasterTasksPerSecond": 59.3,
-    "stillTextureUploads": 0,
-    "stillBufferUploads": 60,
+    "programs": 31,
+    "programLinks": 0,
+    "textureUploads": 0,
+    "bufferUploads": 42,
     "colorCopies": 0,
     "depthCopies": 0,
+    "garbageBytesPerFrame": 293556,
+    "paintsPerSecond": 5.3,
+    "rasterTasksPerSecond": 15.3,
+    "codeBytes": 4862509,
+    "modelBytes": 1441506,
+    "textureBytes": 138572,
+    "clipBytes": 1341372,
+    "otherBytes": 9127,
+    "stillTextureUploads": 0,
+    "stillBufferUploads": 23,
     "hour": 12,
-    "weather": "clear",
     "fps": 60,
+    "machine": {
+        "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+        "gpu": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 3070 Ti/PCIe/SSE2, OpenGL 4.5.0)"
+    },
     "uploads": {
         "bufferUploads": [
             {
-                "label": "",
-                "uploads": 15,
-                "objects": ["Mesh", "batch slot/particle batch", "wake"]
-            },
-            {
-                "label": "bindingBuffer47_object_(vertex,fragment,compute)",
+                "label": "bindingBuffer13_object_(vertex,fragment,compute)",
                 "uploads": 1,
                 "objects": ["AO"]
             },
-            {
-                "label": "bindingBuffer109_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": ["ground bounce"]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_8_(vertex)",
-                "uploads": 2,
-                "objects": ["Scene/RootNode/CharacterArmature/body"]
-            },
-            {
-                "label": "bindingBuffer344_object_(vertex,fragment,compute)",
-                "uploads": 1,
-                "objects": ["skyLayers/skyCloudBanks"]
-            },
-            {
-                "label": "bindingBuffer372_render_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": ["wake"]
-            },
-            {
-                "label": "bindingBuffer187_object_(vertex,fragment,compute)",
-                "uploads": 1,
-                "objects": ["sea"]
-            },
-            {
-                "label": "bindingBuffer379_render_(vertex,fragment,compute)",
-                "uploads": 3,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/Scene/RootNode/CharacterArmature/body",
-                    "Shadow Map [ ID: 72 ]/warm copies/Scene/sailboat"
-                ]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_11_(vertex)",
-                "uploads": 1,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/Scene/RootNode/CharacterArmature/body"
-                ]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_13_(vertex)",
-                "uploads": 1,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/Scene/RootNode/CharacterArmature/body"
-                ]
-            },
-            {
-                "label": "bindingBuffer188_render_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": ["sea"]
-            },
-            {
-                "label": "bindingBuffer200_render_(vertex,fragment,compute)",
-                "uploads": 10,
-                "objects": ["Scene/RootNode/CharacterArmature/body", "RTT"]
-            },
-            {
-                "label": "bindingBuffer322_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": ["Scene/RootNode/CharacterArmature/body"]
-            },
-            {
-                "label": "bindingBuffer393_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/Scene/RootNode/CharacterArmature/body"
-                ]
-            },
-            {
-                "label": "bindingBuffer422_render_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": ["Shadow Map [ ID: 72 ]/warm copies/Scene/lime-tree"]
-            },
-            {
-                "label": "bindingBuffer472_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": []
-            },
-            {
-                "label": "bindingBuffer475_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": []
-            },
-            {
-                "label": "bindingBuffer279_object_(vertex,fragment,compute)",
-                "uploads": 6,
-                "objects": ["RTT"]
-            },
-            {
-                "label": "bindingBuffer479_object_(vertex,fragment,compute)",
-                "uploads": 7,
-                "objects": ["RTT"]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_skyLightFill_(fragment)",
-                "uploads": 4,
-                "objects": [
-                    "sea",
-                    "Scene/RootNode/CharacterArmature/body",
-                    "Mesh"
-                ]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_pointLightPlaces_(fragment)",
-                "uploads": 9,
-                "objects": [
-                    "sea",
-                    "Scene/RootNode/CharacterArmature/body",
-                    "Mesh",
-                    "skyLayers/skyTint",
-                    "skyLayers/skyCloudBanks",
-                    "batch slot/particle batch",
-                    "wake"
-                ]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_pointLightColors_(fragment)",
-                "uploads": 9,
-                "objects": [
-                    "sea",
-                    "Scene/RootNode/CharacterArmature/body",
-                    "Mesh",
-                    "skyLayers/skyTint",
-                    "skyLayers/skyCloudBanks",
-                    "batch slot/particle batch",
-                    "wake"
-                ]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_pointLightDecays_(fragment)",
-                "uploads": 9,
-                "objects": [
-                    "sea",
-                    "Scene/RootNode/CharacterArmature/body",
-                    "Mesh",
-                    "skyLayers/skyTint",
-                    "skyLayers/skyCloudBanks",
-                    "batch slot/particle batch",
-                    "wake"
-                ]
-            },
-            {
-                "label": "bindingBuffer482_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/warm copies/stall-stool/stall-stool_1"
-                ]
-            },
-            {
-                "label": "bindingBuffer485_object_(vertex,fragment,compute)",
-                "uploads": 3,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/warm copies/stall-stool/stall-stool_1"
-                ]
-            },
-            {
-                "label": "bindingBuffer488_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/warm copies/stall-stool/stall-stool_1"
-                ]
-            },
-            {
-                "label": "bindingBuffer491_object_(vertex,fragment,compute)",
-                "uploads": 3,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/warm copies/stall-stool/stall-stool_1"
-                ]
-            },
-            {
-                "label": "bindingBuffer390_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": [
-                    "Shadow Map [ ID: 72 ]/Scene/RootNode/CharacterArmature/body"
-                ]
-            },
-            {
-                "label": "bindingBuffer215_render_(vertex,fragment,compute)",
-                "uploads": 27,
-                "objects": []
-            },
-            {
-                "label": "bindingBuffer282_object_(vertex,fragment,compute)",
-                "uploads": 7,
-                "objects": []
-            },
-            {
-                "label": "bindingBuffer496_object_(vertex,fragment,compute)",
-                "uploads": 8,
-                "objects": []
-            }
-        ],
-        "stillBufferUploads": [
             {
                 "label": "",
                 "uploads": 17,
                 "objects": [
-                    "Shadow Map [ ID: 72 ]",
-                    "Mesh",
-                    "batch slot/particle batch",
-                    "wake"
-                ]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_pointLightPlaces_(fragment)",
-                "uploads": 8,
-                "objects": [
-                    "sea",
-                    "Scene/RootNode/CharacterArmature/body",
-                    "Mesh",
-                    "skyLayers/skyTint",
-                    "skyLayers/skyCloudBanks",
-                    "batch slot/particle batch",
-                    "wake"
-                ]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_pointLightColors_(fragment)",
-                "uploads": 8,
-                "objects": [
-                    "sea",
-                    "Scene/RootNode/CharacterArmature/body",
-                    "Mesh",
-                    "skyLayers/skyTint",
-                    "skyLayers/skyCloudBanks",
-                    "batch slot/particle batch",
-                    "wake"
-                ]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_pointLightDecays_(fragment)",
-                "uploads": 8,
-                "objects": [
-                    "sea",
-                    "Scene/RootNode/CharacterArmature/body",
-                    "Mesh",
-                    "skyLayers/skyTint",
-                    "skyLayers/skyCloudBanks",
-                    "batch slot/particle batch",
-                    "wake"
-                ]
-            },
-            {
-                "label": "bindingBuffer47_object_(vertex,fragment,compute)",
-                "uploads": 1,
-                "objects": ["AO"]
-            },
-            {
-                "label": "bindingBuffer106_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": ["ground bounce"]
-            },
-            {
-                "label": "bindingBuffer109_object_(vertex,fragment,compute)",
-                "uploads": 2,
-                "objects": ["ground bounce"]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_skyLightFill_(fragment)",
-                "uploads": 3,
-                "objects": [
-                    "sea",
-                    "Scene/RootNode/CharacterArmature/body",
+                    "crates",
+                    "hat-trims",
+                    "market-coins",
+                    "market-stars",
+                    "limes",
+                    "bottles",
+                    "pops",
+                    "oranges",
+                    "sun on the bay",
                     "Mesh"
                 ]
             },
             {
-                "label": "bindingBuffer184_object_(vertex,fragment,compute)",
+                "label": "bindingBuffer159_object_(vertex,fragment,compute)",
                 "uploads": 1,
-                "objects": ["sea"]
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer162_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["market bay"]
             },
             {
                 "label": "bindingBufferundefined_UniformBuffer_8_(vertex)",
-                "uploads": 2,
+                "uploads": 1,
                 "objects": ["Scene/RootNode/CharacterArmature/body"]
             },
             {
-                "label": "bindingBuffer344_object_(vertex,fragment,compute)",
-                "uploads": 1,
-                "objects": ["skyLayers/skyCloudBanks"]
+                "label": "bindingBuffer212_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["Shadow Map [ ID: 45 ]/palm/palm"]
             },
             {
-                "label": "bindingBuffer379_render_(vertex,fragment,compute)",
-                "uploads": 1,
-                "objects": ["Shadow Map [ ID: 72 ]"]
-            },
-            {
-                "label": "bindingBufferundefined_UniformBuffer_11_(vertex)",
+                "label": "bindingBufferundefined_UniformBuffer_10_(vertex)",
                 "uploads": 1,
                 "objects": [
-                    "Shadow Map [ ID: 72 ]/Scene/RootNode/CharacterArmature/body"
+                    "Shadow Map [ ID: 45 ]/Scene/RootNode/CharacterArmature/body"
                 ]
             },
             {
-                "label": "bindingBufferundefined_UniformBuffer_13_(vertex)",
-                "uploads": 1,
+                "label": "bindingBuffer220_object_(vertex,fragment,compute)",
+                "uploads": 2,
                 "objects": [
-                    "Shadow Map [ ID: 72 ]/Scene/RootNode/CharacterArmature/body"
+                    "Shadow Map [ ID: 45 ]/Scene/RootNode/CharacterArmature/body"
                 ]
             },
             {
-                "label": "bindingBuffer457_object_(vertex,fragment,compute)",
+                "label": "bindingBuffer191_object_(vertex,fragment,compute)",
+                "uploads": 3,
+                "objects": ["Scene/RootNode/CharacterArmature/body"]
+            },
+            {
+                "label": "bindingBuffer131_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["local-player-ring"]
+            },
+            {
+                "label": "bindingBuffer96_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["palm/palm"]
+            },
+            {
+                "label": "bindingBuffer160_render_(vertex,fragment,compute)",
                 "uploads": 4,
-                "objects": []
+                "objects": ["beach props"]
+            },
+            {
+                "label": "bindingBuffer157_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["market bay"]
+            },
+            {
+                "label": "bindingBuffer144_render_(vertex,fragment,compute)",
+                "uploads": 2,
+                "objects": ["crates"]
+            },
+            {
+                "label": "bindingBuffer111_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["local-player-ring"]
+            },
+            {
+                "label": "bindingBuffer203_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer8_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["OcclusionHistory"]
+            }
+        ],
+        "stillBufferUploads": [
+            {
+                "label": "bindingBuffer13_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["AO"]
+            },
+            {
+                "label": "bindingBuffer159_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Mesh"]
+            },
+            {
+                "label": "bindingBuffer162_object_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["market bay"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_8_(vertex)",
+                "uploads": 1,
+                "objects": ["Scene/RootNode/CharacterArmature/body"]
+            },
+            {
+                "label": "",
+                "uploads": 17,
+                "objects": [
+                    "crates",
+                    "hat-trims",
+                    "market-coins",
+                    "market-stars",
+                    "limes",
+                    "bottles",
+                    "pops",
+                    "oranges",
+                    "sun on the bay",
+                    "Mesh"
+                ]
+            },
+            {
+                "label": "bindingBuffer212_render_(vertex,fragment,compute)",
+                "uploads": 1,
+                "objects": ["Shadow Map [ ID: 35 ]/palm/palm"]
+            },
+            {
+                "label": "bindingBufferundefined_UniformBuffer_10_(vertex)",
+                "uploads": 1,
+                "objects": [
+                    "Shadow Map [ ID: 35 ]/Scene/RootNode/CharacterArmature/body"
+                ]
             }
         ]
     }

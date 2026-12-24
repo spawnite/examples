@@ -18,6 +18,7 @@ import {
     writeCommand,
     type Entity,
 } from "@spawnite/engine/core";
+import { runAuthoritativeSystemForTest } from "@spawnite/engine/testing";
 import { PieceTrait } from "@spawnite/engine/building";
 import {
     addInventory,
@@ -84,6 +85,7 @@ import { hotbarSlotActions } from "../../src/gathering/hotbarKeys";
 import { WeaponId } from "../../src/weapons/arms";
 import { groups } from "../../src/group/groups.plugin";
 import { lanterns } from "../../src/lantern/lanterns.plugin";
+import { packHome, PackTrigger } from "../../src/lantern/pack";
 import { spawnTestGroup, spawnTestLantern } from "../group/fixtures";
 import { LanternPieceTrait } from "../../src/lantern/save";
 import { spawnCoveredTable } from "../lantern/coveredTable";
@@ -2063,6 +2065,57 @@ describe("the first hour's cards", () => {
                 );
                 expect(readLeading(scene)).toEqual(["first-night", "plant"]);
             }
+        },
+    );
+
+    it(
+        "lead with the plant again at every level while the player's home is packed, then with the former step once it stands",
+        { timeout },
+        async () => {
+            const scene = await joinNewcomer();
+            const home = spawnTestLantern(scene.night.world, {
+                leader: scene.playerId,
+                emptyAtSeconds: 0,
+            });
+            const group = readGroup(home);
+            const levels = [2, 3, 4, 5, 6] as const;
+            const former = levels.map((level) => {
+                setGroupRecord(scene.authority, group, { level });
+                return readLeading(scene);
+            });
+            expect(former[0]).toEqual(["level-3", "build-wood"]);
+            runAuthoritativeSystemForTest(
+                {
+                    world: scene.night.world,
+                    step: () => scene.night.step(1 / 60),
+                },
+                (step) => {
+                    expect(
+                        packHome(step, home, PackTrigger.ByHand, "ada"),
+                    ).toHaveProperty("packed");
+                },
+            );
+            stepBills(scene);
+            for (const level of levels) {
+                setGroupRecord(scene.authority, group, { level });
+                expect(readLeading(scene), `${level}`).toEqual([
+                    "first-night",
+                    "plant",
+                ]);
+            }
+            expect(readStep(scene, "first-night", "plant")).toMatchObject({
+                label: "Plant your home lantern",
+                input: lanterns.actions.plant,
+                place: StepPlace.Plot,
+            });
+            expect(readCard(scene, "first-night").note).toBeUndefined();
+            spawnTestLantern(scene.night.world, { group });
+            expect(
+                levels.map((level) => {
+                    setGroupRecord(scene.authority, group, { level });
+                    return readLeading(scene);
+                }),
+            ).toEqual(former);
         },
     );
 

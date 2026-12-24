@@ -346,7 +346,12 @@ function BookWindow() {
         () =>
             isOpen
                 ? closeOnPressOutside(
-                      () => [areaRef.current?.closest("[data-window]")],
+                      //  The window's frame, on a phone its backdrop, whose
+                      //  tap the window closes itself.
+                      () => [
+                          areaRef.current?.closest("[data-window]")
+                              ?.parentElement,
+                      ],
                       closeBook,
                   )
                 : undefined,

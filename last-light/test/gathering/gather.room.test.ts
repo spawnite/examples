@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, afterEach, expect, it, vi } from "vitest";
+import { afterAll, expect, it, onTestFinished, vi } from "vitest";
 import { Vector3 } from "three";
 import {
     holdInput,
@@ -8,7 +8,6 @@ import {
     UpperBodyClipTrait,
     readControlled,
     readGameSeconds,
-    readLocalCharacter,
     readSecondsUntil,
     readTickRate,
     sendCommand,
@@ -17,11 +16,7 @@ import {
     type Entity,
 } from "@spawnite/engine/core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- a game's network test runs a room, as the room's testing entry serves it
-import {
-    startTestRoom,
-    type TestPage,
-    type TestRoom,
-} from "@spawnite/room/testing";
+import type { TestPage, TestRoom } from "@spawnite/room/testing";
 import { characters } from "@spawnite/engine/characters";
 import {
     addItem,
@@ -31,9 +26,7 @@ import {
     removeItem,
 } from "@spawnite/engine/inventory";
 import { readHeldEvents } from "@spawnite/engine/testing";
-import { game } from "../../src/game";
 import { mineralRockRadius } from "../../src/content/mineral-rock";
-import { Valley } from "../../src/scenes/Valley";
 import { readGroundHeight } from "../../src/night/ground";
 import { gathering } from "../../src/gathering/gathering.plugin";
 import {
@@ -88,7 +81,9 @@ import { isToolCarried } from "../../src/woodsman/toolCarry";
 import { readClickCommand } from "../../src/gathering/SwingClick";
 import { gameValley } from "../../src/lantern/valley";
 import { interestRadius } from "../../src/room";
+import { testMineOut } from "./mineOut";
 import { readTreeTotal } from "./treePays";
+import { openValleyForFile, readyValley, watchSteps } from "./valleyRoom";
 
 //  A swing over a real room, on the swinger's own page and on another
 //  player's: the swinger's page plays the stroke from the press, as a
@@ -107,19 +102,10 @@ afterAll(() => {
  *  as test/night/swingSite.room.test.ts stands them. */
 const plot = { x: 0, z: 83 };
 const treeId = "marked-tree:67:857";
-/** The swinger's round trip, so her page runs a few ticks ahead of the
- *  room. */
-const latencyMilliseconds = 400;
-/** Each test opens a room on the valley and two pages: 40 to 52 s each at
- *  a load of 17 on 24 CPUs (2026-11-16), so a busier machine's run needs
- *  room past 120 s, as test/night/swingSite.room.test.ts gives its own. */
+/** A limit only for a hang: a case plays up to a minute of the room. */
 const roomTestMilliseconds = 400_000;
 
-let room: TestRoom | undefined;
-afterEach(async () => {
-    await room?.close();
-    room = undefined;
-});
+openValleyForFile();
 
 /** One upper-body play, the stroke's record, as a page's record held it. */
 interface SeenPlay {
@@ -133,7 +119,7 @@ interface SeenPlay {
  *  among them. */
 function watchPlays(page: TestPage, find: () => Entity | null | undefined) {
     const seen: SeenPlay[] = [];
-    page.onStep(() => {
+    watchSteps(page, () => {
         const record = find()?.get(UpperBodyClipTrait);
         if (!record?.name) return;
         const last = seen.at(-1);
@@ -156,7 +142,7 @@ function watchPlays(page: TestPage, find: () => Entity | null | undefined) {
 function watchTakes(page: TestPage) {
     const heard: { source: TakeSource; count: number; by: Entity | null }[] =
         [];
-    page.onStep(() => {
+    watchSteps(page, () => {
         for (const { source, count, by } of readHeldEvents(
             page.world,
             ItemsTakenEvent,
@@ -171,19 +157,16 @@ function listSwings(seen: readonly SeenPlay[]) {
     return seen.filter(({ name }) => isStrokeClip(name));
 }
 
-/** A room on the valley with Ada's page, her keeper standing 1.6 m short
+/** The valley's room with Ada's page, her keeper standing 1.6 m short
  *  of a tree inside the line with the start kit's hatchet in hand, and
  *  Bea's page beside her, the tree's node standing whole within her
  *  stride before its first stroke. */
 async function openTree(matches = ({ id }: PlacedSite) => id === treeId) {
-    room = await startTestRoom({ game, scene: Valley });
-    const opened = room;
-    const [ada, bea] = await opened.joinPages([
-        { name: "Ada", link: { latencyMilliseconds } },
-        { name: "Bea" },
-    ]);
-    const [keeper] = readControlled(opened.world, ada.player);
-    if (!keeper) throw new Error("Ada's page has no keeper.");
+    const {
+        opened,
+        ada: { page: ada, keeper, own },
+        bea: { page: bea },
+    } = await readyValley();
     const site = readPageScatter(ada.world)?.sites.find(matches);
     if (!site) throw new Error("No marked tree on Ada's page.");
     expect(site.kind).toBe(NodeKind.MarkedTree);
@@ -207,8 +190,6 @@ async function openTree(matches = ({ id }: PlacedSite) => id === treeId) {
     expect(
         findNodeEntity(opened.world, site.id)?.get(GatherNodeTrait)?.health,
     ).toBe(nodeHealth);
-    const own = readLocalCharacter(ada.world);
-    if (!own) throw new Error("Ada's page has no own keeper.");
     const equipped = sendCommand(
         ada.world,
         inventory.commands.select,
@@ -403,8 +384,11 @@ it(
                     true,
             { maxSeconds: 10 },
         );
+        //  To a room tick, so the next tick takes a step of every page.
+        await opened.play(1);
         //  As before the page's gathering lists its sites.
         keepPageScatter(ada.world, scatter)();
+        onTestFinished(() => void keepPageScatter(ada.world, scatter));
         expect(findKeptPageScatter(ada.world)).toBeUndefined();
         const answer = swingAt(ada, own, outcrop);
         await playTick(opened);
@@ -622,7 +606,7 @@ it(
             () => keeper,
             () => readGameSeconds(opened.world),
         );
-        ada.onStep(() => onAda.check());
+        watchSteps(ada, () => onAda.check());
         expect((await opened.playUntil(swingAt(ada, own, site))).status).toBe(
             "accepted",
         );
@@ -784,6 +768,7 @@ it(
         const partitions = [...opened.world.query(FelledTreeLedgerTrait)];
         expect(partitions).toHaveLength(2);
         const remote = await opened.joinPage({ name: "Cy" });
+        onTestFinished(() => remote.leave());
         await opened.play(1);
         expect(readFelledTrees(remote.world)).toHaveLength(8_200);
         const quiet = listFelled(remote.world);
@@ -910,3 +895,5 @@ it(
     },
     roomTestMilliseconds,
 );
+
+testMineOut();

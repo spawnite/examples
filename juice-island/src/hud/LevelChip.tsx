@@ -13,20 +13,20 @@ import { levelGoalStations } from "../controls/tap";
 import { readJuiceryView } from "../views/viewReads";
 import { useHud } from "./hudStore";
 import { IslandPicture } from "./IslandPicture";
-import { goalPictures } from "./shopCatalog";
+import { goalNouns, goalPictures } from "./shopCatalog";
 
-/** Under the coins, or bottom left on a phone: the island's level and
- *  its goal's count toward the next, "4/10" beside the goal's picture, as
- *  Hay Day's level badge shows its bar. Hidden at the top level, which
- *  plays toward nothing. A tap selects the station its goal counts at, as
- *  the next move's level button does: the goal's work is done there, and
- *  its bubble buys the next level. */
-export function LevelChip() {
+interface LevelChipProps {
+    hasGoal: boolean;
+}
+
+/** Keep the level visible for anyone without a guided goal.
+ *  A tap selects the station that sells the next level. */
+export function LevelChip({ hasGoal }: LevelChipProps) {
     const level = readIslandLevel(useWorldRead(readJuiceryView));
     const progress = useWorldRead(readLevelProgress);
     const select = useHud((state) => state.select);
     const goal = findNextLevel(level)?.goal;
-    if (!goal || !progress) return null;
+    if (hasGoal || !goal || !progress) return null;
     const isMet = progress.done >= progress.goal;
     return (
         //  A phone's top corners fill the row and the next move stands
@@ -38,7 +38,7 @@ export function LevelChip() {
         >
             <Button
                 variant={ButtonVariant.Plain}
-                label={`Island level ${level}: ${progress.done} of ${progress.goal} toward level ${level + 1}`}
+                label={`Island level ${level}: ${progress.done} of ${progress.goal} ${goalNouns[goal.kind]} toward level ${level + 1}`}
                 onPress={() =>
                     //  A fresh target each press, so a second press brings
                     //  the station back after a pan.
@@ -73,10 +73,10 @@ export function LevelChip() {
                             as="span"
                             className="text-[1.35em] leading-none font-extrabold"
                         >
-                            {progress.done}
+                            {progress.done}/{progress.goal}
                         </Text>
                         <Text as="span" className="text-[0.7em] leading-none">
-                            /{progress.goal}
+                            {goalNouns[goal.kind]}
                         </Text>
                     </Text>
                 </Text>

@@ -91,7 +91,7 @@ import {
     TuningTrait,
 } from "../../src/tuning/tuning";
 import { holdControls } from "../car/driving";
-import { playShortMatchPoint, setMatchPoint } from "./matchPoint";
+import { playShortMatchPoint, shortEnd } from "./matchPoint";
 
 const rooms: TestRoom[] = [];
 afterEach(async () => {
@@ -142,10 +142,9 @@ async function expectNoPublicSearch(room: TestRoom, leader: TestPage) {
 }
 
 async function winningPoint(room: TestRoom) {
-    await setMatchPoint(room);
+    await playShortMatchPoint(room);
     await room.playUntil(
         () => readMatch(room.world)?.phase === MatchPhase.Over,
-        { maxSeconds: 90 },
     );
 }
 
@@ -537,7 +536,8 @@ it("plays an in-place private contest, retains the board and individual departur
     await cy.leave();
     await lobby.play(0.5);
     await winningPoint(lobby);
-    await lobby.play(readEndSeconds(tuningDefaults) + 1);
+    //  Past the end's own time: a private result closes on no timer.
+    await lobby.play(readEndSeconds(shortEnd) + 1);
     expect(readMatch(lobby.world)?.phase).toBe(MatchPhase.Over);
     expect(matchRoom(lobby)?.hasResult).toBe(true);
     await expectNoPublicSearch(lobby, ada);
