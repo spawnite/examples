@@ -1,11 +1,6 @@
 import { act } from "react";
 import { expect } from "vitest";
-import {
-    findCharacter,
-    requireAuthority,
-    stepSeconds,
-} from "@spawnite/engine/core";
-import { addPlayer } from "@spawnite/engine/testing";
+import { findCharacter, stepSeconds } from "@spawnite/engine/core";
 import { cropsOnMap } from "../../src/farm/crops";
 import {
     FarmMap,
@@ -32,6 +27,7 @@ import {
     readRecord,
     standAt,
     walkRoad,
+    joinWithSave,
 } from "./farmyard";
 
 //  Map 4, the mountain mine: its road north from the harbour's craft
@@ -94,8 +90,7 @@ it("takes the road back to the harbour from a mine opened by its address on a ne
 }) => {
     const { world, session } = loadFarmWorld(null);
     const farm = await scene(Mine, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
     const character = findCharacter(world, player);
@@ -172,8 +167,7 @@ it("stands the mine's gate on a harbour opened by its address", async ({
 }) => {
     const { world, session } = loadFarmWorld(null);
     const farm = await scene(Harbour, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
 

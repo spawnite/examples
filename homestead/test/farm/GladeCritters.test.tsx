@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
 import { act, create } from "@react-three/test-renderer";
-import { DataTexture, type Mesh, type Object3D, Texture } from "three";
+import {
+    DataTexture,
+    type Mesh,
+    type Object3D,
+    PerspectiveCamera,
+    Texture,
+} from "three";
 import { afterAll, expect, it, vi } from "vitest";
 import {
+    createCardBatch,
     createCardMaterial,
     createGuideCardMaterial,
     guideCardRenderOrder,
@@ -34,6 +41,32 @@ it("keeps a batched critter card a cutout that writes depth, so a nearer bird in
     expect(material.depthWrite).toBe(true);
     expect(material.transparent).toBe(false);
     material.dispose();
+});
+
+it("draws a batch of cards only while it holds one, so no empty draw reaches the browser", () => {
+    const { mesh, draw } = createCardBatch(2);
+    const camera = new PerspectiveCamera();
+    const card = {
+        x: 0,
+        y: 0,
+        z: 0,
+        width: 1,
+        height: 1,
+        cell: {
+            atlas: { width: 32, height: 32 },
+            x: 0,
+            y: 0,
+            width: 32,
+            height: 32,
+        },
+    };
+    expect(mesh.visible).toBe(false);
+    draw([card], camera);
+    expect(mesh.visible).toBe(true);
+    expect(mesh.geometry.drawRange.count).toBe(6);
+    draw([], camera);
+    expect(mesh.visible).toBe(false);
+    mesh.geometry.dispose();
 });
 
 it("draws a guide card after the guide's ring, so the ring never crosses the dog sat at it, and before the light trail", async () => {

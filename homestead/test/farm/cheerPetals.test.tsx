@@ -8,10 +8,11 @@ import { GuideTrait, isCelebrating } from "../../src/farm/guide";
 import { VillageCheer } from "../../src/farm/VillageCheer";
 import { it, openFarm } from "./farmyard";
 import { handOver } from "./guideYard";
+import { untilCommitted } from "../runInAct";
 
 //  The stall's cheer drops petals over the crowd it calls, so they fall
 //  until the last villager has gathered and cheered, then stop once. The
-//  mock counts each fall's stops, since a second stop orphans an emitter.
+//  mock counts each fall's stops, so a fall that never ended shows.
 
 const stops = new Map<Object3D, number>();
 const playing = () => [...stops.values()].filter((count) => count === 0);
@@ -52,6 +53,7 @@ it("keeps the petals falling until the last villager has gathered, then stops th
     const yard = await openFarm(scene);
     const { world } = yard.farm;
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    await untilCommitted(yard.farm);
     const view = await create(
         <WorldProvider world={world}>
             <VillageCheer />

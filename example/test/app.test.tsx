@@ -32,6 +32,7 @@ import { openDevServerPage } from "@spawnite/engine/testing";
 import { openAppFrame } from "@spawnite/engine/testing/page";
 import { game } from "../src/game";
 import { Lobby } from "../src/scenes/Lobby";
+import { climbGoal } from "../src/scenes/Platforms";
 import { stubWebSocket } from "@spawnite/testing/web-socket";
 
 //  jsdom has no WebGL, and the views are off below: see
@@ -159,6 +160,21 @@ it.for([
     },
 );
 
+/** The guide's row that `prompt` stands in. */
+function findRow(prompt: HTMLElement) {
+    const row = prompt.closest("div");
+    if (!row) throw new Error("The prompt stands in no row.");
+    return row;
+}
+
+/** Checks that the row says what `prompt` does before it, in whatever
+ *  words the game gives it. */
+function expectLabel(prompt: HTMLElement) {
+    const label = findRow(prompt).firstElementChild;
+    expect(label).not.toContainElement(prompt);
+    expect(label).toHaveTextContent(/\S/);
+}
+
 it.runIf(playsAlone)(
     "teaches the meadow controls before Play and starts the run on 1",
     async ({ signal }) => {
@@ -166,12 +182,18 @@ it.runIf(playsAlone)(
         const play = await screen.findByRole("button", { name: "Play" });
         expect(play).toHaveAttribute("aria-keyshortcuts", "1");
         expect(screen.getByText("Look")).toBeInTheDocument();
-        expect(screen.getByText("Move")).toBeInTheDocument();
-        expect(screen.queryByText("Kick")).toBeNull();
+        //  The move by the keys its prompt draws, and no kick in the guide
+        //  before the run.
+        const move = screen.getByText("WASD");
+        expectLabel(move);
+        const guide = findRow(move).parentElement;
+        if (!guide) throw new Error("The rows stand in no guide.");
+        expect(within(guide).queryByText("F")).toBeNull();
         pressNumber(1);
         expect(
             await screen.findByRole("img", { name: "Rings" }),
         ).toBeInTheDocument();
+        expectLabel(screen.getByText("F"));
         expect(play).not.toBeInTheDocument();
     },
 );
@@ -184,7 +206,7 @@ it.runIf(playsAlone)(
         const climb = await screen.findByRole("button", { name: "Platforms" });
         expect(climb).toHaveAttribute("aria-keyshortcuts", "2");
         pressNumber(2);
-        expect(await screen.findByText("Climb to the top")).toBeInTheDocument();
+        expect(await screen.findByText(climbGoal)).toBeInTheDocument();
     },
 );
 
@@ -193,19 +215,19 @@ it.runIf(playsAlone).for([
         name: "Play",
         button: 3,
         glyph: "Y button",
-        opens: "Kick",
+        findOpened: () => screen.findByRole("img", { name: "Rings" }),
         hint: "B button",
     },
     {
         name: "Platforms",
         button: 5,
         glyph: "Right bumper",
-        opens: "Climb to the top",
+        findOpened: () => screen.findByText(climbGoal),
         hint: "A button",
     },
 ])(
     "opens $name from the lobby on the gamepad's $glyph",
-    async ({ name, button, glyph, opens, hint }, { signal }) => {
+    async ({ name, button, glyph, findOpened, hint }, { signal }) => {
         const pressPad = standPad();
         await mountProductionAppAt("/", signal);
         const choice = await screen.findByRole("button", { name });
@@ -214,10 +236,10 @@ it.runIf(playsAlone).for([
         await pressPad(10);
         expect(within(choice).getByLabelText(glyph)).toBeInTheDocument();
         await pressPad(button);
-        expect(await screen.findByText(opens)).toBeInTheDocument();
+        expect(await findOpened()).toBeInTheDocument();
         //  The scene's own hints follow the gamepad in hand: Kick in the run,
         //  Jump on the climb.
-        expect(screen.getByLabelText(hint)).toBeInTheDocument();
+        expectLabel(screen.getByLabelText(hint));
     },
 );
 

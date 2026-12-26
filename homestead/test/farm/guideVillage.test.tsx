@@ -2,7 +2,6 @@
 import { expect } from "vitest";
 import {
     setTimeOfDay,
-    setTrait,
     requireAuthority,
     stepSeconds,
     setActive,
@@ -83,6 +82,8 @@ import { runAuthoritativeSystemForTest } from "@spawnite/engine/testing";
 import { readPlaceKey } from "../../src/farm/villagePatches";
 import { createEmptySavedMap, readFreshRecord, readLand } from "./landYard";
 import { Village } from "../../src/scenes/Village";
+import { runInAct } from "../runInAct";
+import { setTrait } from "../writes";
 
 it("sends a house's short repair past the farm's stall with goods to sell, at the stage the village left it", async ({
     scene,
@@ -274,7 +275,7 @@ it("waits by a farm boulder growing back while every stone there is spent, rathe
     );
     expect(boulders.length).toBeGreaterThan(0);
     for (const boulder of boulders)
-        GatherableMachine.send(authority, boulder, "deplete");
+        runInAct(() => GatherableMachine.send(authority, boulder, "deplete"));
     await settle(yard);
 
     const waypoint = findGuideWaypoint(yard.farm.world);
@@ -344,7 +345,9 @@ function spendStand(yard: Pick<Farmyard, "farm">, item: FarmItem) {
     const authority = requireAuthority(yard.farm.world);
     for (const source of yard.farm.world.query(GatherableTrait))
         if (source.get(GatherableTrait)?.item === item)
-            GatherableMachine.send(authority, source, "deplete");
+            runInAct(() =>
+                GatherableMachine.send(authority, source, "deplete"),
+            );
 }
 
 it("follows the marker alone from no wood to Rowan's first stage, past the woodlot, with coins enough for both", async ({

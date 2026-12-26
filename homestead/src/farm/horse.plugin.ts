@@ -12,6 +12,7 @@ import {
     defineTrait,
     DownedTrait,
     findController,
+    grantPredicted,
     InputTrait,
     InteractedEvent,
     isMovementLocked,
@@ -174,7 +175,7 @@ function dismountAtPresses(step: AuthoritativeStep) {
         if (!presser || entity?.has(SignpostTrait)) continue;
         pressers.add(presser);
         if (isMounted(presser))
-            setTrait(step, presser, MountTrait, { isMounted: false });
+            grantPredicted(step, presser, MountTrait, { isMounted: false });
     }
 }
 
@@ -203,7 +204,7 @@ function takeRideEnds(step: AuthoritativeStep) {
             command.refuse(RideEndRefusal.NotThisRide);
             continue;
         }
-        setTrait(step, rider, MountTrait, { isMounted: false });
+        grantPredicted(step, rider, MountTrait, { isMounted: false });
         command.accept();
     }
 }

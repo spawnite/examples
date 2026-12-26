@@ -1,9 +1,5 @@
 // @vitest-environment node
-import {
-    readGameSeconds,
-    requireAuthority,
-    setTrait,
-} from "@spawnite/engine/core";
+import { readGameSeconds, requireAuthority } from "@spawnite/engine/core";
 import { expect } from "vitest";
 import { RequestBoardTrait } from "../../src/kits/diorama-village";
 import { BestOrderTrait, OrderKind } from "../../src/farm/bestOrder";
@@ -29,6 +25,8 @@ import { bakery, mill } from "../../src/farm/workshops";
 import { findBoard, it, openFarm, standWorkshopBuilt } from "./farmyard";
 import { standGuideAt } from "./guideYard";
 import { openBuiltQuay } from "./harbourYard";
+import { setTrait } from "../writes";
+import { commitWrites } from "../runInAct";
 
 //  The dog and the plate speak for one goal: each line's words match the
 //  plate's title it stands beside.
@@ -128,8 +126,12 @@ it("barks on the farm for the request the plate shows past the last chapter, and
     expect(request).toMatch(/request/);
     expectBelongs(readDogLine(world), request ?? "");
 
-    pin(null);
-    setTrait(requireAuthority(world), world, BestOrderTrait, { held: null });
+    await commitWrites(yard.farm, () => {
+        pin(null);
+        setTrait(requireAuthority(world), world, BestOrderTrait, {
+            held: null,
+        });
+    });
     expect(readShownOrder(world)).toBeNull();
     expect(readDogLine(world)).toBe("market");
 }, 60_000);
@@ -140,9 +142,11 @@ it("barks at the harbour for the ship the plate shows past the last chapter", as
     const yard = await openBuiltQuay(scene, { day: 3 });
     const { world } = yard.farm;
     await standGuideAt(yard, GuideStep.BestOrder);
-    setTrait(requireAuthority(world), world, BestOrderTrait, {
-        held: { kind: OrderKind.Ship, name: "loaves" },
-    });
+    await commitWrites(yard.farm, () =>
+        setTrait(requireAuthority(world), world, BestOrderTrait, {
+            held: { kind: OrderKind.Ship, name: "loaves" },
+        }),
+    );
     const title =
         readOrderParts(readShownOrder(world))?.words.title ??
         expect.unreachable("no ship's order on the plate");

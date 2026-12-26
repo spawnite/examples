@@ -51,6 +51,15 @@ import { giftSeconds } from "../../../src/market/grove/growth";
 import { folk } from "../../../src/market/stand/folk";
 import type { Point } from "../../../src/views/woodwork";
 
+//  The player's own name is painted on a canvas element, which Node has none
+//  of.
+vi.mock("../../../src/market/controls/MarketPlate", async (importOriginal) => ({
+    ...(await importOriginal<
+        typeof import("../../../src/market/controls/MarketPlate")
+    >()),
+    LocalPlate: () => null,
+}));
+
 /** Poses a body as a frame does. The engine first puts back every bone the
  * last frame wrote, so a scale never builds on itself. */
 function poseBody(

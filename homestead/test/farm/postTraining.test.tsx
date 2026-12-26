@@ -59,6 +59,7 @@ import { gladePlaces } from "../../src/maps/gladePlaces";
 import { Glade } from "../../src/scenes/Glade";
 import { it, loadFarmWorld, openResumedFarm, readRecord } from "./farmyard";
 import { OnPage } from "./onPage";
+import { untilCommitted } from "../runInAct";
 
 //  The post's call stands in the world; on the test's own page it draws
 //  in place, and the scene's own copy stays in its canvas.
@@ -353,6 +354,7 @@ async function hearRewards({ farm }: Yard) {
 /** The reward's straw bursts spawned since the test began, once the
  *  views have heard the steps' events, as a page's frame hands them on. */
 const readRewards = async ({ farm }: Yard) => {
+    await untilCommitted(farm);
     await act(async () => {
         drainEvents(farm.world);
     });

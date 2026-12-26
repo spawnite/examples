@@ -165,7 +165,9 @@ it("eases larger over 1.5 s as the last enemy falls, keeping the zoom", () => {
 
 it("jumps larger at once while motion is reduced", () => {
     const screen = stubScreen({ enemies: 1 });
-    useSettings.setState({ reducedMotion: true });
+    act(() => {
+        useSettings.setState({ reducedMotion: true });
+    });
 
     screen.setEnemies(0);
 

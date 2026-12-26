@@ -5,7 +5,6 @@ import { WorldProvider, type SoundInstance } from "@spawnite/engine";
 import {
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import { expect, vi } from "vitest";
@@ -28,6 +27,8 @@ import {
     walkRoad,
     type Farmyard,
 } from "./farmyard";
+import { untilCommitted } from "../runInAct";
+import { setTrait } from "../writes";
 
 //  A road's cheer asks the page's mixer for its tune once, wherever the
 //  player walks while it plays: a crossing mid-tune unmounts the views
@@ -69,6 +70,7 @@ const readTunes = () =>
 /** Draws the cheers' views on `yard`'s map, as its scene's guide draws
  *  them, until the returned call unmounts them, as a crossing does. */
 async function drawCheers({ farm }: Pick<Farmyard, "farm">) {
+    await untilCommitted(farm);
     const view = await create(
         <WorldProvider world={farm.world}>
             <VillageCheer />

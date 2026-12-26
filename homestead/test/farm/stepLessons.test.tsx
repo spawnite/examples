@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect } from "vitest";
-import { requireAuthority, setTrait } from "@spawnite/engine/core";
+import { requireAuthority } from "@spawnite/engine/core";
 import {
     findPlayersCharacter,
     GuideStep,
@@ -14,6 +14,7 @@ import {
     MomentsTrait,
 } from "../../src/farm/moments";
 import { it, openSavedFarm } from "./farmyard";
+import { setTrait } from "../writes";
 
 //  The lessons' rule holds every lesson back from a goal the player can
 //  act on, but for the one a step ends on. A step whose goal read any

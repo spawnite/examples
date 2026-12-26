@@ -18,7 +18,7 @@ import {
 } from "../kits/diorama-village";
 import { PlayerGateTrait } from "../kits/diorama-village/goalRoute";
 import { KitMesh } from "../kits/diorama-village/kitMesh";
-import { readCount } from "./countLooks";
+import { noPicture, readCount } from "./countLooks";
 import { goalPictures } from "./goalPictures";
 import {
     isFirstCartRunComplete,
@@ -167,7 +167,7 @@ function readHarbourGateSteps(world: World): GoalStep[] {
             isDone: isFirstCartRunComplete(world),
         },
         {
-            image: readCount(harbourOrder.item).image ?? "",
+            image: readCount(harbourOrder.item).image ?? noPicture,
             label: "Order",
             title: readStepTitle(GuideStep.FillOrder),
             isDone: false,

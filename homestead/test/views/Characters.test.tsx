@@ -30,6 +30,7 @@ import { AppearanceTrait } from "../../src/kits/diorama-village";
 import { CharacterPreset } from "../../src/kits/diorama-village/characters";
 import { CharacterView, saddleFailedLine } from "../../src/views/Characters";
 import { it, openFarm, readPosition } from "../farm/farmyard";
+import { untilCommitted } from "../runInAct";
 
 //  The first mount on a cold page: the saddle's sheet still loading as the
 //  canter ends, the farmer on foot and the horse beside him stay drawn.
@@ -165,6 +166,7 @@ it(
         heldBackImages.add(requireRiddenOutfitSheet(defaultChoice).image);
         onTestFinished(() => heldBackImages.clear());
         Object.assign(hooves, { preloads: 0, ridden: new Set() });
+        await untilCommitted(farm);
         const renderer = await create(
             <WorldProvider world={farm.world}>
                 <CharacterView entity={character} />
@@ -211,6 +213,7 @@ it(
             horse: 0,
             rider: framesAfterCanter,
         });
+        await act(async () => renderer.unmount());
         expect({ onFoot, called: atCall > 0 }).toEqual({
             onFoot: 0,
             called: true,

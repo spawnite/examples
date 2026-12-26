@@ -5,7 +5,6 @@ import {
     stepUntil,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import { WorkshopTrait } from "../../src/kits/diorama-village";
@@ -31,6 +30,7 @@ import {
     swingSeconds,
 } from "./farmyard";
 import { settle, writePlot, pinBoard, standGuideAt } from "./guideYard";
+import { setTrait } from "../writes";
 
 it("rests the board's marker while it holds nothing to fill, calls while the bag covers a request, and leads a pinned request's lack to its source", async ({
     scene,

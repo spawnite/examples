@@ -4,12 +4,10 @@ import { act } from "react";
 import { expect, vi } from "vitest";
 import type { DevtoolsActionContext } from "@spawnite/engine/devtools";
 import {
-    addTrait,
     ControlledTrait,
     holdInput,
     readTrait,
     requireAuthority,
-    setTrait,
     stepSeconds,
     teleport,
     TransformTrait,
@@ -95,6 +93,8 @@ import { PostTrainingTrait } from "../../src/farm/postTraining";
 import { gladePlaces } from "../../src/maps/gladePlaces";
 import { isSwordCrafted } from "../../src/farm/benchWeapons";
 import { SwordTrait } from "../../src/combat/swordplay";
+import { runInAct } from "../runInAct";
+import { addTrait, setTrait } from "../writes";
 const { plugins: gamePlugins } = game;
 
 //  The devtools' playtest steps, as `spawnite play action` runs them by name.
@@ -269,7 +269,9 @@ it("stands the farm at the hand-over, the road opening once Hazel takes the job"
     if (!action) throw new Error("no Reach the hand-over action");
     const character = game.world.queryFirst(ControlledTrait);
     if (!character) throw new Error("no character");
-    addPlayer(game.world, { name: "Ada", controlled: character });
+    runInAct(() =>
+        addPlayer(game.world, { name: "Ada", controlled: character }),
+    );
     stepSeconds(game, 0.1);
     await settleHeadlessScene(game, async () => {
         await action.run(actionContext(game.world));
@@ -617,7 +619,9 @@ it("meets the harbour road's steps, so the press at Merrow's order opens the roa
     const game = await scene(Village);
     const character = game.world.queryFirst(ControlledTrait);
     if (!character) throw new Error("no character");
-    addPlayer(game.world, { name: "Ada", controlled: character });
+    runInAct(() =>
+        addPlayer(game.world, { name: "Ada", controlled: character }),
+    );
     stepSeconds(game, 0.5);
     for (const name of [
         "Open the village bakery",
@@ -663,7 +667,9 @@ it.for([
         const mine = await scene(Mine, game.world);
         const walker = mine.world.queryFirst(ControlledTrait);
         if (!walker) throw new Error("no character on the mine");
-        addPlayer(mine.world, { name: "Ada", controlled: walker });
+        runInAct(() =>
+            addPlayer(mine.world, { name: "Ada", controlled: walker }),
+        );
         stepSeconds(mine, 0.5);
         const [x, y, z] = requireRoad(FarmMap.Mine, FarmMap.Harbour).position;
         teleport(requireAuthority(mine.world), walker, {

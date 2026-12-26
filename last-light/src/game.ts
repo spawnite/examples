@@ -55,6 +55,7 @@ import { heardStepMetres } from "./sound/steps";
 import { spawnRingRadius } from "./lantern/valley";
 import { keeperPoseLevels } from "./woodsman/keeperPoseLevels";
 import { deep } from "./deep/deep.plugin";
+import { knockoutWait } from "./deep/knockoutWait.plugin";
 import { lessons } from "./hud/lessons.plugin";
 import { woodsmanDamageFeedback } from "./deep/damageFeedback";
 import { emberCoals } from "./deep/emberCoals.plugin";
@@ -261,6 +262,7 @@ export const game = defineGame({
             saves: { rewards: { perWorld: true } },
         }),
         deep(),
+        knockoutWait(),
         lessons(),
         quickUse(),
         woodsmanDamageFeedback,

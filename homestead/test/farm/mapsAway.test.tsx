@@ -4,7 +4,6 @@ import {
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import {
@@ -50,6 +49,8 @@ import {
     villageRoadPosition,
 } from "./farmyard";
 import { standingSpot, sowVillagePlot } from "./mapsYard";
+import { runInAct } from "../runInAct";
+import { setTrait } from "../writes";
 
 //  A map left behind runs on by the time away when the player comes back
 //  to it, and its card shows what ran.
@@ -105,7 +106,7 @@ it("runs the farm on by the time away when the player comes back, and shows what
     expect(report?.run.regrown[GatherableKind.Tree]).toBeGreaterThan(0);
     //  A development build mounts the plot twice, and the card counts it
     //  once.
-    restoreLandPart(requireAuthority(world), world, back.plot);
+    runInAct(() => restoreLandPart(requireAuthority(world), world, back.plot));
     expect(back.farm.world.get(ArrivalReportTrait)?.run.ripened).toEqual({
         [FarmItem.Wheat]: 1,
     });

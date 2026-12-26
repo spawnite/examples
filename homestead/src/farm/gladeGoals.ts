@@ -42,8 +42,10 @@ export const readFelledOaks = (world: World) =>
 /** Counts each glade oak the last swing fells. */
 export function countGladeFells(step: AuthoritativeStep) {
     const { world } = step;
+    //  Read on every map, so a new farm's glade starts from its own events.
+    const depleted = readEvents(step, GatherableDepletedEvent);
     if (!isOnGlade(world)) return;
-    for (const { entity } of readEvents(step, GatherableDepletedEvent)) {
+    for (const { entity } of depleted) {
         if (entity?.get(GatherableTrait)?.kind !== GatherableKind.Tree)
             continue;
         setTrait(step, world, FelledOaksTrait, {

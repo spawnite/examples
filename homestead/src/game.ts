@@ -38,6 +38,7 @@ import {
     requestSlots,
     requestWaitSeconds,
 } from "./farm/requests";
+import { lastHere } from "./farm/lastHere.plugin";
 import { newFarm } from "./farm/newFarm";
 import { FarmMapTrait } from "./farm/maps";
 import { farmLand } from "./farm/save";
@@ -138,6 +139,7 @@ export const game = defineGame({
         walking(),
         newFarm(),
         townDoor(),
+        lastHere(),
         town(),
         ...farmCombat(),
         bench(),

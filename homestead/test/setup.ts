@@ -3,6 +3,7 @@ import {
     clearTimeout as clearNodeTimeout,
     setTimeout as setNodeTimeout,
 } from "node:timers";
+import { AudioContext as ThreeAudioContext } from "three";
 import { beforeEach, vi } from "vitest";
 import { holdSeason } from "./seasonHold";
 
@@ -10,6 +11,34 @@ import { holdSeason } from "./seasonHold";
 //  room does, so a rule that uses a record after removing its trait throws
 //  here rather than finishing on the old value, as a published room does.
 lendSystemRecords();
+
+//  Neither test environment has Web Audio. The engine reads three's context,
+//  where null says the browser made none, so the game runs silent here as it
+//  would on such a browser. The cast: three types its setter for a context.
+ThreeAudioContext.setContext(null as unknown as AudioContext);
+
+//  jsdom has no canvas either, and says so on each getContext it answers
+//  null to.
+if (typeof HTMLCanvasElement !== "undefined")
+    HTMLCanvasElement.prototype.getContext = () => null;
+
+//  A node test has no page storage, which the engine's stores keep their
+//  settings in, so each file gets one of its own.
+if (typeof window === "undefined") {
+    const kept = new Map<string, string>();
+    Object.defineProperty(globalThis, "localStorage", {
+        configurable: true,
+        value: {
+            getItem: (key: string) => kept.get(key) ?? null,
+            setItem: (key: string, text: string) => {
+                kept.set(key, text);
+            },
+            removeItem: (key: string) => {
+                kept.delete(key);
+            },
+        },
+    });
+}
 
 //  The Christmas season stands solid pines and presents and bends routes,
 //  so a test that read the machine's date would change its world each

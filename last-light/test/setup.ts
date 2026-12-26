@@ -1,9 +1,14 @@
 import { lendSystemRecords } from "@spawnite/engine/testing";
+import { wardenParts } from "../src/weapons/wardenParts";
+import { holdWardenParts } from "../src/weapons/wardenZones";
 
 //  Every world a test makes lends its systems' records, as `spawnite play`'s
 //  room does, so a rule that uses a record after removing its trait throws
 //  here rather than finishing on the old value, as a published room does.
 lendSystemRecords();
+
+//  The warden's parts, held from the start as a room holds them.
+holdWardenParts(wardenParts);
 
 //  Tests start on the forest edge. Keep the setting in the test setup so
 //  both the workspace and a created project use the same map.

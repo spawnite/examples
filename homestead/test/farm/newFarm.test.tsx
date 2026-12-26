@@ -8,6 +8,7 @@ import {
     findTimeOfDay,
     readGameSeconds,
     readRespawnPoint,
+    readUnixSeconds,
     requireAuthority,
     setTimeOfDay,
     setTrait,
@@ -18,6 +19,7 @@ import {
 } from "@spawnite/engine/core";
 import { countItem } from "@spawnite/engine/inventory";
 import type { Position } from "@spawnite/engine";
+import { setUnixSeconds } from "@spawnite/engine/testing";
 import { act } from "react";
 import {
     BuildStageTrait,
@@ -140,6 +142,29 @@ function readFarm({ farm, player }: Farmyard) {
         hour: Math.round((findTimeOfDay(world) ?? -1) * 10) / 10,
     };
 }
+
+it("counts a new farm's away time from its own clock, whatever moment the farm before it kept", async ({
+    scene,
+}) => {
+    const yard = await openSavedFarm(scene, null, undefined, {
+        heldFrom: FarmArea.Lane,
+    });
+    const { world } = yard.farm;
+    const now = readUnixSeconds(world);
+    //  The clock read a day ahead as the old farm was played, and was set
+    //  right since.
+    setUnixSeconds(world, now + 86_400);
+    stepSeconds(yard.farm, 0.1);
+    setUnixSeconds(world, now);
+    await startNewFarm(yard);
+    stepSeconds(yard.farm, 0.1);
+
+    const { savedAtSeconds } = findSavedLand(readRecord(yard.session)) ?? {};
+    const later = readUnixSeconds(world);
+    await yard.farm.unmount();
+    expect(savedAtSeconds).toBeGreaterThanOrEqual(now);
+    expect(savedAtSeconds).toBeLessThanOrEqual(later);
+}, 120_000);
 
 it("starts a new farm: the land, the calendar, the hour, the wallet, the bag and the guide as a first morning's", async ({
     scene,

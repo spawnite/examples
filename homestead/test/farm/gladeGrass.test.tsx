@@ -31,6 +31,7 @@ import { FarmMap, FarmMapTrait } from "../../src/farm/maps";
 import { Glade } from "../../src/scenes/Glade";
 import { click } from "../combat/click";
 import { it, loadFarmWorld, readPosition } from "./farmyard";
+import { runInAct } from "../runInAct";
 
 /** The glade with the sword made, so the click swings it. */
 async function openArmedGlade(scene: Scene) {
@@ -39,7 +40,7 @@ async function openArmedGlade(scene: Scene) {
     setTrait(authority, world, FarmMapTrait, { map: FarmMap.Glade });
     setTrait(authority, world, SwordCraftedTrait, { crafts: 1 });
     const glade = await scene(Glade, world, { name: FarmMap.Glade });
-    const player = addPlayer(world, { name: "Ada" });
+    const player = runInAct(() => addPlayer(world, { name: "Ada" }));
     stepSeconds(glade, 0.5);
     const character =
         findCharacter(world, player) ?? expect.unreachable("no character");

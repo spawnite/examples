@@ -16,7 +16,9 @@ Homestead is also a template: `spawnite create <folder> --template homestead` wr
 
 Homestead combines a farm you play alone with a town where players meet and trade. To build a game with both, copy the scene switch in `src/scenes/FarmOrTown.tsx` and choose your own progression instead of copying the farm's sequence of lessons.
 
-In a copy, run `pnpm dev` to play and `pnpm test` to run the tests. In the platform repository, run `pnpm dev:homestead` and `pnpm nx test @spawnite/homestead` from the root.
+In a copy, run `npm run dev` to play and `npm test` to run the tests. In the platform repository, run `pnpm dev:homestead` and `pnpm nx test @spawnite/homestead` from the root.
+
+In a copy, `npm test` leaves out the slowest test files, which `test/slow.json` lists. Run `npm test test/` for every file. To run one file, slow or not, name it, such as `npm test test/farm/customers.test.tsx`.
 
 Start at `src/main.tsx`. The page and the town room share the plugins in `src/game.ts`. The room starts at `src/room.ts`, and `src/products.ts` lists what the shop sells.
 
@@ -40,6 +42,10 @@ Start at `src/main.tsx`. The page and the town room share the plugins in `src/ga
 - `test/` groups tests by the features they cover.
 
 To change how much wheat the mill grinds, edit `mill.input.count` in `src/farm/workshops.ts`. The same file lists `mill` in `farmWorkshops`, which `src/game.ts` passes to `workshops`. Run `test/farm/workshops.test.tsx` to check what the mill takes and produces.
+
+## How long the tests take
+
+Measured on a computer with ten cores, `npm test` took about 4 minutes when little else ran as it began, and about 8 minutes while other work shared the computer. The slow files, which `npm test test/` adds, took 11 minutes in one run and 20 minutes in another, both while other work ran. A long test can pass its time limit on a busy computer, so run its file again on its own before you look for a fault.
 
 ## The horse
 

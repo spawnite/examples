@@ -8,11 +8,10 @@ import {
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     writeCommand,
 } from "@spawnite/engine/core";
-import { addPlayer, type Scene } from "@spawnite/engine/testing";
+import { type Scene } from "@spawnite/engine/testing";
 import type { Position } from "@spawnite/engine";
 import { expect } from "vitest";
 import { RequestBoardTrait, sleeps } from "../../src/kits/diorama-village";
@@ -47,7 +46,10 @@ import {
     standWorkshopBuilt,
     travel,
     type Farmyard,
+    joinWithSave,
 } from "./farmyard";
+import { commitWrites, runInAct } from "../runInAct";
+import { setTrait } from "../writes";
 
 //  The farm's maps as the maps tests stand them, shared by their files.
 
@@ -66,8 +68,7 @@ export async function openLoadedFarm(
 ) {
     const { world, session } = loadFarmWorld(record);
     const farm = await scene(mapScenes[map], world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
     const character = findCharacter(world, player);
@@ -98,10 +99,12 @@ export async function startJob(yard: Farmyard) {
     await act(async () => undefined);
     const [hand] = yard.farm.world.query(VillagerJobTrait);
     if (!hand) throw new Error("no hand moved in");
-    addOrSetTrait(authority, hand, JobTrait, {
-        blocked: null,
-        isClosingTried: false,
-    });
+    runInAct(() =>
+        addOrSetTrait(authority, hand, JobTrait, {
+            blocked: null,
+            isClosingTried: false,
+        }),
+    );
     stepSeconds(yard.farm, 0.1);
 }
 
@@ -168,7 +171,9 @@ export async function sleepAtTheInn(
         readHoursSeconds(village, bedtimeOnInn - leftBeforeBedtime),
     );
     const inn = findInnDoor(village);
-    addCoins(requireAuthority(world), village.player, innNightPrice);
+    await commitWrites(village.farm, () =>
+        addCoins(requireAuthority(world), village.player, innNightPrice),
+    );
     const { x, y, z } = readPosition(inn);
     const facingRadians = inn.get(SleepDoorTrait)?.facingRadians ?? 0;
     await standAt(village, readDoorStand([x, y, z], { facingRadians }));

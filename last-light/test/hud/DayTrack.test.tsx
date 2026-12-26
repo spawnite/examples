@@ -49,6 +49,7 @@ import {
     type TraitRecord,
 } from "@spawnite/engine/core";
 import { formatClock } from "../../src/hud/clock";
+import { Lesson, LessonsSeenTrait } from "../../src/hud/lessons";
 import {
     cycleSeconds,
     dawnSeconds,
@@ -1708,10 +1709,14 @@ describe("the day's track on the HUD", () => {
                 facing: 0,
                 health: HealthTrait.schema,
             });
-            addPlayer(night.world, {
+            const cy = addPlayer(night.world, {
                 name: "cy",
                 account: "cy",
                 controlled: character,
+            });
+            //  The first lesson, which would hold the news row.
+            addOrSetTrait(writer, cy, LessonsSeenTrait, {
+                seen: [Lesson.Move],
             });
             const view = render(
                 <WorldProvider world={night.world}>

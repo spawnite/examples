@@ -3,12 +3,9 @@ import { act } from "react";
 import { expect, it as plainIt } from "vitest";
 import {
     addOrSetTrait,
-    addTrait,
     readGameSeconds,
-    removeTrait,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     stepUntil,
     TransformTrait,
@@ -92,6 +89,7 @@ import {
     stockStore,
 } from "./harbourYard";
 import { keepHarbourAsking, keepVillageBakery } from "./minerYard";
+import { addTrait, removeTrait, setTrait } from "../writes";
 
 //  The harbour's chapter, from the harbourmaster's walk to a ship the
 //  quay hand loads on his own, and the best-paying order past it.

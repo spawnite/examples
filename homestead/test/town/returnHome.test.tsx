@@ -8,7 +8,7 @@ import { resetPageSave, resetPersistedStores } from "@spawnite/engine/testing";
 import { FarmMap } from "../../src/farm/maps";
 import { game } from "../../src/game";
 import { WelcomeBackTrait } from "../../src/farm/closedTime";
-import { closeSaveFor, findSavedLand } from "../farm/farmyard";
+import { findSavedLand } from "../farm/farmyard";
 import { weatherRules } from "../../src/farm/weather";
 
 //  The town keeps nothing of the player's, so a farm saved before the
@@ -88,7 +88,8 @@ it(
         //  A morning past the first rain, whose wake would stop the move.
         land.hour = 9;
         land.day = weatherRules.firstRainDay + 3;
-        closeSaveFor(record, minutesInTown * 60);
+        //  The page loads at its device's clock.
+        land.savedAtSeconds = Date.now() / 1000 - minutesInTown * 60;
         localStorage.setItem(recordKey, JSON.stringify(record));
         mounted.length = 0;
         window.history.replaceState(null, "", "/?arrival=return");

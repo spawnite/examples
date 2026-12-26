@@ -9,7 +9,7 @@ import {
     teleport,
     type Entity,
 } from "@spawnite/engine/core";
-import { countItem, removeItem } from "@spawnite/engine/inventory";
+import { countItem } from "@spawnite/engine/inventory";
 import { act } from "react";
 import { BarnCollectedEvent, BarnTrait, barnRules } from "../../src/farm/barn";
 import { readHeldEvents } from "@spawnite/engine/testing";
@@ -43,6 +43,7 @@ import {
     standAt,
     type Farmyard,
 } from "./farmyard";
+import { removeItem } from "../writes";
 
 /** The barn's trough, where a press feeds the animals and gathers what
  *  they gave. */

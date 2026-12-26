@@ -2,7 +2,6 @@ import { expect } from "vitest";
 import {
     InteractTrait,
     requireAuthority,
-    setTrait,
     stepSeconds,
     type Entity,
     type TraitRecord,
@@ -61,6 +60,7 @@ import {
 } from "./mineYard";
 import { ForgeTool, ForgedTrait } from "../../src/farm/forged";
 import { findMouth, mouthRules } from "../../src/farm/mineDoors";
+import { setTrait } from "../writes";
 
 //  The mine's chapter on the goal plate: the first pip that is
 //  built and unmet in order, a pip met out of order kept, the chapter

@@ -4,9 +4,7 @@ import {
     addOrSetTrait,
     DayClockTrait,
     readGameSeconds,
-    removeTrait,
     requireAuthority,
-    setTrait,
     stepSeconds,
     stepUntil,
     teleport,
@@ -54,6 +52,7 @@ import {
     type Farmyard,
     standAtPost,
 } from "./farmyard";
+import { removeTrait, setTrait } from "../writes";
 
 //  The farm with Hazel's job as her tests stand it, shared by the job's
 //  standard file and the extended sweep.

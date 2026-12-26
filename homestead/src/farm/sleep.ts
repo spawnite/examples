@@ -220,8 +220,8 @@ export interface RunOptions {
  *  skipped: each plot, the job's with the player's, each bare orchard tree,
  *  and the villagers' standing jobs with the bakery's customers. The
  *  kit's workshops, gatherables and request boards run their own waits
- *  through the night. The wall clock's catch-up on a load counts
- *  from the save's read, so it adds nothing on top. Returns the crops
+ *  through the night. The catch-up on a load counts from the
+ *  moment the player was last here, so it adds nothing on top. Returns the crops
  *  ripened, the fruit grown, what the kit's waits finish and the loaves
  *  the job stacked. */
 export function advanceFarmTimers(

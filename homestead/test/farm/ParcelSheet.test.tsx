@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 import { act, render, screen } from "@testing-library/react";
 import { onTestFinished, expect, vi } from "vitest";
-import {
-    addOrSetTrait,
-    WorldProvider,
-    type PanelProps,
-} from "@spawnite/engine";
+import { WorldProvider, type PanelProps } from "@spawnite/engine";
 import { requireAuthority } from "@spawnite/engine/core";
 import { farmBagSlots } from "../../src/farm/FarmScene";
 import { FarmItem, itemMaxStack } from "../../src/farm/items";
@@ -23,6 +19,8 @@ import {
     standAt,
     type Farmyard,
 } from "./farmyard";
+import { addOrSetTrait } from "../writes";
+import { commitWrites, untilCommitted } from "../runInAct";
 
 //  A Panel draws in the Game's screen layer; here it draws in place.
 vi.mock("@spawnite/engine", async (importOriginal) => ({
@@ -35,14 +33,14 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
 //  The farm mounted in jsdom takes up to ten seconds on a cold worker.
 const timeout = 30_000;
 
-function openSheet(yard: Farmyard, eggs: number) {
-    addOrSetTrait(
-        requireAuthority(yard.farm.world),
-        yard.player,
-        TownParcelTrait,
-        {
-            goods: [{ item: FarmItem.Egg, count: eggs }],
-        },
+async function openSheet(yard: Farmyard, eggs: number) {
+    await commitWrites(yard.farm, () =>
+        addOrSetTrait(
+            requireAuthority(yard.farm.world),
+            yard.player,
+            TownParcelTrait,
+            { goods: [{ item: FarmItem.Egg, count: eggs }] },
+        ),
     );
     const view = render(
         <WorldProvider world={yard.farm.world}>
@@ -58,7 +56,8 @@ it(
     async ({ scene }) => {
         const yard = await openFarm(scene);
         give(yard, { [FarmItem.Stone]: farmBagSlots * itemMaxStack });
-        openSheet(yard, 12);
+        await untilCommitted(yard.farm);
+        await openSheet(yard, 12);
         expect(
             screen.getByRole("button", { name: "Take what fits" }),
         ).toBeDisabled();
@@ -75,7 +74,8 @@ it(
             [FarmItem.Stone]: (farmBagSlots - 1) * itemMaxStack,
             [FarmItem.Egg]: 1,
         });
-        openSheet(yard, 12);
+        await untilCommitted(yard.farm);
+        await openSheet(yard, 12);
         expect(
             screen.getByRole("button", { name: "Take what fits" }),
         ).toBeEnabled();
@@ -90,7 +90,8 @@ it(
         const yard = await openFarm(scene);
         const [x, y, z] = cratePlace;
         await standAt(yard, [x + 0.8, y, z]);
-        openSheet(yard, 3);
+        await untilCommitted(yard.farm);
+        await openSheet(yard, 3);
         expect(screen.getByRole("region", { name: "Came home" })).toBeTruthy();
 
         await standAt(yard, meadowPosition);

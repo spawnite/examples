@@ -44,7 +44,7 @@ export function BubbleRow({ item, price, refusal, onBuy }: BubbleRowProps) {
             </Text>
             <Text
                 as="div"
-                className="flex max-w-[9em] shrink-0 flex-col items-center gap-0.5 text-center"
+                className="flex shrink-0 flex-col items-center gap-0.5 text-center"
             >
                 <Button
                     ref={plantTarget}

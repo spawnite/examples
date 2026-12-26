@@ -1,10 +1,8 @@
 // @vitest-environment node
 import { expect } from "vitest";
 import {
-    addTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import { addItem, countItem } from "@spawnite/engine/inventory";
@@ -12,6 +10,7 @@ import { jobHours } from "../../src/farm/days";
 import { WorkshopMachine, WorkshopTrait } from "../../src/kits/diorama-village";
 import { FarmItem } from "../../src/farm/items";
 import { JobHeldTrait, readWage, VillagerJob } from "../../src/farm/jobs";
+import { PlotTrait } from "../../src/farm/plot";
 import { bedtimeHour } from "../../src/farm/sleep";
 import { NightReportTrait } from "../../src/farm/tally";
 import { bakery, mill } from "../../src/farm/workshops";
@@ -24,9 +23,10 @@ import {
     standAt,
     standAtDoorAt,
 } from "./farmyard";
-import { readLoaves, sleepFor } from "./farmJobYard";
-import { hazelsBatch, openHiredFarm } from "./cartYard";
+import { BakeSource, readLoaves, setFirstBake, sleepFor } from "./farmJobYard";
+import { hazelsBatch, openHiredFarm, readHoursSeconds } from "./cartYard";
 import { keepPlayerWheat, requireHand } from "./jobYard";
+import { addTrait, removeTrait, setTrait } from "../writes";
 
 it("bakes nothing through a night outside her hours, and the night's report counts none", async ({
     scene,
@@ -198,6 +198,52 @@ for (const { mill: millSetting, wheat } of [
         ).toBe(wheat > 0 ? 0 : bakery.most - readWage(bakery.most));
     }, 180_000);
 
+//  A night counts her work whole, a grind and an order after it, then a
+//  bake and an order after that, so each start lands its bake at one second
+//  of her shift. Each row is a few seconds to one side of it.
+it.for([
+    { source: BakeSource.Bag, leftSeconds: 48, loaves: hazelsBatch },
+    { source: BakeSource.Mill, leftSeconds: 80, loaves: hazelsBatch },
+    { source: BakeSource.Wheat, leftSeconds: 125, loaves: 0 },
+    { source: BakeSource.Wheat, leftSeconds: 135, loaves: hazelsBatch },
+    { source: BakeSource.Plot, leftSeconds: 150, loaves: 0 },
+])(
+    "stacks $loaves loaves through a night begun $leftSeconds s before her shift ends, her next bake's goods from her $source",
+    { timeout: 120_000 },
+    async ({ source, leftSeconds, loaves }, { scene }) => {
+        const yard = await openHiredFarm(scene);
+        const authority = requireAuthority(yard.farm.world);
+        if (source !== BakeSource.Plot) {
+            setTrait(authority, yard.plot, PlotTrait, {
+                state: "stubble",
+                planted: 0,
+            });
+            removeTrait(authority, yard.plot, JobHeldTrait);
+        }
+        //  Wheat for a whole bake, where `setFirstBake` gives a loaf's.
+        if (source === BakeSource.Wheat)
+            addItem(authority, requireHand(yard), {
+                item: FarmItem.Wheat,
+                count: bakery.most * bakery.input.count * mill.input.count,
+            });
+        else setFirstBake(yard, source);
+        await standAtDoorAt(
+            yard,
+            jobHours.end - leftSeconds / readHoursSeconds(yard, 1),
+        );
+        stepSeconds(yard.farm, 0.1);
+
+        press(yard, findDoor(yard));
+        stepSeconds(yard.farm, 1);
+
+        expect(
+            yard.farm.world.get(NightReportTrait)?.night.stacked[
+                VillagerJob.Farm
+            ]?.[FarmItem.Bread] ?? 0,
+        ).toBe(loaves);
+    },
+);
+
 it("bakes her grind ready at the mill through a night from 18:00, in the hours left of her shift", async ({
     scene,
 }) => {
@@ -262,7 +308,7 @@ it("bakes the grind she has working at the mill as a night from 18:00 begins, on
     );
 }, 180_000);
 
-it("bakes a round from empty stations through a night from 18:00 whose grind and bake run past her shift, and stacks it by the wake", async ({
+it("bakes two rounds from empty stations through a night from 18:00, the second ready past her shift, and stacks both by the wake", async ({
     scene,
 }) => {
     const yard = await openHiredFarm(scene);
@@ -276,8 +322,8 @@ it("bakes a round from empty stations through a night from 18:00 whose grind and
         yard.farm.world.get(NightReportTrait)?.night.stacked[
             VillagerJob.Farm
         ]?.[FarmItem.Bread],
-    ).toBe(hazelsBatch);
-    expect(readLoaves(yard)).toBe(hazelsBatch);
+    ).toBe(2 * hazelsBatch);
+    expect(readLoaves(yard)).toBe(2 * hazelsBatch);
 }, 120_000);
 
 it("keeps the wheat and flour she carries in her sack through a night, for the morning", async ({

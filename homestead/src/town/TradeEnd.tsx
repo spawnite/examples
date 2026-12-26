@@ -11,7 +11,7 @@ import {
 import { characters } from "@spawnite/engine/characters";
 import { m, useReducedMotionConfig, type Easing } from "motion/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { readCount } from "../farm/countLooks";
+import { noPicture, readCount } from "../farm/countLooks";
 import { itemNames } from "../farm/items";
 import { coinName } from "../farm/Pickups";
 import { farmPromptClass } from "../farm/prompt";
@@ -173,7 +173,7 @@ const flapOpening = keyframed(
 );
 
 /** The coin's picture. */
-const readCoinImage = () => readCount(coinName).image ?? "";
+const readCoinImage = () => readCount(coinName).image ?? noPicture;
 
 /** What `TradeEndGood` takes. */
 interface TradeEndGoodProps {
@@ -192,7 +192,7 @@ function TradeEndGood({ good, side }: TradeEndGoodProps) {
             className={`relative ${looks.good}`}
         >
             <Image
-                src={readCount(item).image ?? ""}
+                src={readCount(item).image ?? noPicture}
                 label=""
                 className="size-full object-contain drop-shadow-[0_2px_0_#1a100826] [image-rendering:pixelated]"
             />

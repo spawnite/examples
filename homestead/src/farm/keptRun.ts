@@ -112,11 +112,12 @@ export function readLeavingCursor(
     if (!land.readVillager(job)?.isWorking) return undefined;
     const kind = villagerJobs[job];
     const { firstWalkSeconds, returnSeconds } = readJobWalks(land, { job });
-    //  Read before `readStartPlace`, which reads the batch it counts.
+    //  Read before `readStartWalk`, which reads the batch it counts.
     const rate = kind.readRate(land);
     const villager = land.readVillager(job);
-    const station =
-        kind.readUnderWay?.(land)?.place ?? kind.readStartPlace?.(land);
+    const underWay = kind.readUnderWay?.(land);
+    const startWalk = underWay ? null : kind.readStartWalk?.(land);
+    const station = underWay?.place ?? startWalk?.to;
     const standing = findStandingVillager(world, job);
     const order = standing && readOrder(standing);
     const ordered = findStationPlace(order?.station ?? undefined);
@@ -134,7 +135,7 @@ export function readLeavingCursor(
     //  where it is longer, as from a stop it has not reached.
     //  A round's labour walks from the post with nothing to spare, so its
     //  walk there is the map's route.
-    const roundPlace = station ? null : kind.readRoundPlace?.(land);
+    const roundPlace = startWalk ? null : kind.readRoundPlace?.(land);
     const walkToPost = isOffPlace &&
         villager?.at && { speed, from: villager.at, to: place.at };
     const postSeconds = walkToPost
@@ -169,21 +170,37 @@ export function readLeavingCursor(
                       }),
               )
             : 0;
+    //  A batch's own labour counts the acts at its first place.
+    const isOrderedFirst =
+        !!startWalk &&
+        !!ordered &&
+        measureWalkSeconds({ speed, from: ordered, to: startWalk.to }) <
+            longestFieldActSeconds;
     const orderSeconds =
-        at && station && ordered
+        at && station && ordered && !isOrderedFirst
             ? measureWalkSeconds({ speed, from: at, to: ordered }) +
               readPlotActSeconds(false) +
               measureWalkSeconds({ speed, from: ordered, to: station })
             : null;
-    const collectSeconds =
-        postSeconds +
-        (at && station
+    const reachSeconds =
+        at && station
             ? (orderSeconds ??
-                  measureWalkSeconds({ speed, from: at, to: station })) +
-              longestFieldActSeconds
-            : roundSeconds);
+                  measureRouteSeconds(world, {
+                      speed,
+                      from: at,
+                      to: station,
+                  })) + longestFieldActSeconds
+            : roundSeconds;
+    const startSeconds =
+        postSeconds +
+        (startWalk
+            ? Math.max(
+                  0,
+                  reachSeconds - measureWalkSeconds({ speed, ...startWalk }),
+              )
+            : reachSeconds);
     return {
-        labourFromSeconds: Math.max(firstWalkSeconds, collectSeconds),
+        labourFromSeconds: Math.max(firstWalkSeconds, startSeconds),
         //  A batch of the villager's own holds its station, such as the
         //  baker's in the oven: the next starts once it is out.
         stationFreeSeconds: readReservedFreeSeconds(land, kind, {
@@ -194,7 +211,11 @@ export function readLeavingCursor(
         credited: {},
         batch: null,
         next: null,
-        claimAtSeconds: null,
+        //  Beside a batch of the villager's own, the round after it starts
+        //  as one with none does.
+        claimAtSeconds: underWay
+            ? Math.max(firstWalkSeconds, postSeconds + roundSeconds)
+            : null,
     };
 }
 

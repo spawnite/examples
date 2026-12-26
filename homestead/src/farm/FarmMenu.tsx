@@ -44,7 +44,7 @@ import { drawPicture, goalPictures } from "./goalPictures";
 import { FarmItem } from "./items";
 import { MomentsTrait } from "./moments";
 import { newFarm } from "./newFarm";
-import { openTownDoor } from "./TownDoorPicker";
+import { openTownDoor } from "./townDoorStore";
 import { PadCardPrompt } from "./PadCardPrompt";
 import { farmPromptClass } from "./prompt";
 import { cardButtonClass } from "./WelcomeBack";

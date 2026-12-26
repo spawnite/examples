@@ -22,24 +22,25 @@ vi.mock("../../../src/kits/diorama-village/oneShots", () => ({
 
 it("writes no depth, so a card flying past the character never hides it", async () => {
     const view = await create(<Pickups />);
-    launchPickup(
-        {
-            name: "stone",
-            texture: definePixelTexture({
+    act(() => {
+        launchPickup(
+            {
                 name: "stone",
-                width: 1,
-                height: 1,
-                paint: () => undefined,
-            }),
-            size: 0.3,
-            popSound: "pop",
-            landSound: "land",
-        },
-        { from: [0, 0, 0], to: [5, 0, 0] },
-    );
-    await view.advanceFrames(1, 0.016);
-    await act(() => Promise.resolve());
-    await view.advanceFrames(1, 0.1);
+                texture: definePixelTexture({
+                    name: "stone",
+                    width: 1,
+                    height: 1,
+                    paint: () => undefined,
+                }),
+                size: 0.3,
+                popSound: "pop",
+                landSound: "land",
+            },
+            { from: [0, 0, 0], to: [5, 0, 0] },
+        );
+    });
+    await act(() => view.advanceFrames(1, 0.016));
+    await act(() => view.advanceFrames(1, 0.1));
 
     const [card] = view.scene.findAllByType("Mesh");
     const material = (card.instance as Mesh).material as Material;

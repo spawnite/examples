@@ -18,7 +18,7 @@ import { weatherRules } from "./weather";
 //  opens again, up to a cap: AFK Arena's chests fill for 12 hours, Cookie
 //  Clicker's offline production stops at its own cap, and Hay Day's
 //  machines stop at their queue. Here nothing runs while the game is
-//  closed: the next load reads the closed seconds off the wall clock and
+//  closed: the next load reads the closed seconds off the Unix clock and
 //  moves the farm's clock and calendar on by them, up to the cap, so every
 //  map stood behind that much longer and runs it through the catch-up a
 //  walk back runs, each job, sale and visit by its own hours.
@@ -40,7 +40,7 @@ export const closedRules = {
     mostSeconds: 3 * farmDaySeconds,
 } as const;
 
-/** The seconds the game stood closed from the wall clock's
+/** The seconds the game stood closed from the Unix clock's
  *  `savedAtSeconds` to `nowSeconds`: none for a save that kept no time, a
  *  clock set back, or a load seconds after its save. */
 export function readClosedSeconds(
@@ -142,11 +142,6 @@ export const WelcomeBackTrait = defineTrait("welcomeBack", {
     isCapped: false,
     /** Whether the load turned the calendar past a dawn. */
     isDayTurned: false,
-    /** The wall clock's seconds the load counted closed time up to, and
-     *  the game second it loaded at: no later save is stamped before them
-     *  and the game seconds played since. Null with no load. */
-    creditedAtSeconds: null as number | null,
-    creditedAtGameSeconds: 0,
     /** The coins the villagers' work paid the wallet. */
     coins: 0,
     run: createEmptyNightRun,
@@ -161,13 +156,11 @@ export const WelcomeBackTrait = defineTrait("welcomeBack", {
 });
 
 /** What `noteClosedMove` takes: the seconds the game stood closed, how
- *  the load moved the clock for them, the day the save kept, and the wall
- *  clock's seconds it was read at. */
+ *  the load moved the clock for them, and the day the save kept. */
 export interface ClosedNoteOptions {
     closedSeconds: number;
     move: ClosedMove;
     fromDay: number;
-    creditedAtSeconds: number | null;
 }
 
 /** Notes the load's closed time and how far it moved the clock, with
@@ -175,16 +168,13 @@ export interface ClosedNoteOptions {
 export function noteClosedMove(
     writer: Authority,
     world: World,
-    { closedSeconds, move, fromDay, creditedAtSeconds }: ClosedNoteOptions,
+    { closedSeconds, move, fromDay }: ClosedNoteOptions,
 ) {
-    const creditedAtGameSeconds = readGameSeconds(world);
     setTrait(writer, world, WelcomeBackTrait, {
         closedSeconds,
         movedSeconds: move.seconds,
         isCapped: move.isCapped,
-        creditedAtGameSeconds,
         isDayTurned: move.day !== fromDay,
-        creditedAtSeconds,
         coins: 0,
         run: createEmptyNightRun(),
         counted: [],

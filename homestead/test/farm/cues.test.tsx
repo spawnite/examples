@@ -6,7 +6,6 @@ import {
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     writeCommand,
 } from "@spawnite/engine/core";
@@ -53,6 +52,7 @@ import {
 import { holdBuildGoods } from "./guideYard";
 import { openBuiltQuay, stockStore } from "./harbourYard";
 import { timedWaits } from "./waitYard";
+import { setTrait } from "../writes";
 
 //  The screen cues and the lessons past the farm, each due at its
 //  trigger and done at load on a save that holds its lasting fact, as

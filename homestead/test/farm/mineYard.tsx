@@ -7,11 +7,7 @@ import {
     TransformTrait,
     type Entity,
 } from "@spawnite/engine/core";
-import {
-    addPlayer,
-    type Scene,
-    type WritableWorld,
-} from "@spawnite/engine/testing";
+import { type Scene, type WritableWorld } from "@spawnite/engine/testing";
 import type { Position } from "@spawnite/engine";
 import {
     BuildStageTrait,
@@ -33,6 +29,7 @@ import {
     readPosition,
     standAt,
     swingSeconds,
+    joinWithSave,
 } from "./farmyard";
 import { findMouth, mouthRules } from "../../src/farm/mineDoors";
 
@@ -44,8 +41,7 @@ import { findMouth, mouthRules } from "../../src/farm/mineDoors";
 export async function openMine(scene: Scene, record: unknown = null) {
     const { world, session } = loadFarmWorld(record);
     const farm = await scene(Mine, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
     const character = findCharacter(world, player);

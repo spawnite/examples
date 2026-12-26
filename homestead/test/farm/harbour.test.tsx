@@ -6,12 +6,11 @@ import { characters } from "@spawnite/engine/characters";
 import {
     findCharacter,
     requireAuthority,
-    setTrait,
     stepSeconds,
     walkTo,
     type Entity,
 } from "@spawnite/engine/core";
-import { addPlayer, type WritableWorld } from "@spawnite/engine/testing";
+import { type WritableWorld } from "@spawnite/engine/testing";
 import { GatherableTrait } from "../../src/kits/diorama-village";
 import { CropChoice, FarmCrop } from "../../src/farm/crops";
 import {
@@ -61,8 +60,10 @@ import {
     standAt,
     walkRoad,
     writePatchOpen,
+    joinWithSave,
 } from "./farmyard";
 import { VillageHouse } from "../../src/farm/houses";
+import { setTrait } from "../writes";
 
 //  Map 3, the harbour market town: its road from the village's road south,
 //  shut behind a gate until the harbour opens, the arrival at each end,
@@ -116,8 +117,7 @@ it("takes the road back to the village from a harbour opened by its address on a
 }) => {
     const { world, session } = loadFarmWorld(null);
     const farm = await scene(Harbour, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
     const character = findCharacter(world, player);
@@ -222,8 +222,7 @@ it("counts no time away for the harbour the player stands on again, through a sa
 
     const { world, session } = loadFarmWorld(record);
     const there = await scene(Harbour, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    joinWithSave(world, session);
     stepSeconds(there, 1);
     await act(async () => undefined);
     const reloaded = findLandOwner(readRecord(session))?.state as SavedLand;
@@ -276,8 +275,7 @@ it("shuts each district and the bay from the square, and walks up to each barrie
 }) => {
     const { world, session } = loadFarmWorld(null);
     const farm = await scene(Harbour, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
     const character = findCharacter(world, player);
@@ -313,8 +311,7 @@ it("points a farm goal from a harbour opened by its address at the road to the v
 }) => {
     const { world, session } = loadFarmWorld(null);
     const farm = await scene(Harbour, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
 
@@ -364,8 +361,7 @@ it("keeps the character out of the sea off the beach and off the pier's end", as
 }) => {
     const { world, session } = loadFarmWorld(null);
     const farm = await scene(Harbour, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
     const character = findCharacter(world, player);

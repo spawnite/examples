@@ -8,6 +8,8 @@ import {
     applyImpulse,
     requireAuthority,
     stepSeconds,
+    teleport,
+    TransformTrait,
     writeCommand,
 } from "@spawnite/engine/core";
 import { matches, MatchState, MatchTrait } from "@spawnite/engine/matches";
@@ -73,7 +75,7 @@ it.skipIf(roomSceneFile === undefined)(
         ).toEqual([
             expect.objectContaining({
                 state: MatchState.Waiting,
-                scoreToWin: 3,
+                scoreToWin: world.query(RingTrait).length,
             }),
         ]);
     },
@@ -85,7 +87,7 @@ it.skipIf(roomSceneFile === undefined)(
 if (roomSceneFile !== undefined) testScenesInRoom(sceneModules);
 
 it.skipIf(roomSceneFile === undefined)(
-    "shows the same cleared ring and shared score on a second page joining mid-round",
+    "shows the same cleared ring and shared score on a second page joining after the first goal",
     async ({ createTestWorld, scene }) => {
         const { world } = createTestWorld({ plugins });
         setWorldRole(world, WorldRole.Room);
@@ -93,7 +95,11 @@ it.skipIf(roomSceneFile === undefined)(
         const run = await scene(Run, world);
         const match = world.queryFirst(MatchTrait);
         const ball = world.queryFirst(RollMachine.trait);
-        if (!match || !ball) throw new Error("Run needs a match and a ball.");
+        const centre = world
+            .queryFirst(RingTrait)
+            ?.get(TransformTrait)?.position;
+        if (!match || !ball || !centre)
+            throw new Error("Run needs a match, a ball and a ring.");
 
         const join = (player: typeof ada) => {
             const page = createTestWorld({ plugins }).world;
@@ -107,18 +113,24 @@ it.skipIf(roomSceneFile === undefined)(
             payload: { match, automatic: true },
         });
         stepSeconds(run, 0.5);
+        teleport(authority, ball, {
+            position: { x: centre.x, y: centre.y, z: centre.z + 0.5 },
+            keepVelocity: false,
+        });
         applyImpulse(authority, ball, new Vector3(0, 0, -3));
         stepSeconds(run, 1);
         first.receive();
         const second = join(addPlayer(world, { name: "Bo" }));
 
+        const ringCount = world.query(RingTrait).length;
         for (const page of [first, second]) {
             expect(page.findPageEntity(match)?.get(MatchTrait)).toMatchObject({
-                state: MatchState.Playing,
+                //  The one goal wins a course of one ring.
+                state: ringCount === 1 ? MatchState.Ended : MatchState.Playing,
                 score: 1,
             });
             const rings = page.world.query(RingTrait);
-            expect(rings).toHaveLength(3);
+            expect(rings).toHaveLength(ringCount);
             expect(
                 rings.filter((ring) => ring.get(RingTrait)?.scored),
             ).toHaveLength(1);

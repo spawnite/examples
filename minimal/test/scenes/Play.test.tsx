@@ -1,16 +1,18 @@
 // @vitest-environment node
 import { expect } from "vitest";
 import {
+    CharacterControllerTrait,
     CharacterTrait,
     ControlledTrait,
     holdInput,
+    readSceneGravity,
     readTickRate,
     stepSeconds,
     TransformTrait,
 } from "@spawnite/engine/core";
 import { characters } from "@spawnite/engine/characters";
 import { test } from "@spawnite/engine/testing";
-import { Play, topSpeed } from "../../src/scenes/Play";
+import { gravityScale, Play, topSpeed } from "../../src/scenes/Play";
 import { game } from "../../src/game";
 const { plugins: gamePlugins } = game;
 
@@ -18,7 +20,8 @@ const { plugins: gamePlugins } = game;
 const it = test.extend("plugins", () => gamePlugins);
 
 //  The grid's edge, 4 m out, stops the character a capsule's radius short of
-//  it, so the walk keeps to 3 m whatever the scene's jog.
+//  it, so the walk keeps to 3 m, towards the middle, whatever the scene's
+//  jog and wherever it starts the character.
 const walkMetres = 3;
 
 it("gives the player a character that walks and jumps", async ({ scene }) => {
@@ -28,6 +31,8 @@ it("gives the player a character that walks and jumps", async ({ scene }) => {
     stepSeconds(game, 1);
     expect(character.get(CharacterTrait)?.isGrounded).toBe(true);
     const start = character.get(TransformTrait)!.position.clone();
+    //  Forward on the stick is toward negative z at heading zero.
+    const towardMiddle = { x: 0, y: start.z < 0 ? -1 : 1 };
     const walked = () =>
         character.get(TransformTrait)!.position.distanceTo(start);
 
@@ -39,7 +44,7 @@ it("gives the player a character that walks and jumps", async ({ scene }) => {
     let lastStep = 0;
     let fullSpeedMetres = 0;
     let fullSpeedSeconds = 0;
-    holdInput(game, characters.inputs.move, { x: 0, y: 1 });
+    holdInput(game, characters.inputs.move, towardMiddle);
     while (walked() < walkMetres && walkSeconds < 10) {
         const before = walked();
         stepSeconds(game, tickSeconds);
@@ -58,8 +63,12 @@ it("gives the player a character that walks and jumps", async ({ scene }) => {
     const jog = (walked() - fullSpeedMetres) / (walkSeconds - fullSpeedSeconds);
     expect(jog / topSpeed).toBeCloseTo(1, 2);
 
-    //  At twice the world's gravity: up the default 1.2 m and back down in
-    //  about 0.7 s rather than 1 s.
+    //  Up to the character's jump height and back down, under the scene's
+    //  gravity on the character.
+    const { jumpHeight } = character.get(CharacterControllerTrait)!;
+    expect(jumpHeight).toBeGreaterThan(0);
+    const gravity = -readSceneGravity(game.world).y * gravityScale;
+    const jumpSeconds = 2 * Math.sqrt((2 * jumpHeight) / gravity);
     holdInput(game, characters.inputs.jump, true);
     let peak = start.y;
     let airSeconds = 0;
@@ -67,10 +76,12 @@ it("gives the player a character that walks and jumps", async ({ scene }) => {
         stepSeconds(game, tickSeconds);
         airSeconds += tickSeconds;
         peak = Math.max(peak, character.get(TransformTrait)!.position.y);
-    } while (!character.get(CharacterTrait)?.isGrounded && airSeconds < 2);
-    //  The fixed steps sample the arc within a millimetre of its top, and
-    //  it lands 0.70 s after it leaves at twice the world's gravity.
-    expect(peak - start.y).toBeGreaterThan(1.1);
-    expect(airSeconds).toBeGreaterThan(0.6);
-    expect(airSeconds).toBeLessThan(0.8);
+    } while (
+        !character.get(CharacterTrait)?.isGrounded &&
+        airSeconds < jumpSeconds + 1
+    );
+    //  The fixed steps sample the arc within a millimetre of its top.
+    expect(peak - start.y).toBeCloseTo(jumpHeight, 1);
+    expect(airSeconds).toBeGreaterThan(jumpSeconds - 0.1);
+    expect(airSeconds).toBeLessThan(jumpSeconds + 0.1);
 });

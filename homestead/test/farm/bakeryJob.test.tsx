@@ -6,7 +6,6 @@ import {
     InteractTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     stepUntil,
     teleport,
@@ -82,6 +81,7 @@ import {
 import { setHour } from "./customersYard";
 import { stepAtStations, stepSecondsAtStations } from "./workerYard";
 import { jobHours } from "../../src/farm/days";
+import { setTrait } from "../writes";
 
 /** Hires the baker in the small hours, when she is home, so she gathers
  *  nothing from the larder at her stop before a test reads her pace. */

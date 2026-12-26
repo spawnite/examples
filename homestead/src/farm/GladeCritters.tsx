@@ -16,6 +16,7 @@ import {
     CircleGeometry,
     DoubleSide,
     Matrix4,
+    Mesh,
     MeshLambertMaterial,
     Vector3,
     type Camera,
@@ -158,10 +159,11 @@ const cardRight = new Vector3();
 const cardUp = new Vector3();
 const cardNormal = new Vector3();
 
-/** Up to `count` cards in one geometry, so a kind of critter is one draw
+/** Up to `count` cards in one mesh, so a kind of critter is one draw
  *  however many there are. `draw` lays this frame's cards, each turned to
- *  the camera. */
-function createCardBatch(count: number) {
+ *  the camera, and hides the mesh where there are none, since a browser
+ *  warns of a draw with nothing in it. */
+export function createCardBatch(count: number) {
     const geometry = new BufferGeometry();
     const position = new BufferAttribute(new Float32Array(count * 12), 3);
     const normal = new BufferAttribute(new Float32Array(count * 12), 3);
@@ -174,10 +176,13 @@ function createCardBatch(count: number) {
             [0, 2, 1, 2, 3, 1].map((corner) => card * 4 + corner),
         ).flat(),
     );
-    geometry.setDrawRange(0, 0);
+    const mesh = new Mesh(geometry);
+    mesh.frustumCulled = false;
+    mesh.visible = false;
     const draw = (cards: readonly CritterCard[], camera: Camera) => {
+        mesh.visible = cards.length > 0;
+        if (!mesh.visible) return;
         geometry.setDrawRange(0, cards.length * 6);
-        if (cards.length === 0) return;
         cardNormal.set(0, 0, 1).applyQuaternion(camera.quaternion);
         cards.forEach((card, index) => {
             const { cell, roll = 0, isMirrored = false } = card;
@@ -208,7 +213,7 @@ function createCardBatch(count: number) {
         normal.needsUpdate = true;
         uv.needsUpdate = true;
     };
-    return { geometry, draw };
+    return { mesh, draw };
 }
 
 //  A butterfly's pale wings grey in the grass's shade without more of
@@ -442,7 +447,7 @@ function Butterflies() {
         [butterflies],
     );
     useEffect(() => () => material.dispose(), [material]);
-    useEffect(() => () => batch.geometry.dispose(), [batch]);
+    useEffect(() => () => batch.mesh.geometry.dispose(), [batch]);
     const readPlace = useCharacterPlace();
     const readLight = useSettledLight();
     const isPlaced = useRef(false);
@@ -482,13 +487,7 @@ function Butterflies() {
         batch.draw(cards, camera);
         isPlaced.current = true;
     });
-    return (
-        <mesh
-            geometry={batch.geometry}
-            material={material}
-            frustumCulled={false}
-        />
-    );
+    return <primitive object={batch.mesh} material={material} />;
 }
 
 const flightAtlasSize = {
@@ -571,8 +570,8 @@ function Birds() {
     );
     useEffect(
         () => () => {
-            ground.geometry.dispose();
-            flight.geometry.dispose();
+            ground.mesh.geometry.dispose();
+            flight.mesh.geometry.dispose();
         },
         [ground, flight],
     );
@@ -614,16 +613,8 @@ function Birds() {
     });
     return (
         <>
-            <mesh
-                geometry={ground.geometry}
-                material={sheetMaterial}
-                frustumCulled={false}
-            />
-            <mesh
-                geometry={flight.geometry}
-                material={flightMaterial}
-                frustumCulled={false}
-            />
+            <primitive object={ground.mesh} material={sheetMaterial} />
+            <primitive object={flight.mesh} material={flightMaterial} />
             <instancedMesh
                 ref={shadows}
                 args={[shadowGeometry, undefined, birds.length]}

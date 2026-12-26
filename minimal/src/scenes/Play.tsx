@@ -25,7 +25,7 @@ export const spawnPosition: Position = [0, 0, 0];
 export const topSpeed = 3.5;
 /** Gravity on the character over the world's: twice, so the default
  *  1.2 m jump is up and down in about 0.7 s rather than 1 s. */
-const gravityScale = 2;
+export const gravityScale = 2;
 
 /** The visor robot the player controls, on the engine's plain grid under
  *  the noon look, with a camera behind it. The grid is an 8 m square

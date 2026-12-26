@@ -1,5 +1,5 @@
 import { Image, Row, Text } from "@spawnite/engine";
-import { readCount } from "../farm/countLooks";
+import { noPicture, readCount } from "../farm/countLooks";
 import { coinName } from "../farm/Pickups";
 
 /** What `TradeCoins` takes. */
@@ -28,7 +28,7 @@ export function TradeCoins({
             className={`shrink-0 ${className}`}
         >
             <Image
-                src={readCount(coinName).image ?? ""}
+                src={readCount(coinName).image ?? noPicture}
                 label=""
                 className="size-6 [image-rendering:pixelated]"
             />

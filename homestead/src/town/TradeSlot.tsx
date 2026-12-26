@@ -1,6 +1,6 @@
 import { Button, ButtonVariant, Image, Row, Text } from "@spawnite/engine";
 import { m } from "motion/react";
-import { readCount } from "../farm/countLooks";
+import { noPicture, readCount } from "../farm/countLooks";
 import { itemNames } from "../farm/items";
 import { touchTargetClass } from "../farm/prompt";
 import type { TradeGood } from "./trade";
@@ -41,7 +41,7 @@ export function TradeSlot({ good, onPress, className = "" }: TradeSlotProps) {
     const face = (
         <>
             <Image
-                src={readCount(item).image ?? ""}
+                src={readCount(item).image ?? noPicture}
                 label=""
                 className="absolute top-[4px] left-[4px] h-[calc(100%-16px)] w-[calc(100%-8px)] object-contain [image-rendering:pixelated]"
             />

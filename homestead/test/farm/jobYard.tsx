@@ -1,8 +1,4 @@
-import {
-    requireAuthority,
-    setTimeOfDay,
-    setTrait,
-} from "@spawnite/engine/core";
+import { requireAuthority, setTimeOfDay } from "@spawnite/engine/core";
 import type { Scene } from "@spawnite/engine/testing";
 import { FarmCrop } from "../../src/farm/crops";
 import { jobHours } from "../../src/farm/days";
@@ -10,6 +6,7 @@ import { PlotTrait } from "../../src/farm/plot";
 import { openHiredFarm } from "./cartYard";
 import { findHand } from "./farmJobYard";
 import { harvestCount, type Farmyard } from "./farmyard";
+import { setTrait } from "../writes";
 
 /** Hazel as the farm keeps her after she moves in. */
 export function requireHand(yard: Farmyard) {

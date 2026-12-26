@@ -19,6 +19,8 @@ export function writeBakeInProgress() {
     const home = readPlaceKey(homeX, homeZ);
     const [ovenX, , ovenZ] = villagePlaces.bakery;
     const oven = readPlaceKey(ovenX, ovenZ);
+    //  A farm of no step keeps no moment, and this one was played.
+    land.savedAtSeconds = 1_800_000_000;
     land.map = FarmMap.Village;
     land.opened = [FarmMap.Village];
     land.hour = jobHours.afterNoon + 0.5;

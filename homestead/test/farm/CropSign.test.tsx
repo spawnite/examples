@@ -8,7 +8,9 @@ import {
 } from "@spawnite/engine";
 import {
     InteractChoiceTrait,
+    requireAuthority,
     stepSeconds,
+    teleport,
     type Entity,
 } from "@spawnite/engine/core";
 import { CropChoice, FarmCrop } from "../../src/farm/crops";
@@ -37,6 +39,7 @@ import {
     writePatchOpen,
     type Farmyard,
 } from "./farmyard";
+import { commitWrites, untilCommitted } from "../runInAct";
 
 //  A plot's crop at the stake on its soil: a sign on each village plot
 //  whose press moves the crop on, and a picker that grows out of it while
@@ -65,7 +68,13 @@ function requireSign({ farm, plot }: Farmyard) {
  *  press is the one the room chooses. */
 async function standAtSign(yard: Farmyard, sign: Entity) {
     const at = readPosition(sign);
-    await standAt(yard, [at.x + 1.1, at.y + 1.5, at.z + 0.45]);
+    teleport(requireAuthority(yard.farm.world), yard.character, {
+        position: { x: at.x + 1.1, y: at.y + 1.5, z: at.z + 0.45 },
+        keepVelocity: false,
+    });
+    stepSeconds(yard.farm, 0.3);
+    //  The picker opens as the step commits.
+    await commitWrites(yard.farm, () => undefined);
 }
 
 /** The picker of `sign` drawn, its keys heard. */
@@ -86,13 +95,16 @@ async function pressKey(yard: Farmyard, code: string) {
         window.dispatchEvent(new KeyboardEvent("keyup", { code }));
     });
     stepSeconds(yard.farm, 0.05);
+    await untilCommitted(yard.farm);
     await act(async () => undefined);
 }
 
 /** One tap of the button named `name`, then a step for its command. */
 async function tap(yard: Farmyard, name: string | RegExp) {
+    await untilCommitted(yard.farm);
     fireEvent.click(screen.getByRole("button", { name }));
     stepSeconds(yard.farm, 0.05);
+    await untilCommitted(yard.farm);
     await act(async () => undefined);
 }
 
@@ -178,6 +190,7 @@ it(
     async ({ scene }) => {
         const yard = await openVillage(scene);
         const sign = requireSign(yard);
+        await untilCommitted(yard.farm);
         renderPicker(yard, sign);
         expect(screen.queryByRole("button", { name: /^Carrots/ })).toBeNull();
 
@@ -198,6 +211,7 @@ it(
         const yard = await openVillage(scene);
         await writePatchOpen(yard, villagePlaces.stony);
         const sign = requireSign(yard);
+        await untilCommitted(yard.farm);
         renderPicker(yard, sign);
         await standAtSign(yard, sign);
 
@@ -261,6 +275,7 @@ it(
     async ({ scene }) => {
         const yard = await openVillageAsking(scene, "inn-cakes");
         const sign = requireSign(yard);
+        await untilCommitted(yard.farm);
         renderPicker(yard, sign);
         await standAtSign(yard, sign);
 
@@ -280,6 +295,7 @@ it(
         const yard = await openVillage(scene);
         await writePatchOpen(yard, villagePlaces.stony);
         const sign = requireSign(yard);
+        await untilCommitted(yard.farm);
         renderPicker(yard, sign);
         await standAtSign(yard, sign);
         const caps = () =>

@@ -4,7 +4,6 @@ import {
     stepSeconds,
     MovementTrait,
     requireAuthority,
-    setTrait,
     readGameSeconds,
 } from "@spawnite/engine/core";
 import {
@@ -16,6 +15,7 @@ import { GuideTrait, isCelebrating, villageCheer } from "../../src/farm/guide";
 import { it, openFarm, standWorkshopBuilt } from "./farmyard";
 import { settle, handOver } from "./guideYard";
 import { mill } from "../../src/farm/workshops";
+import { setTrait } from "../writes";
 
 it("ends the cheer at its cap when a villager it calls can never reach its spot", async ({
     scene,

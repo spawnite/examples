@@ -40,6 +40,7 @@ import {
     villageRoadPosition,
 } from "./farmyard";
 import { openLoadedFarm, sowVillagePlot } from "./mapsYard";
+import { commitWrites } from "../runInAct";
 
 //  The farm's maps: a road at each map's edge leads to the next, each map
 //  keeps its own land, and a map left behind runs on by the time away
@@ -122,7 +123,7 @@ it("waits for a character loaded onto a road to walk off it and on again", async
     const first = await openSavedFarm(scene, null);
     //  A load past a shut gate stands back on its map's side, so the save
     //  holds the road open.
-    openRoad(first);
+    await commitWrites(first.farm, () => openRoad(first));
     const record = readRecord(first.session);
     setSavedPosition(record, farmRoadPosition);
     const loaded = await openLoadedFarm(scene, record);

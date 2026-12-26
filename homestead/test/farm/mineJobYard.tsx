@@ -1,10 +1,11 @@
-import { requireAuthority, setTrait, type Entity } from "@spawnite/engine/core";
+import { requireAuthority, type Entity } from "@spawnite/engine/core";
 import { GatherableTrait } from "../../src/kits/diorama-village";
 import { FarmItem } from "../../src/farm/items";
 import { JobCrateTrait, JobHeldTrait, VillagerJob } from "../../src/farm/jobs";
 import { findNodeSpot, workingsNodes } from "../../src/farm/mineInside";
 import { findJobCrate } from "./farmyard";
 import { type MineYard } from "./mineYard";
+import { setTrait } from "../writes";
 
 //  Isla's job in the copper workings, as the mine inside's design hires
 //  her.

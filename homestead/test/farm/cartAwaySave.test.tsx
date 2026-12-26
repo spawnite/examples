@@ -5,10 +5,10 @@ import {
     readGameSeconds,
     requireAuthority,
     setTrait,
-    stepSeconds,
 } from "@spawnite/engine/core";
 import { z } from "@spawnite/schema";
 import { FarmCrop } from "../../src/farm/crops";
+import { jobHours } from "../../src/farm/days";
 import { FarmItem } from "../../src/farm/items";
 import {
     JobHeldTrait,
@@ -34,6 +34,7 @@ import {
     leaveHiredFarm,
     openHiredFarm,
     passTo,
+    readHoursSeconds,
     sendTrip,
 } from "./cartYard";
 import {
@@ -207,7 +208,7 @@ it.for([
 
         const loaded = await openSavedFarm(scene, record, Village);
         //  Home after the bake lands and before her next round can.
-        stepSeconds(loaded.farm, 85);
+        passTo(loaded, jobHours.start + 85 / readHoursSeconds(loaded, 1));
         const home = await comeHome(scene, loaded);
 
         expect(readLoaves(home)).toBeGreaterThanOrEqual(hazelsBatch);

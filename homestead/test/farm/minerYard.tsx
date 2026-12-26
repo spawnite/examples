@@ -3,11 +3,9 @@ import {
     findTimeOfDay,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     stepUntil,
     type Entity,
-    addTrait,
     findCharacter,
     readTickRate,
 } from "@spawnite/engine/core";
@@ -61,6 +59,7 @@ import { settleKeptMap } from "../../src/farm/keptRun";
 import { expect } from "vitest";
 import { mouthRules } from "../../src/farm/mineDoors";
 import { MineInside } from "../../src/scenes/MineInside";
+import { setTrait, addTrait } from "../writes";
 
 //  The copper workings as Isla's tests stand them: the inside opened on
 //  a farm whose harbour keeps her moved in and whose drift stands open,

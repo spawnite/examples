@@ -1,12 +1,10 @@
 // @vitest-environment node
 import { afterEach, expect, it } from "vitest";
 import {
-    deliver,
     findKeyEntity,
     readPlayerId,
     readTrait,
     setTrait,
-    transact,
 } from "@spawnite/engine/core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- a game's network test runs a room, as the room's testing entry serves it
 import {
@@ -19,7 +17,6 @@ import { game } from "../../src/game";
 import { products } from "../../src/products";
 import { FarmOrTown } from "../../src/scenes/FarmOrTown";
 import { outOfSeasonSeconds } from "../seasonHold";
-import { farmToTown } from "../../src/town/deposits";
 import {
     homeBatchCoins,
     TownBagStatus,
@@ -28,14 +25,13 @@ import {
     TownTakeTrait,
     townBags,
     townBagSlots,
-    type TravellingLoad,
 } from "../../src/town/townBag";
+import { openFarmGate, sendFromFarm } from "./farmGate";
 
-//  The door's load into the town bag and the way home. A test room holds
-//  no page's send and answers `not-held` for a joined page's own record
-//  as a source, so the room sends the door's deposit from the bag's own
-//  key here, which the bag's hook takes as it takes a page's. After each
-//  case every good and coin sent is in exactly one place.
+//  The door's load into the town bag and the way home. The room is handed
+//  the load from `farmGate.ts`'s gate, which the bag's hook takes as it
+//  takes a page's. After each case every good and coin sent is in exactly
+//  one place.
 
 let room: TestRoom | undefined;
 afterEach(async () => {
@@ -50,26 +46,6 @@ const readBag = (opened: TestRoom, page: TestPage) => {
     const bag = findBag(opened, page);
     return bag ? readTrait(bag, TownBagTrait) : null;
 };
-
-/** Sends `load` through the door as `page`'s, under `id`. */
-const sendDoor = (
-    opened: TestRoom,
-    page: TestPage,
-    id: string,
-    load: TravellingLoad,
-) =>
-    opened.runAuthoritativeSystem((step) =>
-        transact(step, () => {
-            const playerId = readPlayerId(page.player);
-            const queued = deliver(
-                step,
-                townBags.for(playerId),
-                townBags.for(playerId),
-                { deposit: farmToTown, id, payload: load },
-            );
-            if (!queued.isQueued) throw new Error(queued.refusal);
-        }),
-    );
 
 async function openTown() {
     room = await startTestRoom({
@@ -86,6 +62,7 @@ async function openTown() {
             readTrait(ada.player, TownBagStatusTrait)?.status ===
             TownBagStatus.Open,
     );
+    await openFarmGate(opened, ada);
     return { opened, ada };
 }
 
@@ -94,7 +71,7 @@ it(
     { timeout: 120_000 },
     async () => {
         const { opened, ada } = await openTown();
-        const sent = await sendDoor(opened, ada, "door-whole", {
+        const sent = await sendFromFarm(opened, ada, "door-whole", {
             goods: [{ item: FarmItem.Wheat, count: 5 }],
             coins: 20,
         });
@@ -149,7 +126,7 @@ it(
             [{ item: FarmItem.Wheat, count: 600 }, ...stone],
             0,
         );
-        await sendDoor(opened, ada, "door-part", {
+        await sendFromFarm(opened, ada, "door-part", {
             goods: [
                 { item: FarmItem.Wheat, count: 400 },
                 { item: FarmItem.Stone, count: 3 },
@@ -186,7 +163,7 @@ it(
     { timeout: 120_000 },
     async () => {
         const { opened, ada } = await openTown();
-        await sendDoor(opened, ada, "door-kept", {
+        await sendFromFarm(opened, ada, "door-kept", {
             goods: [{ item: FarmItem.Egg, count: 4 }],
             coins: 9,
         });

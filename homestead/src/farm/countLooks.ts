@@ -11,6 +11,10 @@ import { coinName, farmPickups, reputationName } from "./Pickups";
 /** A count, by the name its pickups go by. */
 export type CountName = FarmItem | typeof coinName | typeof reputationName;
 
+/** The address of a picture a page without a canvas cannot paint, such as a
+ *  test's: an empty file, where an empty address would load the page again. */
+export const noPicture = "data:,";
+
 /** A count's picture, the card its pickups fly as, and the name a
  *  reader hears. */
 interface CountLook {

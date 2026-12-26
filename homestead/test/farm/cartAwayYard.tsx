@@ -326,9 +326,9 @@ export const readCardLoaves = ({ farm }: Yard) =>
 /** The hours from a leaving at 13:00 by which the first bake from `source`
  *  is in the crate and her next round has put no bake in. */
 const readLandedHours = (source: BakeSource) =>
-    //  A first bake from her mill lands by 15:25, and her next round puts
-    //  its bake in by 17:00.
-    source === BakeSource.Mill ? 3 : 4;
+    //  A first bake from her mill or her plot lands by 16:00, and her next
+    //  round puts its bake in by 16:36.
+    source === BakeSource.ShortGrind ? 4 : 3;
 
 /** What `expectFirstBakeKeepsGrain` takes: where her first bake comes
  *  from, and the hours after a leaving at 13:00 it returns at before the

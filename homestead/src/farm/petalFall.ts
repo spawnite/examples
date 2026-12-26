@@ -30,8 +30,7 @@ export function usePetalFall() {
         },
         [],
     );
-    //  ponytail: `spawn` loops this looping effect forever and drops
-    //  `count`. Back to `spawn` once it plays a spawn once.
+    //  Followed and not spawned: a spawn takes neither a length nor a rate.
     return useCallback(
         ({ at, seconds, ...look }: PetalFallOptions) => {
             const anchor = new Object3D();
@@ -42,9 +41,7 @@ export function usePetalFall() {
                 seconds === undefined
                     ? undefined
                     : setTimeout(end, seconds * 1000);
-            //  Once only: a second stop puts an ended emitter back.
             function end() {
-                if (!ends.current.has(end)) return;
                 clearTimeout(stopping);
                 handle.stop();
                 scene.remove(anchor);

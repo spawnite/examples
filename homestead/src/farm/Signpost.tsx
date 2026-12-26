@@ -33,7 +33,7 @@ import {
 } from "./prompt";
 import { routeMapNames } from "./RouteCards";
 import { routePictures, townPicture } from "./routePictures";
-import { openTownDoor } from "./TownDoorPicker";
+import { openTownDoor } from "./townDoorStore";
 import { listSignpostMaps, signpostPlaces, signpostReach } from "./signposts";
 import { BoundPrompt } from "./BoundPrompt";
 import { PadCardRow } from "./PadCardRow";

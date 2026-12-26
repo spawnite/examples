@@ -6,7 +6,6 @@ import {
     readTickRate,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     stepUntil,
     writeCommand,
@@ -90,6 +89,8 @@ import {
     walkRoad,
     type Farmyard,
 } from "./farmyard";
+import { setTrait } from "../writes";
+import { untilCommitted } from "../runInAct";
 
 //  The harbour quay: a site the player pays to finish in stages, then a
 //  ship a day with an order, paid by the stall's price as it loads and
@@ -113,6 +114,7 @@ async function sleepAtInn(yard: Yard) {
     stepSeconds(yard.farm, sleepBeats.fallSeconds + sleepBeats.darkSeconds);
     const report = yard.farm.world.get(NightReportTrait)?.day;
     stepSeconds(yard.farm, reportSeconds + sleepBeats.riseSeconds + 0.2);
+    await untilCommitted(yard.farm);
     await act(async () => undefined);
     return report;
 }
@@ -177,6 +179,7 @@ it("raises the quay's site a stage at each press that pays one, refuses a short 
         await standAt(yard, harbourPlaces.quayGateSide);
         press(yard, quay);
     }
+    await untilCommitted(yard.farm);
     await act(async () => undefined);
     expect(isQuayBuilt(quay)).toBe(true);
     expect(readCoins(yard)).toBe(0);
@@ -254,6 +257,7 @@ it("pays a short ship the stall's price for what loaded and nothing more as it s
     expect(readBerthPrompt()).toBe("None in your bag");
 
     give(yard, { [FarmItem.Bread]: 2 });
+    await untilCommitted(yard.farm);
     await act(async () => undefined);
     expect(readBerthPrompt()).toBe("Load the ship");
     await loadFromBag(yard);

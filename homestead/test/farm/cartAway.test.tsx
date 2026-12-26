@@ -4,7 +4,6 @@ import {
     addOrSetTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
 } from "@spawnite/engine/core";
 import { WorkshopTrait } from "../../src/kits/diorama-village";
 import { cartRules, CartTrait, readCrateBread } from "../../src/farm/cart";
@@ -52,6 +51,7 @@ import {
     readCardLoaves,
     secondTrip,
 } from "./cartAwayYard";
+import { setTrait } from "../writes";
 
 //  Hazel's job runs on for the cart while the player stands off the farm:
 //  each trip loads what she baked by its hour, and the time away never

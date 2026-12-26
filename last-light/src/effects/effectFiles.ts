@@ -8,7 +8,7 @@ import shadeHitEmbersFile from "./shade-hit-embers.json";
 import shadeHitFlashFile from "./shade-hit-flash.json";
 import shadeWoundEmbersFile from "./shade-wound-embers.json";
 import wardenEmbersFile from "./warden-embers.json";
-import impactDustFile from "@spawnite/assets/particles/impact-dust.json";
+import impactDustFile from "./impact-dust.json";
 
 //  The effects whose sprites are PNGs beside them, each image named by its
 //  file, as the library's effect files name theirs before they are packed.
@@ -322,7 +322,7 @@ interface PresetEmitter {
  *  twice their start in place of seven that swelled to over a metre, and
  *  its grit in the same cone. The engine's scuff or hole stays under it. */
 export const groundShotDust = (() => {
-    const dust = structuredClone(impactDustFile);
+    const dust = structuredClone(resolveEffectSprites(impactDustFile, sprites));
     dust.object.uuid = `${impactDustFile.object.uuid}-shot`;
     dust.object.name = "impact-dust:shot";
     for (const child of dust.object.children as unknown as PresetEmitter[]) {

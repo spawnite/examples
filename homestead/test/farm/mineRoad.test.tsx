@@ -2,10 +2,7 @@
 import { act } from "react";
 import { expect } from "vitest";
 import {
-    addTrait,
-    removeTrait,
     requireAuthority,
-    setTrait,
     stepSeconds,
     WalletTrait,
 } from "@spawnite/engine/core";
@@ -61,6 +58,7 @@ import {
     type Farmyard,
 } from "./farmyard";
 import { openRunningTown, setClock } from "./harbourYard";
+import { addTrait, removeTrait, setTrait } from "../writes";
 
 //  The harbour's road to the mine opens on three steps the gate's card
 //  shows: Posy and Corin at work with Isla moved in, the smith asking for

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect } from "vitest";
-import { requireAuthority, setTrait } from "@spawnite/engine/core";
+import { requireAuthority } from "@spawnite/engine/core";
 import { BuildStageTrait } from "../../src/kits/diorama-village";
 import { GuideStep } from "../../src/farm/guide";
 import { VillageHouse } from "../../src/farm/houses";
@@ -22,6 +22,7 @@ import {
     readRecord,
 } from "./farmyard";
 import { readStep, settle, standGuideAt } from "./guideYard";
+import { setTrait } from "../writes";
 
 it("closes a hire and a repair from the village's kept land on the farm, and keeps a hire open for a villager moved in with no job", async ({
     scene,

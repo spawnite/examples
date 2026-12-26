@@ -5,7 +5,6 @@ import {
     OneShotClipTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     stepUntil,
     teleport,
@@ -35,6 +34,8 @@ import {
     writePatchOpen,
     type Farmyard,
 } from "./farmyard";
+import { untilCommitted, runInAct } from "../runInAct";
+import { setTrait } from "../writes";
 
 //  While one plot's harvest still flies into the farmer, a press on the
 //  next ripe plot cuts it, one made during the first cut's stoop as that
@@ -59,7 +60,7 @@ function writeRipe({ farm }: Pick<Farmyard, "farm">, plot: Entity) {
 async function cutFirst(yard: Farmyard, next: Entity) {
     writeRipe(yard, yard.plot);
     writeRipe(yard, next);
-    usePickups.setState({ flights: [], run: null });
+    runInAct(() => usePickups.setState({ flights: [], run: null }));
     await standAt(yard, readPlotSide(yard.plot));
     press(yard, findNearest(yard, PlotPartTrait));
     expect(yard.plot.get(PlotTrait)?.state).toBe("stubble");
@@ -72,6 +73,7 @@ async function cutFirst(yard: Farmyard, next: Entity) {
         })),
         yard.character,
     );
+    await untilCommitted(yard.farm);
     await act(async () => undefined);
 }
 
@@ -84,6 +86,7 @@ async function pressNext(yard: Farmyard, next: Entity, clicked: boolean) {
         keepVelocity: false,
     });
     stepSeconds(yard.farm, 0.05);
+    await untilCommitted(yard.farm);
     await act(async () => undefined);
     pressInteract(
         yard.farm.world,

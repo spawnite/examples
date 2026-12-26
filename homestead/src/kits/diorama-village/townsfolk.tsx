@@ -37,6 +37,7 @@ import {
     readEach,
     readEvents,
     readTrait,
+    readSecondsSince,
     readSecondsUntil,
     readGameSecondsAfter,
     removeTrait,
@@ -1315,15 +1316,16 @@ interface WalkToBestOptions {
 
 /** Sends `npc` to the best of `picks` points `draw` gives, null for no
  *  pick: the walkable one farthest from where it stands, so a walk never
- *  ends where it starts. With none, it walks nowhere and its step ends. */
+ *  ends where it starts. With none, it walks nowhere, its step ends, and
+ *  this answers false. */
 function walkToBest(
     step: AuthoritativeStep,
     npc: Entity,
     { picks, maxDetour }: WalkToBestOptions,
     draw: (out: Vector3) => Vector3 | null,
-) {
+): boolean {
     const from = npc.get(TransformTrait)?.position;
-    if (!from) return;
+    if (!from) return false;
     let bestX = from.x;
     let bestZ = from.z;
     let bestDistance = -1;
@@ -1346,6 +1348,7 @@ function walkToBest(
         bestDistance = distance;
     }
     setWalkTarget(step, npc, [bestX, bestZ]);
+    return bestDistance >= 0;
 }
 
 /** What `pickAround` takes. */
@@ -1365,21 +1368,30 @@ function pickAround(
     return out.set(x + cosine(angle) * radius, 0, z + sine(angle) * radius);
 }
 
+/** Sends `npc` on a stroll round its home, or all the way home where it
+ *  stands past its wander and no stroll is short enough to take. */
 function answerWander(step: AuthoritativeStep, npc: Entity) {
     const villager = npc.get(VillagerTrait);
-    if (!villager) return;
+    const position = npc.get(TransformTrait)?.position;
+    if (!villager || !position) return;
+    const { homeX, homeZ } = villager;
     const radius = Math.max(villager.wander, wanderNearest);
-    walkToBest(
+    const isStrolling = walkToBest(
         step,
         npc,
         { picks: wanderPicks, maxDetour: strollDetour },
         (out) =>
             pickAround(step, out, {
-                x: villager.homeX,
-                z: villager.homeZ,
+                x: homeX,
+                z: homeZ,
                 radius: randomRange(step, wanderNearest, radius),
             }),
     );
+    if (
+        !isStrolling &&
+        measureLength(position.x - homeX, position.z - homeZ) > radius
+    )
+        setWalkTarget(step, npc, [homeX, homeZ]);
 }
 
 function answerHenWalk(step: AuthoritativeStep, npc: Entity) {
@@ -2124,8 +2136,9 @@ function isLookingAt(npc: Entity, point: Vector3Like) {
     return away.dot(pick) > lookingCosine;
 }
 
-/** Sends a standing villager to look at a player near it, and a post's
- *  villager home once it is pushed off its post. */
+/** Sends a standing villager to look at a player near it, a post's
+ *  villager home once it is pushed off its post, and one whose walk at its
+ *  stop lost its target on that walk again after the shortest pause. */
 function attend(step: AuthoritativeStep) {
     readEach(step.world, villagers, ([villager, npc], entity) => {
         const position = entity.get(TransformTrait)?.position;
@@ -2152,6 +2165,18 @@ function attend(step: AuthoritativeStep) {
             ) > postDrift
         ) {
             sendRoutineEvent(step, entity, TownsfolkEvent.Go);
+            return;
+        }
+        // ponytail: an order's end clears the walk target the interrupted
+        // routine was walking to, and `stay` picks its point before that
+        // walk alone. The orders plugin putting the target back, or running
+        // the step that picked it again, would lift this.
+        if (
+            npc.routine === TownsfolkRoutine.Stay &&
+            npc.step.startsWith("walkToTarget") &&
+            readSecondsSince(step, npc.stepAtSeconds) >= stayPauseSeconds[0]
+        ) {
+            answerStay(step, entity);
             return;
         }
         const nearest = findNearestTarget(step.world, entity, { level: true });
@@ -3436,7 +3461,7 @@ export const townsfolk = definePlugin(() => ({
             name: "attend",
             phase: Phase.Rules,
             description:
-                "Turns a standing villager to a player near it, and sends a post's villager back once pushed off its post.",
+                "Turns a standing villager to a player near it, sends a post's villager back once pushed off its post, and starts a stroll an order cut short again.",
             run: attend,
         }),
         defineSystem({

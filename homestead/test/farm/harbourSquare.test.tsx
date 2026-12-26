@@ -4,12 +4,11 @@ import {
     findCharacter,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     writeCommand,
 } from "@spawnite/engine/core";
 import { countItem } from "@spawnite/engine/inventory";
-import { addPlayer, type Scene } from "@spawnite/engine/testing";
+import { type Scene } from "@spawnite/engine/testing";
 import {
     BuildStageTrait,
     RequestBoardTrait,
@@ -69,8 +68,10 @@ import {
     travel,
     walkRoad,
     type Farmyard,
+    joinWithSave,
 } from "./farmyard";
 import { meetWorkings } from "./mineYard";
+import { setTrait } from "../writes";
 
 //  The harbour's market square trades from the first visit: its stall
 //  buys at the farm's steady prices, and its board pins special requests
@@ -209,8 +210,7 @@ it("pins nothing on a harbour opened by its address on a new farm, where nobody 
 }) => {
     const { world, session } = loadFarmWorld(null);
     const farm = await scene(Harbour, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    joinWithSave(world, session);
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
 
@@ -247,8 +247,7 @@ it("keeps the harbour board's requests in the harbour's part through a save and 
 
     const { world, session } = loadFarmWorld(record);
     const there = await scene(Harbour, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(there, 0.1);
     await act(async () => undefined);
     const [board] = world.query(RequestBoardTrait);

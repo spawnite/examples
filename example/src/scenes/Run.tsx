@@ -36,6 +36,9 @@ export const startPositions: Position[] = [
     [6.5, 0, 0],
     [-4, 0, 0],
 ];
+/** The way each run starts the player and the camera: 0 looks down -z, at
+ *  the ball and the rings behind it. */
+const startFacing = 0;
 /** One coin on the approach and two clear of the shots. */
 export const coinPositions: Position[] = [
     [1.25, 0.8, -3.2],
@@ -60,8 +63,9 @@ export function Run() {
             <Robot position={startPositions[0]} />
             <Match scoreCoins={false} scoreToWin={ringPositions.length}>
                 {/*  Play again resets only the pieces inside Match and
-                    returns the players to their starting spots. */}
-                <SpawnPoints points={startPositions} />
+                    returns the players to their starting spots, facing the
+                    goal, the camera behind them. */}
+                <SpawnPoints points={startPositions} facing={startFacing} />
                 {coinPositions.map((position) => (
                     <Coin key={position.join()} position={position} />
                 ))}
@@ -73,7 +77,7 @@ export function Run() {
             <Tree position={treePosition} />
             {/*  What draws the scene: the page mounts it, a room never. */}
             <Views>
-                <RunCamera />
+                <RunCamera facing={startFacing} />
                 <RunFeedback />
                 <RunScore />
                 <BackToLobby />

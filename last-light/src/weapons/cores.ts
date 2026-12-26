@@ -3,7 +3,8 @@ import { type HitZone } from "@spawnite/engine/core";
 import { ShadeKind, shadeSurfaces } from "../night/shades";
 import { guardianScale, throwerScale } from "../creatures/kindScales";
 import {
-    type TimedZones,
+    readWardenParts,
+    type TimedHead,
     wardenZoneData,
     type ZoneCapsule,
     type ZonePart,
@@ -118,15 +119,8 @@ interface KindHeads {
     moments: readonly TimedCore[];
     timelines?: Readonly<Partial<Record<KindTimeline, readonly TimedCore[]>>>;
     /** The parts of its look past its head a shot strikes for its body
-     *  damage, in each pose, moment and timeline frame, where it has any:
-     *  none where left out. */
-    parts?: {
-        poses: Readonly<Partial<Record<KindPose, readonly PartZone[]>>>;
-        moments: readonly (readonly PartZone[])[];
-        timelines?: Readonly<
-            Partial<Record<KindTimeline, readonly (readonly PartZone[])[]>>
-        >;
-    };
+     *  damage in a pose, moment or timeline frame: none where left out. */
+    readParts?: (pose: KindHead) => readonly PartZone[];
 }
 
 /** A capsule from `at` to `to`, `radius` round. */
@@ -242,33 +236,27 @@ const readZonePart = ([name, at]: ZonePart): PartZone => ({
     ...readZoneCapsule(at),
 });
 
-/** A timeline's heads and parts, frame by frame. */
-const readTimed = (frames: readonly TimedZones[]) => ({
-    heads: frames.map(([end, head]): TimedCore => [end, readZoneCapsule(head)]),
-    parts: frames.map(([, , parts]) => parts.map(readZonePart)),
-});
+/** A timeline's heads, frame by frame. */
+const readTimed = (frames: readonly TimedHead[]) =>
+    frames.map(([end, head]): TimedCore => [end, readZoneCapsule(head)]);
 
-const wardenBlow = readTimed(wardenZoneData.timelines.blow);
-const wardenTimelines = {
-    [KindTimeline.FlinchLeft]: readTimed(
-        wardenZoneData.timelines["flinch-left"],
-    ),
-    [KindTimeline.FlinchRight]: readTimed(
-        wardenZoneData.timelines["flinch-right"],
-    ),
-    [KindTimeline.Notice]: readTimed(wardenZoneData.timelines.notice),
-    [KindTimeline.Kneel]: readTimed(wardenZoneData.timelines.kneel),
-    [KindTimeline.TurnLeft]: readTimed(wardenZoneData.timelines["turn-left"]),
-    [KindTimeline.TurnRight]: readTimed(wardenZoneData.timelines["turn-right"]),
-    [KindTimeline.Roar]: readTimed(wardenZoneData.timelines.roar),
-    [KindTimeline.Throw]: readTimed(wardenZoneData.timelines.throw),
-};
-const wardenPoses = {
-    [KindPose.Standing]: wardenZoneData.poses.standing,
-    [KindPose.Walking]: wardenZoneData.poses.walking,
-    [KindPose.Running]: wardenZoneData.poses.running,
-    [KindPose.Noticing]: wardenZoneData.poses.noticing,
-};
+const { poses: wardenPoses, timelines: wardenTimelines } = wardenZoneData;
+
+/** The warden's parts in `pose`: none in a pose it has no data of. */
+function readWardenPartZones(pose: KindHead): readonly PartZone[] {
+    if (pose === KindPose.Standing)
+        return wardenPoses.standing.parts.map(readZonePart);
+    if (pose === KindPose.Upright) return [];
+    const { poses, timelines } = readWardenParts();
+    const moment = readMoment(pose);
+    const parts =
+        typeof pose === "number"
+            ? timelines.blow[pose]
+            : moment
+              ? timelines[moment.timeline][moment.index]
+              : poses[pose as keyof typeof poses];
+    return (parts ?? []).map(readZonePart);
+}
 
 /** The warden's zones at its draw scale (`./wardenZones.ts`): its long
  *  skull in three capsules at twice the damage, and its antlers, forearms
@@ -287,36 +275,18 @@ const wardenHeads: KindHeads = {
         [KindPose.Running]: readZoneCapsule(wardenPoses.running.head),
         [KindPose.Noticing]: readZoneCapsule(wardenPoses.noticing.head),
     },
-    moments: wardenBlow.heads,
+    moments: readTimed(wardenTimelines.blow),
     timelines: {
-        [KindTimeline.FlinchLeft]: wardenTimelines["flinch-left"].heads,
-        [KindTimeline.FlinchRight]: wardenTimelines["flinch-right"].heads,
-        [KindTimeline.Notice]: wardenTimelines.notice.heads,
-        [KindTimeline.Kneel]: wardenTimelines.kneel.heads,
-        [KindTimeline.TurnLeft]: wardenTimelines["turn-left"].heads,
-        [KindTimeline.TurnRight]: wardenTimelines["turn-right"].heads,
-        [KindTimeline.Roar]: wardenTimelines.roar.heads,
-        [KindTimeline.Throw]: wardenTimelines.throw.heads,
+        [KindTimeline.FlinchLeft]: readTimed(wardenTimelines["flinch-left"]),
+        [KindTimeline.FlinchRight]: readTimed(wardenTimelines["flinch-right"]),
+        [KindTimeline.Notice]: readTimed(wardenTimelines.notice),
+        [KindTimeline.Kneel]: readTimed(wardenTimelines.kneel),
+        [KindTimeline.TurnLeft]: readTimed(wardenTimelines["turn-left"]),
+        [KindTimeline.TurnRight]: readTimed(wardenTimelines["turn-right"]),
+        [KindTimeline.Roar]: readTimed(wardenTimelines.roar),
+        [KindTimeline.Throw]: readTimed(wardenTimelines.throw),
     },
-    parts: {
-        poses: {
-            [KindPose.Standing]: wardenPoses.standing.parts.map(readZonePart),
-            [KindPose.Walking]: wardenPoses.walking.parts.map(readZonePart),
-            [KindPose.Running]: wardenPoses.running.parts.map(readZonePart),
-            [KindPose.Noticing]: wardenPoses.noticing.parts.map(readZonePart),
-        },
-        moments: wardenBlow.parts,
-        timelines: {
-            [KindTimeline.FlinchLeft]: wardenTimelines["flinch-left"].parts,
-            [KindTimeline.FlinchRight]: wardenTimelines["flinch-right"].parts,
-            [KindTimeline.Notice]: wardenTimelines.notice.parts,
-            [KindTimeline.Kneel]: wardenTimelines.kneel.parts,
-            [KindTimeline.TurnLeft]: wardenTimelines["turn-left"].parts,
-            [KindTimeline.TurnRight]: wardenTimelines["turn-right"].parts,
-            [KindTimeline.Roar]: wardenTimelines.roar.parts,
-            [KindTimeline.Throw]: wardenTimelines.throw.parts,
-        },
-    },
+    readParts: readWardenPartZones,
 };
 
 /** The kinds on the common's rig whose head follows a `KindHead`.
@@ -487,14 +457,7 @@ function readPreparedZones(
     if (!byPose) preparedZones.set(kind, (byPose = new Map()));
     const prepared = byPose.get(pose);
     if (prepared) return prepared;
-    const { parts } = kindHeads[kind];
-    const moment = readMoment(pose);
-    const shown =
-        (typeof pose === "number"
-            ? parts?.moments[pose]
-            : moment
-              ? parts?.timelines?.[moment.timeline]?.[moment.index]
-              : parts?.poses[pose as KindPose]) ?? [];
+    const shown = kindHeads[kind].readParts?.(pose) ?? [];
     const zones = [
         readKindHeadZone(kind, pose),
         ...shown.map((part) =>
@@ -638,7 +601,7 @@ const kindZones: { readonly [Kind in ShadeKind]: KindZones<Kind> } = {
     },
     [ShadeKind.Warden]: {
         cores: [wardenHeads.poses[KindPose.Standing]],
-        parts: wardenHeads.parts?.poses[KindPose.Standing] ?? [],
+        parts: readWardenPartZones(KindPose.Standing),
     },
 };
 

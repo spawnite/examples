@@ -32,8 +32,10 @@ When your session has no Spawnite tools, say so to the creator in one sentence b
     - For a look, call `start_playtest` with `tab: false`, then `screenshot`.
     - For anything that moves, call `timeline`.
     - For a model's rig or clips, call `check_model` as `make_model`'s reply names it, and report every fault the sheet shows.
+    - For an avatar you add or change, or an item a hand holds, call `check_model` on the `.vrm` with `hands: true` without being asked. Look at each finger and the palm on both hands, and report every fault. Then `screenshot` the hand round the item in the game, close up.
     - For hit zones that follow a model's bones, run `pnpm exec spawnite play hit-zones` on the playtest and report its worst gap. It fails where a drawn zone stood off where shots are judged for too long, and says not checked where it could not compare such a model: fix the cause it names, or bring a body of the model into view, and run it again.
     - For something that first appears or changes in play, such as an enemy, an item, a placed piece or a HUD effect, profile its first use: a frame that waits on a shader or an effect as it first builds is a stutter every player meets. Adapt `pnpm exec spawnite play profile --drive idle --hitch 25 --press KeyE@1` to the controls that reach it, adding `--trace` for a HUD effect, and check that the action happened, such as by a `spawn` mark in the output. Read the hitches after the loading screen lifts as the guide page `engine/testing/hitches` says, and report an action the run did not reach as untested.
+    - For the moment the loading screen lifts, act on a line in a reply that says `A picture took` or `built in the first 5 s`: a new player's picture can freeze there. `pnpm exec spawnite play profile` says pass or fail for it on an empty shader cache, or not read on a busy machine, and the guide page `learn/troubleshooting` has the fix, under A freeze after the loading screen.
     - When the result is wrong, call `describe_entity` and `read_console`.
 
     Say what passed, what failed, and what is unproven.

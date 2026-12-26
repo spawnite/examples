@@ -58,16 +58,6 @@ import { findGroundMaterial } from "./groundMaterial";
 //  effects, or the engine's Reduced motion, takes the dim, the kick, the
 //  travelling light and the sparks, and tones the flash down.
 
-//  ponytail: a one-loop copy, since the engine's spawn keeps a looping
-//  effect streaming. A spawn that plays one loop itself lifts it.
-const cleaveEmbers = structuredClone(particles.embers);
-cleaveEmbers.object.ps.looping = false;
-cleaveEmbers.object.ps.prewarm = false;
-
-/** Every effect Rootcleaver plays that the kit's own list lacks, which the
- *  scene's `Particles` must hold. */
-export const rootcleaverEffects: readonly object[] = [cleaveEmbers];
-
 /** A soft white disc, bright in the middle, clear at the edge: the glow's
  *  and the dim's picture. */
 function drawSoftDisc(size: number) {
@@ -678,7 +668,7 @@ export function RootcleaverEffects() {
             at.x = cleave.fromX + cleave.aimX * half;
             at.y = cleave.fromY + 0.05;
             at.z = cleave.fromZ + cleave.aimZ * half;
-            effects.spawn(cleaveEmbers, {
+            effects.spawn(particles.embers, {
                 at,
                 yaw,
                 scale: [cleave.front / emberSphere, 0.4, 0.5],

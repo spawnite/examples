@@ -23,7 +23,12 @@ import type { Entity } from "@spawnite/engine/core";
 import { useItemCount } from "@spawnite/engine/inventory";
 import { palette } from "@spawnite/ui";
 import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { readCount, readCountClass, type CountName } from "./countLooks";
+import {
+    noPicture,
+    readCount,
+    readCountClass,
+    type CountName,
+} from "./countLooks";
 import { FarmItem, isFarmItem } from "./items";
 import { coinName } from "./Pickups";
 import {
@@ -152,7 +157,7 @@ function CostCount({ name, held, need, refusals = 0, lack }: CostCountProps) {
     return (
         <Row ref={ref} gap="xs" className="items-center">
             <Image
-                src={image ?? ""}
+                src={image ?? noPicture}
                 label={label}
                 className="size-6 [image-rendering:pixelated]"
             />

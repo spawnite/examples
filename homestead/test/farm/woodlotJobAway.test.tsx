@@ -7,7 +7,6 @@ import {
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import { GatherableTrait, TreeGrowth } from "../../src/kits/diorama-village";
@@ -40,6 +39,7 @@ import {
     plantEverySpot,
     readCrate,
 } from "./woodlotYard";
+import { setTrait } from "../writes";
 
 it("runs the woodlot on while the player is on the farm, within the crate's room, the card counting it by his job", async ({
     scene,

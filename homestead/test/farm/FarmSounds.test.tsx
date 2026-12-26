@@ -5,7 +5,6 @@ import {
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import {
@@ -41,6 +40,8 @@ import {
     standAt,
     type Farmyard,
 } from "./farmyard";
+import { untilCommitted } from "../runInAct";
+import { setTrait } from "../writes";
 
 //  The farm's music and beds as its views mount them, on the farm's own
 //  clock, weather, sales and finish. The engine's Sound and AmbienceZone,
@@ -82,6 +83,7 @@ async function listen(scene: Parameters<typeof openFarm>[0], hour = 12) {
     const yard = await openFarm(scene);
     setTimeOfDay(requireAuthority(yard.farm.world), hour);
     stepSeconds(yard.farm, 0.1);
+    await untilCommitted(yard.farm);
     const view = await create(
         <WorldProvider world={yard.farm.world}>
             <FarmSounds />
@@ -97,6 +99,7 @@ async function listen(scene: Parameters<typeof openFarm>[0], hour = 12) {
 
 /** Steps the farm `seconds`, drawing the views again. */
 async function step({ farm }: Farmyard, seconds: number) {
+    await untilCommitted(farm);
     await act(async () => {
         stepSeconds(farm, seconds);
         //  As a page's frame hands its views the events of its steps.
@@ -286,6 +289,7 @@ it("plays the hour of the map it is mounted for, and starts the next map's track
             <FarmSounds hour={mapShownHours[map]} />
         </WorldProvider>
     );
+    await untilCommitted(yard.farm);
     const view = await create(soundsOf(FarmMap.Glade));
     const nightBed = farmBeds[DayHalf.Night].url;
     expect(tracks.get(day.url)?.volume).toBe(day.volume);

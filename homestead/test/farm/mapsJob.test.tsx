@@ -9,7 +9,6 @@ import {
     setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
-import { addPlayer } from "@spawnite/engine/testing";
 import { ArrivalReportTrait } from "../../src/farm/arrival";
 import { FarmItem } from "../../src/farm/items";
 import { FarmMap } from "../../src/farm/maps";
@@ -38,6 +37,7 @@ import {
     standAt,
     travel,
     villageRoadPosition,
+    joinWithSave,
 } from "./farmyard";
 import {
     standingSpot,
@@ -128,8 +128,7 @@ it("runs Hazel's job through the hours the game stood closed once the player wal
 
     const { world, session } = loadFarmWorld(record);
     const there = await scene(Village, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(there, 0.5);
     await act(async () => undefined);
     const character = findCharacter(world, player);
@@ -179,8 +178,7 @@ it("keeps Hazel's job in the farm's part through a load that returns the player 
 
     const { world, session } = loadFarmWorld(record);
     const there = await scene(Village, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    joinWithSave(world, session);
     stepSeconds(there, 1);
     await act(async () => undefined);
 

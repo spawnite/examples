@@ -7,7 +7,6 @@ import {
     readTickRate,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     type Entity,
 } from "@spawnite/engine/core";
@@ -64,6 +63,7 @@ import {
     standAt,
     type Farmyard,
 } from "./farmyard";
+import { setTrait } from "../writes";
 
 /** The stages `workshop` has been raised by. */
 const readStage = (workshop: Entity) => workshop.get(BuildStageTrait)?.stage;

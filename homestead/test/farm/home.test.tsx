@@ -8,7 +8,6 @@ import {
     InteractTrait,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     TransformTrait,
     type Entity,
@@ -65,6 +64,7 @@ import {
     travel,
     type Farmyard,
 } from "./farmyard";
+import { setTrait } from "../writes";
 
 const findHome = ({ farm }: Farmyard): Entity =>
     farm.world.query(HomeTrait)[0] ??

@@ -4,7 +4,6 @@ import { describe, expect } from "vitest";
 import {
     readTickRate,
     requireAuthority,
-    setTrait,
     stepSeconds,
     writeCommand,
 } from "@spawnite/engine/core";
@@ -67,6 +66,7 @@ import {
     readCardLoaves,
     readFarmAwaySeconds,
 } from "./cartAwayYard";
+import { setTrait } from "../writes";
 
 /** Fills the village's larder with bread, or empties it. */
 function setLarderBread({ farm }: Yard, bread: number) {

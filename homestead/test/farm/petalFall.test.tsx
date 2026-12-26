@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { usePetalFall, type PetalFallOptions } from "../../src/farm/petalFall";
 
 //  The engine's follow and its handle are pinned by their own tests; the
-//  mock counts each handle's stops, since a second stop orphans an emitter.
+//  mock counts each handle's stops, so a fall that never ended shows.
 
 const stops = new Map<Object3D, number>();
 const playing = () => [...stops.values()].filter((count) => count === 0);

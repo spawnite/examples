@@ -3,7 +3,6 @@ import { act } from "react";
 import { expect } from "vitest";
 import {
     addLinearVelocity,
-    addTrait,
     CharacterTrait,
     editTrait,
     holdInput,
@@ -14,7 +13,6 @@ import {
     readTickRate,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     stepUntil,
     TalkingTrait,
@@ -93,6 +91,7 @@ import {
     type Farmyard,
 } from "./farmyard";
 import { ForgeTool, ForgedTrait, isForged } from "../../src/farm/forged";
+import { addTrait, setTrait } from "../writes";
 
 //  The smith's forge on the harbour's craft street: each of its three
 //  tools forged once for the mine's ore and coins at the anvil, in the

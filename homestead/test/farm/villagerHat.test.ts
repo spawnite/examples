@@ -20,7 +20,7 @@ describe("readSeasonHat", () => {
 
 describe("useSeasonHat", () => {
     afterEach(() => {
-        useChristmasSwitch.setState({ isForced: false });
+        act(() => useChristmasSwitch.setState({ isForced: false }));
         vi.useRealTimers();
     });
 

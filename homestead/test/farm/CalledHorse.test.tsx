@@ -24,6 +24,7 @@ import {
     MountTrait,
 } from "../../src/farm/horse.plugin";
 import { it, openFarm } from "./farmyard";
+import { untilCommitted } from "../runInAct";
 
 //  The horse's call as the character's view reads it: on foot with the
 //  horse coming from the render that sees the mount, and for the game's
@@ -70,6 +71,7 @@ it(
             horse: ProductOwnership.Bought,
         });
         const renders: CallRender[] = [];
+        await untilCommitted(farm);
         const renderer = await create(
             <WorldProvider world={farm.world}>
                 <CallProbe character={character} renders={renders} />
@@ -124,6 +126,7 @@ it.for([
             horse: ProductOwnership.Bought,
         });
         const renders: CallRender[] = [];
+        await untilCommitted(farm);
         const renderer = await create(
             <WorldProvider world={farm.world}>
                 <CallProbe character={character} renders={renders} />
@@ -164,6 +167,7 @@ it.for([
             horse: ProductOwnership.Bought,
         });
         const renders: CallRender[] = [];
+        await untilCommitted(farm);
         const renderer = await create(
             <WorldProvider world={farm.world}>
                 <CallProbe character={character} renders={renders} />

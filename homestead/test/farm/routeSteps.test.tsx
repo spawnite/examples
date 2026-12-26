@@ -1,12 +1,9 @@
 // @vitest-environment node
 import { type Position } from "@spawnite/engine";
 import {
-    addTrait,
     destroy,
-    removeTrait,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     stepUntil,
     writeCommand,
@@ -96,6 +93,8 @@ import {
     requireQuay,
     setClock,
 } from "./harbourYard";
+import { addTrait, removeTrait, setTrait } from "../writes";
+import { commitWrites, runInAct } from "../runInAct";
 
 //  Each step of the book's Route tab, played as its words say, must stand
 //  to do before the act its words name and tick on it, and the goal plate
@@ -260,7 +259,9 @@ const farmWalk: readonly RouteAct<Farmyard>[] = [
         end: GuideStep.BuildMill,
         act: async (yard) => {
             holdBuildCosts(yard);
-            standWorkshopBuilt(yard, mill.name);
+            await commitWrites(yard.farm, () =>
+                standWorkshopBuilt(yard, mill.name),
+            );
         },
     },
     {
@@ -270,7 +271,9 @@ const farmWalk: readonly RouteAct<Farmyard>[] = [
             give(yard, { [FarmItem.Flour]: 1 });
             await settle(yard);
             expectPlateAndBookAgree(yard.farm.world);
-            standWorkshopBuilt(yard, bakery.name);
+            await commitWrites(yard.farm, () =>
+                standWorkshopBuilt(yard, bakery.name),
+            );
         },
     },
     {
@@ -396,7 +399,10 @@ const villageWalk: readonly RouteAct<Farmyard>[] = [
     },
     {
         end: GuideStep.BuildVillageBakery,
-        act: async (yard) => standWorkshopBuilt(yard, villageBakery.name),
+        act: (yard) =>
+            commitWrites(yard.farm, () =>
+                standWorkshopBuilt(yard, villageBakery.name),
+            ),
     },
     { end: GuideStep.HireBaker, act: hireVillager(VillageHouse.Baker) },
     {
@@ -405,19 +411,22 @@ const villageWalk: readonly RouteAct<Farmyard>[] = [
         act: async (yard) => {
             keepHazelWorking(yard);
             await repairHouse(yard, VillageHouse.CartDriver);
-            hireTobin(yard);
-            setTrait(
-                requireAuthority(yard.farm.world),
-                yard.farm.world,
-                CartTrait,
-                { delivered: 1 },
-            );
+            await commitWrites(yard.farm, () => {
+                hireTobin(yard);
+                setTrait(
+                    requireAuthority(yard.farm.world),
+                    yard.farm.world,
+                    CartTrait,
+                    { delivered: 1 },
+                );
+            });
         },
     },
     {
         //  The order handed over opens the harbour's road.
         end: GuideStep.FillOrder,
-        act: async (yard) => openMap(yard, FarmMap.Harbour),
+        act: (yard) =>
+            commitWrites(yard.farm, () => openMap(yard, FarmMap.Harbour)),
     },
 ];
 
@@ -452,7 +461,10 @@ const keepDoorOpen = ({ farm }: Pick<Farmyard, "farm">, door: MineDoor) =>
 /** The harbour's Route steps, then the mine's, each with the act its
  *  words name. */
 const harbourWalk: readonly RouteAct<Yard>[] = [
-    { end: GuideStep.BuildQuay, act: async (yard) => buildQuay(yard) },
+    {
+        end: GuideStep.BuildQuay,
+        act: (yard) => commitWrites(yard.farm, () => buildQuay(yard)),
+    },
     {
         end: GuideStep.LoadShip,
         act: async (yard) => {
@@ -469,7 +481,10 @@ const harbourWalk: readonly RouteAct<Yard>[] = [
             stepSeconds(yard.farm, 1);
         },
     },
-    { end: GuideStep.OpenHill, act: async (yard) => openHillSite(yard) },
+    {
+        end: GuideStep.OpenHill,
+        act: (yard) => commitWrites(yard.farm, () => openHillSite(yard)),
+    },
     {
         end: GuideStep.RepairCarter,
         act: async (yard) => {
@@ -480,51 +495,63 @@ const harbourWalk: readonly RouteAct<Yard>[] = [
     },
     {
         end: GuideStep.BuildCraftStreet,
-        act: async (yard) => buildCraftStreet(yard),
+        act: (yard) => commitWrites(yard.farm, () => buildCraftStreet(yard)),
     },
     {
         end: GuideStep.ShipOnItsOwn,
-        act: async ({ farm }) =>
-            setTrait(
-                requireAuthority(farm.world),
-                farm.world,
-                QuayHandLoadTrait,
-                {
-                    isShipLoadedByHand: true,
-                },
+        act: ({ farm }) =>
+            commitWrites(farm, () =>
+                setTrait(
+                    requireAuthority(farm.world),
+                    farm.world,
+                    QuayHandLoadTrait,
+                    { isShipLoadedByHand: true },
+                ),
             ),
     },
     {
         end: GuideStep.MineCopper,
-        act: async (yard) => markMilestones(yard, { isMouthSeamMined: true }),
+        act: (yard) =>
+            commitWrites(yard.farm, () =>
+                markMilestones(yard, { isMouthSeamMined: true }),
+            ),
     },
     {
         end: GuideStep.MineWorkings,
-        act: async (yard) => {
-            keepDoorOpen(yard, MineDoor.Main);
-            markMilestones(yard, {
-                firstSeams: { [MineRoom.Workings]: "seam" },
-            });
-        },
+        act: (yard) =>
+            commitWrites(yard.farm, () => {
+                keepDoorOpen(yard, MineDoor.Main);
+                markMilestones(yard, {
+                    firstSeams: { [MineRoom.Workings]: "seam" },
+                });
+            }),
     },
-    { end: GuideStep.ForgeTool, act: async (yard) => forgeEveryTool(yard) },
+    {
+        end: GuideStep.ForgeTool,
+        act: (yard) => commitWrites(yard.farm, () => forgeEveryTool(yard)),
+    },
     {
         end: GuideStep.CrossDrift,
-        act: async (yard) => {
-            keepDoorOpen(yard, MineDoor.West);
-            markMilestones(yard, { isDriftCrossed: true });
-        },
+        act: (yard) =>
+            commitWrites(yard.farm, () => {
+                keepDoorOpen(yard, MineDoor.West);
+                markMilestones(yard, { isDriftCrossed: true });
+            }),
     },
     {
         end: GuideStep.HireMiner,
-        act: async (yard) => markMilestones(yard, { isMinerHired: true }),
+        act: (yard) =>
+            commitWrites(yard.farm, () =>
+                markMilestones(yard, { isMinerHired: true }),
+            ),
     },
     {
         end: GuideStep.CutVein,
-        act: async (yard) => {
-            openGalleryDoor(yard);
-            markMilestones(yard, { isVeinCut: true });
-        },
+        act: (yard) =>
+            commitWrites(yard.farm, () => {
+                openGalleryDoor(yard);
+                markMilestones(yard, { isVeinCut: true });
+            }),
     },
 ];
 
@@ -625,7 +652,7 @@ it("reads a fresh farm's chapter to do before the player's character stands to r
     standChainAt(yard, GuideStep.Sell);
     await settle(yard);
     const { world } = yard.farm;
-    destroy(requireAuthority(world), yard.character);
+    runInAct(() => destroy(requireAuthority(world), yard.character));
     expect(findPlayersCharacter(world)).toBeUndefined();
     expect(
         readRoute(world).find(({ map }) => map === FarmMap.Farm)?.state,

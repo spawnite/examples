@@ -865,12 +865,12 @@ describe("the hold's reads of the sieges", () => {
         const left = core.readTrait(defender, HealUseTrait)?.secondsLeft ?? 0;
         expect(left).toBeGreaterThan(0);
         expect(left - seconds).toBeLessThanOrEqual(0);
-        core.sendPlayerInput(defender, characters.inputs.jump, true);
+        core.holdInput(night, characters.inputs.jump, true);
         tick(night);
         //  The movement launched the jump on that tick.
         expect(defender.get(CharacterTrait)?.verticalSpeed).toBeGreaterThan(0);
         expect(defender.get(CharacterTrait)?.jumpsSinceGrounded).toBe(1);
-        core.sendPlayerInput(defender, characters.inputs.jump, false);
+        core.holdInput(night, characters.inputs.jump, false);
         tick(night);
         tick(night);
         expect(readHealInUse(defender)).toBeNull();

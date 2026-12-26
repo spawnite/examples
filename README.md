@@ -1,6 +1,6 @@
 # Spawnite examples
 
-This repository holds the games you can start a Spawnite game from, one project per folder, for you and your agent to read, copy and build on. Each folder is the project that `create` writes from the template of the same name at release 0.2.4 of the `@spawnite` packages.
+This repository holds the games you can start a Spawnite game from, one project per folder, for you and your agent to read, copy and build on. Each folder is the project that `create` writes from the template of the same name at release 0.2.5 of the `@spawnite` packages.
 
 Spawnite is the multiplayer game engine and platform built for your agent. Your agent writes the game in TypeScript and React on the Spawnite engine, and runs it headless from the command line to step it, take screenshots and test it. You publish the game to players on the web. A game for several players runs in a room the server steps, and a game for one player needs none.
 
@@ -9,7 +9,7 @@ Spawnite is the multiplayer game engine and platform built for your agent. Your 
 To start a game from one of these folders, run the following command:
 
 ```sh
-npx @spawnite/cli@0.2.4 create my-game --template minimal
+npx @spawnite/cli@0.2.5 create my-game --template minimal
 ```
 
 Replace `minimal` with any folder name from the table below. The command runs the release that wrote this repository, so the table and the templates match. `create` writes the game into `my-game` and installs its packages from npm. Then run `npm run dev` in `my-game`, which prints the address to open in your browser. [Install Spawnite](https://wiki.spawnite.com/learn/install/) lists the Node version and the tools you need, and what else `create` takes, such as `--room` for a game friends join.
@@ -29,7 +29,7 @@ Each row is a folder of this repository, and `--template` takes its name:
 | `minimal` | One scene on a plain grid with a character the player controls. | Alone, or in a room with `--room` |
 | `boosted-volleyball` | 2v2 car volleyball on a beach court at sunset: drive, boost, jump, climb and roll into the ball. | In a room |
 
-`npx @spawnite/cli@0.2.4 list` prints the same templates with the parts `spawnite add` writes, which [spawnite/templates](https://github.com/spawnite/templates) holds.
+`npx @spawnite/cli@0.2.5 list` prints the same templates with the parts `spawnite add` writes, which [spawnite/templates](https://github.com/spawnite/templates) holds.
 
 Each release replaces every folder here whole, so a change sent to this repository does not last.
 

@@ -8,7 +8,7 @@ import {
     Stack,
 } from "@spawnite/engine";
 import { AnimatePresence, m } from "motion/react";
-import { readCount } from "../farm/countLooks";
+import { noPicture, readCount } from "../farm/countLooks";
 import { coinName } from "../farm/Pickups";
 import { TradeCoins } from "./TradeCoins";
 import { growInPlace, hiddenWhen } from "./TradeSlot";
@@ -122,7 +122,7 @@ export function OfferCoins({
                     {onTypingChange ? (
                         <Row gap="xs" className="shrink-0">
                             <Image
-                                src={readCount(coinName).image ?? ""}
+                                src={readCount(coinName).image ?? noPicture}
                                 label=""
                                 className="size-6 [image-rendering:pixelated]"
                             />

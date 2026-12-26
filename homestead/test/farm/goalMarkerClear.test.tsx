@@ -1,12 +1,7 @@
 // @vitest-environment node
 import { act } from "@react-three/test-renderer";
 import { useThree, type RootState } from "@react-three/fiber";
-import {
-    requireAuthority,
-    setTrait,
-    stepSeconds,
-    teleport,
-} from "@spawnite/engine/core";
+import { requireAuthority, stepSeconds, teleport } from "@spawnite/engine/core";
 import { renderViewForTest } from "@spawnite/engine/testing/page";
 import { useLayoutEffect } from "react";
 import { Vector3 } from "three";
@@ -33,6 +28,8 @@ import {
     standBefore,
     stepUntilAct,
 } from "./dummyYard";
+import { setTrait } from "../writes";
+import { untilCommitted } from "../runInAct";
 
 //  The guide's marker stands where the player can see it: its picture
 //  never rests against the goal plate in the corner, and the stall's
@@ -84,13 +81,17 @@ async function mountMarker(
     { farm, plot }: Pick<Farmyard, "farm" | "plot">,
     step: GuideStep,
 ) {
+    await untilCommitted(farm);
     const rendered = await renderViewForTest(farm.world, plot, () => (
         <>
             <GuideMarker step={step} harvest={FarmItem.Wheat} dogLine={null} />
             <ReadState />
         </>
     ));
-    return () => act(() => rendered.advanceFrames(1, tick));
+    return async () => {
+        await untilCommitted(farm);
+        await act(() => rendered.advanceFrames(1, tick));
+    };
 }
 
 /** Stands one goal plate on the page, measured at `left`, `right` and

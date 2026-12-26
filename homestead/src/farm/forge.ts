@@ -199,8 +199,10 @@ export function splashWideCan(step: AuthoritativeStep, poured: Entity) {
 /** Splashes from each plot the player poured on, once the wide can is
  *  forged. A villager's own pour keeps a can of theirs. */
 export function pourWideCan(step: AuthoritativeStep) {
+    //  Read before the can is forged too, so it starts from its own pours.
+    const waterings = readEvents(step, PlotWateredEvent);
     if (!isForged(step.world, ForgeTool.WateringCan)) return;
-    for (const { entity, record } of readEvents(step, PlotWateredEvent))
+    for (const { entity, record } of waterings)
         if (entity && record.by?.has(ControlledTrait))
             splashWideCan(step, entity);
 }

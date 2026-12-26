@@ -60,6 +60,10 @@ Use this map to find a feature under `src/`.
 | `weapons/`        | Guns, aiming, firing and reloads.                                                |
 | `woodsman/`       | The keeper's body, animations, pack and held tools.                              |
 
+## How long the tests take
+
+Measured on a computer with 16 threads, `npm test` took about 5 minutes when little else ran as it began. `npm test test/` took about 43 minutes with four workers, while other work shared the computer.
+
 ## Scene guide
 
 The page registers every scene below except `night-bench`. Use that scene for headless benchmarks.

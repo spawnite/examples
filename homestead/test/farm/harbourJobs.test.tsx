@@ -1,11 +1,8 @@
 // @vitest-environment node
 import { expect } from "vitest";
 import {
-    addTrait,
     readGameSeconds,
-    removeTrait,
     requireAuthority,
-    setTrait,
     setTimeOfDay,
     stepSeconds,
     stepUntil,
@@ -50,6 +47,7 @@ import {
     openStall,
     standWorker,
 } from "./harbourYard";
+import { addTrait, removeTrait, setTrait } from "../writes";
 
 //  The hill's two standing jobs on the harbour: the stallkeeper sells the
 //  store's goods at the produce stall, never what the day's ship asks,

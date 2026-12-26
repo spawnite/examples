@@ -22,6 +22,7 @@ import {
     readKindTimelinePose,
     readKindZones,
 } from "../../src/weapons/cores";
+import { wardenParts } from "../../src/weapons/wardenParts";
 import { wardenZoneData } from "../../src/weapons/wardenZones";
 import { listRows, type LoadedHead } from "./headCoverage";
 import {
@@ -471,11 +472,16 @@ const gaitRobeBound = 100;
 it("keeps the warden's hem to a few capsules a timed frame", () => {
     const robes = (parts: readonly (readonly [string, unknown])[]) =>
         parts.filter(([name]) => name === CreatureZone.Robe).length;
-    for (const [name, line] of Object.entries(wardenZoneData.timelines))
-        for (const [end, , parts] of line)
-            expect(robes(parts), `${name} to ${end} s`).toBeLessThanOrEqual(
+    for (const [name, frames] of Object.entries(wardenParts.timelines))
+        frames.forEach((parts, frame) =>
+            expect(robes(parts), `${name} frame ${frame}`).toBeLessThanOrEqual(
                 timedRobeBound,
-            );
-    for (const [name, pose] of Object.entries(wardenZoneData.poses))
-        expect(robes(pose.parts), name).toBeLessThanOrEqual(gaitRobeBound);
+            ),
+        );
+    const { standing } = wardenZoneData.poses;
+    for (const [name, parts] of [
+        ["standing", standing.parts] as const,
+        ...Object.entries(wardenParts.poses),
+    ])
+        expect(robes(parts), name).toBeLessThanOrEqual(gaitRobeBound);
 });

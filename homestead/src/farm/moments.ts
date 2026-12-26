@@ -1253,6 +1253,10 @@ export function advanceMoments(
     shown: ShownMoments | null,
 ) {
     const { world } = step;
+    //  Read while no lesson is left too, so a replay starts from its own.
+    const nights = readEvents(step, NightSleptEvent);
+    const requests = readEvents(step, RequestFilledEvent);
+    const shipLoads = readEvents(step, ShipLoadedEvent);
     const state = world.get(MomentsTrait);
     if (!state || (!state.replay && state.done.length === guideMoments.length))
         return;
@@ -1264,14 +1268,12 @@ export function advanceMoments(
             moment === shown.speaking ||
             (moment === GuideMoment.Arrival && shown.isArrivalShown));
     const read = readMoments(world, {
-        wasNightSlept: readEvents(step, NightSleptEvent).length > 0,
-        wasSpecialRequestFilled: readEvents(step, RequestFilledEvent).some(
-            ({ record }) => {
-                const filled = farmRequestsByName.get(record.request);
-                return !!filled && isHarbourRequest(filled);
-            },
-        ),
-        wasShipLoaded: readEvents(step, ShipLoadedEvent).length > 0,
+        wasNightSlept: nights.length > 0,
+        wasSpecialRequestFilled: requests.some(({ record }) => {
+            const filled = farmRequestsByName.get(record.request);
+            return !!filled && isHarbourRequest(filled);
+        }),
+        wasShipLoaded: shipLoads.length > 0,
     });
     if (!read) return;
     let due: GuideMoment[] | null = null;

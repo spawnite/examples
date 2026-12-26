@@ -1,17 +1,13 @@
 import { act } from "react";
 import { expect } from "vitest";
 import {
-    addTrait,
     readGameSeconds,
-    removeTrait,
     requireAuthority,
-    setTrait,
     stepSeconds,
     type Entity,
 } from "@spawnite/engine/core";
 import { countItem } from "@spawnite/engine/inventory";
 import {
-    addPlayer,
     pressInteract,
     readHeldEvents,
     type Scene,
@@ -87,7 +83,9 @@ import {
     travel,
     villageRoadPosition,
     type Farmyard,
+    joinWithSave,
 } from "./farmyard";
+import { addTrait, removeTrait, setTrait } from "../writes";
 
 //  The village's road to the harbour opens on three steps the gate's card
 //  shows: Elsie at the bakery's job, Tobin's cart run once on its own,
@@ -596,8 +594,7 @@ it("keeps a new farm's guide at its held lane on a mine opened by its address", 
 }) => {
     const { world, session } = loadFarmWorld(null);
     const farm = await scene(Mine, world);
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    joinWithSave(world, session);
     stepSeconds(farm, 1);
     expect(world.get(FarmMapTrait)?.map).toBe(FarmMap.Mine);
     expect(readGuideStep(world)).toBe(GuideStep.ClearLane);

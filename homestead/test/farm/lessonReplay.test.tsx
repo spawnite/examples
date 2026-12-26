@@ -4,7 +4,6 @@ import { expect } from "vitest";
 import {
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     writeCommand,
 } from "@spawnite/engine/core";
@@ -44,6 +43,7 @@ import {
     standWorkshopBuilt,
     type Farmyard,
 } from "./farmyard";
+import { setTrait } from "../writes";
 
 //  The welcome card's two choices and "Replay lessons", as the objective
 //  page's "What a returning player sees" and "Replay lessons" set them.

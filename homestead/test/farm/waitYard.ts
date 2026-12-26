@@ -1,7 +1,6 @@
 import {
     readGameSeconds,
     requireAuthority,
-    setTrait,
     writeCommand,
     type Entity,
 } from "@spawnite/engine/core";
@@ -27,6 +26,7 @@ import {
     type Farmyard,
 } from "./farmyard";
 import { standGuideAt } from "./guideYard";
+import { setTrait } from "../writes";
 
 /** Presses the track icon on `item`, as a bag row does. */
 export function track(yard: Farmyard, item: FarmItem) {

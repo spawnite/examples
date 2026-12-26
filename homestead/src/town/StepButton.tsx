@@ -1,15 +1,8 @@
 import { Button, ButtonVariant, Icon } from "@spawnite/engine";
-import { useEffect, useEffectEvent, useRef } from "react";
 
-/** How long a press is held before it starts to repeat. */
-const holdDelayMs = 400;
-
-/** The time between repeats once a hold runs. */
-const repeatMs = 70;
-
-/** The repeats at each step size before the step grows by one, so a hold
- *  speeds up the longer it lasts: about 110 in three seconds. */
-const repeatsPerSpeed = 8;
+/** The steps of one size before the size grows by one, so a hold speeds up
+ *  the longer it lasts: about 110 in three seconds. */
+const stepsPerSize = 8;
 
 /** The largest step a hold reaches. */
 const maxStep = 10;
@@ -42,69 +35,19 @@ export function StepButton({
     onStep,
     className = "",
 }: StepButtonProps) {
-    const ref = useRef<HTMLButtonElement>(null);
-    const stopHold = useRef<() => void>(undefined);
-    //  The click that ends a hold steps nothing more.
-    const isHoldEnding = useRef(false);
-    const step = useEffectEvent((count: number) => onStep(count));
-
-    //  ponytail: the engine's Button takes no pointer handlers and has no
-    //  hold to repeat, so the hold listens on its element. A `repeat`
-    //  option on Button would lift it once a second game steps a count.
-    useEffect(() => {
-        const button = ref.current;
-        if (!button || disabled) return;
-        const startHold = (down: PointerEvent) => {
-            //  A right click never presses the button, so it holds nothing,
-            //  and a second finger leaves the first one's hold running.
-            if (down.button !== 0 || stopHold.current) return;
-            let repeats = 0;
-            let timer: ReturnType<typeof setTimeout>;
-            const repeat = () => {
-                isHoldEnding.current = true;
-                step(
-                    Math.min(
-                        maxStep,
-                        1 + Math.floor(repeats / repeatsPerSpeed),
-                    ),
-                );
-                repeats += 1;
-                timer = setTimeout(repeat, repeatMs);
-            };
-            timer = setTimeout(repeat, holdDelayMs);
-            const endHold = (up?: PointerEvent) => {
-                //  Another finger's release leaves this hold running.
-                if (up && up.pointerId !== down.pointerId) return;
-                clearTimeout(timer);
-                window.removeEventListener("pointerup", endHold);
-                window.removeEventListener("pointercancel", endHold);
-                stopHold.current = undefined;
-                //  The release's click lands in this same task, after it.
-                setTimeout(() => {
-                    isHoldEnding.current = false;
-                });
-            };
-            window.addEventListener("pointerup", endHold);
-            window.addEventListener("pointercancel", endHold);
-            stopHold.current = endHold;
-        };
-        button.addEventListener("pointerdown", startHold);
-        return () => {
-            button.removeEventListener("pointerdown", startHold);
-            stopHold.current?.();
-        };
-    }, [disabled]);
-
     return (
         <Button
-            ref={ref}
             variant={ButtonVariant.Plain}
             label={label}
             disabled={disabled}
-            onPress={() => {
-                if (!isHoldEnding.current) onStep(1);
+            onPress={() => onStep(1)}
+            repeat={{
+                onRepeat: (count) =>
+                    onStep(
+                        Math.min(maxStep, 1 + Math.floor(count / stepsPerSize)),
+                    ),
             }}
-            className={`${tabClass} min-h-0 min-w-0 touch-manipulation justify-center p-0 select-none [-webkit-touch-callout:none] ${className}`}
+            className={`${tabClass} min-h-0 min-w-0 justify-center p-0 ${className}`}
         >
             <Icon
                 name={icon}

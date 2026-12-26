@@ -1,11 +1,9 @@
 import {
-    addTrait,
     DayClockTrait,
     findTimeOfDay,
     readTickRate,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import type { Scene } from "@spawnite/engine/testing";
@@ -41,6 +39,8 @@ import {
     type Farmyard,
 } from "./farmyard";
 import { buildWorkshops, findCrate, findHand } from "./farmJobYard";
+import { addTrait, setTrait } from "../writes";
+import { commitWrites } from "../runInAct";
 
 //  The farm with Hazel on her job and Tobin on his, left for the village
 //  or waited on, shared by the cart's standard file off the farm and its
@@ -253,13 +253,15 @@ export function hireBefore(yard: Yard, hour: number) {
 /** The farm with `loaves` in Hazel's crate, the road open. */
 export async function openFarmWithBread(scene: Scene, loaves: number) {
     const yard = await openSavedFarm(scene, null);
-    openRoad(yard);
-    setTrait(
-        requireAuthority(yard.farm.world),
-        findJobCrate(yard, VillagerJob.Farm),
-        JobCrateTrait,
-        { goods: { [FarmItem.Bread]: loaves } },
-    );
+    await commitWrites(yard.farm, () => {
+        openRoad(yard);
+        setTrait(
+            requireAuthority(yard.farm.world),
+            findJobCrate(yard, VillagerJob.Farm),
+            JobCrateTrait,
+            { goods: { [FarmItem.Bread]: loaves } },
+        );
+    });
     return yard;
 }
 

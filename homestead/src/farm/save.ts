@@ -13,6 +13,7 @@ import {
     readGameSeconds,
     readSecondsSince,
     readTriggerOccupants,
+    readUnixSeconds,
     setTimeOfDay,
     setTrait,
     TransformTrait,
@@ -170,7 +171,7 @@ import {
 } from "./postTraining";
 import { DummyTrainingTrait } from "./dummyTraining";
 import { findMouth, MineMouthTrait, mouthRules } from "./mineDoors";
-import { readWallSeconds, readSavedAtSeconds } from "./saves/clock";
+import { markLoadHere, readLastHereSeconds } from "./lastHere";
 import {
     gladeLandVersion,
     passedVersions,
@@ -787,8 +788,8 @@ const savedLand = z.object({
         done: z.array(savedMoment),
         crop: z.nullable(z.enum(FarmCrop)),
     }),
-    /** The wall clock's seconds since 1970 as the record was read, from
-     *  which a load counts the seconds the game stood closed. */
+    /** The Unix clock's seconds the player was last here, as play marked
+     *  them, from which a load counts the seconds the game stood closed. */
     savedAtSeconds: z.nullable(z.number()),
     /** The hour of the day as the record was read. */
     hour: z.nullable(z.number().check(z.gte(0), z.lt(24))),
@@ -2154,7 +2155,7 @@ function readLand(world: World): SavedLand {
             done: [...(world.get(MomentsTrait)?.done ?? [])],
             crop: world.get(MomentsTrait)?.crop ?? null,
         },
-        savedAtSeconds: readSavedAtSeconds(world),
+        savedAtSeconds: readLastHereSeconds(world),
         hour: kept?.hour ?? readClockHour(world),
         day,
         spell: world.get(FarmCalendarTrait)?.spell ?? null,
@@ -2411,20 +2412,17 @@ export const farmLand = defineSave({
     schema: keptLand,
     read: ({ world }) => readLand(world),
     restore: ({ world, writer }, saved) => {
-        //  The game stood closed from the read to this load, and the
+        //  The game stood closed from the last mark to this load, and the
         //  load moves the farm's clock and calendar on by it, up to the
         //  cap, as a slept night moves them: every map stood behind that
         //  much longer, and runs it as the player next stands on it.
-        // ponytail: the wall clock of the page that loads; a save's own
-        // commit time from the engine would trust no device.
-        const wallSeconds = readWallSeconds();
         //  A new farm's glade stands outside the farm's days, so its clock
         //  waits at the wake hour however long the game stood closed, and
         //  opens there, so the calendar meets no dawn in the move.
         const isGlade = saved.map === FarmMap.Glade;
         const closedSeconds = isGlade
             ? 0
-            : readClosedSeconds(saved.savedAtSeconds, wallSeconds);
+            : readClosedSeconds(saved.savedAtSeconds, readUnixSeconds(world));
         const move = readClosedMove({
             seconds: closedSeconds,
             hour: isGlade ? wakeHour : saved.hour,
@@ -2434,11 +2432,10 @@ export const farmLand = defineSave({
             closedSeconds,
             move,
             fromDay: saved.day,
-            creditedAtSeconds: Math.max(
-                saved.savedAtSeconds ?? -Infinity,
-                wallSeconds,
-            ),
         });
+        // ponytail: the clock of the device that loads, which its player can
+        // set; a save's own commit time from the engine would trust none.
+        markLoadHere(writer, world, saved.savedAtSeconds);
         const now = readGameSeconds(world);
         const maps: Partial<Record<FarmMap, MapLand>> = {};
         for (const [map, part] of Object.entries(saved.maps) as [

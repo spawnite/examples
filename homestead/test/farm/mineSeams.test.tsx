@@ -2,7 +2,6 @@ import { expect } from "vitest";
 import {
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import { countItem } from "@spawnite/engine/inventory";
@@ -45,6 +44,7 @@ import {
     readRecord,
     swingSeconds,
 } from "./farmyard";
+import { setTrait } from "../writes";
 
 //  The mine's sources: an ore seam beside each mouth and the quarry's
 //  boulders, the chapter's pips they fill, and the bag they hold.

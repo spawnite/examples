@@ -15,7 +15,6 @@ import {
     type World,
 } from "@spawnite/engine";
 import { useEffect, useState } from "react";
-import { create } from "zustand";
 import { PackPicker, PackStage, lastLoadLine } from "../town/PackPicker";
 import type { TradeStock } from "../town/trade";
 import { farm } from "./farm.plugin";
@@ -26,18 +25,12 @@ import {
     TownNoteTrait,
     townDoor,
 } from "./townDoor";
+import { closeTownDoor, setDoorGoing, useTownDoor } from "./townDoorStore";
 import { TownDoorTrait } from "./townDoorTrait";
 
 //  Every trip to town opens the picker, so the player sees what goes. The page saves first and presses the door
 //  once the save reads saved, because the platform takes the send only
 //  from a commit it holds.
-
-/** Whether the picker shows. */
-const useTownDoor = create<{ isOpen: boolean }>()(() => ({ isOpen: false }));
-
-/** Opens the farm's door to town, from the signpost or the menu. */
-export const openTownDoor = () => useTownDoor.setState({ isOpen: true });
-const closeTownDoor = () => useTownDoor.setState({ isOpen: false });
 
 /** Seconds the picker waits for the page's save before it gives up. */
 const saveWaitSeconds = 45;
@@ -97,7 +90,7 @@ export function TownDoorPicker() {
     const { status } = useSaveStatus();
     const [pack, setPack] = useState<TradeStock>(emptyStock);
     const [line, setLine] = useState<string | null>(null);
-    const [isGoing, setIsGoing] = useState(false);
+    const isGoing = useTownDoor((state) => state.isGoing);
     const [isPressing, setIsPressing] = useState(false);
     //  Set after a press the platform refused for an older commit, until
     //  the save status leaves saved for the next save.
@@ -133,7 +126,7 @@ export function TownDoorPicker() {
         }).then((result) => {
             setIsPressing(false);
             if (result.status !== CommandStatus.Refused) {
-                setIsGoing(false);
+                setDoorGoing(false);
                 return;
             }
             if (result.reason === DoorRefusal.Unsaved) {
@@ -141,7 +134,7 @@ export function TownDoorPicker() {
                 save();
                 return;
             }
-            setIsGoing(false);
+            setDoorGoing(false);
             setLine(doorLines[result.reason] || null);
         });
     }, [isGoing, isPressing, isWaitingSave, status, pack, world]);
@@ -149,7 +142,7 @@ export function TownDoorPicker() {
     useEffect(() => {
         if (!isGoing) return;
         const timer = setTimeout(() => {
-            setIsGoing(false);
+            setDoorGoing(false);
             setLine(unsavedLine);
         }, saveWaitSeconds * 1000);
         return () => clearTimeout(timer);
@@ -172,6 +165,9 @@ export function TownDoorPicker() {
         return () => clearInterval(timer);
     }, [isAsking, world]);
 
+    //  A picker that leaves mid-send asks for nothing more.
+    useEffect(() => () => setDoorGoing(false), []);
+
     const go = () => {
         setLine(null);
         if (
@@ -183,7 +179,7 @@ export function TownDoorPicker() {
             return;
         }
         save();
-        setIsGoing(true);
+        setDoorGoing(true);
     };
 
     //  From the press on Go until the answer, and while a load that never

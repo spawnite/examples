@@ -1,10 +1,8 @@
 import { act } from "react";
 import { expect } from "vitest";
 import {
-    addTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     type Entity,
 } from "@spawnite/engine/core";
@@ -35,6 +33,7 @@ import {
     standAt,
     type Farmyard,
 } from "./farmyard";
+import { addTrait, setTrait } from "../writes";
 
 export const readStep = ({ farm }: Farmyard) => readGuideStep(farm.world);
 

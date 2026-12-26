@@ -15,7 +15,7 @@ import { useItemCount } from "@spawnite/engine/inventory";
 import { useEffect, useRef, useState } from "react";
 import { villagePlaces } from "../maps/villagePlaces";
 import { FarmVillager } from "../views/Characters";
-import { readCount, readCountClass } from "./countLooks";
+import { noPicture, readCount, readCountClass } from "./countLooks";
 import { giverLooks } from "./givers";
 import {
     harbourOrder,
@@ -87,7 +87,7 @@ function OrderPrompt() {
                 <PromptKey />
                 Fill
                 <Image
-                    src={look.image ?? ""}
+                    src={look.image ?? noPicture}
                     label={look.label}
                     className="size-5 [image-rendering:pixelated]"
                 />

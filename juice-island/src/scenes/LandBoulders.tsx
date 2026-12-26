@@ -42,9 +42,10 @@ export function LandBoulders() {
     );
     return colliders.map(({ x, z, base, radius, height }) => (
         <Entity
-            //  Keyed by its height too, so a level's new ground stands a
-            //  new fixed body rather than moving this one.
-            key={`${x},${z},${base}`}
+            //  By its place alone: the ground takes its level's shape as the
+            //  scene mounts, and a key that held its height would stand each
+            //  boulder twice, so every edit would start the match again.
+            key={`${x},${z}`}
             position={[x, base + height / 2, z]}
             collider={{ shape: cylinder({ radius, height }) }}
         />

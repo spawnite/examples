@@ -1,7 +1,11 @@
 import { act, render, screen } from "@testing-library/react";
 import { Text, useLoading, useTime } from "@spawnite/engine";
 import { afterEach, expect, it, vi } from "vitest";
-import { HintPanel } from "../../src/hud/HintPanel";
+import {
+    HintPanel,
+    hintSeconds,
+    touchHintSeconds,
+} from "../../src/hud/HintPanel";
 
 const pointer = vi.hoisted(() => ({ isTouch: false }));
 
@@ -35,9 +39,12 @@ function expectFade(start: number, seconds: number) {
     expect(screen.queryByText("Collect the coins")).toBeNull();
 }
 
-it.each([false, true])(
-    "keeps the guide visible throughout play with touch set to %s",
-    (isTouch) => {
+it.each([
+    { isTouch: false, seconds: hintSeconds },
+    { isTouch: true, seconds: touchHintSeconds },
+])(
+    "shows the guide for the game's own seconds, or throughout play where they are null, with touch set to $isTouch",
+    ({ isTouch, seconds }) => {
         pointer.isTouch = isTouch;
         const page = render(
             <HintPanel>
@@ -45,8 +52,10 @@ it.each([false, true])(
             </HintPanel>,
         );
 
-        act(() => useTime.setState({ seconds: 600 }));
-        expect(screen.getByText("Collect the coins")).toBeVisible();
+        if (seconds === null) {
+            act(() => useTime.setState({ seconds: 600 }));
+            expect(screen.getByText("Collect the coins")).toBeVisible();
+        } else expectFade(0, seconds);
         page.unmount();
     },
 );

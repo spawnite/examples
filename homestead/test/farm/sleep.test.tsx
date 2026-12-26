@@ -57,6 +57,7 @@ import {
     villageRoadPosition,
     type Farmyard,
 } from "./farmyard";
+import { runInAct } from "../runInAct";
 
 const readHour = ({ farm }: Farmyard) =>
     findTimeOfDay(farm.world) ?? expect.unreachable("the farm has no clock");
@@ -198,7 +199,13 @@ it("regrows a felled oak through the night, and keeps it whole through a reload"
 }) => {
     const first = await openSavedFarm(scene, null);
     const oak = requireGatherable(first, GatherableKind.Tree);
-    GatherableMachine.send(requireAuthority(first.farm.world), oak, "deplete");
+    runInAct(() =>
+        GatherableMachine.send(
+            requireAuthority(first.farm.world),
+            oak,
+            "deplete",
+        ),
+    );
     await standAtDoorAt(first, bedtimeHour);
     expect(GatherableMachine.read(oak).value).not.toBe("whole");
 

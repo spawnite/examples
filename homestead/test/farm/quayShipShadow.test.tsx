@@ -8,6 +8,7 @@ import { readShipPhase, ShipPhase, shipRules } from "../../src/farm/quay";
 import { readFarmHours } from "../../src/farm/farmHours";
 import { it } from "./farmyard";
 import { openBuiltQuay, readQuayShip, setClock } from "./harbourYard";
+import { untilCommitted } from "../runInAct";
 
 //  The ship's own parts stood in by one kit part each, so the test reads
 //  the still context the quay puts round the ship and nothing of its
@@ -54,6 +55,7 @@ it("holds the ship in the cached shadow while berthed, and casts it live as it c
 }) => {
     const yard = await openBuiltQuay(scene, { day, hour: 6.9 });
     await readyRendererForTest();
+    await untilCommitted(yard.farm);
     const view = await create(
         <WorldProvider world={yard.farm.world}>
             <HarbourQuay />
@@ -63,6 +65,7 @@ it("holds the ship in the cached shadow while berthed, and casts it live as it c
      *  the clock stands at `hour` and a few frames have drawn. */
     const readShipAt = async (hour: number) => {
         setClock(yard, day, hour);
+        await untilCommitted(yard.farm);
         await act(() => view.advanceFrames(3, 1 / 60));
         const ship = readQuayShip(yard) ?? expect.unreachable("no ship");
         const meshes: Mesh[] = [];
@@ -90,6 +93,7 @@ it("holds the ship in the cached shadow while berthed, and casts it live as it c
         phase: ShipPhase.Leaving,
         held: [false],
     });
+    await untilCommitted(yard.farm);
     await act(async () => view.unmount());
 }, 60_000);
 
@@ -125,16 +129,23 @@ it("stands the ship at the mooring before it joins the cached shadow, as it bert
     };
     const moored = { held: true, position: [0, 0, 0], yaw: Math.PI };
     const { dockHour, arriveHours } = shipRules;
+    await untilCommitted(yard.farm);
     const coming = await mount();
+    await untilCommitted(yard.farm);
     await act(async () => setClock(yard, day, dockHour + arriveHours / 2));
+    await untilCommitted(yard.farm);
     await act(() => coming.advanceFrames(3, 1 / 60));
     expect(readJoin(coming).held).toBe(false);
     expect(readJoin(coming).position[2]).toBeGreaterThan(0);
     //  The commit that berths it, before the frame that would place it.
+    await untilCommitted(yard.farm);
     await act(async () => setClock(yard, day, dockHour + arriveHours + 0.02));
     expect(readJoin(coming)).toEqual(moored);
+    await untilCommitted(yard.farm);
     await act(async () => coming.unmount());
+    await untilCommitted(yard.farm);
     const berthed = await mount();
     expect(readJoin(berthed)).toEqual(moored);
+    await untilCommitted(yard.farm);
     await act(async () => berthed.unmount());
 }, 60_000);

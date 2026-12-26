@@ -37,7 +37,7 @@ To play a created copy, run `npm run dev`. Run `npm test` to test it. With anoth
 1. Change one entry in `ringPositions` in `src/scenes/Run.tsx`. Keep its opening within reach of the ball before the 6 m return boundary.
 2. The scene places a `Ring` for each entry inside `Match`. The list's length sets the winning score. `src/entities/Ring.tsx` gives every ring its own `scored` flag.
 3. The `runs` plugin in `src/behaviours/runs.plugin.ts` checks the crossing after physics. `src/game.ts` registers the plugin for both solo and room play.
-4. Run `npm test -- test/balance.test.ts`. If the winning route misses the moved ring, adjust its aim and check the shot in play.
+4. Run `npm test -- test/balance.test.ts`. Its winning route kicks the ball at each ring where you put it, from behind the ball. If a kick misses, the failure names the ring. Try that shot in play: move the ring if you can't make it either, or change the route in the test if you can.
 
 ## Change the controls guide
 

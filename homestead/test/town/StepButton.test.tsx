@@ -47,7 +47,8 @@ describe("StepButton", () => {
 
         const held = onStep.mock.calls.length;
         fireEvent.pointerUp(window);
-        fireEvent.click(key);
+        //  The click a browser sends after the release, `detail` and all.
+        fireEvent.click(key, { detail: 1 });
         wait(1_000);
         expect(onStep).toHaveBeenCalledTimes(held);
 

@@ -2,16 +2,13 @@
 import { expect } from "vitest";
 import { readStandingLand } from "../../src/farm/jobLand";
 import {
-    addTrait,
     findTimeOfDay,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     setTimeOfDay,
     stepSeconds,
     stepUntil,
     type AuthoritativeStep,
-    type Entity,
     type World,
 } from "@spawnite/engine/core";
 import { readKeptMap, writeKeptMap } from "../../src/farm/keptLand";
@@ -63,7 +60,6 @@ import {
     give,
     it,
     standAtDoorAt,
-    type Farmyard,
     leaveEarlier,
     openVillage,
     press,
@@ -84,6 +80,8 @@ import {
     findBaker,
     openWorkingBakery,
     openBakeryVillage,
+    leaveBakeLeft,
+    openOvenPartBaked,
     puddingLarder,
     readBakerCrate,
     readLarder,
@@ -91,6 +89,7 @@ import {
     stockLarder,
     stepUntilBaking,
 } from "./bakeryYard";
+import { addTrait, setTrait } from "../writes";
 
 //  The bakery through time the player spends away from it: on the road, at
 //  the inn, or with the game closed. bakeryJob.test has her work as the
@@ -144,25 +143,6 @@ it.for([false, true])(
         expect(away).toBe(held);
     },
 );
-
-/** The working bakery with her first batch of puddings in the oven,
- *  `leftSeconds` of its bake left, the larder holding two more batches. */
-async function openOvenPartBaked(scene: Scene, leftSeconds: number) {
-    const yard = await openWorkingBakery(scene);
-    const { oven } = stepUntilBaking(yard);
-    leaveBakeLeft(yard, oven, leftSeconds);
-    return { yard, oven };
-}
-
-/** Sets her batch in `oven` to `leftSeconds` of its bake left. */
-function leaveBakeLeft(yard: Farmyard, oven: Entity, leftSeconds: number) {
-    setTrait(requireAuthority(yard.farm.world), oven, WorkshopTrait, {
-        waitStartAtSeconds:
-            readGameSeconds(yard.farm.world) -
-            breadPudding.seconds +
-            leftSeconds,
-    });
-}
 
 /** The puddings `run` stacked for the baker. */
 const readStackedPuddings = (run: NightRun | undefined) =>

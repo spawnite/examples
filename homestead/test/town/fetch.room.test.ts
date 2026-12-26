@@ -1,20 +1,14 @@
 // @vitest-environment node
 import { afterEach, expect, it, onTestFinished } from "vitest";
 import {
-    deliver,
     findKeyEntity,
     PlayerRecordCommitOutcome,
     readPlayerId,
     readTrait,
-    transact,
 } from "@spawnite/engine";
 import { hostPlayerRecord } from "@spawnite/engine/testing";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- a game's network test runs a room, as the room's testing entry serves it
-import {
-    startTestRoom,
-    type TestPage,
-    type TestRoom,
-} from "@spawnite/room/testing";
+import { startTestRoom, type TestRoom } from "@spawnite/room/testing";
 import { FarmItem } from "../../src/farm/items";
 import { DoorRefusal } from "../../src/farm/townDoor";
 import { game } from "../../src/game";
@@ -32,12 +26,13 @@ import {
     townBags,
     type TravellingLoad,
 } from "../../src/town/townBag";
+import { openFarmGate, sendFromFarm } from "./farmGate";
 
 //  The town's fetch from the farm: the town's page opens the farm's bag,
 //  wallet and trip note beside its seat, commits one send with its debit,
 //  and the town bag takes the load as it takes the door's. The app stands
-//  in for the platform, and the room is handed the load from the bag's own
-//  key, as the door's room test explains.
+//  in for the platform, and the room is handed the load from
+//  `farmGate.ts`'s gate.
 
 let room: TestRoom | undefined;
 afterEach(async () => {
@@ -88,26 +83,6 @@ function hostFarm(note?: unknown) {
     onTestFinished(app.close);
     return app;
 }
-
-/** Hands `load` to the room as the platform would hand the fetch's. */
-const handLoad = (
-    opened: TestRoom,
-    page: TestPage,
-    id: string,
-    load: unknown,
-) =>
-    opened.runAuthoritativeSystem((step) =>
-        transact(step, () => {
-            const bag = townBags.for(readPlayerId(page.player));
-            const queued = deliver(step, bag, bag, {
-                deposit: farmToTown,
-                id,
-                //  Checked as the platform checks it on the way in.
-                payload: farmToTown.schema.parse(load),
-            });
-            if (!queued.isQueued) throw new Error(queued.refusal);
-        }),
-    );
 
 const pick: TravellingLoad = {
     goods: [{ item: FarmItem.Egg, count: 30 }],
@@ -162,7 +137,10 @@ it(
         expect(app.closes).toBe(1);
 
         //  The room takes what the fetch sent, as the platform hands it on.
-        await handLoad(opened, ada, send.id, send.payload);
+        //  Checked as the platform checks it on the way in.
+        const load = farmToTown.schema.parse(send.payload);
+        await openFarmGate(opened, ada);
+        await sendFromFarm(opened, ada, send.id, load);
         await opened.playUntil(() => readTakeLine(ada.world)?.id === sent.id, {
             maxSeconds: 60,
         });

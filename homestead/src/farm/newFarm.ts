@@ -41,6 +41,7 @@ import { BakeryCustomersTrait } from "./customers";
 import { FarmCalendarTrait } from "./weather";
 import { ArrivalReportTrait } from "./arrival";
 import { WelcomeBackTrait } from "./closedTime";
+import { LastHereTrait } from "./lastHere";
 import { CartTrait } from "./cart";
 import { UpgradesTrait } from "./upgrades";
 import { FarmMap, FarmMapTrait } from "./maps";
@@ -95,6 +96,7 @@ const farmWorldTraits = [
     MineFindsTrait,
     ArrivalReportTrait,
     WelcomeBackTrait,
+    LastHereTrait,
     QuayHandLoadTrait,
     BestOrderTrait,
     PostTrainingTrait,

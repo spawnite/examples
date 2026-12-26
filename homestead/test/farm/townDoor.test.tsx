@@ -11,10 +11,9 @@ import {
     removeTrait,
     requireAuthority,
     sendCommand,
-    readTickRate,
     stepSeconds,
 } from "@spawnite/engine/core";
-import { countItem, removeItem } from "@spawnite/engine/inventory";
+import { countItem } from "@spawnite/engine/inventory";
 import { farmBagSlots } from "../../src/farm/FarmScene";
 import { FarmItem, itemMaxStack, itemOrder } from "../../src/farm/items";
 import {
@@ -47,6 +46,8 @@ import {
     readRecord,
     type Farmyard,
 } from "./farmyard";
+import { removeItem } from "../writes";
+import { commitWrites } from "../runInAct";
 
 //  The farm's side of the door and the way home: a load that lands lands
 //  whole, in the bag as far as it fits and in the parcel past it, and the
@@ -266,8 +267,11 @@ function writeSentDoor(
 
 it("leaves everything on the farm when the platform takes no send", async ({
     scene,
+    createTestWorld,
 }) => {
-    const yard = await openFarm(scene);
+    //  With the game's own return hook, which every send needs.
+    const { world } = createTestWorld({ deposits: townDeposits });
+    const yard = await openFarm(scene, undefined, { world });
     give(yard, { [FarmItem.Egg]: 2 }, 10);
     //  A farm test holds no page's save, so the platform takes no send.
     await expect(pack(yard, { [FarmItem.Egg]: 2 }, 10)).resolves.toMatchObject({
@@ -381,20 +385,18 @@ it("settles a door only once every read it sent is answered, and again where the
     expect(readDoorAsk({ ...settling, unanswered: 0 })).toBe(DoorAsk.Settle);
 });
 
-it("takes every check the paused picker sends, each with one step of its own", async ({
-    scene,
-}) => {
+it("accepts checks past the burst at two a second", async ({ scene }) => {
     const yard = await openFarm(scene);
-    //  A pausing modal steps a game played alone once for each command it
-    //  admits, so checks past the burst earn their credit in one step.
-    const tickSeconds = 1 / readTickRate(yard.farm.world);
+    //  A pausing modal earns a command's credit back by the time it stands,
+    //  which the engine's own tests pin, so steps pass that time here.
+    const secondsBetweenChecks = 0.5;
     for (let check = 0; check < 4; check++) {
         const answer = sendCommand(
             yard.farm.world,
             townDoor.commands.checkDoor,
             {},
         );
-        stepSeconds(yard.farm, tickSeconds);
+        stepSeconds(yard.farm, secondsBetweenChecks);
         await expect(answer).resolves.toMatchObject({
             status: CommandStatus.Accepted,
         });
@@ -501,7 +503,13 @@ it("keeps the parcel and the note in the player's record", async ({
 
     //  A load with no note restores the parcel; one with a note asks the
     //  page's save where it stands, which a farm test has none of.
-    removeTrait(requireAuthority(yard.farm.world), yard.player, TownNoteTrait);
+    await commitWrites(yard.farm, () =>
+        removeTrait(
+            requireAuthority(yard.farm.world),
+            yard.player,
+            TownNoteTrait,
+        ),
+    );
     const loaded = await openSavedFarm(scene, readRecord(yard.session));
     expect(readTrait(loaded.player, TownParcelTrait)?.goods).toEqual([
         { item: FarmItem.Egg, count: 7 },

@@ -3,7 +3,6 @@ import { expect } from "vitest";
 import {
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import {
@@ -46,6 +45,7 @@ import {
     standAtElder,
     hearGreeting,
 } from "./guideYard";
+import { setTrait } from "../writes";
 
 /** Moves the greeting to its final quarter-second and lets it finish. */
 async function finishCurrentGreeting(yard: Farmyard) {

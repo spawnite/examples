@@ -4,7 +4,6 @@ import {
     addOrSetTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
 import { addItem } from "@spawnite/engine/inventory";
@@ -32,6 +31,7 @@ import {
 import { countBaked } from "./farmJobYard";
 import { openHiredFarm, readHoursSeconds } from "./cartYard";
 import { keepPlayerWheat, requireHand } from "./jobYard";
+import { setTrait } from "../writes";
 
 /** The flour in her bag: two loaves short of a full bake. */
 const bagFlour = 16;

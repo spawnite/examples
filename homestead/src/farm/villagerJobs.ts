@@ -865,8 +865,39 @@ export function createJobStepper(
      *  none is under way or claimed. The cursor keeps all three, so a span
      *  settled in parts seeds the round its first settle does. */
     const isSeeding = () => !worked && !isWorking(pending) && !isWorking(next);
+    /** The second the batch of its villager's own that a station held as
+     *  the span began lands, or null for none or one no outlet has room
+     *  for. */
+    let underWaySeconds: number | null = null;
+    /** The seconds from the next batch's labour's start until the batch it
+     *  runs beside lands: one of goods in hand under way, or its villager's
+     *  own; or undefined with neither, or at night, which runs none
+     *  beside another. */
+    const readLandsInSeconds = () => {
+        if (!inParts) return undefined;
+        if (pending) {
+            if (isWorking(pending)) return undefined;
+            const { rate, landSeconds, labourEndSeconds } = pending;
+            //  A landing that waits for a shift counts the wait's own
+            //  seconds, and the walk back twice, once before the shift.
+            return Math.min(
+                landSeconds - findWorkSecond(hours, labourEndSeconds),
+                rate.readySeconds + 2 * readReturnSeconds(),
+            );
+        }
+        return underWaySeconds !== null && labourFromSeconds < underWaySeconds
+            ? underWaySeconds - labourFromSeconds
+            : undefined;
+    };
     /** The job's pace, read from the land as it stands. */
-    const readRate = () => kind.readRate(land, { seeded: isSeeding() });
+    const readRate = () => {
+        const landsInSeconds = readLandsInSeconds();
+        return kind.readRate(land, {
+            seeded: isSeeding(),
+            isInParts: inParts,
+            ...(landsInSeconds !== undefined && { landsInSeconds }),
+        });
+    };
     /** The land clock's second the run's seconds count from. */
     const clockOriginSeconds = land.readNowSeconds() - fromSeconds;
     let labourFromSeconds =
@@ -1143,6 +1174,9 @@ export function createJobStepper(
         next = null;
         if (committed && readRoom() > 0)
             return resume(committed.rate, committed.claimed);
+        //  A batch of goods in hand left the ones after it to its landing.
+        if (!isWorking(batch))
+            labourFromSeconds = Math.max(labourFromSeconds, batch.landSeconds);
         //  An outlet the landing filled waits for room, as a commit there
         //  would.
         handBack(committed);
@@ -1166,12 +1200,23 @@ export function createJobStepper(
     //  frees, and one a full crate held after her collection's labour from
     //  the first settle's start with room, as live play's villager waits
     //  for room first.
-    // ponytail: the collection waits for the bake and her walk, though
-    // live play's villager works her plots in the wait, so the bakes after
-    // it from what she had under way start late by up to a bake. Her
-    // round's labour beside the wait would make it exact.
+    //  A leaving's cursor says when the round after it could have started,
+    //  so that round runs beside the wait, held up by the collection.
+    // ponytail: a batch of goods in hand after it waits for that landing,
+    // though live play grinds them beside the bake, so it lands late by up
+    // to a grind. Its labour beside the wait would make it exact.
     const underWay = kind.readUnderWay?.(land);
     const underWayUnits = underWay?.units ?? 0;
+    const trip = (inParts && underWay?.trip) || null;
+    const setOffSeconds = trip && findWorkSecond(hours, trip.fromSeconds);
+    /** The second its villager sets off on its trip, in their hours, or null
+     *  where the batch is ready by then, which they collect first. */
+    const tripFromSeconds =
+        underWay &&
+        setOffSeconds !== null &&
+        setOffSeconds < underWay.readySeconds
+            ? setOffSeconds
+            : null;
     /** Places `collection`, its labour from `atSeconds`. */
     const placeCollection = (
         collection: Readonly<UnderWayBatch>,
@@ -1189,26 +1234,40 @@ export function createJobStepper(
             readySeconds: 0,
             longestStepSeconds: collection.longestStepSeconds,
         });
-    let underWaySeconds: number | null = null;
     //  A collection starts only where the outlet has room, as live play's
     //  villager waits at a full crate, and its landing is kept as the
     //  second its station frees, so a span cut anywhere lands it at one
     //  second.
     if (underWay && readLandingRoom() > 0) {
         if (isOrigin || stationFreeSeconds <= fromSeconds) {
-            const placed = placeCollection(
-                underWay,
-                Math.max(
-                    labourFromSeconds,
-                    underWay.readySeconds,
-                    isOrigin ? 0 : fromSeconds,
-                ),
+            const collectSeconds = Math.max(
+                labourFromSeconds,
+                underWay.readySeconds,
+                trip && tripFromSeconds !== null
+                    ? tripFromSeconds + trip.seconds
+                    : 0,
+                isOrigin ? 0 : fromSeconds,
             );
+            const placed = placeCollection(underWay, collectSeconds);
             underWaySeconds = placed.landSeconds;
+            const besideSeconds =
+                isOrigin && inParts ? cursor?.claimAtSeconds : null;
             labourFromSeconds = Math.max(
                 labourFromSeconds,
                 placed.labourEndSeconds,
             );
+            //  A collection that waits for a shift holds the round too.
+            const isInShift =
+                findWorkSecond(hours, collectSeconds) === collectSeconds;
+            if (besideSeconds != null && isInShift) {
+                const collectedSeconds = labourFromSeconds;
+                labourFromSeconds = Math.min(besideSeconds, collectedSeconds);
+                if (!readRate())
+                    labourFromSeconds = Math.max(
+                        collectedSeconds,
+                        underWay.nextFromSeconds,
+                    );
+            }
             stationFreeSeconds = Math.max(
                 stationFreeSeconds,
                 placed.landSeconds,
@@ -1223,7 +1282,9 @@ export function createJobStepper(
         underWaySeconds = null;
         const item = kind.goods[0];
         if (!item || readLandingRoom() <= 0) return;
-        kind.takeUnderWay?.(step, land);
+        kind.takeUnderWay?.(step, land, {
+            isTripTaken: tripFromSeconds !== null,
+        });
         const rest = underWayUnits - stack(item, underWayUnits);
         if (rest > 0) land.addBagGoods(step, job, { item, count: rest });
         //  An outlet the batch fills stops the round under way, which
@@ -1267,6 +1328,8 @@ export function createJobStepper(
                 landings[partIndex]?.units ?? batch.rate.batchGoods[item] ?? 0,
             readyInSeconds: placed.readyAtSeconds - skipped,
             landInSeconds: placed.landSeconds - skipped,
+            putInSeconds:
+                placed.readyAtSeconds - batch.rate.readySeconds - skipped,
             isInParts: inParts,
             stack: stackReserved,
         });
@@ -1416,8 +1479,20 @@ export function createJobStepper(
             //  Her own batch ready in its station by the span's end, such
             //  as Hazel's bake done in the night, is taken out at the end,
             //  as she would first thing: a player who sleeps past her hours
-            //  wakes to its loaves rather than to an empty crate.
+            //  wakes to its loaves rather than to an empty crate. A return
+            //  before she would have come back to it leaves it there.
+            const isHeld =
+                trip &&
+                land.isStanding &&
+                underWaySeconds !== null &&
+                kind.holdUnderWay?.(step, land, {
+                    endSeconds: skipped,
+                    isOffHours: findWorkSecond(hours, skipped) > skipped,
+                    landSeconds: underWaySeconds,
+                    tripFromSeconds,
+                });
             if (
+                !isHeld &&
                 kind.isStackedByLabour &&
                 underWay &&
                 underWaySeconds !== null &&
@@ -1435,6 +1510,7 @@ export function createJobStepper(
             if (
                 kind.isStackedByLabour &&
                 pending?.units === null &&
+                isWorking(pending) &&
                 pending.readyAtSeconds <= skipped
             ) {
                 pending.landSeconds = skipped;

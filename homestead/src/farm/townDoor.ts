@@ -38,7 +38,7 @@ import {
     type World,
 } from "@spawnite/engine/core";
 import { addItem, countItem, removeItem } from "@spawnite/engine/inventory";
-import { tickRates, z } from "@spawnite/schema";
+import { z } from "@spawnite/schema";
 import { farmToTown } from "../town/deposits";
 import { TownDoorTrait, type TownDoor } from "./townDoorTrait";
 import {
@@ -566,15 +566,7 @@ export const townDoor = definePlugin(() => ({
         ),
         /** Asks again where the door just sent stands: the page's view
          *  sends it every 2 seconds while the picker waits. */
-        //  ponytail: a paused game played alone steps once for each
-        //  command it admits, and a command earns its credit per step, so
-        //  past its burst a check would be refused until the hold ends. At the most ticks a second, one step earns one
-        //  check. Once a paused page refills credit by its own time, this
-        //  goes back to the 2 a second the view sends.
-        checkDoor: defineCommand(
-            {},
-            { perSecond: Math.max(...tickRates), burst: 2 },
-        ),
+        checkDoor: defineCommand({}, { perSecond: 2, burst: 2 }),
         /** Empties the parcel into the farm's bag as far as it fits. */
         takeParcel: defineCommand(
             {},

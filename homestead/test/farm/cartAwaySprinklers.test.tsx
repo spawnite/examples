@@ -3,7 +3,6 @@ import { act } from "react";
 import { describe, expect } from "vitest";
 import {
     requireAuthority,
-    setTrait,
     stepSeconds,
     writeCommand,
 } from "@spawnite/engine/core";
@@ -39,6 +38,7 @@ import {
     sendTrip,
 } from "./cartYard";
 import { comeHome, firstTrip, readFarmAwaySeconds } from "./cartAwayYard";
+import { setTrait } from "../writes";
 
 describe("what changes while the player is off the farm", () => {
     //  Home a few seconds before or after the original 253.8 s since the

@@ -2,13 +2,11 @@ import { act } from "react";
 import type { Position } from "@spawnite/engine";
 import { expect } from "vitest";
 import {
-    addTrait,
     DayClockTrait,
     findTimeOfDay,
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     teleport,
     type Entity,
@@ -55,6 +53,7 @@ import {
     type Farmyard,
     standAtPost,
 } from "./farmyard";
+import { addTrait, setTrait } from "../writes";
 
 //  The harbour's yard for its tests: the quay, its ship, its berth and
 //  the store, on a new farm's harbour.

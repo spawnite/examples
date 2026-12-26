@@ -3,13 +3,10 @@ import { expect } from "vitest";
 import { readStandingLand } from "../../src/farm/jobLand";
 import {
     readGameSeconds,
-    removeTrait,
     requireAuthority,
-    setTrait,
     stepSeconds,
     stepUntil,
 } from "@spawnite/engine/core";
-import { addItem } from "@spawnite/engine/inventory";
 import {
     GatherableMachine,
     GatherableTrait,
@@ -46,6 +43,7 @@ import {
     openWoodlotVillage,
     readCrate,
 } from "./woodlotYard";
+import { removeTrait, setTrait, addItem } from "../writes";
 
 it("plants the woodlot's empty spots, fells each tree he planted once grown, and stacks its wood, none of it the player's takings", async ({
     scene,

@@ -27,7 +27,7 @@ import {
     type GoalPiece,
 } from "../kits/diorama-village";
 import { barnRules } from "./barn";
-import { placePiece, readCount, readPiece } from "./countLooks";
+import { noPicture, placePiece, readCount, readPiece } from "./countLooks";
 import { cropChoices, farmCrops } from "./crops";
 import { goalPictures } from "./goalPictures";
 import { GoalLead } from "./GoalLead";
@@ -94,7 +94,7 @@ import { pastryItems } from "./bakeryJob";
 //  and a villager's line where a picture cannot say it. The moment's
 //  rules are in moments.ts; this file only draws them.
 
-const canImage = paintTextureImage(wateringCan) ?? "";
+const canImage = paintTextureImage(wateringCan) ?? noPicture;
 
 /** The first special request's card: each good it asks for, held over
  *  asked, then the coins it pays. */

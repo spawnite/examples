@@ -35,6 +35,7 @@ import { Pickups } from "./Pickups";
 import { Roads, useArrival } from "./Road";
 import { SleepingCoaches } from "./SleepingCoaches";
 import { TravelArches } from "./TravelArches";
+import { StillHere } from "./StillHere";
 import { WalkLatch } from "./WalkLatch";
 import { ShownHour } from "./ShownHour";
 import { WalkedWaypoint } from "./WalkedWaypoint";
@@ -142,6 +143,7 @@ export function FarmScene({
                 <WalkedWaypoint map={map} />
                 <WaypointArrow />
             </Views>
+            <StillHere />
             <FarmHud />
             <FirstGuide />
             <ArrivalReport />

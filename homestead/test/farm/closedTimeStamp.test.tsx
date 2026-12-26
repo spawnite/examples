@@ -1,18 +1,82 @@
 // @vitest-environment node
+import { act } from "react";
 import { expect, onTestFinished, vi } from "vitest";
-import { stepSeconds } from "@spawnite/engine/core";
-import { WelcomeBackTrait } from "../../src/farm/closedTime";
-import { readLand } from "./landYard";
+import {
+    addOrSetTrait,
+    readGameSeconds,
+    readWorldTick,
+    readUnixSeconds,
+    requireAuthority,
+    setTimeOfDay,
+    stepSeconds,
+} from "@spawnite/engine/core";
+import { setUnixSeconds, type Scene } from "@spawnite/engine/testing";
+import {
+    closedRules,
+    formatAwayTime,
+    WelcomeBackTrait,
+} from "../../src/farm/closedTime";
+import { jobHours } from "../../src/farm/days";
+import { stillHereSeconds } from "../../src/farm/lastHere";
+import { setDoorGoing } from "../../src/farm/townDoorStore";
+import { TownDoorTrait } from "../../src/farm/townDoorTrait";
 import { Village } from "../../src/scenes/Village";
-import { closeSaveFor, it, openSavedFarm, readRecord } from "./farmyard";
+import { fieldsPace } from "./fieldsYard";
+import { readLand } from "./landYard";
+import {
+    closeSaveFor,
+    it,
+    loadFarmWorld,
+    openSavedFarm,
+    readRecord,
+    type Farmyard,
+} from "./farmyard";
 
-const hourSeconds = 60 * 60;
+const minuteSeconds = 60;
+const hourSeconds = 60 * minuteSeconds;
 
-//  The load's own seconds run on the wall clock too, so the two closings
-//  stand well either side of the minute.
+/** Moves the clock on by `seconds` with no step, as it runs on under a
+ *  menu that holds the farm, or back where they are negative. */
+const moveClock = ({ farm }: Pick<Farmyard, "farm">, seconds: number) =>
+    setUnixSeconds(farm.world, readUnixSeconds(farm.world) + seconds);
+
+/** The moment the land keeps in the record `session` holds now. */
+const readSavedAt = ({ session }: Awaited<ReturnType<typeof openSavedFarm>>) =>
+    readLand(readRecord(session)).savedAtSeconds ?? 0;
+
+/** A farm loaded half an hour after its save, and the moment it loaded. */
+async function openReturned(scene: Scene) {
+    const opened = await openSavedFarm(scene, null);
+    const record = readRecord(opened.session);
+    await opened.farm.unmount();
+    closeSaveFor(record, 30 * minuteSeconds);
+    const loadedAt =
+        (readLand(record).savedAtSeconds ?? 0) + 30 * minuteSeconds;
+    return { back: await openSavedFarm(scene, record), loadedAt };
+}
+
+it("tells a farm closed two hours by the engine's clock that its player was away 2 h", async ({
+    scene,
+}) => {
+    const opened = await fieldsPace.open(scene);
+    setTimeOfDay(requireAuthority(opened.farm.world), jobHours.start);
+    const record = readRecord(opened.session);
+    await opened.farm.unmount();
+    closeSaveFor(record, 2 * hourSeconds);
+
+    const back = await openSavedFarm(scene, record, Village);
+    stepSeconds(back.farm, 0.5);
+    const card = back.farm.world.get(WelcomeBackTrait);
+    await back.farm.unmount();
+
+    expect(card?.isShown).toBe(true);
+    expect(card?.closedSeconds).toBeCloseTo(2 * hourSeconds, 0);
+    expect(formatAwayTime(card?.closedSeconds ?? 0)).toBe("2 h");
+}, 120_000);
+
 it.for([
-    { seconds: 40, isCounted: false },
-    { seconds: 120, isCounted: true },
+    { seconds: closedRules.leastSeconds - 1, isCounted: false },
+    { seconds: closedRules.leastSeconds + 1, isCounted: true },
 ])(
     "counts closed time through a load only past its minute: $seconds s",
     { timeout: 120_000 },
@@ -22,16 +86,15 @@ it.for([
         await opened.farm.unmount();
         closeSaveFor(record, seconds);
 
-        const back = await openSavedFarm(scene, record, Village);
-        const worked = back.farm.world.get(WelcomeBackTrait)?.movedSeconds;
-        await back.farm.unmount();
+        const { world } = loadFarmWorld(record);
+        const closed = world.get(WelcomeBackTrait)?.closedSeconds;
+        world.destroy();
 
-        if (isCounted) expect(worked).toBeGreaterThanOrEqual(seconds);
-        else expect(worked).toBe(0);
+        expect(closed).toBeCloseTo(isCounted ? seconds : 0, 3);
     },
 );
 
-it("stamps a save after a clock set back no earlier than the save it loaded, so the time closed counts once", async ({
+it("keeps the save's moment through a load on a clock set back, so the time closed counts once", async ({
     scene,
 }) => {
     const opened = await openSavedFarm(scene, null);
@@ -42,120 +105,157 @@ it("stamps a save after a clock set back no earlier than the save it loaded, so 
 
     const back = await openSavedFarm(scene, record);
     stepSeconds(back.farm, 6);
-    const again = readLand(readRecord(back.session));
+    const again = readSavedAt(back);
     await back.farm.unmount();
 
-    expect(again.savedAtSeconds).toBeGreaterThanOrEqual(ahead);
+    expect(again).toBeGreaterThanOrEqual(ahead + 5);
 }, 120_000);
 
-//  A clock set back after a later save of the same
-//  session stamped the save before it, and a corrected clock paid that
-//  time again at the next load.
-it("stamps a save no earlier than the session's own time played since the load, whatever the device's clock reads", async ({
+it("keeps no moment before the load and the play since, whatever the clock reads", async ({
     scene,
 }) => {
-    const opened = await openSavedFarm(scene, null);
-    const record = readRecord(opened.session);
-    await opened.farm.unmount();
-    closeSaveFor(record, 30 * 60);
-    const loadedAt = Date.now() / 1000;
-
-    const back = await openSavedFarm(scene, record);
+    const { back, loadedAt } = await openReturned(scene);
     stepSeconds(back.farm, 10);
-    const now = vi
-        .spyOn(Date, "now")
-        .mockReturnValue((loadedAt - 25 * 60) * 1000);
-    onTestFinished(() => now.mockRestore());
-    const again = readLand(readRecord(back.session));
+    moveClock(back, -25 * minuteSeconds);
+    stepSeconds(back.farm, 5);
+    const again = readSavedAt(back);
     await back.farm.unmount();
 
-    expect(again.savedAtSeconds).toBeGreaterThanOrEqual(loadedAt + 10);
+    expect(again).toBeGreaterThanOrEqual(loadedAt + 14);
 }, 120_000);
 
-//  A page suspended for minutes saved at the later
-//  wall clock, and a clock set back after it stamped an earlier save.
-it("stamps a save after a clock set back no earlier than a save the wall clock ran ahead of the game for", async ({
-    scene,
-}) => {
-    const opened = await openSavedFarm(scene, null);
-    const record = readRecord(opened.session);
-    await opened.farm.unmount();
-    closeSaveFor(record, 30 * 60);
-    const loadedAt = Date.now() / 1000;
+//  A page suspended for minutes marks the later clock, and a clock set back
+//  after it stands behind that mark.
+it.for([
+    { from: "a farm that loaded a save", isReturned: true },
+    { from: "a farm that loaded none", isReturned: false },
+])(
+    "runs on from its latest mark by the play since, once the clock is set back: $from",
+    { timeout: 120_000 },
+    async ({ isReturned }, { scene }) => {
+        const yard = isReturned
+            ? (await openReturned(scene)).back
+            : await openSavedFarm(scene, null);
+        const startedAt = readUnixSeconds(yard.farm.world);
+        moveClock(yard, 5 * minuteSeconds);
+        stepSeconds(yard.farm, 0.1);
+        const later = readSavedAt(yard);
+        moveClock(yard, -4 * minuteSeconds);
+        const again = readSavedAt(yard);
+        stepSeconds(yard.farm, 10);
+        const played = readSavedAt(yard);
+        await yard.farm.unmount();
 
-    const back = await openSavedFarm(scene, record);
-    stepSeconds(back.farm, 1);
-    const now = vi.spyOn(Date, "now");
-    onTestFinished(() => now.mockRestore());
-    //  Five minutes suspended, a save, then the clock set back four of
-    //  them and a save before any step, as a timer's or a hidden page's.
-    now.mockReturnValue((loadedAt + 5 * 60) * 1000);
-    const later = readLand(readRecord(back.session)).savedAtSeconds ?? 0;
-    now.mockReturnValue((loadedAt + 60) * 1000);
-    const again = readLand(readRecord(back.session)).savedAtSeconds ?? 0;
-    //  Ten seconds played with the clock still behind: any span shows
-    //  the stamp runs on from the later save and not from the clock.
-    stepSeconds(back.farm, 10);
-    const played = readLand(readRecord(back.session)).savedAtSeconds ?? 0;
-    await back.farm.unmount();
+        expect(later).toBeGreaterThanOrEqual(startedAt + 5 * minuteSeconds);
+        expect(again).toBe(later);
+        expect(played).toBeGreaterThanOrEqual(later + 9);
+    },
+);
 
-    expect(later).toBeGreaterThanOrEqual(loadedAt + 5 * 60);
-    expect(again).toBeGreaterThanOrEqual(later);
-    expect(played).toBeGreaterThanOrEqual(later + 10);
-}, 120_000);
-
-//  A session that loaded no save had no floor.
-it("stamps a save after a clock set back no earlier than the session's last, on a farm that loaded no save", async ({
-    scene,
-}) => {
-    const opened = await openSavedFarm(scene, null);
-    const startedAt = Date.now() / 1000;
-    const now = vi.spyOn(Date, "now");
-    onTestFinished(() => now.mockRestore());
-    now.mockReturnValue((startedAt + 5 * 60) * 1000);
-    const later = readLand(readRecord(opened.session)).savedAtSeconds ?? 0;
-    now.mockReturnValue((startedAt + 60) * 1000);
-    const again = readLand(readRecord(opened.session));
-    await opened.farm.unmount();
-
-    expect(again.savedAtSeconds).toBeGreaterThanOrEqual(later);
-}, 120_000);
-
-//  A page's read before it leaves for a room holds the step and reads the
-//  record until two reads agree, a few seconds apart: a stamp that ran on
-//  with the wall clock never agreed, so "Visit the town" said the farm did
-//  not save, every time.
-it("reads the same record again a few seconds on while no step runs, as a page's read before it leaves", async ({
+//  A page that leaves for a room reads its record until two reads agree,
+//  and the platform takes the door's load only from the record it stored.
+it("reads the same record again as the clock runs on and no step does", async ({
     scene,
 }) => {
     const opened = await openSavedFarm(scene, null);
     stepSeconds(opened.farm, 1);
-    const startedAt = Date.now() / 1000;
-    const now = vi.spyOn(Date, "now");
-    onTestFinished(() => now.mockRestore());
-    now.mockReturnValue(startedAt * 1000);
     const first = readRecord(opened.session);
-    now.mockReturnValue((startedAt + 5) * 1000);
+    moveClock(opened, 5 * minuteSeconds);
     const second = readRecord(opened.session);
     await opened.farm.unmount();
 
     expect(second).toEqual(first);
 }, 120_000);
 
-it("stamps the wall clock again once a pause outlasts a page's read before it leaves, so a quick reload counts no closed time", async ({
+/** Runs `seconds` on the clock and on the page's timers with no step, as
+ *  under a menu that holds the farm. */
+function holdFarm(yard: Pick<Farmyard, "farm">, seconds: number) {
+    for (let held = 0; held < seconds; held += stillHereSeconds) {
+        moveClock(yard, stillHereSeconds);
+        act(() => void vi.advanceTimersByTime(stillHereSeconds * 1000));
+    }
+}
+
+/** A saved farm whose page timers the test runs. */
+async function openHeld(scene: Scene) {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    onTestFinished(() => void vi.useRealTimers());
+    const opened = await openSavedFarm(scene, null);
+    onTestFinished(() => opened.farm.unmount());
+    stepSeconds(opened.farm, 1);
+    return opened;
+}
+
+it("counts no time a menu held the farm, and moves nothing else there", async ({
     scene,
 }) => {
-    const opened = await openSavedFarm(scene, null);
-    stepSeconds(opened.farm, 1);
-    const startedAt = Date.now() / 1000;
-    const now = vi.spyOn(Date, "now");
-    onTestFinished(() => now.mockRestore());
-    now.mockReturnValue(startedAt * 1000);
-    readRecord(opened.session);
-    //  The Escape menu holds the step 55 s, then the page closes.
-    now.mockReturnValue((startedAt + 55) * 1000);
-    const closing = readLand(readRecord(opened.session)).savedAtSeconds ?? 0;
-    await opened.farm.unmount();
+    const opened = await openHeld(scene);
+    const { world } = opened.farm;
+    const openedAt = readUnixSeconds(world);
+    const before = readLand(readRecord(opened.session));
+    const [gameSeconds, tick] = [readGameSeconds(world), readWorldTick(world)];
+    const held = 30 * minuteSeconds;
+    holdFarm(opened, held);
+    const record = readRecord(opened.session);
+    const after = readLand(record);
 
-    expect(closing).toBeGreaterThanOrEqual(startedAt + 55);
+    expect(after.savedAtSeconds).toBeGreaterThanOrEqual(openedAt + held);
+    //  No creature strikes and no batch bakes under the menu.
+    expect(readGameSeconds(world)).toBe(gameSeconds);
+    expect(readWorldTick(world)).toBe(tick);
+    expect({ ...after, savedAtSeconds: 0 }).toEqual({
+        ...before,
+        savedAtSeconds: 0,
+    });
+
+    //  Closed right before the page's next mark.
+    closeSaveFor(record, stillHereSeconds);
+    const back = loadFarmWorld(record).world;
+    const closed = back.get(WelcomeBackTrait)?.closedSeconds;
+    back.destroy();
+    expect(closed).toBe(0);
 }, 120_000);
+
+const doorSent = (isUnsent: boolean) => (yard: Farmyard) =>
+    addOrSetTrait(
+        requireAuthority(yard.farm.world),
+        yard.player,
+        TownDoorTrait,
+        {
+            id: "door-held",
+            asks: 1,
+            unanswered: 1,
+            isSettling: isUnsent,
+            isUnsent,
+        },
+    );
+
+it.for<[when: string, hold: (yard: Farmyard) => void]>([
+    [
+        "in a hidden tab",
+        () => {
+            vi.stubGlobal("document", { visibilityState: "hidden" });
+            onTestFinished(() => void vi.unstubAllGlobals());
+        },
+    ],
+    [
+        "from Go to the door's answer",
+        () => {
+            setDoorGoing(true);
+            onTestFinished(() => setDoorGoing(false));
+        },
+    ],
+    ["while the platform settles a load", doorSent(false)],
+    ["while a load that never left comes back", doorSent(true)],
+])(
+    "marks no moment on a held farm %s",
+    { timeout: 120_000 },
+    async ([, hold], { scene }) => {
+        const opened = await openHeld(scene);
+        hold(opened);
+        const before = readRecord(opened.session);
+        holdFarm(opened, 5 * minuteSeconds);
+
+        expect(readRecord(opened.session)).toEqual(before);
+    },
+);

@@ -136,6 +136,8 @@ const eased = (share: number) => share * share * (3 - 2 * share);
 /** Steps the dog's showing, and points the dummy at the dog through it. */
 function stepShowing(step: AuthoritativeStep) {
     const { world } = step;
+    //  Read on every map, so a new farm's glade starts from its own blows.
+    const blows = readEvents(step, SwordStruckEvent);
     const was = world.get(DodgeShowingTrait);
     const dummy = findDummy(world);
     const knot = dummy && readTrait(dummy, HayknotTrait);
@@ -160,9 +162,7 @@ function stepShowing(step: AuthoritativeStep) {
         held.isOwed = true;
         held.isTakenOver = false;
     }
-    let isStruck = false;
-    for (const { entity } of readEvents(step, SwordStruckEvent))
-        if (entity === dummy) isStruck = true;
+    const isStruck = blows.some(({ entity }) => entity === dummy);
     //  A player who steps in and strikes takes the lesson over.
     const isLeft = playerMetres > tuning.leaveReach;
     if (actsToHop.includes(held.act) && (!isOpen || isStruck || isLeft)) {

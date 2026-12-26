@@ -66,16 +66,19 @@ describe("a harvest's cards", () => {
 });
 
 describe("a harvest's stream", () => {
-    afterEach(() => usePickups.setState({ flights: [], run: null }));
+    afterEach(() =>
+        act(async () => usePickups.setState({ flights: [], run: null })),
+    );
 
     it("lands a 6 by 4 plot's 24 cells with no more than the most in the air at once", async () => {
         const view = await create(createElement(Pickups));
-        launchHarvest(FarmItem.Wheat, cutWave(6, 4), null);
+        await act(async () =>
+            launchHarvest(FarmItem.Wheat, cutWave(6, 4), null),
+        );
         let mostSeen = 0;
         //  Six seconds, well past the last card's landing.
         for (let frame = 0; frame < 120; frame += 1) {
-            await view.advanceFrames(1, 0.05);
-            await act(() => Promise.resolve());
+            await act(() => view.advanceFrames(1, 0.05));
             const inAir = view.scene
                 .findAllByType("Mesh")
                 .filter(({ instance }) => instance.visible).length;

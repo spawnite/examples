@@ -4,12 +4,14 @@ import {
     applyImpulse,
     findCharacter,
     PickupTrait,
+    quaternionToYaw,
     requireAuthority,
     stepSeconds,
     teleport,
     TransformTrait,
     WalletTrait,
     writeCommand,
+    yawToQuaternion,
 } from "@spawnite/engine/core";
 import {
     matches,
@@ -82,7 +84,7 @@ it("stands each character back on its own start on Play again in a room, with no
             expect(ring.get(RingTrait)?.scored).toBe(true);
         }
         expect(match.get(MatchTrait)).toMatchObject({
-            score: 3,
+            score: world.query(RingTrait).length,
             state: MatchState.Ended,
             outcome: MatchOutcome.Victory,
         });
@@ -92,13 +94,15 @@ it("stands each character back on its own start on Play again in a room, with no
     expect(readRunsWon(bo)).toBe(1);
     const coins = ada.get(WalletTrait)?.coins;
     expect(coins).toBe(coinPositions.length);
+    //  Looking back up the course as the round ends.
+    teleport(authority, character, { rotation: yawToQuaternion(Math.PI) });
 
     writeCommand(authority, ada, {
         command: matches.commands.reset,
         payload: { match },
     });
     stepSeconds(mounted, 1);
-    expect(world.query(PickupTrait)).toHaveLength(3);
+    expect(world.query(PickupTrait)).toHaveLength(coinPositions.length);
     const spot = world
         .queryFirst(RollMachine.is.resting)
         ?.get(TransformTrait)?.position;
@@ -106,6 +110,8 @@ it("stands each character back on its own start on Play again in a room, with no
     expect(spot?.z).toBeCloseTo(ballPosition[2], 1);
 
     expect(findCharacter(world, ada)).toBe(character);
+    const rotation = character.get(TransformTrait)?.rotation;
+    expect(rotation && quaternionToYaw(rotation)).toBeCloseTo(0);
     expect(match.get(MatchTrait)).toMatchObject({
         state: MatchState.Playing,
         score: 0,
@@ -130,5 +136,5 @@ it("stands each character back on its own start on Play again in a room, with no
     finishRound();
     expect(readRunsWon(ada)).toBe(2);
     expect(readRunsWon(bo)).toBe(2);
-    expect(ada.get(WalletTrait)?.coins).toBe(6);
+    expect(ada.get(WalletTrait)?.coins).toBe(2 * coinPositions.length);
 }, 30_000);

@@ -47,7 +47,7 @@ export const platformTops = [1, 2, 3, 4, 5].map(
 const calculatePlatformX = (index: number) => -4.5 + index * platformSpacing;
 export const lastPlatformX = calculatePlatformX(platformTops.length - 1);
 /** Left of the first platform, on the ground. */
-const startPosition: Position = [-7, 0, 0];
+export const startPosition: Position = [-7, 0, 0];
 
 //  Centre the trigger above the middle of the last step so the robot
 //  cannot reach it from the side of the platform.
@@ -57,6 +57,8 @@ const summit: Position = [
     0,
 ];
 const summitRadius = 0.55;
+/** The guide's first line, which tells the player what to do here. */
+export const climbGoal = "Climb to the top";
 
 export function Platforms() {
     const [finished, setFinished] = useState(false);
@@ -84,7 +86,7 @@ export function Platforms() {
                 <BackToLobby />
                 <Hud>
                     <HintPanel>
-                        <Text>Climb to the top</Text>
+                        <Text>{climbGoal}</Text>
                         <HintRow label="Move">
                             <InputPrompt input={characters.inputs.move} />
                         </HintRow>

@@ -25,6 +25,7 @@ import {
     standAt,
     type Farmyard,
 } from "./farmyard";
+import { runInAct } from "../runInAct";
 
 //  In a room every page hears a gathering's event, so its pickups fly into
 //  the character that gathered, never each page's own.
@@ -35,7 +36,9 @@ afterEach(() => usePickups.setState({ flights: [], run: null }));
 /** The farm with a second player, Bo, who gathers while Ada watches. */
 async function openGatherer(scene: Parameters<typeof openFarm>[0]) {
     const watcher = await openFarm(scene);
-    const player = addPlayer(watcher.farm.world, { name: "Bo" });
+    const player = runInAct(() =>
+        addPlayer(watcher.farm.world, { name: "Bo" }),
+    );
     stepSeconds(watcher.farm, 0.5);
     const character = findCharacter(watcher.farm.world, player);
     if (!character) throw new Error("no second character");

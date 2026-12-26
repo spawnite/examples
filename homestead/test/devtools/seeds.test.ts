@@ -56,6 +56,7 @@ import { readPostTraining } from "../../src/farm/postTraining";
 import { Glade } from "../../src/scenes/Glade";
 import { game } from "../../src/game";
 import { loadFarmWorld, mapScenes } from "../farm/farmyard";
+import { untilCommitted } from "../runInAct";
 
 const it = test.extend("plugins", () => game.plugins);
 
@@ -134,6 +135,7 @@ async function openSeedWorld(scene: Scene) {
         name: FarmMap.Glade,
     });
     stepSeconds(mounted, 0.5);
+    await untilCommitted(mounted);
     const settle = () =>
         settleHeadlessScene(mounted, () => {
             stepSeconds(mounted, 0.5);
@@ -150,6 +152,20 @@ async function openSeedWorld(scene: Scene) {
     return { world, driver, context };
 }
 
+/** Loads a seed as a page does, with React's act flag off: a seed writes,
+ *  steps and waits in turns of its own, which no one act can hold, and its
+ *  driver settles the scene after each. */
+async function playSeed(...given: Parameters<typeof loadSeed>) {
+    const flag = "IS_REACT_ACT_ENVIRONMENT";
+    const was: unknown = Reflect.get(globalThis, flag);
+    Reflect.set(globalThis, flag, false);
+    try {
+        await loadSeed(...given);
+    } finally {
+        Reflect.set(globalThis, flag, was);
+    }
+}
+
 it.for(seedRules.map(({ seed }) => seed))(
     "loads the %s seed on a new farm, holding every seed before it",
     { timeout: 240_000 },
@@ -158,7 +174,7 @@ it.for(seedRules.map(({ seed }) => seed))(
         const rule = seedRules.find((each) => each.seed === seed);
         if (!rule) throw new Error(`no ${seed} seed`);
 
-        await loadSeed(context, seed, driver);
+        await playSeed(context, seed, driver);
 
         expect(world.get(FarmMapTrait)).toMatchObject({
             map: rule.map,
@@ -193,9 +209,9 @@ it("replaces the farm it loads over, so an earlier seed after a later one stands
     scene,
 }) => {
     const { world, driver, context } = await openSeedWorld(scene);
-    await loadSeed(context, Seed.Village, driver);
+    await playSeed(context, Seed.Village, driver);
 
-    await loadSeed(context, Seed.Farm, driver);
+    await playSeed(context, Seed.Farm, driver);
 
     expect(world.get(FarmMapTrait)?.map).toBe(FarmMap.Farm);
     expect(isMapOpen(world, FarmMap.Village)).toBe(false);

@@ -466,12 +466,12 @@ export interface JobKind {
      *  such as the store for a hand who carries nothing.
      *  @defaultValue the station the standing villager walks to next */
     findFirstStation?(land: JobLand): Readonly<Position> | null;
-    /** Where the batch `readRate` last read on `land` first walks to, such
-     *  as the oven for a bake of the flour its villager carries, which a
-     *  leaving's cursor measures the villager's walk to, as it does to a
-     *  batch under way.
+    /** The first walk the labour of the batch `readRate` last read on
+     *  `land` counts, such as from the crate to the oven for a bake of the
+     *  flour its villager carries. A leaving's cursor walks the villager to
+     *  its end from where it stands instead.
      *  @defaultValue none: the batch starts at its work */
-    readStartPlace?(land: JobLand): Readonly<Position> | null;
+    readStartWalk?(land: JobLand): Readonly<StartWalk> | null;
     /** Where the round `readRate` last read on `land` starts, whose labour
      *  counts the walk there from the villager's post: a leaving's cursor
      *  adds what the walk from where it stands runs past that.
@@ -507,9 +507,25 @@ export interface JobKind {
      *  @defaultValue none: the run leaves it for live play */
     readUnderWay?(land: JobLand): Readonly<UnderWayBatch> | null;
     /** Takes the batch `readUnderWay` read off its station as it lands,
-     *  the villager's wage kept.
+     *  the villager's wage kept, with the goods its villager fetched while
+     *  it stood there, such as the mill's flour.
      *  @defaultValue none */
-    takeUnderWay?(step: AuthoritativeStep, land: JobLand): void;
+    takeUnderWay?(
+        step: AuthoritativeStep,
+        land: JobLand,
+        options: TakeUnderWayOptions,
+    ): void;
+    /** Holds the batch `readUnderWay` read in its station on `land`, as a
+     *  return ends before the run lands it, such as Hazel's bake while she
+     *  fetches the mill's flour, so live play lands it about when the run
+     *  would. Called for a batch with a `trip`. Whether it held it: one it
+     *  does not hold lands at the return where it is ready.
+     *  @defaultValue none: a ready one lands at the return */
+    holdUnderWay?(
+        step: AuthoritativeStep,
+        land: StandingJobLand,
+        options: HoldUnderWayOptions,
+    ): boolean;
     /** Leaves its stations on `land` as the last batch a run landed left
      *  them, such as each tree felled to a stump, its wait running from
      *  the landing, so a station the run credited stands worked rather
@@ -549,6 +565,26 @@ export interface JobKind {
     ): void;
 }
 
+/** What `JobKind.readStartWalk` reads: a walk's two ends. */
+export type StartWalk = Pick<WalkOptions, "from" | "to">;
+
+/** What `JobKind.takeUnderWay` takes: whether the villager made the
+ *  batch's `trip` before it. */
+export interface TakeUnderWayOptions {
+    isTripTaken: boolean;
+}
+
+/** What `JobKind.holdUnderWay` takes, in seconds from the run's start: the
+ *  span's end, whether it is outside the villager's hours, when the run
+ *  lands the batch, and when the villager sets off on its `trip`, or null
+ *  where their hours give them none before the batch is ready. */
+export interface HoldUnderWayOptions {
+    endSeconds: number;
+    isOffHours: boolean;
+    landSeconds: number;
+    tripFromSeconds: number | null;
+}
+
 /** What `JobKind.leaveRoundGoods` takes: each part of the round, the first
  *  of them not in its station yet, and the seconds from the span's end
  *  until the run had that one ready. */
@@ -569,6 +605,9 @@ export interface LeaveUnderWayOptions {
     units: number;
     readyInSeconds: number;
     landInSeconds: number;
+    /** The seconds until a batch in one part goes into its station, below 0
+     *  for one in it. */
+    putInSeconds: number;
     /** Whether the run lands in parts, as a return's does, rather than each
      *  round whole, as a night's does. */
     isInParts: boolean;
@@ -581,10 +620,20 @@ export interface LeaveUnderWayOptions {
 /** What `JobKind.readRate` takes: whether its round is the run's first
  *  over its stations, which starts from what they held as the run began,
  *  a crop or a tree of the job's growing landing as it grows, rather than
- *  from empty stations, as each round after does.
+ *  from empty stations, as each round after does, and when the batch before
+ *  it lands.
  *  @defaultValue a round from empty stations */
 export interface RateOptions {
     seeded: boolean;
+    /** For the next batch's pace while one of goods in hand, or the one its
+     *  station held as the run began, still waits there: the seconds from
+     *  the next one's labour's start until that one lands.
+     *  @defaultValue no batch waits */
+    landsInSeconds?: number;
+    /** Whether the run lands in parts, as a return's does, rather than each
+     *  round whole, as a night's does.
+     *  @defaultValue `true` */
+    isInParts?: boolean;
 }
 
 /** What `JobKind.readPartCollection` reads, as `placeBatch` takes them:
@@ -603,6 +652,15 @@ export interface LeaveStationsOptions {
     units: number;
 }
 
+/** An order beside a batch under way, such as Hazel's for the mill's flour
+ *  while her bake is in the oven: the soonest second it stands ready, on
+ *  the batch's clock, and the seconds from its start until its villager is
+ *  at the batch's station. */
+export interface UnderWayTrip {
+    fromSeconds: number;
+    seconds: number;
+}
+
 /** What `JobKind.readUnderWay` reads: where its station stands, the
  *  seconds until it is ready from where the land stands, a map the player
  *  left at its leaving, the labour from its collection to its landing, and
@@ -613,6 +671,12 @@ export interface UnderWayBatch {
     labourSeconds: number;
     longestStepSeconds: number;
     units: number;
+    /** The order that takes its villager away before it is ready, which a
+     *  run that lands in parts waits for, or null for none.
+     *  @defaultValue none */
+    trip?: Readonly<UnderWayTrip> | null;
+    /** The soonest second a batch of goods in hand starts after it. */
+    nextFromSeconds: number;
 }
 
 //  Stardew Valley ends a day by each object's rule and idle games pay the

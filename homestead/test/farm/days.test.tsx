@@ -15,7 +15,6 @@ import {
     TransformTrait,
     type Entity,
 } from "@spawnite/engine/core";
-import { addPlayer } from "@spawnite/engine/testing";
 import { barnSidePosition } from "../../src/farm/BarnTrough";
 import {
     brookPlaces,
@@ -76,6 +75,7 @@ import {
     travel,
     villageRoadPosition,
     walkRoad,
+    joinWithSave,
 } from "./farmyard";
 
 //  A key press greets the nearest thing in reach, so a villager who
@@ -349,10 +349,7 @@ describe("the villagers on a map that mounts late", () => {
 
         const { world, session } = loadFarmWorld(record);
         const farm = await scene(Farm, world);
-        session.attachPlayer(
-            addPlayer(world, { name: "Ada" }),
-            requireAuthority(world),
-        );
+        joinWithSave(world, session);
         stepSeconds(farm, 0.2);
 
         expect(

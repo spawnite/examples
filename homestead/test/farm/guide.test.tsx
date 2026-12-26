@@ -2,15 +2,12 @@
 import { expect } from "vitest";
 import {
     addOrSetTrait,
-    addTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     WalletTrait,
     type Entity,
 } from "@spawnite/engine/core";
-import { removeItem } from "@spawnite/engine/inventory";
 import {
     DebrisKind,
     DebrisTrait,
@@ -61,6 +58,7 @@ import {
     passFirstSale,
 } from "./farmyard";
 import { readStep, readTarget, settle, writePlot, pinBoard } from "./guideYard";
+import { addTrait, setTrait, removeItem } from "../writes";
 
 /** Ripens, harvests and sells the home plot: the first loop closed. */
 async function closeFirstLoop(yard: Farmyard) {

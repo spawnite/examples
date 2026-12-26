@@ -21,6 +21,7 @@ import {
     lastPlatformX,
     platformTops,
     Platforms,
+    startPosition,
 } from "../../src/scenes/Platforms";
 import { game } from "../../src/game";
 import { characters } from "@spawnite/engine/characters";
@@ -101,7 +102,9 @@ it("climbs from the ground to the last platform on jumps alone", async ({
     await game.reload();
     stepSeconds(game, 0.1);
     const start = world.queryFirst(ControlledTrait)?.get(TransformTrait);
-    expect(start?.position.x).toBeCloseTo(-7);
-    expect(start?.position.y).toBeCloseTo(0);
+    const [startX, startY, startZ] = startPosition;
+    expect(start?.position.x).toBeCloseTo(startX);
+    expect(start?.position.y).toBeCloseTo(startY);
+    expect(start?.position.z).toBeCloseTo(startZ);
     expect(readHeldEvents(world, TriggerEnteredEvent)).toHaveLength(0);
 }, 30_000);

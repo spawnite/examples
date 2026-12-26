@@ -15,6 +15,7 @@ import { beforeAll, expect, onTestFinished, vi } from "vitest";
 import { CharacterView } from "../../src/views/Characters";
 import { fallenGraveName } from "../../src/views/FallenGrave";
 import { it, openFarm } from "../farm/farmyard";
+import { untilCommitted } from "../runInAct";
 
 /** How many frames the character's painted body drew. */
 const drawn = vi.hoisted(() => ({ body: 0 }));
@@ -44,6 +45,7 @@ it(
         const { farm, character, player } = await openFarm(scene);
         //  The body's group, which can still slide or turn under the grave.
         const body = createRef<Group>();
+        await untilCommitted(farm);
         const renderer = await create(
             <WorldProvider world={farm.world}>
                 <group ref={body}>
@@ -97,5 +99,6 @@ it(
         await frames();
         expect(drawn.body).toBeGreaterThan(0);
         expect(graves()).toBe(0);
+        await act(async () => renderer.unmount());
     },
 );

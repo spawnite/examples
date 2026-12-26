@@ -9,7 +9,6 @@ import {
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     stepUntil,
     type Entity,
@@ -78,6 +77,7 @@ import {
     standHisPlots,
     readCrate,
 } from "./fieldsYard";
+import { setTrait } from "../writes";
 
 it("works the village's plots to their sign's crop and stacks each harvest less his wage, with no other input", async ({
     scene,

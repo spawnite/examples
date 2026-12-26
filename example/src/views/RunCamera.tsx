@@ -40,14 +40,19 @@ function MeadowCamera({ startLocked }: Pick<CameraProps, "startLocked">) {
     );
 }
 
-//  ponytail: Spawn points have no facing. Until they can turn the
-//  character and camera together, face the goal again at the usual zoom.
-export function RunCamera() {
+interface RunCameraProps {
+    /** The way the spawn points face the players, in radians about y. */
+    facing: number;
+}
+
+//  The spawn points turn the camera down the course. This puts back the
+//  zoom: a framing is whole, so it names the way they face too.
+export function RunCamera({ facing }: RunCameraProps) {
     const writer = useViewWriter();
     const isTouch = useCoarsePointer();
     useEvent(MatchResetEvent, () => {
         frameCamera(writer, {
-            azimuthRadians: 0,
+            azimuthRadians: facing,
             polarRadians: MathUtils.degToRad(90 - pitch),
             distance,
         });

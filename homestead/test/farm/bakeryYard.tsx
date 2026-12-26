@@ -3,7 +3,6 @@ import type { Position } from "@spawnite/engine";
 import {
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     stepUntil,
     type Entity,
@@ -21,7 +20,7 @@ import {
 } from "../../src/farm/jobs";
 import { LarderTrait } from "../../src/farm/larder";
 import { FarmMap } from "../../src/farm/maps";
-import { villageBakery } from "../../src/farm/workshops";
+import { breadPudding, villageBakery } from "../../src/farm/workshops";
 import { villagePlaces } from "../../src/maps/villagePlaces";
 import { Village } from "../../src/scenes/Village";
 import { WorkshopMachine, WorkshopTrait } from "../../src/kits/diorama-village";
@@ -35,6 +34,7 @@ import {
     type Farmyard,
 } from "./farmyard";
 import { stepAtStations } from "./workerYard";
+import { setTrait } from "../writes";
 
 //  The village bakery as the baker's tests stand it, shared by the
 //  standard file and the extended sweep.
@@ -143,6 +143,29 @@ export function stepUntilBaking(yard: Farmyard, isWalked = false) {
     if (isWalked) stepUntil(yard.farm, isBaking, { maxSeconds: 240 });
     else stepAtStations(yard, requireBaker(yard), isBaking);
     return { oven, before };
+}
+
+/** The working bakery with the baker's first batch of puddings in the oven,
+ *  `leftSeconds` of its bake left, the larder holding two more batches. */
+export async function openOvenPartBaked(scene: Scene, leftSeconds: number) {
+    const yard = await openWorkingBakery(scene);
+    const { oven } = stepUntilBaking(yard);
+    leaveBakeLeft(yard, oven, leftSeconds);
+    return { yard, oven };
+}
+
+/** Sets her batch in `oven` to `leftSeconds` of its bake left. */
+export function leaveBakeLeft(
+    yard: Farmyard,
+    oven: Entity,
+    leftSeconds: number,
+) {
+    setTrait(requireAuthority(yard.farm.world), oven, WorkshopTrait, {
+        waitStartAtSeconds:
+            readGameSeconds(yard.farm.world) -
+            breadPudding.seconds +
+            leftSeconds,
+    });
 }
 
 /** Steps until the baker's crate holds `item`, the baker stood at each of

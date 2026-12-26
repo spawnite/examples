@@ -15,6 +15,7 @@ import { ShopPanel } from "../../src/farm/ShopPanel";
 import { Shop, Upgrade, upgradeRules } from "../../src/farm/upgrades";
 import { craftLots, readLotPoint } from "../../src/maps/harbourPlaces";
 import { it, openSavedHarbour, standAt } from "./farmyard";
+import { runInAct } from "../runInAct";
 
 //  A shop's offers at the foot of the screen, while the player stands at
 //  its counter. The panel stands in the HUD; here it draws in place.
@@ -42,7 +43,7 @@ it(
         setTimeOfDay(requireAuthority(world), 10);
         const price = upgradeRules[Upgrade.Larder].steps[0].coins;
         //  The page copies the coins into the store each frame; jsdom draws none.
-        useWallet.setState({ coins: price - 1 });
+        runInAct(() => useWallet.setState({ coins: price - 1 }));
         onTestFinished(() => useWallet.setState({ coins: 0 }));
         const [x, , z] = readLotPoint(craftLots[Shop.Cooper], 1.8);
         await standAt(yard, [x, 1.5, z]);

@@ -48,7 +48,7 @@ it(
             name: "ada",
             account: "ada",
             controlled: spawnBareCharacter(night.world, {
-                position: new Vector3(2, 0, 0),
+                position: new Vector3(62, 0, 0),
                 facing: 0,
                 health: HealthTrait.schema,
             }),
@@ -57,7 +57,7 @@ it(
             name: "ben",
             account: "ben",
             controlled: spawnBareCharacter(night.world, {
-                position: new Vector3(4, 0, 0),
+                position: new Vector3(64, 0, 0),
                 facing: 0,
                 health: HealthTrait.schema,
             }),

@@ -7,7 +7,6 @@ import {
     readTickRate,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     writeCommand,
 } from "@spawnite/engine/core";
@@ -75,6 +74,7 @@ import {
     walkRoad,
     type Farmyard,
 } from "./farmyard";
+import { setTrait } from "../writes";
 
 //  The harbour's craft street: a site the player pays to finish in
 //  stages, then three shops whose upgrades each raise one rule its system

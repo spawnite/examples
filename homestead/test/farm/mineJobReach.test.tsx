@@ -3,9 +3,7 @@ import { defaultOrderReach, OrderTrait } from "@spawnite/engine/orders";
 import {
     addOrSetTrait,
     readGameSeconds,
-    removeTrait,
     requireAuthority,
-    setTrait,
     stepUntil,
 } from "@spawnite/engine/core";
 import { describe, expect } from "vitest";
@@ -16,6 +14,7 @@ import { MinerTrait } from "../../src/farm/mineJob";
 import { findJobCrate, it } from "./farmyard";
 import { findIsla, openPreparedMiner } from "./minerYard";
 import { findWorkingsNodes } from "./mineJobYard";
+import { removeTrait, setTrait } from "../writes";
 
 describe("Isla's sources", () => {
     it("works each seam and boulder of the workings at the order's own reach, her crate standing", async ({

@@ -18,9 +18,11 @@ import { plotCropStages, PlotTrait, PlotWateredEvent } from "./plot";
  *  asks for it. */
 export function growLessonWatering(step: AuthoritativeStep) {
     const { world } = step;
+    //  Read at every guide step, so the lesson starts from its own watering.
+    const waterings = readEvents(step, PlotWateredEvent);
     if (readGuideStep(world) !== GuideStep.Water) return;
     const home = findHomePlot(world);
-    for (const { entity } of readEvents(step, PlotWateredEvent)) {
+    for (const { entity } of waterings) {
         if (!home || entity !== home) continue;
         const record = home.get(PlotTrait);
         if (!record) continue;

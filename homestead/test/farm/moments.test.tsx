@@ -3,15 +3,12 @@ import { act } from "react";
 import { expect } from "vitest";
 import {
     addOrSetTrait,
-    addTrait,
     findTimeOfDay,
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
 } from "@spawnite/engine/core";
-import { removeItem } from "@spawnite/engine/inventory";
 import {
     GatherableTrait,
     RequestBoardTrait,
@@ -119,6 +116,7 @@ import {
     greetingSeconds,
     greeters,
 } from "../../src/farm/greeters";
+import { addTrait, setTrait, removeItem } from "../writes";
 
 type Yard = Awaited<ReturnType<typeof openSavedFarm>>;
 

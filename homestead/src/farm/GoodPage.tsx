@@ -34,7 +34,7 @@ import { bookListClass, BookRow } from "./BookRow";
 import { BookTab, goBack, openBookTab } from "./bookStore";
 import { readWorkshopBuildingId } from "./buildings";
 import { cropsOnMap } from "./crops";
-import { readCount } from "./countLooks";
+import { noPicture, readCount } from "./countLooks";
 import { readStallPrice } from "./plot";
 import { MineDoor } from "./mineRooms";
 import { forgeOffers } from "./craftStreet";
@@ -500,7 +500,7 @@ function OrderRow({ request }: OrderRowProps) {
                 {items.map(({ item, count }) => (
                     <Row key={item} gap="xs">
                         <Image
-                            src={readCount(item).image ?? ""}
+                            src={readCount(item).image ?? noPicture}
                             label={itemNames[item].many}
                             className={`size-5 ${pictureClass}`}
                         />
@@ -643,7 +643,8 @@ export function GoodWays({ good }: GoodFactsProps) {
     return (
         <>
             {readGoodWays(good).map((way) => (
-                <WayRow key={way.place} good={good} way={way} />
+                //  By the row's name: a split place has a row for each map.
+                <WayRow key={readPlaceName(way)} good={good} way={way} />
             ))}
             {lock && <LockRow lock={lock} />}
             {saleLock && (

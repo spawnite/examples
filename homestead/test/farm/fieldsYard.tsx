@@ -3,7 +3,6 @@ import {
     addOrSetTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepUntil,
     type Entity,
 } from "@spawnite/engine/core";
@@ -40,6 +39,7 @@ import {
     type Farmyard,
 } from "./farmyard";
 import { keepHarbourAsking } from "./minerYard";
+import { setTrait } from "../writes";
 
 //  The village's fields as the farmhand's tests stand them, shared by the
 //  standard file and the extended sweep.

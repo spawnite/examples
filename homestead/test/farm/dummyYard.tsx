@@ -5,7 +5,6 @@ import {
     holdInput,
     readTrait,
     requireAuthority,
-    setTrait,
     stepSeconds,
     teleport,
     type Entity,
@@ -27,6 +26,7 @@ import { GuideMoment, MomentsTrait } from "../../src/farm/momentState";
 import { PostTrainingTrait } from "../../src/farm/postTraining";
 import { Glade } from "../../src/scenes/Glade";
 import { loadFarmWorld, readPosition } from "./farmyard";
+import { setTrait } from "../writes";
 
 export const tick = 1 / 60;
 

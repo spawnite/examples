@@ -15,7 +15,6 @@ import {
     readTickRate,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     stepUntil,
     teleport,
@@ -35,6 +34,7 @@ import {
     test,
     type Scene,
     pressInteract,
+    setUnixSeconds,
 } from "@spawnite/engine/testing";
 import {
     NavMeshReachability,
@@ -105,6 +105,8 @@ import { FarmMap, FarmMapTrait, requireRoad, roads } from "../../src/farm/maps";
 import { skillMaps } from "../../src/farm/skillLesson";
 import { clearArea, FarmArea } from "../../src/farm/areas";
 import { newFarm } from "../../src/farm/newFarm";
+import { runInAct } from "../runInAct";
+import { setTrait } from "../writes";
 
 //  The farm mounted headless with its player's character, and the steps a
 //  player takes on it, which the farm's test files share.
@@ -157,16 +159,20 @@ export async function openFarm(
     const farm = await scene(Scene, world, nameMap(Scene));
     //  The player joins as a page's does, and plays the character
     //  characters() spawns for them, whose coins go in the player's wallet.
-    const player = addPlayer(farm.world, { name: "Ada" });
-    afterPlayerJoin?.(player);
     const authority = requireAuthority(farm.world);
-    for (const area of Object.values(FarmArea)) {
-        if (area === heldFrom) break;
-        clearArea(authority, farm.world, area);
-    }
-    //  A case past its fights is a farm past the farming lesson too: the
-    //  hoe kept, as an older save keeps it, and the home plot dug.
-    if (!heldFrom) {
+    const player = runInAct(() => {
+        const joined = addPlayer(farm.world, { name: "Ada" });
+        afterPlayerJoin?.(joined);
+        return joined;
+    });
+    runInAct(() => {
+        for (const area of Object.values(FarmArea)) {
+            if (area === heldFrom) break;
+            clearArea(authority, farm.world, area);
+        }
+        //  A case past its fights is a farm past the farming lesson too: the
+        //  hoe kept, as an older save keeps it, and the home plot dug.
+        if (heldFrom) return;
         if (farm.world.get(HoeTrait)?.state === HoeState.Standing)
             setTrait(authority, farm.world, HoeTrait, {
                 state: HoeState.Kept,
@@ -176,7 +182,7 @@ export async function openFarm(
             if (context.name === "home" && value === "fallow")
                 setTrait(authority, plot, PlotTrait, { state: "tilled" });
         }
-    }
+    });
     stepSeconds(farm, 0.1);
     const character = findCharacter(farm.world, player);
     //  A scene that wraps a map's, as a test's with extra characters
@@ -385,7 +391,9 @@ export async function openPatchAt(yard: Farmyard, position: Position) {
  *  every patch" does: plot.test buys one at its sign. */
 export async function writePatchOpen(yard: Farmyard, position: Position) {
     const { world } = yard.farm;
-    openPatch(requireAuthority(world), world, findPatchAt(yard, position));
+    runInAct(() =>
+        openPatch(requireAuthority(world), world, findPatchAt(yard, position)),
+    );
     stepSeconds(yard.farm, 0.1);
     await act(async () => undefined);
 }
@@ -430,9 +438,11 @@ export function give(
     coins = 0,
 ) {
     const authority = requireAuthority(farm.world);
-    for (const [item, count] of Object.entries(items))
-        if (count) addItem(authority, character, { item, count });
-    if (coins) addCoins(authority, player, coins);
+    runInAct(() => {
+        for (const [item, count] of Object.entries(items))
+            if (count) addItem(authority, character, { item, count });
+        if (coins) addCoins(authority, player, coins);
+    });
 }
 
 /** The land in `record`, wherever the save files it. */
@@ -455,8 +465,27 @@ export function loadFarmWorld(record: unknown) {
         game,
         account: () => ({ id: "ada" }),
     });
+    //  A page loads at its device's clock, and a test's world starts at one
+    //  fixed date, so the load stands as long after its save as the test
+    //  closed it for.
+    const savedAtSeconds = findSavedLand(record)?.savedAtSeconds;
+    if (typeof savedAtSeconds === "number")
+        setUnixSeconds(world, savedAtSeconds + readClosedFor(record));
     expect(session.load(record)).toMatchObject({ ok: true });
     return { world, session };
+}
+
+/** The player joined to a mounted scene's `world`, `session`'s save of
+ *  theirs attached. */
+export function joinWithSave(
+    world: ReturnType<typeof createGameWorld>,
+    session: SaveSession,
+) {
+    return runInAct(() => {
+        const player = addPlayer(world, { name: "Ada" });
+        session.attachPlayer(player, requireAuthority(world));
+        return player;
+    });
 }
 
 /** The map a page opens a load on: the scene the game's `resumeScene`
@@ -512,8 +541,7 @@ export async function openSavedFarm(
 export async function openSavedHarbour(scene: Scene, record: unknown) {
     const { world, session } = loadFarmWorld(record);
     const farm = await scene(Harbour, world, { name: FarmMap.Harbour });
-    const player = addPlayer(world, { name: "Ada" });
-    session.attachPlayer(player, requireAuthority(world));
+    const player = joinWithSave(world, session);
     stepSeconds(farm, 0.1);
     await act(async () => undefined);
     const character = findCharacter(world, player);
@@ -585,9 +613,11 @@ export function findWorkshop(
 export function standWorkshopBuilt(yard: Pick<Farmyard, "farm">, name: string) {
     const authority = requireAuthority(yard.farm.world);
     const workshop = findWorkshop(yard, name);
-    WorkshopMachine.send(authority, workshop, "build");
-    setTrait(authority, workshop, BuildStageTrait, {
-        stage: workshop.get(BuildStageTrait)?.buildStages ?? 1,
+    runInAct(() => {
+        WorkshopMachine.send(authority, workshop, "build");
+        setTrait(authority, workshop, BuildStageTrait, {
+            stage: workshop.get(BuildStageTrait)?.buildStages ?? 1,
+        });
     });
 }
 
@@ -730,9 +760,11 @@ const nameMap = (Scene: () => React.ReactNode) => {
 export function openMap({ farm }: Pick<Farmyard, "farm">, map: FarmMap) {
     const at = farm.world.get(FarmMapTrait);
     if (at?.opened.includes(map)) return;
-    setTrait(requireAuthority(farm.world), farm.world, FarmMapTrait, {
-        opened: [...(at?.opened ?? []), map],
-    });
+    runInAct(() =>
+        setTrait(requireAuthority(farm.world), farm.world, FarmMapTrait, {
+            opened: [...(at?.opened ?? []), map],
+        }),
+    );
 }
 
 /** Opens the road to the village, as Hazel's job does: gate.test opens
@@ -837,9 +869,11 @@ export async function repairHouse({ farm }: Farmyard, house: VillageHouse) {
         .query(HouseRepairTrait)
         .find((entity) => entity.get(HouseRepairTrait)?.house === house);
     if (!home) throw new Error(`no ${house} house on the village`);
-    setTrait(requireAuthority(farm.world), home, BuildStageTrait, {
-        stage: houseRules[house].buildStages,
-    });
+    runInAct(() =>
+        setTrait(requireAuthority(farm.world), home, BuildStageTrait, {
+            stage: houseRules[house].buildStages,
+        }),
+    );
     stepSeconds(farm, 0.5);
     await act(async () => undefined);
     const job = houseRules[house].job;
@@ -1061,13 +1095,18 @@ export async function readPaceAway(
     return away;
 }
 
-/** Moves the wall clock `record`'s land was read at back by `seconds`, as
- *  a game that stood closed that long before its next load. */
+/** The seconds each record's game stands closed before its next load. */
+const closedFor = new WeakMap<object, number>();
+const readClosedFor = (record: unknown) =>
+    (typeof record === "object" && record && closedFor.get(record)) || 0;
+
+/** Closes the game `record` was read from for `seconds`: its next load by
+ *  `loadFarmWorld` stands that long after the moment the land keeps, or
+ *  before it where they are negative, as on a clock set back. */
 export function closeSaveFor(record: unknown, seconds: number) {
-    const land = findSavedLand(record);
-    if (typeof land?.savedAtSeconds !== "number")
+    if (typeof findSavedLand(record)?.savedAtSeconds !== "number")
         throw new Error("the record keeps no clock");
-    land.savedAtSeconds -= seconds;
+    closedFor.set(record as object, seconds);
 }
 
 /** What `readPaceClosed` takes: as `readPaceAway`, with
@@ -1153,6 +1192,53 @@ export async function compareFirstLanding(
 interface AwaySpan {
     from: number;
     until: number;
+}
+
+/** What `openReturned` takes: the map, how to open it from a fresh save,
+ *  the seconds from its opening to the return, and those to a first return
+ *  from which the player leaves again at once. */
+export interface OpenReturnedOptions extends Pick<
+    FirstLandingOptions,
+    "map" | "open"
+> {
+    awaySeconds: number;
+    /** @defaultValue none: one time away */
+    leaveAgainAtSeconds?: number;
+}
+
+/** The world `open` stands, left at once and back `awaySeconds` later. */
+export async function openReturned(
+    scene: Scene,
+    { map, open, awaySeconds, leaveAgainAtSeconds }: OpenReturnedOptions,
+) {
+    const left = await open(scene);
+    const { world } = left.farm;
+    const day = world.queryFirst(DayClockTrait)?.get(DayClockTrait);
+    const hour = findTimeOfDay(world);
+    if (!day || hour === undefined) throw new Error("no day clock");
+    /** Leaves `yard` now, `from` seconds after the first leaving, and
+     *  returns `until` seconds after it. */
+    const leaveUntil = (yard: Farmyard, { from, until }: AwaySpan) => {
+        setTimeOfDay(
+            requireAuthority(yard.farm.world),
+            hour + (until * 24) / day.dayLengthSeconds,
+        );
+        return spendAwayFrom(scene, yard, {
+            map,
+            seconds: until - from - leavingSeconds,
+        });
+    };
+    if (leaveAgainAtSeconds === undefined)
+        return leaveUntil(left, { from: 0, until: awaySeconds });
+    const between = await leaveUntil(left, {
+        from: 0,
+        until: leaveAgainAtSeconds,
+    });
+    //  The return stepped on 0.1 s past the arrival.
+    return leaveUntil(between, {
+        from: leaveAgainAtSeconds + 0.1,
+        until: awaySeconds,
+    });
 }
 
 /** What `compareMidBakeReturn` takes: as `compareFirstLanding`, with the
@@ -1270,37 +1356,8 @@ export async function compareMidBakeReturn<Totals, AtReturn = undefined>(
     const waitedSeconds = readGameSeconds(stayed.farm.world) - from;
     const waitedTotals = readTotals?.(stayed);
     await stayed.farm.unmount();
-    /** The world `open` stands, back after `seconds` away. */
-    const returnAfter = async (seconds: number) => {
-        const left = await open(scene);
-        const { world } = left.farm;
-        const day = world.queryFirst(DayClockTrait)?.get(DayClockTrait);
-        const hour = findTimeOfDay(world);
-        if (!day || hour === undefined) throw new Error("no day clock");
-        /** Leaves `yard` now, `from` seconds after the first leaving, and
-         *  returns `until` seconds after it. */
-        const leaveUntil = (yard: Farmyard, { from, until }: AwaySpan) => {
-            setTimeOfDay(
-                requireAuthority(yard.farm.world),
-                hour + (until * 24) / day.dayLengthSeconds,
-            );
-            return spendAwayFrom(scene, yard, {
-                map,
-                seconds: until - from - leavingSeconds,
-            });
-        };
-        if (leaveAgainAtSeconds === undefined)
-            return leaveUntil(left, { from: 0, until: seconds });
-        const between = await leaveUntil(left, {
-            from: 0,
-            until: leaveAgainAtSeconds,
-        });
-        //  The return stepped on 0.1 s past the arrival.
-        return leaveUntil(between, {
-            from: leaveAgainAtSeconds + 0.1,
-            until: seconds,
-        });
-    };
+    const returnAfter = (awaySeconds: number) =>
+        openReturned(scene, { map, open, awaySeconds, leaveAgainAtSeconds });
     let seconds = waitedSeconds - earlySeconds;
     let back = await returnAfter(seconds);
     const isBaking = () => {

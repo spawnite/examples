@@ -56,6 +56,8 @@ it("keeps the player's stats, wallet and lessons game-wide, the bag, what is wor
         "player-world:kits.night.counts",
         //  When the player's next free valley respawn is ready, per world.
         "player-world:kits.deep.freeRespawn",
+        //  The knockout's wait, so a leave does not skip it.
+        "player-world:kits.knockout-wait.wait",
         //  The player's claims of the PvP zone's cache, toward its looks.
         "player-world:kits.landmarks.cacheClaims",
         "player-world:kits.landmarks.siteDiscoveries",

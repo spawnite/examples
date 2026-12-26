@@ -34,7 +34,7 @@ import {
     type PickerOption,
 } from "../kits/diorama-village";
 import { useIsBagOpen } from "./BagPanel";
-import { readCount } from "./countLooks";
+import { noPicture, readCount } from "./countLooks";
 import {
     cropChoices,
     CropChoice,
@@ -294,7 +294,7 @@ function NextCropTag({ plot }: NextCropTagProps) {
                     →
                 </Text>
                 <Image
-                    src={readCount(item).image ?? ""}
+                    src={readCount(item).image ?? noPicture}
                     label={`Next ${itemNames[item].many.toLowerCase()}`}
                     className="size-6"
                 />

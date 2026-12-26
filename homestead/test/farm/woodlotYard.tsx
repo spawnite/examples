@@ -3,7 +3,6 @@ import {
     addOrSetTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     type Entity,
 } from "@spawnite/engine/core";
 import { countItem } from "@spawnite/engine/inventory";
@@ -29,6 +28,7 @@ import {
     writePatchOpen,
     type Farmyard,
 } from "./farmyard";
+import { setTrait } from "../writes";
 
 //  The village's woodlot as the woodcutter's tests stand it, shared by the
 //  standard file and the extended sweep.

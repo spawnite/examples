@@ -897,14 +897,15 @@ const inSantaHat = (
 //  Each sheet is Codex's drawing of a character of ours, sampled 1:1 from
 //  its art-pixel grid and quantized per material, kept in the shared
 //  asset library under the platform licence, so the kit carries code
-//  alone. Rows down, left, right and up, the right drawn where a costume
-//  wears something on one side; columns idle, the idle breathing a texel
-//  up, then an eight-frame walk, the contact, down, passing and high point
-//  on each leg, as Octopath Traveler's and Eastward's casts walk, where
-//  RPG Maker draws four. Below them, in frames of 192 by
-//  176 round the tool, a chop, a mine and a hammer's build each way. A
-//  sheet may add a walk row a way below those, such as the farmer's 24
-//  frames, which its walk and run play in place of the facing row's eight.
+//  alone. The library packs the frames, so a frame's place is read from
+//  the JSON and never from a grid. They face down, left, right and up, the
+//  right drawn where a costume wears something on one side. Each way has
+//  an idle, breathing a texel up, then an eight-frame walk, the contact,
+//  down, passing and high point on each leg, as Octopath Traveler's and
+//  Eastward's casts walk, where RPG Maker draws four. A chop, a mine and a
+//  hammer's build each way are in cells of 192 by 176 round the tool. A
+//  sheet may add a longer walk each way, such as the farmer's 24 frames,
+//  which its walk and run play in place of the facing eight.
 const drawnCharacters: readonly DrawnCharacter[] = [
     {
         image: characterFarmer,
@@ -1197,10 +1198,10 @@ function pickDrawnCharacter(options: CharacterSheetOptions) {
 }
 
 /** Declares a character's sheet at module scope: one of its preset's
- *  drawn characters, picked by the seed and the parts named, 10 frames by
- *  4 rows of 128 by 128 texels at its own texels a metre, so it stands
- *  about 1.7 m, idle 2 and walk 8 facing
- *  down, left, right and up, and a three-frame chop, mine and build each way.
+ *  drawn characters, picked by the seed and the parts named. It has 10
+ *  frames facing each of down, left, right and up, idle 2 and walk 8, in
+ *  cells of 128 by 128 texels at its own texels a metre, so it stands
+ *  about 1.7 m, and a three-frame chop, mine and build each way.
  *  Its clips play in `<CharacterSprite directions={readSheetDirections(sheet)} />`:
  *  idle at a seeded 0.5 to 0.62 of 2.5 frames a second, walk at 8 and run,
  *  the walk's frames, at 13. A sheet that draws a `walk-<way>` row, as the

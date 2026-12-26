@@ -32,10 +32,10 @@ import { FarmMenu } from "../../src/farm/FarmMenu";
 import {
     comingBackLine,
     noAnswerLine,
-    openTownDoor,
     TownDoorPicker,
 } from "../../src/farm/TownDoorPicker";
 import { doorAsks, doorCheckSeconds, townDoor } from "../../src/farm/townDoor";
+import { isDoorGoing, openTownDoor } from "../../src/farm/townDoorStore";
 import { TownDoorTrait } from "../../src/farm/townDoorTrait";
 import { FarmItem } from "../../src/farm/items";
 import { FarmMap, FarmMapTrait } from "../../src/farm/maps";
@@ -684,6 +684,10 @@ it(
             fireEvent.click(view.getByRole("button", { name: "Go to town" }));
         });
         expect(view.getByRole("status", { name: "paused" })).toBeTruthy();
+        expect(isDoorGoing()).toBe(true);
+
+        view.unmount();
+        expect(isDoorGoing()).toBe(false);
     },
 );
 

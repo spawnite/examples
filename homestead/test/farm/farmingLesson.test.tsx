@@ -7,7 +7,6 @@ import {
     InteractTrait,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     type Position,
     stepUntil,
@@ -57,6 +56,8 @@ import {
     standWorkshopBuilt,
     type Farmyard,
 } from "./farmyard";
+import { untilCommitted } from "../runInAct";
+import { setTrait } from "../writes";
 
 //  Each particle burst a view spawns, by its options, so a test reads the
 //  lesson's rewards without a GPU.
@@ -75,6 +76,7 @@ vi.mock("@spawnite/engine", async (importOriginal) => {
 
 /** Mounts the lesson's rewards on `yard`'s world, as the page's views. */
 async function hearRewards({ farm }: Pick<Farmyard, "farm">) {
+    await untilCommitted(farm);
     const view = await create(
         <WorldProvider world={farm.world}>
             <FarmLessonReward />

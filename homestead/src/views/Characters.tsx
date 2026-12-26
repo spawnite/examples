@@ -208,9 +208,9 @@ function FarmerView(props: CharacterViewProps) {
     const isShownRiding = usePreviewedProduct() === horseProduct;
     const world = useWorld();
     const isOwn = useCharacter() === props.entity;
-    //  Each sheet of the horse holds about 30 MB of pixels, so it loads
-    //  from the call, while the horse canters in, which covers its file on
-    //  most links. The boundary below covers the rest.
+    //  Each sheet of the ridden horse holds about 15 MB of pixels, so it
+    //  loads from the call, while the horse canters in, which covers its
+    //  file on most links. The boundary below covers the rest.
     const ridden = isMounted ? requireRiddenOutfitSheet(seated) : undefined;
     //  Each call asks for the file again, so one whose last load failed,
     //  such as on a 503, loads anew rather than ending this ride too.

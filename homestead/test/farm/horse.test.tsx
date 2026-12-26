@@ -1,4 +1,4 @@
-import { expect } from "vitest";
+import { afterEach, beforeEach, expect, vi, type MockInstance } from "vitest";
 import {
     dealDamage,
     findCharacter,
@@ -7,7 +7,6 @@ import {
     ProductOwnership,
     readMoveSpeed,
     requireAuthority,
-    setTrait,
     stepSeconds,
     stepUntil,
     writeCommand,
@@ -72,6 +71,7 @@ import {
 import { bringHand, findCrate, openJobFarm } from "./farmJobYard";
 import { openMine, openMouth, walkIn } from "./mineYard";
 import { walking } from "../../src/farm/walk.plugin";
+import { setTrait } from "../writes";
 
 //  The horse a player owns comes at the ride button outdoors, carries the
 //  farmer at its canter, and leaves at the button or at any press, which
@@ -79,6 +79,22 @@ import { walking } from "../../src/farm/walk.plugin";
 
 //  The farm mounted takes up to ten seconds on a cold worker.
 const timeout = 30_000;
+
+//  Every ride and dismount here is code that works, so none of them may
+//  tell a creator's console otherwise.
+let errors: MockInstance<typeof console.error>;
+
+beforeEach(() => {
+    errors = vi.spyOn(console, "error");
+});
+
+afterEach(() => {
+    const said = errors.mock.calls.map(([line]) => String(line));
+    errors.mockRestore();
+    expect(said.filter((line) => line.startsWith("Prediction check:"))).toEqual(
+        [],
+    );
+});
 
 type Rider = Pick<Farmyard, "farm" | "character" | "player">;
 

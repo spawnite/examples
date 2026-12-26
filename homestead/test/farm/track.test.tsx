@@ -7,7 +7,6 @@ import {
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     TransformTrait,
     writeCommand,
@@ -77,6 +76,8 @@ import {
     standWorkshopBuilt,
     type Farmyard,
 } from "./farmyard";
+import { commitWrites } from "../runInAct";
+import { setTrait } from "../writes";
 
 /** Presses the track icon on `item`, as a bag row or a page does, and
  *  lets the press land. */
@@ -539,19 +540,21 @@ async function openPuddingVillage(
     larder: Partial<Record<FarmItem, number>> = { [FarmItem.Bread]: 6 },
 ) {
     const village = await openWorkingBakery(scene, larder);
-    openRoad(village);
     const authority = requireAuthority(village.farm.world);
-    setTrait(authority, village.farm.world, CartTrait, { delivered: 1 });
-    setTrait(authority, village.farm.world, GuideTrait, {
-        step: GuideStep.FillOrder,
-    });
-    stockCrate(village, VillagerJob.Bakery, {});
-    stockCrate(village, VillagerJob.Fields, {});
-    setTimeOfDay(authority, 12);
-    setTrait(authority, findBarn(village), BarnTrait, {
-        fed: false,
-        eggs: 0,
-        milk: 0,
+    await commitWrites(village.farm, () => {
+        openRoad(village);
+        setTrait(authority, village.farm.world, CartTrait, { delivered: 1 });
+        setTrait(authority, village.farm.world, GuideTrait, {
+            step: GuideStep.FillOrder,
+        });
+        stockCrate(village, VillagerJob.Bakery, {});
+        stockCrate(village, VillagerJob.Fields, {});
+        setTimeOfDay(authority, 12);
+        setTrait(authority, findBarn(village), BarnTrait, {
+            fed: false,
+            eggs: 0,
+            milk: 0,
+        });
     });
     return village;
 }

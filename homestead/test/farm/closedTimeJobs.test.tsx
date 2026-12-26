@@ -65,8 +65,7 @@ it.for(villageJobs)(
         expect(closed).toBeGreaterThan(0);
         expect(closed).toBeLessThanOrEqual(most);
         expect(card?.isShown).toBe(true);
-        //  The wall clock runs on through the test's own load, and a
-        //  landing in the night runs on to the wake.
+        //  A landing in the night runs on to the wake.
         expect(card?.closedSeconds).toBeCloseTo(seconds, -1);
         expect(card?.movedSeconds).toBeGreaterThanOrEqual(seconds);
         expect(Object.keys(card?.run.stacked[job] ?? {})).not.toHaveLength(0);

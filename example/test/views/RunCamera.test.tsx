@@ -76,7 +76,7 @@ it("leaves the orbit's pinch gesture available on both touch screens", ({
     page.rerender(
         <WorldProvider world={world}>
             <Views>
-                <RunCamera />
+                <RunCamera facing={0} />
             </Views>
         </WorldProvider>,
     );
@@ -171,7 +171,7 @@ it("faces the course at the starting distance after the player turns away and pl
     const page = render(
         <WorldProvider world={world}>
             <Views>
-                <RunCamera />
+                <RunCamera facing={0} />
             </Views>
         </WorldProvider>,
     );

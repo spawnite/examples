@@ -40,7 +40,7 @@ import { PressRefusedEvent } from "../../src/farm/plot";
 import { Village } from "../../src/scenes/Village";
 import {
     expectWaitBegun,
-    findSavedLand,
+    closeSaveFor,
     give,
     growWhole,
     it,
@@ -419,11 +419,10 @@ it("grows a planted tree on through the seconds the game stood closed", async ({
     setTimeOfDay(requireAuthority(first.farm.world), 9);
     stepSeconds(first.farm, 0.1);
     const record = readRecord(first.session);
-    const land = findSavedLand(record);
-    if (typeof land?.savedAtSeconds !== "number")
-        throw new Error("the record keeps no clock");
-    land.savedAtSeconds -=
-        growSeconds[TreeGrowth.Sprout] + growSeconds[TreeGrowth.Sapling] + 5;
+    closeSaveFor(
+        record,
+        growSeconds[TreeGrowth.Sprout] + growSeconds[TreeGrowth.Sapling] + 5,
+    );
 
     const next = await openSavedFarm(scene, record, Village);
 

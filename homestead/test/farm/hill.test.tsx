@@ -6,7 +6,6 @@ import {
     readDisplayName,
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     type Entity,
 } from "@spawnite/engine/core";
@@ -53,6 +52,7 @@ import {
     walkRoad,
     type Farmyard,
 } from "./farmyard";
+import { setTrait } from "../writes";
 
 //  The harbour's hill: a site at its bridge the player pays to take down
 //  in stages, then three houses each repaired in stages for its villager

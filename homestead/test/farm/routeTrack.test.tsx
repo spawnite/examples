@@ -4,7 +4,6 @@ import { expect } from "vitest";
 import {
     readGameSeconds,
     requireAuthority,
-    setTrait,
     stepSeconds,
     writeCommand,
 } from "@spawnite/engine/core";
@@ -45,6 +44,7 @@ import {
     type Farmyard,
 } from "./farmyard";
 import { holdBuildCosts } from "./guideYard";
+import { setTrait } from "../writes";
 
 /** Lets the step's systems and the page's reads catch up. */
 async function settle({ farm }: Farmyard) {

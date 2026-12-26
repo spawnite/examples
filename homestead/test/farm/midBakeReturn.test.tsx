@@ -1,12 +1,10 @@
 // @vitest-environment node
 import { expect } from "vitest";
 import {
-    addOrSetTrait,
     DayClockTrait,
     readGameSeconds,
     requireAuthority,
     setTimeOfDay,
-    setTrait,
     stepSeconds,
     stepUntil,
 } from "@spawnite/engine/core";
@@ -15,7 +13,6 @@ import type { Scene } from "@spawnite/engine/testing";
 import { WorkshopTrait } from "../../src/kits/diorama-village";
 import { farmDaySeconds } from "../../src/farm/closedTime";
 import { jobHours } from "../../src/farm/days";
-import { FarmCrop } from "../../src/farm/crops";
 import { jobRules } from "../../src/farm/farmJob";
 import { FarmItem } from "../../src/farm/items";
 import {
@@ -24,7 +21,6 @@ import {
     readWage,
     VillagerJob,
 } from "../../src/farm/jobs";
-import { PlotTrait } from "../../src/farm/plot";
 import { FarmMap } from "../../src/farm/maps";
 import {
     bakery,
@@ -32,14 +28,9 @@ import {
     mill,
     villageBakery,
 } from "../../src/farm/workshops";
+import { readBakerCrate } from "./bakeryYard";
 import {
-    openWorkingBakery,
-    readBakerCrate,
-    readLarder,
-    requireBaker,
-    stepUntilBaking,
-} from "./bakeryYard";
-import {
+    bakeLoaves,
     openFirstBake,
     openMillDue,
     openPlayersGrind,
@@ -55,308 +46,296 @@ import {
 } from "./farmJobYard";
 import {
     compareMidBakeReturn,
-    findMeadow,
     findWorkshop,
-    harvestCount,
     it,
     leaveEarlier,
     leavingSeconds,
     meadowPosition,
     onRoad,
+    openReturned,
     readWorkLeft,
     spendAwayFrom,
     travel,
     writePatchOpen,
     type Farmyard,
 } from "./farmyard";
+import {
+    arrivalStepSeconds,
+    bothPlotsRound,
+    countEarlierLoaves,
+    expectNearWaiting,
+    expectOvenNearWaiting,
+    homeRound,
+    openAfternoonBakery,
+    openFirstPartBaked,
+    midBakeMarginSeconds,
+    openRound,
+    readBakeryTotals,
+    readHazelsWheat,
+    readOvenBatch,
+    sownRound,
+} from "./midBakeYard";
+import { setTrait } from "../writes";
+import { JobStart, openJobStart, passAway, recordAway } from "./jobTimeline";
 
 //  A time away that ends while a batch the run started still bakes: the
 //  batch stands in its oven with the bake it has left, so play lands it
 //  about when waiting does, rather than baking it again from its start.
 
-/** The working bakery at the start of Elsie's afternoon, her oven idle. */
-async function openAfternoonBakery(scene: Scene) {
-    const yard = await openWorkingBakery(scene);
-    setTimeOfDay(requireAuthority(yard.farm.world), jobHours.afterNoon);
-    return yard;
-}
-
-/** Seconds either side of waiting's landing a return mid-bake lands the
- *  same batch in: the run's walks, stand to stand, against live play's
- *  from where the return stands her. Measured: Elsie 3.7 s late at every
- *  return through her bake, Hazel from 1.6 s early to 4.7 s late in the
- *  last two thirds of hers. The old run landed them 10 s to 47 s late. */
-const midBakeMarginSeconds = 5;
-
-/** Seconds the return's oven may hold past the bake waiting's batch had
- *  left at the same second, where it still baked: the run's put-in
- *  against live play's. Measured: Elsie 3.7 s for a batch from idle and
- *  1.0 s for a second batch. */
-const bakeLeftMarginSeconds = 5;
-
-/** Seconds the waited read of a batch coming ready can lag it: the
- *  arrival's step. */
-const readLagSeconds = 0.1;
-
-it.for([
-    {
-        name: "Elsie's puddings",
-        map: FarmMap.Village,
-        job: VillagerJob.Bakery,
-        recipe: villageBakery.name,
-        bakeSeconds: breadPudding.seconds,
-        open: openAfternoonBakery,
-    },
-    //  A return early in her bake finds her plot as the run left it, so
-    //  she sows, cuts and takes it to the mill before her collection.
-    {
-        name: "Hazel's loaves",
+//  A return early in her bake finds her plot as the run left it, so she
+//  sows, cuts and takes it to the mill before her collection.
+it("lands Hazel's loaves about when waiting does after a return mid-bake", async ({
+    scene,
+}) => {
+    const compared = await compareMidBakeReturn(scene, {
         map: FarmMap.Farm,
+        open: (opened) => openFirstBake(opened, { source: BakeSource.Bag }),
         job: VillagerJob.Farm,
         recipe: bakery.name,
-        bakeSeconds: bakery.seconds,
-        open: (scene: Scene) =>
-            openFirstBake(scene, { source: BakeSource.Bag }),
-    },
-])(
-    "lands $name about when waiting does after a return mid-bake",
-    { timeout: 300_000 },
-    async ({ map, job, recipe, bakeSeconds, open }, { scene }) => {
-        const compared = await compareMidBakeReturn(scene, {
-            map,
-            open,
-            job,
-            recipe,
-            earlySeconds: bakeSeconds / 2,
-        });
+        earlySeconds: bakery.seconds / 3,
+    });
 
-        expect(compared.atReturn).toEqual({
-            isLanded: false,
-            state: "working",
-            heldBy: job,
-        });
-        expectNearWaiting(compared);
-    },
-);
+    expect(compared.atReturn).toEqual({
+        isLanded: false,
+        state: "working",
+        heldBy: VillagerJob.Farm,
+    });
+    expectNearWaiting(compared);
+}, 300_000);
 
-/** What `expectNearWaiting` reads of a comparison. */
-interface Compared {
-    waitedSeconds: number;
-    returnedSeconds: number;
-    leftSeconds: number | null;
-    waitedLeftSeconds: number | null;
-}
+/** The puddings of a full batch, Elsie's wage kept. */
+const batchPuddings = breadPudding.most - readWage(breadPudding.most);
 
-/** Expects the return's oven to come ready no sooner than waiting's did,
- *  and about then where waiting's still baked at the return's second, and
- *  its batch to land about when waiting's does. Live Hazel's bake can end
- *  before the return's second while she works a plot, and she collects it
- *  later, so only the landing bounds hers. */
-function expectNearWaiting(compared: Compared) {
-    const { leftSeconds, waitedLeftSeconds } = compared;
-    if (leftSeconds === null || waitedLeftSeconds === null)
-        throw new Error("no bake to compare");
-    expect(leftSeconds).toBeGreaterThanOrEqual(
-        waitedLeftSeconds - readLagSeconds,
+/** The seconds live play has Elsie's first batch from idle ready at and in
+ *  her crate at, after an afternoon's start, measured. */
+const elsiesFirst = { readySeconds: 39.1, landSeconds: 45 };
+
+//  Late in the bake, so little of it is played on.
+//  midBakeReturn.extended.test.tsx waits the same batch out live too.
+it("lands Elsie's puddings about when live play does after a return late in their bake", async ({
+    scene,
+}) => {
+    const awaySeconds = 38;
+    const back = await openReturned(scene, {
+        map: FarmMap.Village,
+        open: openAfternoonBakery,
+        awaySeconds,
+    });
+
+    expect(readOvenBatch(back, villageBakery.name)).toEqual({
+        heldBy: VillagerJob.Bakery,
+        good: breadPudding.name,
+        units: breadPudding.most,
+    });
+    expect(readBakerCrate(back)).toEqual({});
+    const { world } = back.farm;
+    const readSeconds = awaySeconds + arrivalStepSeconds;
+    expectOvenNearWaiting(
+        readWorkLeft(world, findWorkshop(back, villageBakery.name)),
+        elsiesFirst.readySeconds - readSeconds,
     );
-    if (waitedLeftSeconds > 0)
-        expect(leftSeconds - waitedLeftSeconds).toBeLessThanOrEqual(
-            bakeLeftMarginSeconds,
-        );
+    const from = readGameSeconds(world);
+    stepUntil(
+        back.farm,
+        () => (readBakerCrate(back)[FarmItem.BreadPudding] ?? 0) > 0,
+        { maxSeconds: breadPudding.seconds },
+    );
+    expect(readBakerCrate(back)).toEqual({
+        [FarmItem.BreadPudding]: batchPuddings,
+    });
     expect(
-        Math.abs(compared.returnedSeconds - compared.waitedSeconds),
-    ).toBeLessThanOrEqual(midBakeMarginSeconds);
-}
-
-/** Seconds of the bake left in Elsie's first batch as the span starts. */
-const firstLeftSeconds = 12;
-
-/** The working bakery with Elsie's first batch of puddings in the oven,
- *  `firstLeftSeconds` of its bake left, and the larder holding two more
- *  batches. */
-async function openOvenPartBaked(scene: Scene) {
-    const yard = await openWorkingBakery(scene);
-    const { oven } = stepUntilBaking(yard);
-    setTrait(requireAuthority(yard.farm.world), oven, WorkshopTrait, {
-        waitStartAtSeconds:
-            readGameSeconds(yard.farm.world) -
-            breadPudding.seconds +
-            firstLeftSeconds,
-    });
-    return yard;
-}
-
-/** The puddings and their goods of Elsie's on the village: in her crate
- *  and her bag, and each input in her larder, her bag and her oven. */
-function readBakeryTotals(yard: Farmyard) {
-    const baker = requireBaker(yard);
-    const oven = findWorkshop(yard, villageBakery.name);
-    const ovenUnits = oven.has(JobHeldTrait)
-        ? (oven.get(WorkshopTrait)?.units ?? 0)
-        : 0;
-    const larder = readLarder(yard);
-    return {
-        crate: readBakerCrate(yard)[FarmItem.BreadPudding] ?? 0,
-        carried: countItem(baker, FarmItem.BreadPudding),
-        inputs: breadPudding.inputs.map(
-            ({ item, count }) =>
-                (larder[item] ?? 0) +
-                countItem(baker, item) +
-                ovenUnits * count,
+        Math.abs(
+            readSeconds +
+                readGameSeconds(world) -
+                from -
+                elsiesFirst.landSeconds,
         ),
-    };
-}
+    ).toBeLessThanOrEqual(midBakeMarginSeconds);
+    await back.farm.unmount();
+}, 120_000);
 
-it(
-    "takes out Elsie's first batch once and leaves her second in the oven after a return in its bake",
-    {
-        timeout: 300_000,
-    },
-    async ({ scene }) => {
-        const puddings = breadPudding.most - readWage(breadPudding.most);
-        const compared = await compareMidBakeReturn(scene, {
-            map: FarmMap.Village,
-            open: openOvenPartBaked,
-            job: VillagerJob.Bakery,
-            recipe: villageBakery.name,
-            earlySeconds: breadPudding.seconds / 2,
-            gain: 2 * puddings,
-            readTotals: readBakeryTotals,
+/** The second live play has Elsie's second batch ready at, after a start
+ *  with her first part baked, measured. */
+const secondReadySeconds = 44;
+
+//  midBakeReturn.extended.test.tsx waits the same two batches out live and
+//  plays the return on to the second's landing.
+it("takes out Elsie's first batch once and leaves her second the bake it has left at a return in it", async ({
+    scene,
+}) => {
+    const awaySeconds = 35;
+    const back = await openReturned(scene, {
+        map: FarmMap.Village,
+        open: openFirstPartBaked,
+        awaySeconds,
+    });
+
+    expect(readOvenBatch(back, villageBakery.name)).toEqual({
+        heldBy: VillagerJob.Bakery,
+        good: breadPudding.name,
+        units: breadPudding.most,
+    });
+    expectOvenNearWaiting(
+        readWorkLeft(back.farm.world, findWorkshop(back, villageBakery.name)),
+        secondReadySeconds - awaySeconds - arrivalStepSeconds,
+    );
+    //  Her second batch and the larder's last hold the inputs left.
+    expect(readBakeryTotals(back)).toEqual({
+        crate: batchPuddings,
+        carried: 0,
+        inputs: breadPudding.inputs.map(
+            ({ count }) => 2 * breadPudding.most * count,
+        ),
+    });
+    await back.farm.unmount();
+}, 120_000);
+
+/** Hazel's bake 25 s from ready and her grind 19 s from ready, off whose
+ *  bake she walks to the mill in live play. */
+const millDueBaking = { start: JobStart.MillDueBaking, hour: 13.5 };
+
+//  Live play lands this bake at 59.8 s on the home plot, once she is back
+//  from the mill. With a plot open to her a return would take her there
+//  first, so the bake still lands as it is ready.
+it.for([
+    { name: "keeps", place: "with no plot open to her", isMeadowOpen: false },
+    { name: "lands", place: "with the meadow open", isMeadowOpen: true },
+])(
+    "$name a bake that came ready as Hazel fetched the mill's flour, $place",
+    { timeout: 120_000 },
+    async ({ isMeadowOpen }, { scene }) => {
+        const start = { ...millDueBaking, isMeadowOpen };
+        const seconds = 32;
+        const away = await recordAway(scene, { ...start, seconds, live: [] });
+        const left = await openJobStart(scene, start);
+        const back = await spendAwayFrom(scene, left, {
+            map: FarmMap.Farm,
+            seconds,
         });
 
-        expect(compared.atReturn).toEqual({
-            isLanded: false,
-            state: "working",
-            heldBy: VillagerJob.Bakery,
-        });
-        expect(compared.returnedTotals).toEqual(compared.waitedTotals);
-        expectNearWaiting(compared);
+        const hand = findHand(back);
+        const oven = findWorkshop(back, bakery.name).get(WorkshopTrait);
+        expect({
+            away: away.landings.map(({ units }) => units),
+            crate: readHazelsLoaves(back).crate,
+            oven: oven?.state,
+            mill: findWorkshop(back, mill.name).get(WorkshopTrait)?.state,
+            flour: hand && countItem(hand, FarmItem.Flour),
+        }).toEqual(
+            isMeadowOpen
+                ? {
+                      away: [bakeLoaves],
+                      crate: bakeLoaves,
+                      oven: "idle",
+                      mill: "ready",
+                      flour: 16,
+                  }
+                : {
+                      away: [],
+                      crate: 0,
+                      oven: "working",
+                      mill: "idle",
+                      flour: 16 + mill.most * mill.output.count,
+                  },
+        );
+        await back.farm.unmount();
     },
 );
 
-/** The wheat on each plot she works: the home plot, and the meadow's
- *  where it is open. */
-const readHazelsWheat = (yard: Farmyard, isMeadowOpen: boolean) =>
-    (isMeadowOpen ? [yard.plot, findMeadow(yard).plot] : [yard.plot]).map(
-        (plot) => plot.get(PlotTrait)?.planted,
-    );
-
-/** Seconds from her oven coming ready after a return to its loaves in
- *  her crate: the order she took in the bake, such as a sowing, her
- *  hand-over and her walk. Measured: 25.8 s on the home plot, and 11.6 s
- *  in live play's wait from the bake's start. */
-const collectionMarginSeconds = bakery.seconds;
-
-/** The loaves of a full bake, her wage kept. */
-const bakeLoaves = bakery.most - readWage(bakery.most);
-
-/** Sows her home plot with wheat a second short of ripe, so her first
- *  round of the run cuts it. */
-function sowNearlyRipe(yard: Farmyard) {
-    const { world } = yard.farm;
-    const authority = requireAuthority(world);
-    setTrait(authority, yard.plot, PlotTrait, {
-        state: "growing",
-        planted: harvestCount,
-        crop: FarmCrop.Wheat,
-        waitStartAtSeconds: readGameSeconds(world) - 3,
-        waitHeldAtSeconds: null,
-    });
-    addOrSetTrait(authority, yard.plot, JobHeldTrait, {
-        job: VillagerJob.Farm,
-    });
-}
-
-//  The run lands a round a few seconds after live play does, so the return
-//  comes inside the run's own last bake, looked for from half a bake before
-//  waiting's landing on.
+//  The same farm at the edges of her hours, the grind ready 19 s in and
+//  the bake 25 s in. Live play leaves a grind that comes ready outside
+//  them in the mill until she is back at work. One she set off for before
+//  a break is in her bag once she reaches the mill, 38 s in, so that
+//  return comes later. Either way the bake waits ready in the oven.
 it.for([
     {
-        name: "from empty soil on the home plot",
-        loaves: [bakeLoaves],
-        isMeadowOpen: false,
-        isSown: false,
-        isNearWaiting: true,
+        name: "a grind due just before her noon break in her bag",
+        hour: 11.65,
+        awaySeconds: 42,
+        isFetched: true,
     },
-    //  Their wheat grinds to two full bakes and a loaf over.
     {
-        name: "from empty soil on the home plot and the meadow",
-        loaves: [bakeLoaves, bakeLoaves, 1],
-        isMeadowOpen: true,
-        isSown: false,
-        //  Left at 11:00. A return in its last loaf's bake lands it about
-        //  50 s after waiting, never sooner: she sows a plot before she
-        //  collects it, where waiting's Hazel collects it on her way.
-        hour: 11,
-        isNearWaiting: false,
+        name: "a grind due in her noon break in the mill",
+        hour: 11.8,
+        awaySeconds: 32,
     },
-    //  The round cuts the plot the run began with, which live play would
-    //  cut again if the return left it.
     {
-        name: "of her wheat nearly ripe at the leaving",
-        loaves: [bakeLoaves],
-        isMeadowOpen: false,
-        isSown: true,
-        isNearWaiting: true,
+        name: "a grind due after her closing in the mill",
+        hour: 20.8,
+        awaySeconds: 32,
     },
 ])(
-    "finds the last bake of Hazel's round $name in the oven after a return in it",
-    { timeout: 300_000 },
-    async (
-        { loaves, isMeadowOpen, isSown, hour, isNearWaiting },
-        { scene },
-    ) => {
-        const open = async (opened: Scene) => {
-            const yard = await openHiredFarm(opened);
-            if (isMeadowOpen) await writePatchOpen(yard, meadowPosition);
-            if (isSown) sowNearlyRipe(yard);
-            if (hour !== undefined) {
-                setTimeOfDay(requireAuthority(yard.farm.world), hour);
-                stepSeconds(yard.farm, 0.05);
-            }
-            return yard;
-        };
-        const earlier = loaves
-            .slice(0, -1)
-            .reduce((sum, count) => sum + count, 0);
-        const compared = await compareMidBakeReturn(scene, {
+    "leaves her bake ready in the oven and $name at a return outside her hours",
+    { timeout: 120_000 },
+    async ({ hour, awaySeconds, isFetched = false }, { scene }) => {
+        const left = await openJobStart(scene, {
+            start: JobStart.MillDueBaking,
+            hour,
+        });
+        const there = await travel(
+            scene,
+            left,
+            onRoad(FarmMap.Farm, FarmMap.Village),
+        );
+        passAway(there, {
             map: FarmMap.Farm,
-            open,
-            job: VillagerJob.Farm,
-            recipe: bakery.name,
-            earlySeconds: bakery.seconds / 2,
-            probeSeconds: bakery.seconds / 2,
-            gain: earlier + (loaves.at(-1) ?? 0),
-            readTotals: readHazelsLoaves,
-            readAtReturn: (yard) => ({
-                loaves: readHazelsLoaves(yard),
-                wheat: readHazelsWheat(yard, isMeadowOpen),
-            }),
+            awaySeconds,
+            leftHour: hour,
+        });
+        const back = await travel(
+            scene,
+            there,
+            onRoad(FarmMap.Village, FarmMap.Farm),
+        );
+        stepSeconds(back.farm, 0.1);
+
+        const hand = findHand(back);
+        const grind = mill.most * mill.output.count;
+        expect({
+            crate: readHazelsLoaves(back).crate,
+            oven: findWorkshop(back, bakery.name).get(WorkshopTrait)?.state,
+            mill: findWorkshop(back, mill.name).get(WorkshopTrait)?.state,
+            flour: hand && countItem(hand, FarmItem.Flour),
+        }).toEqual({
+            crate: 0,
+            oven: "ready",
+            mill: isFetched ? "idle" : "ready",
+            flour: isFetched ? 16 + grind : 16,
+        });
+        await back.farm.unmount();
+    },
+);
+
+//  Each return comes inside the run's own last bake, whose bake left then
+//  is measured. midBakeReturn.extended.test.tsx waits the same rounds out
+//  live and plays each return on to its landing.
+it.for([
+    { ...homeRound, awaySeconds: 125.1, leftSeconds: 9.4 },
+    { ...bothPlotsRound, awaySeconds: 285.6, leftSeconds: 18.4 },
+    { ...sownRound, awaySeconds: 113.4, leftSeconds: 9.8 },
+])(
+    "finds the last bake of Hazel's round $name in the oven after a return in it",
+    { timeout: 120_000 },
+    async ({ awaySeconds, leftSeconds, ...round }, { scene }) => {
+        const back = await openReturned(scene, {
+            map: FarmMap.Farm,
+            open: (opened) => openRound(opened, round),
+            awaySeconds,
         });
 
-        expect(compared.atReturn).toEqual({
-            isLanded: false,
-            state: "working",
+        expect(readOvenBatch(back, bakery.name)).toEqual({
             heldBy: VillagerJob.Farm,
+            good: bakery.name,
+            units: round.lastUnits,
         });
-        const { leftSeconds } = compared;
-        if (leftSeconds === null) throw new Error("no bake left");
-        expect(leftSeconds).toBeLessThanOrEqual(bakery.seconds);
-        expect(compared.readAt?.loaves.crate).toBe(earlier);
-        //  The round cut them, so live play cuts none of it again.
-        for (const planted of compared.readAt?.wheat ?? [])
-            expect(planted).toBe(0);
-        expect(compared.returnedSeconds).toBeGreaterThanOrEqual(
-            compared.waitedSeconds,
-        );
         expect(
-            compared.returnedSeconds - compared.awaySeconds - leftSeconds,
-        ).toBeLessThanOrEqual(collectionMarginSeconds);
-        if (isNearWaiting)
-            expect(
-                compared.returnedSeconds - compared.waitedSeconds,
-            ).toBeLessThanOrEqual(midBakeMarginSeconds);
-        expect(compared.returnedTotals).toEqual(compared.waitedTotals);
+            readWorkLeft(back.farm.world, findWorkshop(back, bakery.name)),
+        ).toBeCloseTo(leftSeconds, 0);
+        expect(readHazelsLoaves(back).crate).toBe(countEarlierLoaves(round));
+        //  The round cut them, so live play cuts none of it again.
+        for (const planted of readHazelsWheat(back, round.isMeadowOpen))
+            expect(planted).toBe(0);
+        await back.farm.unmount();
     },
 );
 
@@ -484,7 +463,7 @@ async function returnToRound(
  *  after the leaving, and a time away inside the run's own last bake.
  *  Measured: the run has its first bake ready at 113.8 s and in the crate
  *  at 128.3 s, its second ready at 195.4 s and in the crate at 209.9 s,
- *  and its last ready at 237.5 s and in the crate at 259.0 s. Their chain
+ *  and its last ready at 237.5 s and in the crate at 253.5 s. Their chain
  *  alone, with no collection, would ready the last at 208.6 s. Her walk
  *  from her post to the oven and her collection, where a return stands
  *  her, take 10.4 s. The return reads the oven 0.5 s past the time away,
@@ -496,7 +475,7 @@ const meadowRound = {
     secondReadySeconds: 195.4,
     secondLandSeconds: 209.9,
     lastReadySeconds: 237.5,
-    lastLandSeconds: 259.0,
+    lastLandSeconds: 253.5,
     postCollectionSeconds: 10.4,
     chainLastReadySeconds: 208.6,
     readSeconds: 0.5,
@@ -538,7 +517,7 @@ it.for([
         awaySeconds: meadowRound.lastBakeSeconds,
         isBaking: true,
         crate: 2 * bakeLoaves,
-        goods: roundGoods.none,
+        goods: roundGoods.nextRound,
     },
     {
         name: "inside its last bake after a settle that landed its first",
@@ -546,7 +525,7 @@ it.for([
         settleAtSeconds: meadowRound.firstLandSeconds + 8,
         isBaking: true,
         crate: 2 * bakeLoaves,
-        goods: roundGoods.none,
+        goods: roundGoods.nextRound,
     },
     //  Her last bake is ready and waits for her collection, so live play
     //  lands its loaf no sooner than the run's landing.
@@ -778,21 +757,21 @@ function stepUntilPutIn(yard: Farmyard) {
 }
 
 //  Her sack holds a bake's flour as the player leaves, and the mill takes
-//  no batch of hers. The run claims it on her walk from her post, before
-//  each return here. As wheat that bake would wait on the mill, and behind
-//  the player's batch until the player collects it.
+//  no batch of hers. The run claims it as she reaches the oven, before each
+//  return here, and has yet to put it in. As wheat that bake would wait on
+//  the mill, and behind the player's batch until the player collects it.
 it.for([
     {
         name: "past her shift's end, with the player's batch in the mill",
         open: openPlayersGrind,
         hour: jobHours.end - 0.25,
-        awaySeconds: 8.5,
+        awaySeconds: 5.5,
     },
     {
         name: "in her hours, with her own grind in the mill",
         open: openMillDue,
         hour: meadowRound.hour,
-        awaySeconds: 13,
+        awaySeconds: 10,
     },
 ])(
     "keeps the flour Hazel had in her sack for the oven after a return, where the run lands its bake $name",

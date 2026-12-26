@@ -19,7 +19,8 @@ import {
     writePatchOpen,
     type AwayRow,
 } from "./farmyard";
-import { findCrate } from "./farmJobYard";
+import { readKeptCrate, settleFarmNow } from "./cartAwayYard";
+import { findCrate, readLoaves } from "./farmJobYard";
 import {
     afternoonTrip,
     hazelsBatch,
@@ -63,6 +64,11 @@ const unloads = [morningTrip, afternoonTrip].map(
     (trip) => trip + cartRules.roadHours + past,
 );
 
+/** The hour her crate is read at, between the trips. The cart carries less
+ *  than she bakes by the afternoon's, so the larder alone would show the same
+ *  bread from a time away that ran too fast. */
+const crateHour = 12;
+
 /** What `expectDayDelivered` takes: whether the farm's locked meadow plot is
  *  open beside the home one, and the hours of her day played on the farm
  *  before each leaving. */
@@ -73,21 +79,27 @@ export interface DayDeliveredOptions {
 
 /** Holds what the larder has after each of a day's trips, left at each of
  *  `leavings`, to one wait from her day's start: never more, and within one
- *  of her bakes. Left as her day starts, her stations stand empty, so a trip
+ *  of her bakes. Her crate between the trips holds no more than waiting
+ *  fills it with. Left as her day starts, her stations stand empty, so a trip
  *  before the run's first bake loads only what the crate held. Left later,
  *  her work is in progress. */
 export async function expectDayDelivered(
     scene: Scene,
     { isMeadowOpen, leavings }: DayDeliveredOptions,
 ) {
-    const rows: AwayRow[] = [];
-    for (const worked of leavings) {
+    /** The village, the farm left `worked` hours into her day. */
+    const leaveFarm = async (worked: number) => {
         const left = await openCartedFarm(scene, isMeadowOpen);
         stepSeconds(left.farm, readHoursSeconds(left, worked));
-        const village = await travel(scene, left, farmRoadPosition);
+        return travel(scene, left, farmRoadPosition);
+    };
+    const larderRows: AwayRow[] = [];
+    const crateRows: AwayRow[] = [];
+    for (const worked of leavings) {
+        const village = await leaveFarm(worked);
         for (const hour of unloads) {
             passTo(village, hour);
-            rows.push({
+            larderRows.push({
                 name: `the larder at ${hour}, left ${worked} h into her day`,
                 atLeast: readLarderBread(village),
                 bySeconds: readHoursSeconds(village, hour - jobHours.start),
@@ -96,12 +108,33 @@ export async function expectDayDelivered(
         }
         expect(readLarderBread(village)).toBeGreaterThan(0);
         await village.farm.unmount();
+
+        //  A farm of its own, since a settle at noon would split the span
+        //  the afternoon's trip settles above.
+        const noon = await leaveFarm(worked);
+        passTo(noon, unloads[0]);
+        passTo(noon, crateHour);
+        settleFarmNow(noon);
+        const atLeast = readKeptCrate(noon);
+        expect(atLeast).toBeGreaterThan(0);
+        crateRows.push({
+            name: `her crate at ${crateHour}, left ${worked} h into her day`,
+            atLeast,
+            bySeconds: readHoursSeconds(noon, crateHour - jobHours.start),
+        });
+        await noon.farm.unmount();
     }
 
     const stayed = await openCartedFarm(scene, isMeadowOpen);
     holdToWait({
         farm: stayed.farm,
         count: () => readLarderBread(stayed),
-        rows,
+        rows: [
+            ...larderRows,
+            ...crateRows.map((row) => ({
+                ...row,
+                count: () => readLoaves(stayed),
+            })),
+        ],
     });
 }

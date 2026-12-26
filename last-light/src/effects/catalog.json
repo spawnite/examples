@@ -32,6 +32,43 @@
         "page": "https://kenney.nl/assets/particle-pack",
         "credit": "Muzzle core by Kenney, CC0"
     },
+    "impact-dust.json": {
+        "name": "Impact dust",
+        "category": "effects",
+        "tags": [
+            "dust",
+            "impact",
+            "hit",
+            "bullet",
+            "ground",
+            "rock",
+            "burst"
+        ],
+        "style": "realistic",
+        "licence": "platform",
+        "author": {
+            "name": "Spawnite"
+        },
+        "credit": "Impact dust by Spawnite, free on Spawnite"
+    },
+    "smoke-puffs.png": {
+        "name": "Smoke puffs",
+        "category": "effects",
+        "tags": [
+            "sprite",
+            "smoke",
+            "dust",
+            "puff"
+        ],
+        "style": "realistic",
+        "licence": "cc0",
+        "author": {
+            "name": "Kenney",
+            "url": "https://kenney.nl"
+        },
+        "page": "https://kenney.nl/assets/particle-pack",
+        "credit": "Smoke puffs by Kenney, CC0"
+    },
     "spark.png": {
         "name": "Spark",
         "category": "effects",

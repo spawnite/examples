@@ -1,9 +1,7 @@
 // @vitest-environment node
 import {
     readGameSeconds,
-    removeTrait,
     requireAuthority,
-    setTrait,
     type Entity,
 } from "@spawnite/engine/core";
 import { countItem } from "@spawnite/engine/inventory";
@@ -28,6 +26,7 @@ import {
     openPreparedMiner,
 } from "./minerYard";
 import { countCrate, findWorkingsNodes } from "./mineJobYard";
+import { removeTrait, setTrait } from "../writes";
 
 /** Seconds of a farm hour. */
 const hourSeconds = farmDaySeconds / 24;

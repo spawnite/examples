@@ -12,7 +12,6 @@ import {
     readTrait,
     requireAuthority,
     RigidBodyType,
-    setTrait,
     stepSeconds,
     TransformTrait,
     type Entity,
@@ -28,6 +27,7 @@ import { BuildStageTrait } from "../../src/kits/diorama-village";
 import { FarmMap } from "../../src/farm/maps";
 import { Town, townMap } from "../../src/scenes/Town";
 import { it, mapScenes, type Farmyard } from "../farm/farmyard";
+import { setTrait } from "../writes";
 
 //  A season's piece shares no spot with anything solid the map stands,
 //  whether its map file places it or the game's code does: a lamp, a

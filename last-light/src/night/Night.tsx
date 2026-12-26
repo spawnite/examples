@@ -43,6 +43,7 @@ import { NightCarryTrait, type CarriedLightOptions } from "./light";
 import { NightRefusalLine } from "./NightRefusalLine";
 import { HelperReadout } from "./HelperReadout";
 import { nightPrefab, readBellClock } from "./night.plugin";
+import { loadWardenParts } from "../weapons/wardenZones";
 import { listGuardSlots } from "../landmarks/guards";
 import { readGuardianKind } from "../landmarks/guardian";
 import {
@@ -81,6 +82,9 @@ export interface NightProps {
 /** The night: the cycle, the pour and the shades at every lantern's edge,
  *  and what a page draws of them. */
 export function Night({ carried, deep = false }: NightProps) {
+    //  Before the scene's first step, since a siege or the Heart can stand a
+    //  warden.
+    use(loadWardenParts());
     return (
         <>
             {/*  At the Pine, where the day's circle stands. */}
@@ -472,6 +476,8 @@ let herdsCode: Promise<unknown> | undefined;
 if (typeof document !== "undefined") {
     herdsCode = import("../creatures/herds");
     herdsCode.catch(() => undefined);
+    //  The warden's parts too, beside the map, so `<Night>` seldom waits.
+    loadWardenParts().catch(() => undefined);
     useModel.preload(coverKinds.map((kind) => creatureFiles[kind].file));
 }
 

@@ -37,6 +37,7 @@ import { PlotTrait } from "../../src/farm/plot";
 import { villagePlotPosition } from "../../src/scenes/Village";
 import { click } from "../combat/click";
 import { findAt, it, loadFarmWorld, mapScenes, readPosition } from "./farmyard";
+import { runInAct } from "../runInAct";
 
 /** The maps where the sword cuts grass and nothing fights, each with the
  *  map whose road a player arrives by. */
@@ -92,7 +93,7 @@ async function openArmed(scene: Scene, map: GrassMap, from: FarmMap) {
     setTrait(authority, world, FarmMapTrait, { map });
     setTrait(authority, world, SwordCraftedTrait, { crafts: 1 });
     const farm = await scene(mapScenes[map], world, { name: map });
-    const player = addPlayer(world, { name: "Ada" });
+    const player = runInAct(() => addPlayer(world, { name: "Ada" }));
     stepSeconds(farm, 0.5);
     const character =
         findCharacter(world, player) ?? expect.unreachable("no character");

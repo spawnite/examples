@@ -35,6 +35,7 @@ import {
     hasPlotWork,
     deductWage,
     measurePlotRoundSeconds,
+    measureWalkSeconds,
     placePlotStand,
     longestFieldActSeconds,
     readPlotActSeconds,
@@ -43,12 +44,16 @@ import {
     VillagerJobTrait,
     workCrate,
     type JobKind,
+    type HoldUnderWayOptions,
+    type TakeUnderWayOptions,
+    type UnderWayTrip,
     type JobLanding,
     type JobRate,
     type LeaveRoundGoodsOptions,
     type LeaveUnderWayOptions,
     type RateOptions,
     type JobWork,
+    type StartWalk,
     type PartCollection,
     type PlotJobRules,
     tendPlot,
@@ -56,6 +61,11 @@ import {
     type WalkOptions,
 } from "./jobs";
 import { defineCrateOutlet } from "./crateOutlet";
+import {
+    readBakeWaitSeconds,
+    readNextPutInSeconds,
+    type HazelTrips,
+} from "./bakeWait";
 import type {
     JobLand,
     LandPlot,
@@ -345,8 +355,23 @@ const measureFarmStepSeconds = (options: WalkOptions) =>
  *  hands over on the mill's west side, and her route leaves round its
  *  east. Measured in live play. */
 const millTurnMetres = 2.3;
+//  The kit resumes a stroll an order cut short after its shortest pause.
+// ponytail: the kit's own number is no export, so this repeats it, and a
+// kit that pauses longer needs it raised, or the small bake lands sooner
+// than live play's. An export of the kit's would lift it.
+/** Seconds she stands after an order with no next one before she sets off
+ *  for her post. */
+const idlePauseSeconds = 2.5;
 /** Seconds a hand-over at a workshop or the crate takes her. */
 const handOverSeconds = measureFieldAct(FieldAct.HandOver).seconds;
+/** Seconds her cut of a ripe plot takes her. */
+const stoopSeconds = measureFieldAct(FieldAct.Stoop).seconds;
+/** Seconds her acts at a ripe plot take her in one visit: the cutting, the
+ *  tilling, the sowing and a pour. */
+const ripeVisitSeconds =
+    measureFieldAct(FieldAct.Till).seconds +
+    2 * stoopSeconds +
+    measureFieldAct(FieldAct.Pour).seconds;
 
 //  Written in place by each read.
 const farmRate: JobRate = {
@@ -509,13 +534,14 @@ enum BakeFrom {
 }
 
 /** The bake a rate last read, which the claim of its batch takes: where it
- *  comes from, whether it collects her ready grind first, the second on
- *  the land's clock that grind is done where the span ran it, its loaves
- *  before her wage, and the flour and the wheat it takes from her bag
- *  once the mill's flour and her plots' wheat are in it. Written in place
- *  by each read. */
+ *  comes from, the first place she walks to for it, whether it collects
+ *  her ready grind first, the second on the land's clock that grind is
+ *  done where the span ran it, its loaves before her wage, and the flour
+ *  and the wheat it takes from her bag once the mill's flour and her
+ *  plots' wheat are in it. Written in place by each read. */
 const bakePlan = {
     from: null as BakeFrom | null,
+    firstPlace: null as Readonly<Position> | null,
     isGrindCollected: false,
     groundAtSeconds: -Infinity,
     units: 0,
@@ -557,8 +583,7 @@ function planBake(from: BakeFrom, units: number, held: number) {
  *  way on `land`, the chain's far end first, as live play's Hazel takes
  *  them, or none; whether one is there. Each route needs only its own
  *  stations: the flour in her bag bakes past the player's grind. Her
- *  batch in the oven goes first, as her collection, so no bake starts
- *  while it holds the oven. Her grind counts from the second it is done
+ *  grind counts from the second it is done
  *  on the run's clock, and one with a loaf in it is waited for, as live
  *  play's Hazel does with the mill full. A crop counts only where it stood
  *  ready as the run began, since a night and a walk home run the land's
@@ -569,8 +594,6 @@ function readNextBake(land: JobLand) {
     bakePlan.from = null;
     bakePlan.isGrindCollected = false;
     bakePlan.groundAtSeconds = -Infinity;
-    const oven = land.readWorkshop(bakery.name);
-    if (oven?.heldBy === job && (oven.isWorking || oven.isReady)) return false;
     const bagFlour = land.countBag(job, FarmItem.Flour);
     const bagWheat = land.countBag(job, FarmItem.Wheat);
     const millWorkshop = land.readWorkshop(mill.name);
@@ -632,31 +655,34 @@ function readGroundAtSeconds(
 }
 
 /** Hazel's pace through her next bake from what she had under way, as
- *  `readNextBake` read it, from her crate: her walks by each station it
- *  uses and back, her hand-overs, her cut of each ripe plot, and the grind
- *  and the bake, each with an order at another station after it, so a
- *  bake after it starts once it is out and none lands sooner than live
- *  play's. */
-//  Live play's Hazel takes an order at a plot, the mill or the crate while
-//  the mill grinds or the oven bakes, and collects once it is done: at most
-//  the wait and one order, the walk to her farthest station and back and
-//  an act there.
-// ponytail: each wait counts in full beside a whole order, though live
-// play's Hazel walks it in the wait, and the claim's other ripe plots
-// each take a walk from the mill and back: a bake errs late by up to a
-// bake's 30 s. Her round's labour beside the wait would make it exact.
-function readBakeRate(land: JobLand, places: FarmPlaces, speed: number) {
+ *  `readNextBake` read it, from her crate: her labour ends as the bake goes
+ *  into the oven, and its wait is the bake and her way back to it, as
+ *  `readBakeWaitSeconds` counts it, so the work after it runs beside the
+ *  wait as live play's does. */
+// ponytail: only wheat in her bag is ground beside the bake before it.
+// Flour at the mill and ripe plots are taken once that bake has landed,
+// since a return in its wait hands them to her bag, a walk nearer the oven
+// than live play has them: such a bake lands late by up to a grind. A
+// claim that goes back where it stood would lift it.
+function readBakeRate(
+    land: JobLand,
+    places: FarmPlaces,
+    { speed, landsInSeconds, isInParts = true }: BakeRateOptions,
+) {
     const { from, units, isGrindCollected, groundAtSeconds } = bakePlan;
     const leg = (from: Readonly<Position>, to: Readonly<Position>) =>
         measureFarmWalkSeconds({ speed, from, to });
-    const crateLeg = leg(places.oven, places.crate);
-    const isGround = from !== BakeFrom.Bag;
+    const trips = measureTrips(land, places, speed);
     const isGrind = from === BakeFrom.Wheat || from === BakeFrom.Plots;
     //  Live play's Hazel cuts the ripe plot nearest her and takes its
     //  wheat to the mill. Here one plot is walked from the crate to the
     //  mill and each other is a walk from the mill and back, which by the
     //  triangle's sides is no shorter than her way by whichever she picks.
-    let leadWalk = leg(places.crate, isGround ? places.mill : places.oven);
+    let leadWalk = leg(
+        places.crate,
+        from === BakeFrom.Bag ? places.oven : places.mill,
+    );
+    bakePlan.firstPlace = from === BakeFrom.Bag ? places.oven : places.mill;
     let plotSeconds = 0;
     let widestRoute = 0;
     let ripeWheat = 0;
@@ -668,19 +694,16 @@ function readBakeRate(land: JobLand, places: FarmPlaces, speed: number) {
             const plotLeg = leg(plot.stand, places.mill);
             const plotRound = plotLeg + leg(places.mill, plot.stand);
             const route = leg(places.crate, plot.stand) + plotLeg;
-            plotSeconds += plotRound + stoopSeconds;
+            plotSeconds +=
+                plotRound + (isInParts ? ripeVisitSeconds : stoopSeconds);
             ripeWheat += plot.ripeYield;
             //  The widest, so the two backings' plot orders pick one.
             if (!isGrindCollected && route > widestRoute) {
                 widestRoute = route;
                 leadWalk = route - plotRound;
+                bakePlan.firstPlace = [...plot.stand];
             }
         });
-    //  The order she may take in each wait: the farthest of her stations.
-    //  The mill has an order for her in the oven's wait where it holds a
-    //  batch of hers the bake leaves there, or stands free with wheat
-    //  left in her bag past the bake's to load it; never with the
-    //  player's batch in it.
     const millWorkshop = land.readWorkshop(mill.name);
     const isMillBatch =
         millWorkshop?.heldBy === VillagerJob.Farm &&
@@ -691,34 +714,71 @@ function readBakeRate(land: JobLand, places: FarmPlaces, speed: number) {
         land.countBag(VillagerJob.Farm, FarmItem.Wheat) +
         ripeWheat -
         bakePlan.wheat;
-    const isMillOrder =
-        isMillBatch ||
-        (isRunFree(millWorkshop) && wheatLeft >= mill.input.count);
-    const ovenStep = readOrderSeconds(land, places, {
+    const isMillFree = isRunFree(millWorkshop);
+    const isBesideBake =
+        landsInSeconds !== undefined &&
+        from === BakeFrom.Wheat &&
+        !isGrindCollected;
+    const isMillLoad = isMillFree && wheatLeft >= mill.input.count;
+    const orderSeconds = readOrderSeconds(land, places, {
         from: places.oven,
         leg,
-        isMillOrder,
+        isMillOrder: isMillBatch || isMillLoad,
     });
-    const millStep = isGrind
-        ? readOrderSeconds(land, places, {
-              from: places.mill,
-              leg,
-              isMillOrder: false,
-          })
-        : 0;
-    const handOvers =
-        (from === BakeFrom.Bag ? 3 : from === BakeFrom.Mill ? 4 : 5) +
-        (isGrindCollected ? 1 : 0);
-    farmRate.labourSeconds =
+    //  Her way to the mill with a grind loaded in it, or to the station
+    //  her goods are at.
+    const loadSeconds =
         leadWalk +
         plotSeconds +
-        (isGround ? leg(places.mill, places.oven) : 0) +
-        crateLeg +
-        handOvers * handOverSeconds +
-        (isGrind ? mill.seconds + millStep : 0) +
-        bakery.seconds +
-        ovenStep;
-    farmRate.readySeconds = 0;
+        (isGrindCollected ? handOverSeconds : 0) +
+        (isGrind ? handOverSeconds : 0);
+    if (isInParts) {
+        farmRate.labourSeconds = isBesideBake
+            ? readNextPutInSeconds(landsInSeconds, trips)
+            : loadSeconds +
+              (from === BakeFrom.Bag
+                  ? handOverSeconds
+                  : measureToOvenSeconds(places, speed)) +
+              (isGrind ? readGrindSeconds(land, places, speed) : 0);
+        const waitSeconds = readBakeWaitSeconds({
+            trips,
+            //  She cut her plots again in the grind's wait.
+            isWheatInHand: from === BakeFrom.Plots || isMillLoad,
+            isSown: isGrind,
+            lateOrderSeconds: isMillBatch ? orderSeconds : 0,
+        });
+        //  The run walks her back from her post after a wait.
+        farmRate.readySeconds =
+            waitSeconds -
+            measureWalkSeconds({
+                speed,
+                from: fieldsPostPosition,
+                to: places.crate,
+            });
+    } else {
+        // ponytail: a night counts the grind, the bake and a whole order
+        // after each as her labour, so her shift's end stops it and nothing
+        // runs beside it: fewer loaves than live play, never more. Leaving
+        // a night's bake in the oven ready would lift it.
+        farmRate.labourSeconds =
+            loadSeconds +
+            (isGrind
+                ? mill.seconds +
+                  readOrderSeconds(land, places, {
+                      from: places.mill,
+                      leg,
+                      isMillOrder: false,
+                  })
+                : 0) +
+            (from === BakeFrom.Bag
+                ? handOverSeconds
+                : leg(places.mill, places.oven) + 2 * handOverSeconds) +
+            bakery.seconds +
+            orderSeconds +
+            handOverSeconds +
+            trips.landingSeconds;
+        farmRate.readySeconds = 0;
+    }
     //  Her shift's end lets the act under way finish, as live play's
     //  Hazel's does, and no walk or wait past it: the bake's collection
     //  waits for her next shift.
@@ -729,12 +789,130 @@ function readBakeRate(land: JobLand, places: FarmPlaces, speed: number) {
     farmRate.stationUnits = 0;
     delete farmRate.landings;
     delete farmRate.startsAtSeconds;
-    if (
-        (from === BakeFrom.Mill || isGrindCollected) &&
-        groundAtSeconds > -Infinity
-    )
-        farmRate.startsAtSeconds = groundAtSeconds;
+    const startsAtSeconds = Math.max(
+        from === BakeFrom.Mill || isGrindCollected
+            ? groundAtSeconds
+            : -Infinity,
+        landsInSeconds !== undefined && !isBesideBake
+            ? land.readNowSeconds() + landsInSeconds
+            : -Infinity,
+    );
+    if (startsAtSeconds > -Infinity) farmRate.startsAtSeconds = startsAtSeconds;
     return findProductiveRate(farmRate, farmJobGoods.goods);
+}
+
+/** What `readBakeRate` takes: her walking speed, the seconds until the bake
+ *  before it lands, for one read as that bake goes in, and whether the run
+ *  lands in parts. */
+interface BakeRateOptions extends Pick<
+    RateOptions,
+    "landsInSeconds" | "isInParts"
+> {
+    speed: number;
+}
+
+//  Written in place by each read.
+const farmTrips: HazelTrips = {
+    loadedSeconds: 0,
+    cutSeconds: 0,
+    growSeconds: 0,
+    fromMillSeconds: 0,
+    landingSeconds: 0,
+    fetchSeconds: 0,
+    cutFirstSeconds: 0,
+    fromPostSeconds: 0,
+    detourSeconds: 0,
+};
+
+/** Hazel's trips round her stations on `land`, as `HazelTrips` names
+ *  them: each by the plot of hers that takes longest, but the loaded one,
+ *  which goes by the plot nearest the mill. */
+function measureTrips(
+    land: JobLand,
+    places: FarmPlaces,
+    speed: number,
+): Readonly<HazelTrips> {
+    const { mill: millPlace, oven, crate } = places;
+    const leg = (from: Readonly<Position>, to: Readonly<Position>) =>
+        measureFarmWalkSeconds({ speed, from, to });
+    const toMill = leg(oven, millPlace);
+    const fromMill = leg(millPlace, oven) + millTurnMetres / speed;
+    const growthRound = measurePlotRoundSeconds(
+        FarmCrop.Wheat,
+        isSprinkled(land.world, FarmMap.Farm),
+    );
+    const stackSeconds = 2 * handOverSeconds + leg(oven, crate);
+    let nearest = Infinity;
+    //  With no plot to work she sets off for her post once the mill is
+    //  loaded, and turns back at most from there.
+    let loadedSeconds =
+        toMill +
+        leg(millPlace, fieldsPostPosition) +
+        leg(fieldsPostPosition, oven) +
+        millTurnMetres / speed +
+        longestFieldActSeconds;
+    let plotWalk = 0;
+    let detourSeconds = 0;
+    land.eachPlot((plot) => {
+        if (!isWorkable(plot)) return;
+        const there = leg(millPlace, plot.stand);
+        const back = leg(plot.stand, millPlace);
+        if (there < nearest) {
+            nearest = there;
+            loadedSeconds =
+                toMill + there + longestFieldActSeconds + leg(plot.stand, oven);
+        }
+        plotWalk = Math.max(plotWalk, leg(oven, plot.stand) + back);
+        //  A bake comes ready on her way between a plot and the mill, or
+        //  as a plot grows, which her way by the crate runs beside.
+        detourSeconds = Math.max(
+            detourSeconds,
+            fromMill + stackSeconds + leg(crate, plot.stand) - there,
+            leg(plot.stand, oven) + stackSeconds + leg(crate, millPlace) - back,
+        );
+    });
+    farmTrips.loadedSeconds = loadedSeconds + 2 * handOverSeconds;
+    farmTrips.cutSeconds = plotWalk + ripeVisitSeconds;
+    farmTrips.growSeconds = plotWalk + growthRound;
+    farmTrips.fromMillSeconds = 2 * handOverSeconds + fromMill;
+    farmTrips.landingSeconds = leg(oven, crate) + handOverSeconds;
+    farmTrips.fetchSeconds =
+        leg(crate, millPlace) + measureToOvenSeconds(places, speed);
+    farmTrips.cutFirstSeconds = Math.max(0, farmTrips.cutSeconds - toMill);
+    farmTrips.fromPostSeconds = leg(fieldsPostPosition, oven);
+    farmTrips.detourSeconds = detourSeconds;
+    return farmTrips;
+}
+
+/** Seconds from her order at the mill for its flour to that flour in the
+ *  oven. */
+const measureToOvenSeconds = (
+    { mill, oven }: Pick<FarmPlaces, "mill" | "oven">,
+    speed: number,
+) =>
+    2 * longestFieldActSeconds +
+    measureFarmWalkSeconds({ speed, from: mill, to: oven }) +
+    millTurnMetres / speed +
+    handOverSeconds;
+
+/** Seconds from her wheat in the mill until she stands there for its flour:
+ *  the grind and her walk back from her post, or the order she takes in it,
+ *  as a round counts it. */
+function readGrindSeconds(land: JobLand, places: FarmPlaces, speed: number) {
+    farmRoundOptions.speed = speed;
+    farmRoundOptions.mill = places.mill;
+    farmRoundOptions.isSprinkled = isSprinkled(land.world, FarmMap.Farm);
+    countFarmRounds(land, true);
+    const { order, between } = farmRound;
+    return Math.max(
+        mill.seconds +
+            measureFarmWalkSeconds({
+                speed,
+                from: fieldsPostPosition,
+                to: places.mill,
+            }),
+        order < Infinity ? order + between : 0,
+    );
 }
 
 /** What `readOrderSeconds` takes: where she waits, the walk between two
@@ -746,8 +924,8 @@ interface OrderOptions {
 }
 
 /** The seconds of the longest order Hazel can take from `from` while it
- *  works: the walk to the farthest of her workable plots, the mill where
- *  it has an order for her, the oven and the crate and back, and an act
+ *  works: her walk to the farthest of her workable plots, the oven, the
+ *  crate and the mill where it has an order for her and back, and an act
  *  there. */
 function readOrderSeconds(
     land: JobLand,
@@ -767,13 +945,12 @@ function readOrderSeconds(
     return farthest + longestFieldActSeconds;
 }
 
-/** Seconds her cut of a ripe plot takes her. */
-const stoopSeconds = measureFieldAct(FieldAct.Stoop).seconds;
-
 /** The hand's pace through skipped time: her next bake from the goods she
  *  had under way, as `readBakeRate` counts it, and with none, a round from
- *  empty stations. A workshop holding the player's batch stops the job,
- *  which waits on the player by day too. */
+ *  empty stations. While a batch of hers holds the oven no bake of goods
+ *  starts, so beside it there is a round's pace or none. A workshop holding
+ *  the player's batch stops the job, which waits on the player by day
+ *  too. */
 function readFarmRate(
     land: JobLand,
     options: RateOptions = { seeded: false },
@@ -789,17 +966,30 @@ function readFarmRate(
     if (!isRunFree(bakeryWorkshop)) return null;
     const speed = land.readVillager(VillagerJob.Farm)?.speed ?? 0;
     const places = { mill: millPlace, oven: bakeryPlace, crate: cratePlace };
-    if (readNextBake(land)) return readBakeRate(land, places, speed);
+    const isOvenHeld = bakeryWorkshop.isWorking || bakeryWorkshop.isReady;
+    const { landsInSeconds, isInParts } = options;
+    if (!isOvenHeld && readNextBake(land))
+        return readBakeRate(land, places, {
+            speed,
+            landsInSeconds,
+            isInParts,
+        });
+    if (isOvenHeld && landsInSeconds !== undefined && readNextBake(land)) {
+        bakePlan.from = null;
+        return null;
+    }
     return isMillFree
-        ? readRoundRate(land, { ...options, places, speed })
+        ? readRoundRate(land, { ...options, places, speed, isOvenHeld })
         : null;
 }
 
 /** What `readRoundRate` takes: the places her round walks between, her
- *  walking speed, and whether it is seeded. */
+ *  walking speed, whether it is seeded, and whether the bake before it is
+ *  one the oven held as the run began. */
 interface RoundRateOptions extends RateOptions {
     places: FarmPlaces;
     speed: number;
+    isOvenHeld: boolean;
 }
 
 /** Counts into `farmRound` a round of the plots she works on `land`, or
@@ -836,11 +1026,12 @@ function countFarmRounds(land: JobLand, seeded: boolean) {
  *  once the last of it is ripe. */
 //  Measured against live play from 8:00, 11:00 and 13:30, with the meadow
 //  open or not, from empty soil, grown wheat, a bake under way and her
-//  flour or wheat in hand: no bake lands sooner than live play's, and a
-//  first round from empty soil lands 1 to 5 s after it.
+//  flour or wheat in hand: no bake lands sooner than live play's. From
+//  empty soil at 13:30 the first round's full bakes land 1 to 5 s after it.
+//  A noon break inside the round makes them later.
 function readRoundRate(
     land: JobLand,
-    { places, speed, seeded }: RoundRateOptions,
+    { places, speed, seeded, landsInSeconds, isOvenHeld }: RoundRateOptions,
 ): JobRate | null {
     const { mill: millPlace, oven: bakeryPlace, crate: cratePlace } = places;
     farmRoundOptions.speed = speed;
@@ -854,16 +1045,13 @@ function readRoundRate(
     const grindUnits = Math.floor(farmRound.sheaves / mill.input.count);
     const ovenWalk = { speed, from: millPlace, to: bakeryPlace };
     const crateWalk = { speed, from: bakeryPlace, to: cratePlace };
-    const toOvenSeconds =
-        2 * longestFieldActSeconds +
-        measureFarmWalkSeconds(ovenWalk) +
-        millTurnMetres / speed +
-        handOverSeconds;
+    const toOvenSeconds = measureToOvenSeconds(places, speed);
     const inBagSeconds = -(measureFarmWalkSeconds(crateWalk) + handOverSeconds);
+    const fetchSeconds =
+        measureFarmWalkSeconds({ speed, from: cratePlace, to: millPlace }) +
+        toOvenSeconds;
     const { loaves, landings } = countLoaves(grindUnits * mill.output.count, {
-        fetchSeconds:
-            measureFarmWalkSeconds({ speed, from: cratePlace, to: millPlace }) +
-            toOvenSeconds,
+        fetchSeconds,
         inBagSeconds,
     });
     farmRate.batchGoods[FarmItem.Bread] = loaves;
@@ -873,18 +1061,46 @@ function readRoundRate(
         farmRound.lead +
         Math.max(mill.seconds, farmRound.order + farmRound.between) +
         toOvenSeconds;
-    //  The flour a round leaves over makes a small bake with the next
-    //  round's, so a later round's first bake goes in no sooner than a full
-    //  bake and a small one after the round before's. A round of one bake
-    //  has labour longer than that bake's way, which covers it.
-    if (!seeded && landings.length > 1)
-        farmRate.labourSeconds = Math.max(
+    //  A later round's wheat is cut and ground in the round before's bakes,
+    //  so its first bake waits for that round's first to land, then for its
+    //  flour's fetch, or for the small bake that the flour left over from the
+    //  rounds makes, whichever is longer. A round begun from empty stations
+    //  as that bake goes in is slower than live play's too, so the shorter of
+    //  the two counts.
+    // ponytail: one round in two at the home plot leaves enough over for that
+    // bake, and each is charged it, so such a round lands late by up to the
+    // difference. The flour left over from the rounds before would lift it.
+    if (!seeded)
+        farmRate.labourSeconds = Math.min(
             farmRate.labourSeconds,
-            2 * bakery.seconds +
-                inBagSeconds +
+            bakery.seconds +
                 readCollectSeconds(land, Infinity) +
-                readCollectSeconds(land, inBagSeconds + bakery.seconds),
+                Math.max(
+                    fetchSeconds,
+                    inBagSeconds +
+                        bakery.seconds +
+                        readCollectSeconds(land, inBagSeconds + bakery.seconds),
+                ),
         );
+    //  Beside a bake she put in from goods in hand, she has worked her
+    //  plots and the mill in its wait, so her round waits only for that
+    //  bake's landing and her wheat. One the oven held as the run began
+    //  finds her anywhere in that round, which its collection holds up.
+    if (landsInSeconds !== undefined) {
+        const trips = measureTrips(land, places, speed);
+        const growingSeconds = Math.max(
+            0,
+            farmRound.grownAt - land.readNowSeconds(),
+        );
+        let roundSeconds = 0;
+        if (isOvenHeld)
+            roundSeconds = farmRate.labourSeconds + trips.detourSeconds;
+        else if (growingSeconds > 0) roundSeconds = farmRate.labourSeconds;
+        farmRate.labourSeconds = Math.max(
+            roundSeconds,
+            readNextPutInSeconds(landsInSeconds, trips) - growingSeconds,
+        );
+    }
     farmRate.readySeconds = bakery.seconds + (landings[0]?.earlierSeconds ?? 0);
     farmRate.longestStepSeconds = Math.max(
         farmRound.step,
@@ -902,13 +1118,13 @@ const ovenCollection: PartCollection = { orderSeconds: 0, landingSeconds: 0 };
 /** How Hazel collects a bake of a round on `land`, then walks it to the
  *  crate. While one of the mill's flour bakes, she takes her wheat to the
  *  mill and works the plot nearest it, so she is back once that way ends.
- *  One of the flour left in her bag, which goes in before the bake before
- *  it lands, can come ready as she stands at the mill with no wheat to
- *  load, so she walks the whole way back. Null where a place she walks to
- *  is missing. */
-// ponytail: live play's Hazel walks back from a plot instead where one has
-// work for her, and lands that small bake about 9 s sooner; reading which
-// she does needs her plots' states through the round.
+ *  One of the flour left in her bag goes in before she stacks the bake
+ *  before it, so she goes by the crate to the mill, for its flour. She has
+ *  no wheat to load there then, so she works the plot nearest it, or
+ *  strolls home until the bake is ready and turns back from there,
+ *  whichever is longer. Null where a place she walks to is missing. */
+// ponytail: whether a plot has work for her then needs her plots' states
+// through the round, so the small bake lands late by up to the difference.
 function readFarmCollection(
     land: JobLand,
     chainSeconds: number,
@@ -920,15 +1136,8 @@ function readFarmCollection(
     const speed = land.readVillager(VillagerJob.Farm)?.speed ?? 0;
     const leg = (from: Readonly<Position>, to: Readonly<Position>) =>
         measureFarmWalkSeconds({ speed, from, to });
-    ovenCollection.landingSeconds =
-        leg(ovenPlace, cratePlace) + handOverSeconds;
-    if (chainSeconds < bakery.seconds) {
-        ovenCollection.orderSeconds =
-            leg(millPlace, ovenPlace) +
-            millTurnMetres / speed +
-            handOverSeconds;
-        return ovenCollection;
-    }
+    const landingSeconds = leg(ovenPlace, cratePlace) + handOverSeconds;
+    ovenCollection.landingSeconds = landingSeconds;
     let nearest = Infinity;
     let plotSeconds = 0;
     land.eachPlot((plot) => {
@@ -939,13 +1148,29 @@ function readFarmCollection(
         plotSeconds =
             there + longestFieldActSeconds + leg(plot.stand, ovenPlace);
     });
-    ovenCollection.orderSeconds = Math.max(
-        0,
-        leg(ovenPlace, millPlace) +
-            plotSeconds +
-            2 * handOverSeconds -
-            bakery.seconds,
-    );
+    const isInBag = chainSeconds < bakery.seconds;
+    //  Until she has handed over at the mill, from the bake's put-in.
+    const atMillSeconds =
+        2 * handOverSeconds +
+        (isInBag
+            ? landingSeconds + leg(cratePlace, millPlace)
+            : leg(ovenPlace, millPlace));
+    const leftSeconds = bakery.seconds - atMillSeconds;
+    let orderSeconds = Math.max(0, plotSeconds - leftSeconds);
+    if (isInBag) {
+        //  Her way home is her way to the oven until she nears her post, so
+        //  each second of it is one less of the walk back.
+        const strolledSeconds = Math.max(0, leftSeconds - idlePauseSeconds);
+        orderSeconds = Math.max(
+            orderSeconds,
+            leg(fieldsPostPosition, ovenPlace),
+            leg(millPlace, ovenPlace) +
+                millTurnMetres / speed +
+                handOverSeconds -
+                strolledSeconds,
+        );
+    }
+    ovenCollection.orderSeconds = orderSeconds;
     return ovenCollection;
 }
 
@@ -963,6 +1188,7 @@ const ovenBatch: UnderWayBatch = {
     labourSeconds: 0,
     longestStepSeconds: 0,
     units: 0,
+    nextFromSeconds: 0,
 };
 
 /** Hazel's walk on `land` from the oven at `oven` to her crate at
@@ -983,22 +1209,62 @@ const readCrateWalk = (
 const measureCollectionSeconds = (crateWalk: WalkOptions) =>
     3 * handOverSeconds + measureFarmRoundSeconds(crateWalk);
 
+//  Written in place by each read.
+const millTrip: UnderWayTrip = { fromSeconds: 0, seconds: 0 };
+
+/** Reads into `millTrip` Hazel's trip from her post for the mill's flour
+ *  while her bake is in the oven: she sets off once the grind is ready, and
+ *  collects the bake once she is back. Null where no grind of hers comes
+ *  ready before the bake, or where a plot stands open to her. */
+// ponytail: two cases have no trip here, so their bake lands as soon as it
+// is ready, sooner than live play's. A plot open to her takes her first at
+// a return, which would hold the bake too long. A grind that stood ready as
+// the player left may be the order she held, which the cursor counts and
+// does not name. That order, kept in the cursor, would lift both.
+function readMillTrip(
+    land: JobLand,
+    places: Pick<FarmPlaces, "mill" | "oven">,
+    speed: number,
+) {
+    const fromSeconds =
+        readGroundAtSeconds(land, land.readWorkshop(mill.name)) -
+        land.readStartSeconds();
+    //  A workshop's read writes one record in place.
+    const oven = land.readWorkshop(bakery.name);
+    const ovenLeftSeconds = oven?.wasReady ? 0 : (oven?.leftSeconds ?? 0);
+    if (speed <= 0 || fromSeconds <= 0 || fromSeconds >= ovenLeftSeconds)
+        return null;
+    let isPlotOpen = false;
+    land.eachPlot((plot) => {
+        isPlotOpen ||= isWorkable(plot);
+    });
+    if (isPlotOpen) return null;
+    const walks = measurePostWalks(speed, places);
+    millTrip.fromSeconds = fromSeconds;
+    millTrip.seconds = walks.toMillSeconds + walks.fromMillSeconds;
+    return millTrip;
+}
+
 /** Hazel's own batch in the oven, ready or baking, as live play's hand
  *  collects it: the rest of its bake, then her hand-over at the oven, her
  *  trip to the crate and back and her stacking there, its loaves after
  *  her wage. Null with none of hers in it, or with the oven paused, whose
  *  bake the span does not run on. */
 function readFarmUnderWay(land: JobLand): UnderWayBatch | null {
+    //  A workshop's read writes one record in place, so the oven's is last.
+    const millPlace = land.readWorkshop(mill.name)?.place;
     const oven = land.readWorkshop(bakery.name);
     const cratePlace = land.findCratePlace(VillagerJob.Farm);
     if (
         !oven ||
+        !millPlace ||
         !cratePlace ||
         oven.isPaused ||
         oven.heldBy !== VillagerJob.Farm ||
         !(oven.isReady || oven.isWorking)
     )
         return null;
+    const places = { mill: millPlace, oven: oven.place, crate: cratePlace };
     const crateWalk = readCrateWalk(land, oven.place, cratePlace);
     const loaves = oven.units * bakery.output.count;
     ovenBatch.place = oven.place;
@@ -1012,6 +1278,18 @@ function readFarmUnderWay(land: JobLand): UnderWayBatch | null {
     ovenBatch.longestStepSeconds =
         measureFarmStepSeconds(crateWalk) + handOverSeconds;
     ovenBatch.units = loaves - readWage(loaves);
+    ovenBatch.trip = readMillTrip(land, places, crateWalk.speed);
+    //  She may have put it in with no wheat in hand, whose wait outlasts
+    //  the bake, so a bake of goods after it starts no sooner than that.
+    ovenBatch.nextFromSeconds =
+        ovenBatch.readySeconds -
+        bakery.seconds +
+        readBakeWaitSeconds({
+            trips: measureTrips(land, places, crateWalk.speed),
+            isWheatInHand: false,
+            isSown: true,
+            lateOrderSeconds: 0,
+        });
     return ovenBatch;
 }
 
@@ -1047,16 +1325,82 @@ function claimFarmBatch(step: AuthoritativeStep, land: JobLand) {
     return claimed;
 }
 
-/** Where her next bake in a run starts, as the rate last read it: her
- *  crate, which its walks count from; or null for a round from empty
- *  stations, which starts at her work with no walk. */
-const readFarmStartPlace = (land: JobLand) =>
-    bakePlan.from === null ? null : land.findCratePlace(VillagerJob.Farm);
+/** Her walk to the first place of her next bake in a run, as the rate last
+ *  read it, from her crate, which the rate's labour counts; or null for a
+ *  round from empty stations, which starts at her work with no walk. */
+function readFarmStartWalk(land: JobLand): StartWalk | null {
+    const crate = land.findCratePlace(VillagerJob.Farm);
+    const { from, firstPlace } = bakePlan;
+    if (from === null || !firstPlace || !crate) return null;
+    return { from: crate, to: firstPlace };
+}
 
 /** Takes Hazel's batch out of the oven as it lands, her wage of it kept,
  *  as her collection at the oven keeps it. */
-const takeFarmUnderWay = (step: AuthoritativeStep, land: JobLand) =>
+function takeFarmUnderWay(
+    step: AuthoritativeStep,
+    land: JobLand,
+    { isTripTaken }: TakeUnderWayOptions,
+) {
+    if (isTripTaken) bagMillFlour(step, land);
     land.emptyWorkshop(step, VillagerJob.Farm, bakery.name);
+}
+
+/** Puts the mill's flour in Hazel's bag, as her trip for it does, or the
+ *  run would send her for it again in the next bake. */
+function bagMillFlour(step: AuthoritativeStep, land: JobLand) {
+    const units = land.readWorkshop(mill.name)?.units ?? 0;
+    land.emptyWorkshop(step, VillagerJob.Farm, mill.name);
+    land.addBagGoods(step, VillagerJob.Farm, {
+        item: FarmItem.Flour,
+        count: units * mill.output.count,
+    });
+}
+
+/** Leaves Hazel's bake in the oven at a return before the run lands it, as
+ *  a grind of hers was due first; whether it did. Both batches stay as they
+ *  are where her hours give her no trip before the bake, or she has not set
+ *  off, or a whole bake is too short to wait for her. Otherwise the flour
+ *  is in her bag. In her hours the bake is then ready as her way from her
+ *  post by the oven brings it to the crate when the run would. With no trip
+ *  and too little time left for that way, the bake lands at the return. */
+function holdFarmUnderWay(
+    step: AuthoritativeStep,
+    land: StandingJobLand,
+    {
+        endSeconds,
+        landSeconds,
+        tripFromSeconds,
+        isOffHours,
+    }: HoldUnderWayOptions,
+) {
+    const job = VillagerJob.Farm;
+    //  A workshop's read writes one record in place, so the oven's is last.
+    const millPlace = land.readWorkshop(mill.name)?.place;
+    const cratePlace = land.findCratePlace(job);
+    const oven = land.readWorkshop(bakery.name);
+    if (!millPlace || !oven || !cratePlace) return false;
+    const { units, place, isReady } = oven;
+    const speed = land.readVillager(job)?.speed ?? 0;
+    const walks = measurePostWalks(speed, { mill: millPlace, oven: place });
+    const leftSeconds =
+        landSeconds -
+        endSeconds -
+        walks.toOvenSeconds -
+        2 * handOverSeconds -
+        measureFarmWalkSeconds({ speed, from: place, to: cratePlace });
+    if (tripFromSeconds === null) return isOffHours || leftSeconds > 0;
+    if (tripFromSeconds > endSeconds) return true;
+    if (!isOffHours && !isReady && leftSeconds > bakery.seconds) return true;
+    bagMillFlour(step, land);
+    if (isOffHours || (isReady && leftSeconds <= 0)) return true;
+    land.emptyWorkshop(step, job, bakery.name);
+    return land.fillWorkshop(step, job, bakery.name, {
+        good: bakery,
+        units,
+        leftSeconds: Math.min(bakery.seconds, Math.max(0, leftSeconds)),
+    });
+}
 
 /** The oven units of a bake whose loaves less her wage are `loaves`: the
  *  fullest such batch, where two give the same. */
@@ -1124,24 +1468,11 @@ interface LeaveFlourOptions {
 function leaveClaimedFlour(
     step: AuthoritativeStep,
     land: StandingJobLand,
-    { flour, landInSeconds, places }: ClaimedFlourOptions,
+    { flour, putInSeconds, places }: ClaimedFlourOptions,
 ) {
     const job = VillagerJob.Farm;
     const speed = land.readVillager(job)?.speed ?? 0;
     if (speed <= 0) return false;
-    const leg = (from: Readonly<Position>, to: Readonly<Position>) =>
-        measureFarmWalkSeconds({ speed, from, to });
-    //  As `readBakeRate` counts it from the put-in on.
-    const putInSeconds =
-        landInSeconds -
-        2 * handOverSeconds -
-        leg(places.oven, places.crate) -
-        readOrderSeconds(land, places, {
-            from: places.oven,
-            leg,
-            isMillOrder: false,
-        }) -
-        bakery.seconds;
     const placed = readFlourStage({
         ...measurePostWalks(speed, places),
         putInSeconds,
@@ -1163,23 +1494,20 @@ function leaveClaimedFlour(
 }
 
 /** What `leaveClaimedFlour` takes: the flour claimed, the seconds from the
- *  span's end to its bake's landing, and the places she walks between. */
+ *  span's end to its bake's put-in, and the places she walks between. */
 interface ClaimedFlourOptions {
     flour: number;
-    landInSeconds: number;
+    putInSeconds: number;
     places: FarmPlaces;
 }
 
 /** Leaves her bake in the oven with what it has left, where the run had put
  *  it in by its end, or at a return its flour at the mill where she had yet
- *  to carry it to the oven; whether it left either. A bake of what she claimed has its
- *  landing less her collection's labour left, as `readFarmUnderWay` lands a
- *  bake from the oven. The last bake of a round from empty stations, which
- *  claimed nothing, is in once its own ready second is less than a bake
- *  away, since the round's chain runs its bakes on their own clock. It has
- *  its ready second left, or where her order in its wait lands it later than
- *  her walk from her post and her collection, where a return stands her, its
- *  landing less those, so live play lands it no sooner than the run would. */
+ *  to carry it to the oven; whether it left either. A bake is in once it is
+ *  ready in less than a bake. It has that long left, or where her order in
+ *  its wait lands it later than her walk from her post and her collection,
+ *  where a return stands her, its landing less those, so live play lands it
+ *  no sooner than the run would. */
 function leaveFarmUnderWay(
     step: AuthoritativeStep,
     land: StandingJobLand,
@@ -1188,6 +1516,7 @@ function leaveFarmUnderWay(
         units: loaves,
         readyInSeconds,
         landInSeconds,
+        putInSeconds,
         isInParts,
     }: LeaveUnderWayOptions,
 ) {
@@ -1203,26 +1532,26 @@ function leaveFarmUnderWay(
     const crateWalk = readCrateWalk(land, oven, crate);
     const collectSeconds = measureCollectionSeconds(crateWalk);
     if (units < 1) return false;
-    if (!isRound) {
-        const leftSeconds = landInSeconds - collectSeconds;
-        if (leftSeconds >= bakery.seconds)
-            return (
-                //  A night's goes back to her bag, for the morning.
-                isInParts &&
-                !claimed[FarmItem.Wheat] &&
-                leaveClaimedFlour(step, land, {
-                    flour,
-                    landInSeconds,
-                    places: { mill: millPlace, oven, crate },
-                })
-            );
-        return land.fillWorkshop(step, VillagerJob.Farm, bakery.name, {
-            good: bakery,
-            units,
-            leftSeconds: Math.max(0, leftSeconds),
-        });
-    }
-    if (readyInSeconds >= bakery.seconds) return false;
+    //  A round's chain runs its bakes on their own clock, and a bake of
+    //  goods in hand has her way back to it in its wait. A night counts that
+    //  wait as her labour, so only its landing says when it went in.
+    let bakeLeftSeconds = readyInSeconds;
+    if (!isRound)
+        bakeLeftSeconds = isInParts
+            ? putInSeconds + bakery.seconds
+            : landInSeconds - collectSeconds;
+    if (bakeLeftSeconds >= bakery.seconds)
+        return (
+            !isRound &&
+            //  A night's goes back to her bag, for the morning.
+            isInParts &&
+            !claimed[FarmItem.Wheat] &&
+            leaveClaimedFlour(step, land, {
+                flour,
+                putInSeconds,
+                places: { mill: millPlace, oven, crate },
+            })
+        );
     const fromPostSeconds =
         measureFarmWalkSeconds({
             speed: crateWalk.speed,
@@ -1236,7 +1565,7 @@ function leaveFarmUnderWay(
             0,
             Math.min(
                 bakery.seconds,
-                Math.max(readyInSeconds, landInSeconds - fromPostSeconds),
+                Math.max(bakeLeftSeconds, landInSeconds - fromPostSeconds),
             ),
         ),
     });
@@ -1364,12 +1693,13 @@ export const farmJob: JobKind = {
     //  rate has no wait after it.
     isStackedByLabour: true,
     claimBatch: claimFarmBatch,
-    readStartPlace: readFarmStartPlace,
+    readStartWalk: readFarmStartWalk,
     readRoundPlace: () => (bakePlan.from === null ? farmRound.place : null),
     partStationSeconds: bakery.seconds,
     readPartCollection: readFarmCollection,
     readUnderWay: readFarmUnderWay,
     takeUnderWay: takeFarmUnderWay,
+    holdUnderWay: holdFarmUnderWay,
     leaveUnderWay: leaveFarmUnderWay,
     leaveRoundGoods: leaveFarmRound,
     leaveStations: (step, land) => land.clearPlots(step, VillagerJob.Farm),
