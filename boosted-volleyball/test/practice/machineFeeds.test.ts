@@ -314,13 +314,18 @@ describe.each([
 });
 
 it("keeps the wall read below the angled top edge on a low court", () => {
+    // The 1.15 m ball must bank below the bevel. A 0.4 m ball fits higher.
     const low = { ...court, roofHeight: 10, topEdge: 6 };
     const feed = readMachineFeed({
         kind: MachineFeedKind.OffWall,
         aimX: -20,
         ...shortBank,
         court: low,
-        tuning: { ...tuningDefaults, drillWallReadHeight: 18 },
+        tuning: {
+            ...tuningDefaults,
+            ballRadius: 1.15,
+            drillWallReadHeight: 18,
+        },
     });
 
     expect(feed.limits).toContain(MachineFeedLimit.TopEdge);

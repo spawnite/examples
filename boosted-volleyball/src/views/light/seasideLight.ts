@@ -1,3 +1,4 @@
+import { setFixedAnisotropy } from "@spawnite/engine";
 import {
     Color,
     DataTexture,
@@ -592,7 +593,9 @@ export function readNoiseTile() {
     tile.magFilter = LinearFilter;
     tile.minFilter = LinearMipmapLinearFilter;
     tile.generateMipmaps = true;
-    tile.anisotropy = 4;
+    // ponytail: the sky and streaks share this tile with land and sea.
+    // Keep 0.2.5's rate until they can declare decoration.
+    setFixedAnisotropy(tile, 4);
     tile.needsUpdate = true;
     return tile;
 }

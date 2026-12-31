@@ -7,6 +7,7 @@ import { carRideHeight } from "../../src/car/rideHeight";
 import { readFlatFrame, readFlatFrameNear } from "../../src/car/drive";
 import {
     readTilt,
+    referenceJump,
     run,
     startDrive,
     tickSeconds,
@@ -21,7 +22,8 @@ import {
 
 it("holds a tap's jump for 0.025 s at least, three substeps", () => {
     const tapTop = (tuning: Parameters<typeof startDrive>[0]) => {
-        const drive = startDrive(tuning);
+        // At 0.5 m/s the car has already landed by the height sample.
+        const drive = startDrive({ ...referenceJump, ...tuning });
         run(drive, ticksIn(0.4), (tick) => ({ jump: tick === 0 }));
         return drive.position.y;
     };
@@ -42,7 +44,8 @@ function jumpThenPress(
         steer?: number;
     } = {},
 ) {
-    const drive = startDrive();
+    // The second press must come before landing, even at half a second.
+    const drive = startDrive(referenceJump);
     const press = ticksIn(pressAt);
     run(drive, press + 1, (tick) => ({
         jump: tick < ticksIn(0.1) || tick === press,
@@ -52,7 +55,7 @@ function jumpThenPress(
 }
 
 it("double jumps on a second press with no direction, which spends the roll", () => {
-    const single = startDrive();
+    const single = startDrive(referenceJump);
     run(single, ticksIn(0.3) + 1, (tick) => ({ jump: tick < ticksIn(0.1) }));
     const drive = jumpThenPress(0.3);
     expect(drive.car.velocity.y - single.car.velocity.y).toBeCloseTo(2.92, 1);
@@ -239,7 +242,8 @@ it("reaches 6 m in under 1.3 s on a jump and the lift", () => {
 });
 
 it("sets a car that lands upside down upright within 0.3 s", () => {
-    const drive = startDrive();
+    // An 8 m/s jump outlasts the two-second landing window.
+    const drive = startDrive(referenceJump);
     run(drive, ticksIn(0.3), (tick) => ({ jump: tick < ticksIn(0.2) }));
     drive.car.rotation.multiply(
         new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), Math.PI),
@@ -341,7 +345,8 @@ it("spends one press on one action: a jump with no hold keeps its second press",
 });
 
 it("jumps along the car's up while it is still righting itself on the floor", () => {
-    const drive = startDrive();
+    // The sideways speed threshold assumes the measured jump impulse.
+    const drive = startDrive(referenceJump);
     drive.car.rotation.setFromAxisAngle(new Vector3(0, 0, 1), 0.3);
     run(drive, 1, { jump: true });
     //  Its up leans toward -x.
@@ -362,7 +367,8 @@ it("lands only near the ride height, not where the probes first reach the floor"
 
 it("leaves the car's tilt alone with self-levelling off", () => {
     const tilted = (levelling: number) => {
-        const drive = startDrive({ airLevelling: levelling });
+        // Landing early would let the floor right the car.
+        const drive = startDrive({ ...referenceJump, airLevelling: levelling });
         run(drive, ticksIn(0.3), { jump: true });
         drive.car.rotation.setFromAxisAngle(new Vector3(1, 0, 0), 0.5);
         drive.car.angularVelocity.set(0, 0, 0);
@@ -457,7 +463,8 @@ function readNoseY({ car }: Drive) {
 /** Jumps with W held for 0.2 s, then holds W `seconds` more, with the
  *  safety's bit `aerialSafety`. */
 function jumpHoldingW(seconds: number, aerialSafety: boolean) {
-    const drive = startDrive();
+    // The held-key sequence includes a landing within 2.2 seconds.
+    const drive = startDrive(referenceJump);
     run(drive, ticksIn(0.2 + seconds), (tick) => ({
         jump: tick < ticksIn(0.2),
         throttle: 1,

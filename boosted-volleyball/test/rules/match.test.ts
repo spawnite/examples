@@ -24,7 +24,12 @@ import { tuningDefaults } from "../../src/tuning/defaults";
 //  The match as pure functions: one set to 7 by two, capped at 9, and the
 //  serve order the old volleyball's `passServe` keeps.
 
-const rules = readMatchRules(tuningDefaults);
+const rules = readMatchRules({
+    ...tuningDefaults,
+    pointsToWin: 7,
+    winBy: 2,
+    pointsCap: 9,
+});
 const { Orange, Blue } = Side;
 
 describe("the score", () => {

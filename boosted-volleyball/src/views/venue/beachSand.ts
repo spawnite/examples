@@ -39,13 +39,11 @@ export function useBeachSandMaps(): SandMaps {
             if (
                 map.wrapS === RepeatWrapping &&
                 map.wrapT === RepeatWrapping &&
-                map.anisotropy === 8 &&
                 map.colorSpace === NoColorSpace
             )
                 continue;
             map.wrapS = RepeatWrapping;
             map.wrapT = RepeatWrapping;
-            map.anisotropy = 8;
             map.colorSpace = NoColorSpace;
             map.needsUpdate = true;
         }

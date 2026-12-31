@@ -148,4 +148,7 @@ it("reads the hip lens from the camera, unless the player's own Field of view re
     expect(readHipLensDegrees(null)).toBe(playLens.fieldOfView);
     expect(readHipLensDegrees(95)).toBe(95);
     expect(readHipLensDegrees(30)).toBe(forestEdgeCamera.minFieldOfView);
+    //  The store keeps a figure another camera offered; this one draws its
+    //  own widest.
+    expect(readHipLensDegrees(140)).toBe(forestEdgeCamera.maxFieldOfView);
 });

@@ -82,7 +82,9 @@ describe("the ball's trail", () => {
             //  The ribbon's head is at the ball's leading side and the laid
             //  flight runs back from its centre, as long as the flight it
             //  reads back, or its longest, whichever is shorter.
-            const radius = tuningDefaults.ballRadius;
+            //  These widths assume a 1.15 m ball. At 1.5 m, the same
+            //  0.4 seconds of flight leaves only 0.83 and 1.9 widths.
+            const radius = 1.15;
             const laid = Math.min(
                 ballTrailLook.seconds * speed,
                 readBallTrailLength(radius, readBallTrailShare(speed, speeds)),

@@ -13,6 +13,7 @@ registerMaps(import.meta.glob("./maps/*.json"));
  *  player controls, the camera that follows it, and the engine's
  *  behaviours, such as Interact, Pickup and Trigger. */
 export const game = defineGame({
+    stylizedWater: true,
     name: "minimal",
     start: "play",
     plugins: [cameras(), characters(), behaviours()],

@@ -128,7 +128,9 @@ describe("placePrivateStageShot", () => {
         "holds the ball the room keeps over the net above the shot at aspect %d, so no part of it shows",
         (aspect) => {
             const shot = placePrivateStageShot(createLobbyShot(), { aspect });
-            const ball = readSetupBallSpot(tuningDefaults);
+            // The setup camera frames a 5 m net. Lowering it to 1 m brings
+            // the held ball into the shot at all three aspect ratios.
+            const ball = readSetupBallSpot({ ...tuningDefaults, netHeight: 5 });
             const bottom = project(
                 shot,
                 aspect,

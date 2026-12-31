@@ -8,7 +8,12 @@ import {
     RepeatWrapping,
     SRGBColorSpace,
 } from "three";
-import { CoverClearing, loadImageTexture, Views } from "@spawnite/engine";
+import {
+    CoverClearing,
+    loadImageTexture,
+    setFixedAnisotropy,
+    Views,
+} from "@spawnite/engine";
 import { cosine, hashNumbers, sine } from "@spawnite/engine/core";
 import { heartStumpAt } from "../content/heart-stump";
 import {
@@ -498,6 +503,9 @@ export function LandmarkGround({ sites, readHeight }: LandmarkGroundProps) {
  *  under `tint`, each corner's alpha its feather. */
 export function createGroundPatchMaterial(name: string, tint: Color) {
     const picture = loadImageTexture(dirtPicture);
+    // ponytail: keep the shared dirt at 0.2.5's cost until plain meshes
+    // can mark the patches as decoration.
+    setFixedAnisotropy(picture, 1);
     picture.wrapS = RepeatWrapping;
     picture.wrapT = RepeatWrapping;
     picture.colorSpace = SRGBColorSpace;

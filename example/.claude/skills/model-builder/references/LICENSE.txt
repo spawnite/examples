@@ -1,0 +1,4 @@
+The Blender example imp.py is distributed exclusively under the GNU
+General Public License, version 3 or later (GPL-3.0-or-later). See
+COPYING.txt in this folder for the full terms. The plugin's MIT-0
+license does not apply to imp.py. Other files keep their own terms.

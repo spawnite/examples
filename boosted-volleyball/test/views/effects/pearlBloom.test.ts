@@ -56,7 +56,8 @@ vi.mock("../../../src/views/carEffects/carFireSprite", () => ({
 }));
 
 const ballRadius = tuningDefaults.ballRadius;
-const netHeight = tuningDefaults.netHeight;
+//  The bloom was sized against a 5 m net and stays the same height when the net moves.
+const netHeight = 5;
 const onSand: PlayedPoint = {
     side: Side.Orange,
     x: 6,
@@ -123,14 +124,19 @@ describe("the pearl bloom", () => {
     });
 
     it("buds twelve petals low through its build, opens them to about the net's height in the main bloom, and they fade by its end", () => {
+        //  The petal tips rise from the center of the 1.15 m reference ball.
+        const point = { ...onSand, y: 1.15, ballRadius: 1.15 };
+        const petalsAt = (age: number) => drawAt(age, point).petals;
         expect(petalCount).toBe(12);
-        const shut = drawAt(0).petals;
-        expect(readPetalTip(shut, 0).y).toBeLessThan(onSand.y + ballRadius);
+        const shut = petalsAt(0);
+        expect(readPetalTip(shut, 0).y).toBeLessThan(
+            point.y + point.ballRadius,
+        );
         //  Budded and rising, short of open, as the build ends.
-        const budded = readPetalTip(drawAt(bloomTiming.budSeconds).petals, 0);
+        const budded = readPetalTip(petalsAt(bloomTiming.budSeconds), 0);
         expect(budded.y).toBeGreaterThan(readPetalTip(shut, 0).y);
         expect(budded.y).toBeLessThan(netHeight * 0.8);
-        const open = drawAt(bloomTiming.openSeconds).petals;
+        const open = petalsAt(bloomTiming.openSeconds);
         expect(open.opacity).toBe(1);
         for (let index = 0; index < petalCount; index += 1) {
             const tip = readPetalTip(open, index);
@@ -141,7 +147,7 @@ describe("the pearl bloom", () => {
         const first = readPetalTip(open, 0);
         const second = readPetalTip(open, 1);
         const turn = (tip: Vector3) =>
-            Math.atan2(tip.z - onSand.z, tip.x - onSand.x);
+            Math.atan2(tip.z - point.z, tip.x - point.x);
         const step = Math.abs(
             Math.atan2(
                 Math.sin(turn(second) - turn(first)),
@@ -151,9 +157,9 @@ describe("the pearl bloom", () => {
         expect(step).toBeCloseTo((2 * Math.PI) / petalCount, 5);
         //  After the burst they fold out and fade, all gone by its end.
         const folding = bloomTiming.burstSeconds + 0.3;
-        expect(drawAt(folding).petals.opacity).toBeLessThan(1);
-        expect(drawAt(folding).petals.tilt).toBeGreaterThan(open.tilt);
-        expect(drawAt(bloomTiming.seconds).petals.opacity).toBe(0);
+        expect(petalsAt(folding).opacity).toBeLessThan(1);
+        expect(petalsAt(folding).tilt).toBeGreaterThan(open.tilt);
+        expect(petalsAt(bloomTiming.seconds).opacity).toBe(0);
     });
 
     it("draws nothing at or past its seconds", () => {
@@ -374,15 +380,16 @@ describe("the pearl bloom's stages", () => {
     });
 
     it("lifts its pearl dust in waves from the main bloom, each wave gone before the bloom ends, more of them in a longer pause", () => {
-        const seconds = bloomTiming.seconds;
+        //  A pause of 3.5 s leaves the last wave room for the longest frame
+        //  below. In a shorter one that frame can land too late to lift it.
+        const pauseSeconds = 3.5;
+        const seconds = readBloomSeconds(pauseSeconds);
         const waves = readDustWaves(seconds);
         expect(waves.length).toBeGreaterThanOrEqual(2);
         expect(waves[0]).toBe(bloomTiming.budSeconds);
         for (const wave of waves)
             expect(wave + bloomDust.life.max).toBeLessThanOrEqual(seconds);
-        const longer = readBloomSeconds(
-            tuningDefaults.betweenPointsSeconds + 1.5,
-        );
+        const longer = readBloomSeconds(pauseSeconds + 1.5);
         expect(readDustWaves(longer).length).toBeGreaterThan(waves.length);
         //  Each wave lifts once, whatever the frames' lengths.
         for (const frame of [1 / 120, 1 / 20, 0.25]) {
@@ -446,7 +453,7 @@ describe("the pearl bloom's particles", () => {
 
 describe("a short pause", () => {
     it("plays the whole bloom faster, so it ends before the next serve", () => {
-        expect(readBloomPace(tuningDefaults.betweenPointsSeconds)).toBe(1);
+        expect(readBloomPace(longPause.pauseSeconds)).toBe(1);
         for (const pause of [tuningEntries.betweenPointsSeconds.min, 1, 2]) {
             const pace = readBloomPace(pause);
             expect(pace).toBeGreaterThan(1);
@@ -458,7 +465,10 @@ describe("a short pause", () => {
     });
 
     it("still bursts and lifts its dust on the winning point", () => {
-        const pause = readPointEffectSeconds(Side.Orange, tuningDefaults);
+        //  A pause under 2 s cuts the effect short, and with it the burst.
+        const pause = readPointEffectSeconds(Side.Orange, {
+            betweenPointsSeconds: 3.5,
+        });
         const pace = readBloomPace(pause);
         const seconds = readBloomSeconds(pause);
         for (const framesPerSecond of [30, 60, 144]) {

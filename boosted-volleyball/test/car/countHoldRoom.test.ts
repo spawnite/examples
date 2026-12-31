@@ -191,6 +191,10 @@ async function openRoom(seen: CountSeen[]) {
         setTrait(step, record, TuningTrait, {
             serveClockSeconds: 600,
             countdownSeconds: 1,
+            // The server can reach the held ball with an 8 m set.
+            // Keep the serve outside the dome for the whiff after GO!
+            setReach: 1.5,
+            setCleanReach: 1,
         });
     });
     return started;

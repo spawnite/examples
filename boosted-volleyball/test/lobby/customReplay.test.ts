@@ -46,7 +46,9 @@ import {
 } from "../../src/rules/match";
 import { Side, SideTrait } from "../../src/rules/sides";
 import { tuningDefaults } from "../../src/tuning/defaults";
+import { findTuningEntity, TuningTrait } from "../../src/tuning/tuning";
 import { holdControls } from "../car/driving";
+import { referenceJump } from "../car/simulate";
 
 //  A custom match's replay as its leader lives it: one page mounted from
 //  the result on, a friend who drops and comes back under it, and Jump and
@@ -230,6 +232,13 @@ it("keeps Play again through a friend's drop and return on one mounted page, the
     });
     for (const { player } of [ada, bo])
         expect(isInputIgnored(player)).toBe(false);
+    // At 8 m/s the car is still airborne three seconds after GO!
+    // Use the jump that lands before the second press below.
+    await lobby.runAuthoritativeSystem((step) => {
+        const tuning = findTuningEntity(step.world);
+        if (!tuning) throw new Error("No tuning.");
+        setTrait(step, tuning, TuningTrait, referenceJump);
+    });
     await lobby.play(0.2);
     const from = readCar(lobby, ada).state.centre.clone();
     const readRise = () => readCar(lobby, ada).state.centre.y - from.y;

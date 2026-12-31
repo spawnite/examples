@@ -1,3 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 Daniel Zarinski and David Zarinski.
+# This program is free software. You can redistribute it and modify it under
+# the GNU General Public License as published by the Free Software Foundation,
+# version 3 or (at your option) any later version. It comes without warranty,
+# including the implied warranties of merchantability or fitness for a
+# particular purpose. See https://www.gnu.org/licenses/ for the full terms.
+
 """A little imp, rigged with twelve bones and a looping walk clip.
 
 `spawnite model make imp` runs this in an empty scene, then exports the whole

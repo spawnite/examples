@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFixedAnisotropy } from "@spawnite/engine";
 import {
     Color,
     ImageBitmapLoader,
@@ -111,6 +112,7 @@ it("shares the same painted path between landmark ground materials", () => {
         expect(first.map?.wrapT).toBe(RepeatWrapping);
         arrive();
         expect(second.map?.image).toBe(bitmap);
+        expect(second.map && readFixedAnisotropy(second.map)).toBe(1);
     } finally {
         first.dispose();
         second.dispose();

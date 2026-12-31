@@ -5,6 +5,7 @@ import {
     type PosedModel,
     type World,
 } from "@spawnite/engine";
+import { maxChopGroundOffset } from "../gathering/bite";
 
 //  The feet under the chop's warp: each foot stands where the clip put it
 //  until its step, then steps on a low arc to where the warp's whole turn
@@ -203,14 +204,17 @@ export function stepFeet({
     const root = posed.rawRoot;
     const parent = root.parent;
     if (!parent || weight <= 0) return;
-    //  The root onto the ground where the warp put it, as feet stepped
-    //  down or up a slope carry him.
-    //  The root stands where the warp put it, so it follows the ground
-    //  there whatever weight his feet stand by.
+    // The root follows the slope without letting a cliff pull it far
+    // from the character. The feet's pose weight only affects their IK.
     if (isRootOnGround) {
         root.getWorldPosition(target);
-        root.position.y +=
+        const groundOffset =
             readGround(world, target) - readGround(world, rootBefore);
+        root.position.y += MathUtils.clamp(
+            groundOffset,
+            -maxChopGroundOffset,
+            maxChopGroundOffset,
+        );
     }
     if (feet.lead === -1) {
         //  The foot that travels further steps first, as a man stepping

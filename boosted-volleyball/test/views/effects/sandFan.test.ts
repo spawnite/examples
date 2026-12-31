@@ -153,10 +153,12 @@ describe("the sand fan", () => {
     });
 
     it("throws its fan net high, near its top by 250 ms, and lets it fall back", () => {
+        //  The fan was sized against a 5 m net and stays the same height when the net moves.
+        const netHeight = 5;
         const flight = fly(readFanStreaks, quickFrames);
         const top = Math.max(...flight.heights);
-        expect(top).toBeGreaterThan(tuningDefaults.netHeight * 0.8);
-        expect(top).toBeLessThan(tuningDefaults.netHeight * 1.3);
+        expect(top).toBeGreaterThan(netHeight * 0.8);
+        expect(top).toBeLessThan(netHeight * 1.3);
         expect(flight.heightAt(0.25)).toBeGreaterThan(top * 0.85);
         expect(flight.heightAt(0.9)).toBeLessThan(top * 0.8);
     });

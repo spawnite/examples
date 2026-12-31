@@ -18,6 +18,7 @@ import {
 } from "../../src/car/sprung";
 import { Side } from "../../src/rules/sides";
 import { tuningDefaults, turnRadiusCurve } from "../../src/tuning/defaults";
+import { referenceJump } from "./simulate";
 import {
     runSprung,
     spawnHeight,
@@ -134,7 +135,7 @@ describe("at rest", () => {
 describe("the jump", () => {
     /** The highest the centre rises over its rest, and when. */
     function readTop(controls: (tick: number) => object) {
-        const drive = settle();
+        const drive = settle(referenceJump);
         const start = drive.position.y;
         let top = 0;
         let topAt = 0;
@@ -173,7 +174,7 @@ describe("the jump", () => {
 
     /** The car's path, tick by tick, under `controls` from rest. */
     function readPath(controls: (tick: number) => object) {
-        const drive = settle();
+        const drive = settle(referenceJump);
         const path: number[] = [];
         runSprung(drive, ticksIn(2.5), controls, ({ position, car }) =>
             path.push(position.y, car.velocity.y, car.angularVelocity.x),
@@ -207,7 +208,7 @@ describe("the jump", () => {
     );
 
     it("jumps again from the floor once a jump has landed", () => {
-        const drive = settle();
+        const drive = settle(referenceJump);
         const start = drive.position.y;
         let top = 0;
         runSprung(
@@ -551,7 +552,7 @@ describe("the drive", () => {
     for (const [speed, radius] of turnRadiusCurve.filter(([v]) => v > 0))
         it(`turns ${radius} m at ${speed} m/s with full steer`, () => {
             const drive = settle(
-                {},
+                { boostSeconds: 5 },
                 { at: new Vector3(-16, spawnHeight, -12), yaw: -Math.PI / 2 },
             );
             drive.car.velocity.set(speed, 0, 0);
@@ -692,7 +693,7 @@ describe("the hull and the springs", () => {
         //  A held jump, a tick's release, then forward with the press:
         //  its pitch unwrapped and its rate from the
         //  press.
-        const drive = settle();
+        const drive = settle(referenceJump);
         const press = ticksIn(0.2) + 1;
         const sampled = new Map<number, { pitch: number; rate: number }>();
         let pitch = 0;

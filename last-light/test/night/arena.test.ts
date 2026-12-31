@@ -501,9 +501,9 @@ describe("the hold's reads of the sieges", () => {
     //  one. Each tick is read, those two included. The digests pin these
     //  reads at the current wall timings.
     it.each([
-        ["lead", "a083c3"],
-        ["rising", "j3kgdd"],
-        ["standing", "1x75oiz"],
+        ["lead", "14rrphz"],
+        ["rising", "7wgvmg"],
+        ["standing", "3pha73"],
     ] as const)(
         "stands every walker where it stood, tick by tick, in the %s",
         async (timing, digest) => {

@@ -346,7 +346,6 @@ function useSandMaps() {
         for (const map of [shade, normal]) {
             map.wrapS = RepeatWrapping;
             map.wrapT = RepeatWrapping;
-            map.anisotropy = 8;
             map.colorSpace = NoColorSpace;
             map.needsUpdate = true;
         }

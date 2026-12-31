@@ -34,6 +34,7 @@ import {
 } from "../../src/market/market";
 import { markets } from "../../src/market/markets";
 import { MarketSession } from "../../src/market/session";
+import { layMarketFloor } from "./floor";
 
 const worlds: ReturnType<typeof createGameWorld>[] = [];
 afterEach(() => {
@@ -50,11 +51,12 @@ function open(role: WorldRole) {
 
 function visit(start: Partial<Market> = {}) {
     const room = open(WorldRole.Room);
+    layMarketFloor(room);
     const rate = readTickRate(room);
     const [x, z] = marketSpots.basket;
-    function arrive(name: string) {
+    function arrive(name: string, aside = 0) {
         const character = spawnBareCharacter(room, {
-            position: { x, y: 0.8, z },
+            position: { x: x + aside, y: 0.8, z },
             facing: 0,
             health: { current: 100, maximum: 100 },
         });
@@ -94,7 +96,8 @@ function visit(start: Partial<Market> = {}) {
     );
     stepWorld(room);
     const owner = arrive("Ada");
-    const friend = arrive("Bea");
+    //  Beside her: two on one spot push each other, which ends a hold.
+    const friend = arrive("Bea", 0.8);
     const moves: MarketMove[] = [];
     function wait(seconds: number, renew?: () => void) {
         for (let tick = 0; tick < Math.round(seconds * rate); tick++) {

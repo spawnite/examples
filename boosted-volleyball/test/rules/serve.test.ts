@@ -26,6 +26,8 @@ import { tuningDefaults, type Tuning } from "../../src/tuning/defaults";
 //  `rally.test.ts` checks the same launches on the real flight.
 
 const tick = 1 / 60;
+// The tight caps and fixed launch angles assume this net and ball.
+const referenceCourt = { ...tuningDefaults, ballRadius: 1.15, netHeight: 5 };
 const from = new Vector3(-16, tuningDefaults.serveBallHeight, 0);
 
 /** Whether a ball's centre at `x`, `z` lands on `court`'s sand by the
@@ -48,7 +50,13 @@ function flightOf(tuning: Readonly<Tuning> = tuningDefaults) {
 /** A light ball under a 10 m roof with no cap, held low 3 m from the
  *  net: its lobs that clear the 5 m wall are slow and high. */
 const lightLow: [Partial<Tuning>, { x: number; y: number; z: number }] = [
-    { ballGravity: 1, roofHeight: 10, serveSpeedCap: 0 },
+    {
+        ballGravity: 1,
+        ballRadius: 1.15,
+        netHeight: 5,
+        roofHeight: 10,
+        serveSpeedCap: 0,
+    },
     { x: -3, y: 1.4, z: 0 },
 ];
 
@@ -113,14 +121,34 @@ describe("a scored span", () => {
 });
 
 describe("the timeout lob", () => {
+    it("clears the net and lands on the far sand from the configured serve spot", () => {
+        const held = new Vector3().copy(
+            readServeSpot(tuningDefaults, Side.Orange),
+        );
+        const flight = flightOf();
+        const { velocity, isFull } = solveServeLob(
+            held,
+            Side.Blue,
+            tuningDefaults,
+            flight,
+        );
+        expect(isFull).toBe(true);
+        expect(isLegalLob(held, velocity, 1, tuningDefaults)).toBe(true);
+        expect(traceLaunch(held, velocity, flight).landingX).toBeCloseTo(
+            tuningDefaults.serveRaiseLanding,
+            1,
+        );
+        expect(velocity.z).toBe(0);
+    });
+
     const courts: [string, Partial<Tuning>][] = [
-        ["the default court", {}],
+        ["the reference court", { ballRadius: 1.15, netHeight: 5 }],
         ["the tallest, thickest net wall", { netHeight: 6, netThickness: 1 }],
         ["the lowest, thinnest net wall", { netHeight: 1, netThickness: 0.1 }],
         ["the heaviest, draggiest ball", { ballGravity: 12, ballDrag: 0.01 }],
         [
             "the lightest ball under the lowest roof",
-            { ballGravity: 1, roofHeight: 10 },
+            { ballGravity: 1, ballRadius: 1.15, netHeight: 5, roofHeight: 10 },
         ],
     ];
     for (const [name, change] of courts)
@@ -193,7 +221,7 @@ describe("the timeout lob", () => {
         //  the mark meets the wall: the lob lands short of the mark.
         [
             "short of the mark, held close to the tallest net wall",
-            { netHeight: 6, roofHeight: 10 },
+            { ballRadius: 1.15, netHeight: 6, roofHeight: 10 },
             { x: -3, y: 4, z: 0 },
             { x: 1, z: 0 },
         ],
@@ -301,7 +329,7 @@ describe("the lob under a tight cap", () => {
         //  Close to the net: a lob clears it under the cap, but none
         //  reaches 8 m past it.
         const near = new Vector3(-3, tuningDefaults.serveBallHeight, 0);
-        const tuning = { ...tuningDefaults, serveSpeedCap: 8 };
+        const tuning = { ...referenceCourt, serveSpeedCap: 8 };
         const flight = flightOf(tuning);
         const { velocity, isFull } = solveServeLob(
             near,
@@ -356,7 +384,7 @@ describe("the lob under a tight cap", () => {
         //  No arc lands on the 8 m mark: the slower ones meet the net wall.
         //  A capped arc clears it and lands past the mark.
         const tuning = {
-            ...tuningDefaults,
+            ...referenceCourt,
             netHeight: 6,
             roofHeight: 10,
             serveNetMargin: 1,
@@ -380,7 +408,7 @@ describe("the lob under a tight cap", () => {
 
     it("serves the deepest capped arc on the floor when the mark is moved in from the end wall", () => {
         //  A 25 m mark on a 32 m floor: the room serves the arc under the
-        //  cap that clears and lands deepest inside the end wall (F-18).
+        //  cap that clears and lands deepest inside the end wall.
         const tuning = {
             ...tuningDefaults,
             arenaLength: 32,
@@ -455,8 +483,13 @@ describe("a served hit", () => {
     it("is capped at the serve cap, its direction kept", () => {
         //  Steep enough that the capped launch still clears the net wall.
         const hard = new Vector3(30, 12, 2);
-        const shaped = shapeServe(hard, from, tuningDefaults, flightOf());
-        expect(shaped.length()).toBeCloseTo(tuningDefaults.serveSpeedCap, 6);
+        const shaped = shapeServe(
+            hard,
+            from,
+            referenceCourt,
+            flightOf(referenceCourt),
+        );
+        expect(shaped.length()).toBeCloseTo(referenceCourt.serveSpeedCap, 6);
         expect(
             shaped.clone().normalize().dot(hard.clone().normalize()),
         ).toBeCloseTo(1, 9);
@@ -464,7 +497,7 @@ describe("a served hit", () => {
 
     it("keeps its speed with the cap at 0", () => {
         const hard = new Vector3(30, 12, 2);
-        const tuning = { ...tuningDefaults, serveSpeedCap: 0 };
+        const tuning = { ...referenceCourt, serveSpeedCap: 0 };
         //  It crosses under the roof, so the raise leaves it alone too.
         const path = traceLaunch(from, hard, flightOf(tuning));
         expect(path.netClearance).toBeGreaterThan(0);
@@ -477,9 +510,16 @@ describe("a served hit", () => {
 
     it("leaves a serve that crosses alone", () => {
         const good = new Vector3(14, 7, 1);
-        expect(traceLaunch(from, good, flightOf()).landingX).toBeGreaterThan(0);
         expect(
-            shapeServe(good, from, tuningDefaults, flightOf()).toArray(),
+            traceLaunch(from, good, flightOf(referenceCourt)).landingX,
+        ).toBeGreaterThan(0);
+        expect(
+            shapeServe(
+                good,
+                from,
+                referenceCourt,
+                flightOf(referenceCourt),
+            ).toArray(),
         ).toEqual(good.toArray());
     });
 
@@ -581,19 +621,26 @@ describe("a served hit", () => {
     });
 });
 
-describe("the capped fallback (F-18)", () => {
+describe("the capped fallback", () => {
     //  Sliders that leave no lob landing on the 8 m mark under the cap,
     //  where a capped arc still clears the net wall under the roof and
     //  lands on the far floor: the fallback serves the deepest such arc.
     const cases: [string, Partial<Tuning>, Side][] = [
         [
             "a tight cap from a hold near the net wall",
-            { serveSpeedCap: 8, serveBallX: -3, serverX: -9 },
+            {
+                netHeight: 5,
+                ballRadius: 1.15,
+                serveSpeedCap: 8,
+                serveBallX: -3,
+                serverX: -9,
+            },
             Side.Orange,
         ],
         [
             "a tall net wall under a low roof",
             {
+                ballRadius: 1.15,
                 netHeight: 6,
                 roofHeight: 10,
                 serveNetMargin: 1,

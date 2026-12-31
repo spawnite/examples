@@ -179,7 +179,7 @@ describe.each(Object.entries(courts))(
  *  jump after it. */
 const lineUps = {
     "a jump": {
-        celebrationSeconds: tuningDefaults.celebrationSeconds,
+        celebrationSeconds: 3,
         rise: 0.8,
         leastPush: 1.35,
     },
@@ -210,8 +210,8 @@ it("shows the winners at least half again as large where they only jump", () => 
         });
         return Math.abs(first - second);
     };
-    expect(readSpan(tuningDefaults.celebrationSeconds)).toBeGreaterThan(
-        1.5 * readSpan(7),
+    expect(readSpan(lineUps["a jump"].celebrationSeconds)).toBeGreaterThan(
+        1.5 * readSpan(lineUps["a double jump"].celebrationSeconds),
     );
 });
 

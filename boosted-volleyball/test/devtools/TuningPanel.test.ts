@@ -21,12 +21,13 @@ import {
 
 describe("the tuning panel's rows", () => {
     it("shows the full and clean dome sizes as the reach or height changes", () => {
-        expect(formatSetSize(tuningDefaults.setReach, tuningDefaults)).toBe(
-            "5.30 m wide × 3.32 m high",
-        );
-        expect(
-            formatSetSize(tuningDefaults.setCleanReach, tuningDefaults),
-        ).toBe("4.30 m wide × 2.60 m high");
+        const dome = {
+            ...tuningDefaults,
+            ballRadius: 1.15,
+            setHeightFactor: 1.45,
+        };
+        expect(formatSetSize(1.5, dome)).toBe("5.30 m wide × 3.32 m high");
+        expect(formatSetSize(1, dome)).toBe("4.30 m wide × 2.60 m high");
         expect(
             formatSetSize(0.8, {
                 ...tuningDefaults,
@@ -51,12 +52,7 @@ describe("the tuning panel's rows", () => {
     it("prints a value to its step's places, with its unit", () => {
         expect(formatTuningValue("ballGravity", 4.25)).toBe("4.25 m/s²");
         expect(formatTuningValue("ballGravity", 5)).toBe("5.00 m/s²");
-        expect(
-            formatTuningValue(
-                "setHeightFactor",
-                tuningDefaults.setHeightFactor,
-            ),
-        ).toBe("1.45 ×");
+        expect(formatTuningValue("setHeightFactor", 1.45)).toBe("1.45 ×");
     });
 
     it.each([
@@ -79,14 +75,15 @@ describe("the tuning panel's rows", () => {
         delete sparse.courtAirShadow;
         const shown = readPanelRecord(sparse);
         expect(shown.courtAirShadow).toBe(tuningDefaults.courtAirShadow);
-        expect(shown.courtAirShadow).toBe(1);
+        const initial = tuningEntries.courtAirShadow.default;
+        expect(shown.courtAirShadow).toBe(initial);
         expect(formatTuningValue("courtAirShadow", shown.courtAirShadow)).toBe(
-            "on",
+            initial ? "on" : "off",
         );
         expect(
             readPanelRecord({ ...tuningDefaults, courtAirShadow: undefined })
                 .courtAirShadow,
-        ).toBe(1);
+        ).toBe(initial);
         for (const value of [0, 1])
             expect(
                 readPanelRecord({ ...tuningDefaults, courtAirShadow: value })

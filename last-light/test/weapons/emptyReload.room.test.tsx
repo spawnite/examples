@@ -26,6 +26,7 @@ import { useGunPage } from "../../src/weapons/gunStore";
 import { GunAction, gunClip } from "../../src/weapons/gunClips";
 import { MagazineTrait } from "../../src/weapons/rules";
 import { WoodsmanGuns } from "../../src/weapons/WoodsmanGuns";
+import { Floor } from "../floor";
 
 //  An empty magazine's own reload as another player sees it: Ada's real
 //  trigger over a real room fires her revolver empty and presses no R,
@@ -58,7 +59,7 @@ const tickRate = 20;
 it(
     "plays Ada's reload on Bea's page once Ada's revolver empties, with no R pressed",
     async () => {
-        room = await startTestRoom({ game, scene: () => null, tickRate });
+        room = await startTestRoom({ game, scene: Floor, tickRate });
         const opened = room;
         const [ada, bea] = await opened.joinPages([
             { name: "Ada", link: { latencyMilliseconds: 100 } },

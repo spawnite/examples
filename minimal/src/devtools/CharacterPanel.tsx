@@ -26,6 +26,7 @@ export function CharacterPanel() {
     return (
         <>
             <Text tabular>
+                {/* oxlint-disable-next-line messages/ui-text -- This diagnostic appears in creator devtools. */}
                 {characterState
                     ? `At ${characterState.position} · ${characterState.isGrounded ? "grounded" : "in the air"}`
                     : "No character"}

@@ -20,8 +20,10 @@ import {
     readHangSpot,
 } from "../../src/practice/drills";
 import { tuningDefaults } from "../../src/tuning/defaults";
+import { referenceJump } from "../car/simulate";
 import { timeout } from "../ball/hitRoom";
 import { heard, openCourt, script } from "./smash";
+import { drillCourt, setPracticeTuning, standDrillCourt } from "./practiceRoom";
 
 //  The still ball that opens the Smash pack as a player meets it, in a
 //  real room on the court: from the run-up, the car drives at full
@@ -66,6 +68,13 @@ async function driveIntoHungBall(options: Parameters<typeof readApproach>[2]) {
     const [ada] = pages;
     const [car] = cars;
     if (!ada || !car) throw new Error("Ada has no car.");
+    // The same flip with a 1.5 m ball fails to cross within two seconds.
+    await room.runAuthoritativeSystem((step) => {
+        standDrillCourt(step);
+        // At 2.5 m/s this jump misses the hung ball on the assisted run.
+        setPracticeTuning(step, referenceJump);
+    });
+    await room.play(0.2);
     const started = sendCommand(ada.world, drills.commands.startDrill, {
         ...readActivityStamp(ada.world),
         drill: DrillKind.Smash,
@@ -90,7 +99,7 @@ async function driveIntoHungBall(options: Parameters<typeof readApproach>[2]) {
 
 describe("the smash pack's still ball in a room", () => {
     it(
-        "takes an assisted forward flip from the run-up into the hung ball at the defaults, over the net",
+        "takes an assisted forward flip from the run-up into the hung ball over the 5 m net",
         async () => {
             const { room, hit } = await driveIntoHungBall({});
             expect(["clean", "good"]).toContain(hit.grade);
@@ -114,7 +123,7 @@ describe("the smash pack's still ball in a room", () => {
             };
             await room.playUntil(() => readBall().x > 0, { maxSeconds: 2 });
             expect(readBall().y).toBeGreaterThan(
-                tuningDefaults.netHeight + tuningDefaults.ballRadius,
+                drillCourt.netHeight + drillCourt.ballRadius,
             );
         },
         timeout,

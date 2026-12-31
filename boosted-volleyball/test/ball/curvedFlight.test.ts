@@ -323,14 +323,20 @@ describe("the ball on the curved court", () => {
         it(`crosses the facets' joins ${name} with no kick, no tunnel and no spent budget`, ({
             createTestWorld,
         }) => {
-            const options = { from, velocity, radius };
+            // At 1.5 m the low shots land before reaching the joins.
+            const shotRadius = 1.15;
+            const options = { from, velocity, radius: shotRadius };
             const samples = expectBudgetKept(
                 createTestWorld(),
                 createTestWorld,
                 curved,
                 options,
             );
-            const { contacts, alongOne } = expectClean(curved, samples, radius);
+            const { contacts, alongOne } = expectClean(
+                curved,
+                samples,
+                shotRadius,
+            );
             expect(contacts).toBeGreaterThan(0);
             //  Most ticks meet one plane; the rest meet two at a join.
             expect(alongOne / contacts).toBeGreaterThan(0.6);

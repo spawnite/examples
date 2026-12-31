@@ -581,9 +581,10 @@ it("answers no pick stroke at an outcrop as a stroke at nothing", async ({
     expect(onDryStroke).not.toHaveBeenCalled();
 });
 
-/** A scenery boulder's stand-in: a solid of rock that is no node. */
+/** A scenery boulder's stand-in: a solid of rock that is no node. Its far
+ *  side stands clear of the character's capsule. */
 const rock = definePrefab("ownStrikeTestRock", {
-    collider: { shape: box({ size: [2, 2, 1] }), surface: SurfaceType.Rock },
+    collider: { shape: box({ size: [2, 2, 0.9] }), surface: SurfaceType.Rock },
 });
 
 it("knocks once with one burst of chips for a free pick stroke at scenery rock, which a stop ends after its strike", async ({
@@ -592,7 +593,7 @@ it("knocks once with one burst of chips for a free pick stroke at scenery rock, 
     const made = toolReady(createTestWorld, Tool.Pick);
     //  Ahead of him, under the crosshair of a camera behind him, its
     //  face 1.3 m from his feet: within the pick's reach.
-    spawn(requireAuthority(made.world), rock, { position: [0, 1, 0.8] });
+    spawn(requireAuthority(made.world), rock, { position: [0, 1, 0.85] });
     made.step();
     page.own = made.character;
     const renderer = await create(
@@ -630,7 +631,7 @@ async function strikeBesideOutcrop(
     const made = toolReady(createTestWorld, Tool.Pick);
     const authority = requireAuthority(made.world);
     //  Its face 1.3 m ahead of his feet, under the crosshair.
-    spawn(authority, rock, { position: [0, 1, 0.8] });
+    spawn(authority, rock, { position: [0, 1, 0.85] });
     const site = {
         id: readSiteId(NodeKind.OreOutcrop, at.x, at.z),
         kind: NodeKind.OreOutcrop,
@@ -706,7 +707,7 @@ it("knocks nothing for a free pick stroke at rock past the pick's reach, as at a
     const made = toolReady(createTestWorld, Tool.Pick);
     //  Its face 1.5 m from his feet: past the 1.36 m the pick's point
     //  meets a stone within, short of the 1.96 m the knock once allowed.
-    spawn(requireAuthority(made.world), rock, { position: [0, 1, 1] });
+    spawn(requireAuthority(made.world), rock, { position: [0, 1, 1.05] });
     made.step();
     page.own = made.character;
     const renderer = await create(

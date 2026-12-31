@@ -58,6 +58,8 @@ describe("findTouch", () => {
 
     it("first touches a 36 m/s ball against a car at 23 m/s where the two meet, clear at its start", () => {
         //  Head on along the nose: they close 59 m/s, about 1 m a tick.
+        // The end penetration exceeds half a metre with this sphere.
+        const ballRadius = 1.15;
         const reach = halves[2] + ballRadius;
         const carFrom = new Vector3(0, 1, 0);
         const ballFrom = new Vector3(0, 1, -(reach + 0.4));
@@ -147,7 +149,9 @@ describe("findTouch", () => {
         //  Across the nose, closing a little, clear of the box's corners
         //  at each end of the tick and inside its reach between.
         const front = halves[2] + ballRadius - 0.05;
-        const across = halves[0] + ballRadius;
+        // At x = ±1.2 m even the largest ball clears both corners. At a
+        // quarter tick, x = -0.6 m puts even the smallest within reach.
+        const across = 1.2;
         const input = still(
             new Vector3(-across, 0, -front),
             new Vector3(2 * across, 0, 0.02),

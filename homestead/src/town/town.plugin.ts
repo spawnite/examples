@@ -263,12 +263,11 @@ function sendHomeBatches(step: AuthoritativeStep) {
         const batch = readHomeBatch(record, playerId);
         if (!batch) continue;
         const sent = transact(step, () => {
-            const queued = deliver(step, handle, records.player.for(playerId), {
+            deliver(step, handle, records.player.for(playerId), {
                 deposit: townToFarm,
                 id: batch.id,
                 payload: batch.load,
             });
-            if (!queued.isQueued) throw new Error(queued.refusal);
             setTrait(step, bag, TownBagTrait, batch.bag);
         });
         if (!sent.isApplied)

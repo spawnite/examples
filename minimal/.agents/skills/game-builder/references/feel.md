@@ -48,4 +48,4 @@ You cannot hear the mix, so measure it once the sounds are in, and again after t
 
 ## Prove it
 
-Shoot each sized event with `screenshot` and `until` at its moment, and read its plays with `read_engine_state`. When a piece this file names is missing from the engine, say so to the creator, and build the event from the other pieces.
+Shoot each sized event with `screenshot` and `until` at its moment, and read its plays with `read_engine_state`. In a room game, call `stop_playtest`, then run `spawnite play start`. `until` can stop late there, so shoot an event a control starts with `spawnite play timeline`. Shoot the others with `spawnite play screenshot --until`, read the plays with `spawnite play state`, and end with `spawnite play stop`. When a piece this file names is missing from the engine, say so to the creator, and build the event from the other pieces.

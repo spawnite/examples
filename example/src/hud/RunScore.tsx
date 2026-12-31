@@ -7,6 +7,7 @@ import {
     Panel,
     PanelVariant,
     Slot,
+    useMessage,
 } from "@spawnite/engine";
 import {
     MatchScreen,
@@ -15,10 +16,12 @@ import {
     useMatch,
 } from "@spawnite/engine/matches";
 import { LobbyButton } from "./BackToLobby";
+import { messages } from "../messages";
 
 /** The score belongs to this run. The wallet keeps coins across runs. */
 export function RunScore() {
     const match = useMatch();
+    const rings = useMessage(messages["run.rings"]);
     if (!match) return null;
     if (match.state === MatchState.Ended) return <RunResult match={match} />;
 
@@ -27,7 +30,7 @@ export function RunScore() {
             <Panel slot={Slot.Top} variant={PanelVariant.Glass}>
                 <Counter
                     icon="target"
-                    label="Rings"
+                    label={rings}
                     value={`${match.score}/${match.scoreToWin}`}
                 />
             </Panel>
@@ -42,6 +45,8 @@ interface RunResultProps {
 /** Play again keeps the meadow and camera mounted. */
 function RunResult({ match }: RunResultProps) {
     const [resetting, setResetting] = useState(false);
+    const victory = useMessage(messages["run.victory"]);
+    const again = useMessage(messages["run.again"]);
     //  The next step answers the command. If refused, pause again.
     const playAgain = () => {
         setResetting(true);
@@ -49,7 +54,7 @@ function RunResult({ match }: RunResultProps) {
     };
     return (
         <MatchScreen
-            victoryText="All rings cleared!"
+            victoryText={victory}
             pause={!resetting}
             actions={
                 <>
@@ -58,7 +63,7 @@ function RunResult({ match }: RunResultProps) {
                         onPress={playAgain}
                         disabled={resetting}
                     >
-                        Play again
+                        {again}
                     </Button>
                     <LobbyButton />
                 </>

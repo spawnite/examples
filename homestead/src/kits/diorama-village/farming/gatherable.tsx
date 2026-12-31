@@ -6,9 +6,11 @@ import {
     cylinder,
     defineBehaviour,
     Entity,
+    formatLabel,
     Interact,
     InteractPrompt,
     LeafCards,
+    readLabel,
     readTrait,
     RunContext,
     shakeCamera,
@@ -17,6 +19,7 @@ import {
     useCharacter,
     useEntity,
     useEvent,
+    useLocale,
     useMachineState,
     useParticles,
     usePixelTexture,
@@ -100,6 +103,7 @@ import {
     VillageRefusal,
     type VillageRefusalResult,
 } from "./actions";
+import { gatherableMessages } from "./gatherableMessages";
 import {
     BufferAttribute,
     BufferGeometry,
@@ -3269,14 +3273,35 @@ function PlantPrompt({
     const character = useCharacter();
     const isBagged = useTrait(character, InventoryTrait) !== undefined;
     const isHeld = !!character && isBagged && countItem(character, item) > 0;
-    const name = readItem(item).displayName.toLowerCase();
+    const { formatMessage, locale } = useLocale();
+    const label = formatLabel(
+        readLabel(readItem(item), "displayName"),
+        formatMessage,
+    );
+    //  Lower case inside an English sentence alone: a translator's own case
+    //  stands, as a German noun keeps its capital.
+    const name = /^en\b/i.test(locale) ? label.toLowerCase() : label;
     return (
         <>
             <Interact
-                prompt={isHeld ? `Plant ${name}` : `Needs 1 ${name}`}
+                prompt={
+                    gatherableMessages[
+                        isHeld
+                            ? "village.gatherable.plant"
+                            : "village.gatherable.needsSeed"
+                    ]
+                }
                 radius={radius}
             />
             <InteractPrompt
+                prompt={formatMessage(
+                    gatherableMessages[
+                        isHeld
+                            ? "village.gatherable.plantItem"
+                            : "village.gatherable.needsItem"
+                    ],
+                    { item: name },
+                )}
                 className={promptClassName}
                 promptHeight={promptHeight}
             />

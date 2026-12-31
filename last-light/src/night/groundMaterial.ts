@@ -1,3 +1,4 @@
+import { setFixedAnisotropy } from "@spawnite/engine";
 import { gameTime } from "@spawnite/engine/nodes";
 import {
     ClampToEdgeWrapping,
@@ -149,7 +150,9 @@ function createFieldTexture(
     map.minFilter = LinearMipmapLinearFilter;
     if (levels) map.mipmaps = levels;
     map.generateMipmaps = !levels;
-    map.anisotropy = 8;
+    // ponytail: keep the masked soil at 0.2.5's rate until the sweep
+    // can mark it as decoration.
+    setFixedAnisotropy(map, 8);
     map.needsUpdate = true;
     return map;
 }

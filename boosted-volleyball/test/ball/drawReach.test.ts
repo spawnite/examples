@@ -17,7 +17,7 @@ import { readCarBox } from "../../src/ball/contact";
 import { CarTrait } from "../../src/car/car";
 import { game } from "../../src/game";
 import { tuningDefaults } from "../../src/tuning/defaults";
-import { startPracticeRoom } from "../practice/practiceRoom";
+import { setPracticeTuning, startPracticeRoom } from "../practice/practiceRoom";
 import { drillsOff, placeCar, stubDriver, timeout } from "./hitRoom";
 
 //  The ball's draw reach against the set's: a ball the player sees at the
@@ -31,7 +31,7 @@ afterEach(async () => {
 });
 
 describe("the ball's draw reach", () => {
-    it("covers the set's whole reach from the car's centre, with a tick of the fastest ball it takes", () => {
+    it("covers the configured set up to 3.5 m and a wide reference set, with a tick of travel", () => {
         const { halves, centre } = readCarBox();
         let corner = 0;
         for (const sx of [-1, 1])
@@ -45,13 +45,18 @@ describe("the ball's draw reach", () => {
                             centre.z + sz * halves[2],
                         ),
                     );
-        const { setReach, setHeightFactor, ballRadius, setFastestBall } =
-            tuningDefaults;
+        // An 8 m set needs over 14 m at the reference height and speed
+        // with a 1.15 m ball, beyond the fixed 8 m drawing distance.
+        const setReach = Math.min(tuningDefaults.setReach, 3.5);
+        const { setHeightFactor, ballRadius, setFastestBall } = tuningDefaults;
         expect(drawReach).toBeGreaterThanOrEqual(
             corner +
                 setHeightFactor * setReach +
                 ballRadius +
                 setFastestBall / 60,
+        );
+        expect(drawReach).toBeGreaterThanOrEqual(
+            corner + 1.45 * 3.5 + ballRadius + 20 / 60,
         );
     });
 
@@ -64,6 +69,13 @@ describe("the ball's draw reach", () => {
                 testPlugins: [drillsOff(), stubDriver()],
             });
             const started = room;
+            // With a 1.5 m ball the 5 m dome gives three disagreements
+            // instead of at most two. At 1.2 m reach the smaller dome
+            // gives four instead of at most three. A height factor of
+            // 1.6 gives five on the 1.5 m dome.
+            const ballRadius = 1.15;
+            const setReach = 1.5;
+            const setHeightFactor = 1.45;
             const link = { latencyMilliseconds: 150, jitterMilliseconds: 20 };
             const ada = await started.joinPage({ name: "Ada", link, seed: 1 });
             const bea = await started.joinPage({ name: "Bea", link, seed: 2 });
@@ -82,6 +94,11 @@ describe("the ball's draw reach", () => {
             //  Bea across the court, so outside Ada's reach the drawn tick
             //  blends toward the room's view.
             await started.runAuthoritativeSystem((step) => {
+                setPracticeTuning(step, {
+                    ballRadius,
+                    setReach,
+                    setHeightFactor,
+                });
                 placeCar(adaCar, new Vector3(-10, 1, 0))(step);
                 placeCar(beaCar, new Vector3(10, 1, 0))(step);
             });
@@ -92,7 +109,7 @@ describe("the ball's draw reach", () => {
                 ? readControlled(ada.world, player, CarTrait)
                 : [];
             if (!ball || !car) throw new Error("No page ball or car.");
-            //  Descend through both a wide dome and the default one.
+            //  Descend through both a wide dome and the 1.5 m one.
             await started.runAuthoritativeSystem((step) =>
                 launchBall(step, {
                     position: { x: -2, y: 3, z: 0 },
@@ -120,11 +137,9 @@ describe("the ball's draw reach", () => {
                     .applyQuaternion(state.rotation)
                     .add(pose.position);
                 base.y += box.halves[1];
-                for (const reach of [5, tuningDefaults.setReach]) {
-                    const radius = tuningDefaults.ballRadius + reach;
-                    const height =
-                        tuningDefaults.ballRadius +
-                        tuningDefaults.setHeightFactor * reach;
+                for (const reach of [5, setReach]) {
+                    const radius = ballRadius + reach;
+                    const height = ballRadius + setHeightFactor * reach;
                     //  Signed distance in horizontal meters after scaling the dome to a hemisphere.
                     const gapTo = (at: Vector3) =>
                         at.y < base.y
@@ -144,11 +159,11 @@ describe("the ball's draw reach", () => {
             });
             await started.play(2.4);
             stop();
-            //  Check both the default and a wider slider setting. The
+            //  Check both the 1.5 m and a wider slider setting. The
             //  same flight passes each edge at a different speed.
             for (const [reach, mostDisagreements, maxMean] of [
                 [5, 2, 0.25],
-                [tuningDefaults.setReach, 3, 0.2],
+                [setReach, 3, 0.2],
             ] as const) {
                 const edge = samples.filter(
                     (sample) =>

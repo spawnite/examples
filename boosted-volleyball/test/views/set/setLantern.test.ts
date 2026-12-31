@@ -30,7 +30,15 @@ const reach = tuningDefaults.setReach;
  *  drew. */
 function drawAt(
     age: number,
-    { took = true, ball = new Vector3(0, 3, 0), isBandShown = true } = {},
+    {
+        took = true,
+        ball = new Vector3(
+            0,
+            0.5 + 1.15 + (reach * tuningDefaults.setHeightFactor) / 2,
+            0,
+        ),
+        isBandShown = true,
+    } = {},
 ) {
     setLanternDev.isBandShown = isBandShown;
     const lanterns = createLanterns(createBallClear());
@@ -185,8 +193,8 @@ describe("the press's hex band", () => {
         }
     });
 
-    it("shrinks a miss to 0.4 m for a ball on the roof, whatever the reach", () => {
-        for (const setReach of [1, reach, 3]) {
+    it("shrinks a miss on the roof to 0.4 m or 40% of a shorter reach", () => {
+        for (const setReach of [0.5, 1, reach, 3]) {
             const lanterns = createLanterns(createBallClear());
             lanterns.begin();
             lanterns.draw(
@@ -202,7 +210,9 @@ describe("the press's hex band", () => {
             lanterns.finish();
             const matrix = new Matrix4();
             lanterns.mesh.getMatrixAt(0, matrix);
-            expect(matrix.elements[0]).toBeCloseTo(0.4);
+            expect(matrix.elements[0]).toBeCloseTo(
+                Math.min(0.4, 0.4 * setReach),
+            );
         }
     });
 
@@ -473,9 +483,13 @@ describe("the band over the ball", () => {
 
     it("never shows for a ball out of reach", () => {
         for (const ball of [
-            new Vector3(0, 9, 0),
+            new Vector3(
+                0,
+                0.5 + 1.15 + reach * tuningDefaults.setHeightFactor + 0.01,
+                0,
+            ),
             new Vector3(0, 0, 0),
-            new Vector3(2, 3, 0),
+            new Vector3(reach + 1.15 + 0.01, 0.5, 0),
         ])
             expect(drawAt(0.4, { ball }).count).toBe(1);
     });

@@ -35,6 +35,7 @@ import {
     MarketRole,
     MarketTrait,
 } from "../../src/market/market";
+import { layMarketFloor } from "./floor";
 
 const worlds: ReturnType<typeof createGameWorld>[] = [];
 afterEach(() => {
@@ -45,6 +46,7 @@ function open(role = WorldRole.Room, version = game) {
     const world = createGameWorld(version);
     worlds.push(world);
     setWorldRole(world, role);
+    if (role === WorldRole.Room) layMarketFloor(world);
     return world;
 }
 type MarketWorld = ReturnType<typeof open>;

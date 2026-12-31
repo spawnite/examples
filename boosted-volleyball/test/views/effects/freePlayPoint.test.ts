@@ -81,7 +81,11 @@ describe("where practice's point plays", () => {
             made.step(4);
             runAuthoritativeSystemForTest(made, (step) =>
                 launchBall(step, {
-                    position: { x: -3, y: 7, z: 0 },
+                    position: {
+                        x: -3,
+                        y: tuningDefaults.ballRadius + 5.85,
+                        z: 0,
+                    },
                     velocity: { x: 6, y: 3, z: 0 },
                 }),
             );

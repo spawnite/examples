@@ -60,8 +60,15 @@ const court: SetCourt = {
     tickSeconds,
 };
 
-describe("the set at its defaults", () => {
+describe("the set on the reference court", () => {
     const defaults = pinnedCourtTuning;
+    const dome = {
+        ...tuningDefaults,
+        ballRadius: 1.15,
+        setReach: 1.5,
+        setCleanReach: 1,
+        setHeightFactor: 1.45,
+    };
 
     it.each([
         [2.15, 0, SetTier.Clean],
@@ -79,7 +86,7 @@ describe("the set at its defaults", () => {
     ])(
         "a center %f m across and %f m above the roof gives %s",
         (across, height, tier) => {
-            expect(readSetTier(across, height, tuningDefaults)).toBe(tier);
+            expect(readSetTier(across, height, dome)).toBe(tier);
         },
     );
 
@@ -260,7 +267,8 @@ const onWall = new Quaternion().setFromRotationMatrix(
 );
 /** A car at rest on the sand, its centre at the wheels' height. */
 const onSand = new Vector3(0, 0.45, 0);
-const radius = tuningDefaults.ballRadius;
+// The nose offsets below measure millimetre grazes with this sphere.
+const radius = 1.15;
 const rise = tuningDefaults.setRise;
 
 describe("a set that would rise into the setter's own car", () => {
@@ -850,7 +858,8 @@ describe("the slow feed", () => {
             target.y -= (tuningDefaults.ballGravity * seconds ** 2) / 2;
             const box = readCarBox();
             expect(target.y - car.y - box.centre.y - box.halves[1]).toBeCloseTo(
-                1.15 + 0.5 * setHeightFactor,
+                tuningDefaults.ballRadius +
+                    (tuningDefaults.setCleanReach * setHeightFactor) / 2,
             );
             expect(target.z).toBeCloseTo(car.z + box.centre.z);
         },

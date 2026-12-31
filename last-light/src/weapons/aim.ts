@@ -8,13 +8,18 @@ import {
     weaponData,
     type WeaponId,
 } from "./arms";
+import { MathUtils } from "three";
 import { forestEdgeCamera } from "../scenes/forestEdgeCamera";
 
 /** The hip lens in use, in degrees across 16:9: the player's own Field of
  *  view where set, inside the camera's range, else the camera's own. */
 export function readHipLensDegrees(playerDegrees: number | null) {
     if (playerDegrees === null) return forestEdgeCamera.fieldOfView;
-    return Math.max(forestEdgeCamera.minFieldOfView, playerDegrees);
+    return MathUtils.clamp(
+        playerDegrees,
+        forestEdgeCamera.minFieldOfView,
+        forestEdgeCamera.maxFieldOfView,
+    );
 }
 
 /** Points the view's aim through the aim's lens, or its scope's where the

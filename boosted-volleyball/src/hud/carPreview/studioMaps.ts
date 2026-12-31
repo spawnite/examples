@@ -1,3 +1,4 @@
+import { setFixedAnisotropy } from "@spawnite/engine";
 import {
     CanvasTexture,
     EquirectangularReflectionMapping,
@@ -233,7 +234,9 @@ export function contactMap(
         spill(pen, "#000000", x, z, 0.23, 0.27, 1);
         spill(pen, "#000000", x, z, 0.139, 0.18, 1);
     }
-    return map;
+    // ponytail: keep the floor shadow at 0.2.5's rate until the studio
+    // can mark it as decoration.
+    return setFixedAnisotropy(map, 1);
 }
 
 /** Broad sky and softbox highlights travel over the panels as the car turns. */

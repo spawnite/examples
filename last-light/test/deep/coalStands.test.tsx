@@ -29,6 +29,7 @@ import {
 import { EmberCoalPendingTrait } from "../../src/deep/traits";
 import { ItemsTakenEvent } from "../../src/gathering/gather";
 import { Material } from "../../src/gathering/resources";
+import { Floor } from "../floor";
 
 //  An ember coal laid while its shade's body still unravels stands on the
 //  same tick on the room and on every page: held from sight and from the
@@ -72,7 +73,7 @@ it(
     "stands a coal laid in its shade's unravel on the room, on the page that saw it and on one that joined meanwhile, together",
     { timeout: 180_000 },
     async () => {
-        room = await startTestRoom({ game, scene: () => null });
+        room = await startTestRoom({ game, scene: Floor });
         const ada = await room.joinPage({ name: "Ada" });
         const [character] = readControlled(room.world, ada.player);
         const feet = character?.get(TransformTrait)?.position;

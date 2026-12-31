@@ -141,6 +141,8 @@ describe("the surface a bounce is off", () => {
         },
         {
             name: "the net's face",
+            // This shot clears a low net instead of bouncing off its face.
+            court: { ...arena, netHeight: 5 },
             from: { x: -8, y: 3, z: 0 },
             velocity: { x: 40, y: 1, z: 0 },
             surface: BounceSurface.Net,

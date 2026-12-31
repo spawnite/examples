@@ -42,6 +42,7 @@ import {
     tuning,
     TuningTrait,
 } from "../../src/tuning/tuning";
+import { standDrillCourt } from "../practice/practiceRoom";
 
 //  The creator's placeBall against the drill in play: a hold the drill
 //  would move is refused, one it keeps stays on the free-play hold as the
@@ -404,7 +405,7 @@ describe("a ball put somewhere", () => {
         expect(countTeleports(made.world)).toBe(teleports);
     });
 
-    //  The dig drill's machine, blocked by the roof, tries again each second
+    //  The dig drill's machine, blocked by the net, tries again each second
     //  from the same hold.
     it("notes none in a blocked feed's retry, and one where its hold moved", async ({
         createTestWorld,
@@ -421,7 +422,8 @@ describe("a ball put somewhere", () => {
                     value,
                 }),
             );
-        //  The Easy lob, every Dig rep's feed, at a height the net blocks.
+        // A 1 m net lets the Easy lob through. Both holds need a blocked feed.
+        runAuthoritativeSystemForTest(made, standDrillCourt);
         await tune("drillEasyLobHeight", 4.2);
         await tune("drillEasyLobInterval", 1);
         await start(made, DrillKind.Dig);

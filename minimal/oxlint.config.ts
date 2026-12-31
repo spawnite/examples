@@ -1,8 +1,8 @@
 import { defineConfig } from "oxlint";
-import { gameWarnings } from "@spawnite/engine/oxlint";
+import * as presets from "@spawnite/engine/oxlint";
 
 export default defineConfig({
-    extends: [gameWarnings],
+    extends: [presets.localizedGame ?? presets.gameWarnings],
     categories: { correctness: "off" },
     ignorePatterns: ["dist"],
 });

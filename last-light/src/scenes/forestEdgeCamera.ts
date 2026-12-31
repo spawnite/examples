@@ -41,6 +41,7 @@ export const forestEdgeCamera = {
     pitch: 8,
     fieldOfView: playLens.fieldOfView,
     minFieldOfView: 50,
+    maxFieldOfView: 120,
     shoulderOffset: 0.45,
     pivotRise: 0.25,
 } as const;

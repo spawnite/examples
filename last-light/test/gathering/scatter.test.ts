@@ -19,7 +19,6 @@ import {
     setTrait,
     spawn,
     teleport,
-    TransformTrait,
     writeCommand,
     type Entity,
     type World,
@@ -34,7 +33,6 @@ import {
     type CreateTestWorld,
     type CreateTestWorldResult,
     type WritableWorld,
-    editTraitForTest,
     setUnixSeconds,
 } from "@spawnite/engine/testing";
 import { heightfieldMapSchema } from "@spawnite/schema";
@@ -204,15 +202,9 @@ function moveTo(
     x: number,
     z: number,
 ) {
-    const transform = editTraitForTest(made.character, TransformTrait);
-    if (!transform) throw new Error("The character stands nowhere.");
-    transform.position.set(x, 0, z);
-    setTrait(
-        requireAuthority(made.world),
-        made.character,
-        TransformTrait,
-        transform,
-    );
+    teleport(requireAuthority(made.world), made.character, {
+        position: { x, y: 0, z },
+    });
 }
 
 it("spawns a node that stood as data alone for a strike, in the same step, and lands its hit at the strike", ({

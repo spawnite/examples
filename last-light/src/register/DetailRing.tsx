@@ -1,6 +1,7 @@
 import { useFrame } from "@react-three/fiber";
 import {
     GroundTrait,
+    setFixedAnisotropy,
     useCharacter,
     useQueryFirst,
     useTrait,
@@ -98,6 +99,9 @@ export function DetailRing({
 
     const material = useMemo(() => {
         const map = new TextureLoader().load(texture);
+        // ponytail: keep the painted disc at 0.2.5's rate until plain
+        // meshes can mark ground detail as decoration.
+        setFixedAnisotropy(map, 1);
         map.wrapS = RepeatWrapping;
         map.wrapT = RepeatWrapping;
         map.colorSpace = SRGBColorSpace;

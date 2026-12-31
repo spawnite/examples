@@ -16,6 +16,9 @@ import { tuningDefaults, type Tuning } from "../../src/tuning/defaults";
 
 export const tickSeconds = 1 / 60;
 
+/** Launch speed for the measured jump heights and landing frames. */
+export const referenceJump = { jumpSpeed: 2.9167 } as const;
+
 /** A car at rest at the ride height, on the floor, with its clock. */
 export interface Drive {
     car: CarState;

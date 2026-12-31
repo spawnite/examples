@@ -34,32 +34,10 @@ describe("the tuning record", () => {
         expect(offGrid).toEqual([]);
     });
 
-    it("starts at the chosen defaults for the bars, the marker, the camera, the air, the touch rule and the ball", () => {
-        //  Two bars that refill like a sprint bar: boost 5 s, full from
-        //  empty in 3.5 s, lift 3.2 s, full in 3 s, each refilling 0.35 s
-        //  after release.
-        expect(tuningDefaults.boostUnlimited).toBe(0);
-        //  The landing marker is off from the first play test, and the
-        //  camera passes through the walls, as Rocket League's.
-        expect(tuningDefaults.landingMarker).toBe(0);
-        expect(tuningDefaults.cameraMeetsWalls).toBe(0);
-        expect(tuningDefaults.boostSeconds).toBe(5);
-        expect(tuningDefaults.liftSeconds).toBe(3.2);
-        expect(tuningDefaults.boostRefillDelaySeconds).toBe(0.35);
-        expect(tuningDefaults.liftRefillDelaySeconds).toBe(0.35);
-        expect(tuningDefaults.boostRefillSeconds).toBe(3.5);
-        expect(tuningDefaults.liftRefillSeconds).toBe(3);
-        expect(tuningDefaults.rollTorqueSeconds).toBe(0.65);
-        expect(tuningDefaults.secondActionShared).toBe(1);
-        expect(tuningDefaults.airLevelling).toBe(0);
-        expect(tuningDefaults.cornerCut).toBe(8);
-        expect(tuningDefaults.touchLimit).toBe(1);
-        expect(tuningDefaults.touchesPerSide).toBe(3);
-        //  Ball and net settings tuned through play.
-        expect(tuningDefaults.ballGravity).toBe(4.25);
-        expect(tuningDefaults.ballRadius).toBe(1.15);
-        expect(tuningDefaults.netHeight).toBe(5);
-        expect(tuningDefaults.setFastestBall).toBe(20);
+    it("restores each slider's configured default with the Default preset", () => {
+        const reset = readPresetTuning(TuningPreset.Default);
+        for (const key of tuningKeys)
+            expect(reset[key], key).toBe(tuningEntries[key].default);
     });
 
     it.each(Object.values(TuningPreset))(
@@ -103,29 +81,37 @@ describe("the tuning record", () => {
             `centralityFrom, ${tuningDefaults.centralityFull}, must be under centralityFull, ${tuningDefaults.centralityFull}.`,
         );
         expect(
-            findTuningRecordProblems({ ...tuningDefaults, pointsCap: 5 }),
+            findTuningRecordProblems({
+                ...tuningDefaults,
+                pointsToWin: 7,
+                pointsCap: 5,
+            }),
         ).toContain("pointsToWin, 7, must be at most pointsCap, 5.");
         //  The loose set, a press from farther, never rises over the clean.
         expect(
-            findTuningRecordProblems({ ...tuningDefaults, setLooseRise: 9 }),
-        ).toContain(
-            `setLooseRise, 9, must be at most setRise, ${tuningDefaults.setRise}.`,
-        );
-        //  The slam reads the strike window only while the flip's torque
-        //  runs, so the window closes a tick and a substep inside it.
-        expect(
             findTuningRecordProblems({
                 ...tuningDefaults,
-                rollTorqueSeconds: 0.42,
+                setRise: 8.5,
+                setLooseRise: 9,
             }),
+        ).toContain("setLooseRise, 9, must be at most setRise, 8.5.");
+        //  The slam reads the strike window only while the flip's torque
+        //  runs, so the window closes a tick and a substep inside it.
+        const strike = {
+            ...tuningDefaults,
+            rollStrikeFromSeconds: 0,
+            rollPeakSeconds: 0.15,
+            rollStrikeToSeconds: 0.4,
+            rollDampFromSeconds: 0.15,
+            rollDampToSeconds: 0.21,
+        };
+        expect(
+            findTuningRecordProblems({ ...strike, rollTorqueSeconds: 0.42 }),
         ).toContain(
             "Strike window to must end 0.025 s before Roll torque time.",
         );
         expect(
-            findTuningRecordProblems({
-                ...tuningDefaults,
-                rollTorqueSeconds: 0.43,
-            }),
+            findTuningRecordProblems({ ...strike, rollTorqueSeconds: 0.43 }),
         ).toEqual([]);
     });
 

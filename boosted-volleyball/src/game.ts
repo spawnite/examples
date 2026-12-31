@@ -29,6 +29,7 @@ registerMaps(import.meta.glob("./maps/*.json"));
  *  its own area's folder, so work on one area never edits this list. */
 export const game = defineGame({
     room,
+    stylizedWater: true,
     name: "boosted-volleyball",
     start: "court",
     plugins: [

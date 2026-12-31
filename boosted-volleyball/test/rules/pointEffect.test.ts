@@ -293,11 +293,11 @@ describe("the creator's point effect trial", () => {
             //  Serve, then drop the ball onto the sand on orange's side.
             stepUntilRally(made, firstRallySeconds);
             expect(heardKeys).toEqual([]);
-            await settle(
+            const placed = await settle(
                 made,
                 sendCommand(made.world, balls.commands.placeBall, {
                     x: -8,
-                    y: 1.2,
+                    y: tuningDefaults.ballRadius + 0.05,
                     z: 2,
                     vx: 0,
                     vy: -8,
@@ -305,6 +305,7 @@ describe("the creator's point effect trial", () => {
                     atHold: false,
                 }),
             );
+            expect(placed).toMatchObject(accepted);
             stepUntilPoint(made, 3);
             expect(heardKeys[0]).toBe("pearlBloom");
         },

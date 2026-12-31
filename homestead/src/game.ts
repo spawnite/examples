@@ -85,6 +85,7 @@ export const farmKeys = {
  *  Space interacts and the character does not jump, as a farm's walk
  *  needs none. */
 export const game = defineGame({
+    stylizedWater: true,
     name: "homestead",
     start: "farm",
     //  Stardew Valley wakes the farmer on the map the day was saved on:

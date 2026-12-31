@@ -1,6 +1,6 @@
 ---
 name: model-builder
-description: Make a 3D model for a game in Blender, such as a character, a creature, a prop or a building, as a script the game keeps. Use it when someone asks to make or change a model, such as "make a knight model", in a project that new_game wrote, or when a game needs a model the asset library does not have.
+description: Bake light for a still scene or make a 3D model for a game in Blender, such as a character, a creature, a prop or a building, as a script the game keeps. Use it when someone asks to make or change a model, such as "make a knight model", in a project that new_game wrote, or when a game needs a model the asset library does not have.
 argument-hint: <the model>
 ---
 
@@ -11,6 +11,19 @@ When the creator gives a picture of the model, such as a concept or a photo, and
 The picture then leaves this computer, so first tell the creator where it goes: Microsoft's TRELLIS.2 demo on Hugging Face, on their own account through its `HF_TOKEN`, where each run uses one GPU task of the account's daily allowance. Say how many runs you will make, a run again after a failure included, and run no more than they agree to. Offer this skill's route beside it, which builds the model in Blender on this computer. After the tool, look at the picture it returns and at the model in the game, as [See it in the game](#see-it-in-the-game) says. When their account cannot run it, or the creator says no, stay here, or offer the other model sources that reference lists.
 
 Stay here for a model the picture does not show, or one that needs clips. To polish a model from a picture, such as turning it upright, write a `models/<name>.py` that imports its `public/assets/<name>.glb` with `bpy.ops.import_scene.gltf`, as the Models page's "Polish it in Blender" shows, and run `make_model`.
+
+## Bake light for a still scene
+
+For soft shade under roofs and colour bouncing off walls, bake the whole place on this computer. Keep moving models separate. Use only trusted files. Blender 5.2.x needs a Cycles GPU. Set `BLENDER_PATH` if the tool cannot find it.
+
+1. Save `models/market.blend` in metres with packed dependencies and one render layer. Give each face a material. Keep textures on one UV set. Convert curves and text to meshes. Put objects that only cast shade in `Context`. Linked meshes become sets of copies.
+2. Call `director` with `action` set to `start`. Open the intended scene and hour with one visible sun and one sky. The sun stays live. Other Blender lamps contribute to the texture, so avoid lighting the scene twice.
+3. Call `bake_light` with `{"name":"market","at":[-12,0,-8],"live":["flame"],"samples":64}`. Use the actual scene origin and omit `live` unless a material should keep its live light. For a final bake omit `samples`. Use `wait: false` and `read_run` for a long job.
+4. Keep edits outside `models/bakes/market/`. The next bake replaces its files. Copy the GLBs and PNGs unchanged to `public/assets/` or the configured model folder. Copy all the `.baked.ts` files together beside the scene. Run `spawnite model bake` to refresh the manifest.
+5. Place each model using its module's comment. Keep `seat="origin"` on sets. A scene with only sets has an index in `market.baked.ts`. A fully live model needs no light texture. Check obsolete paths before removing old copies and imports.
+6. Check the game from several angles. Bake again after changing a model, its placement or the light. Commit the placed files so the game builds and runs without Blender.
+
+## Make one model
 
 A model made here is two files in the game. `models/<name>.py` is a Python script that builds the model with Blender's `bpy`, and `public/assets/<name>.glb` is the model file. You write the script, and `make_model` runs it in the creator's Blender with no window, exports the file and renders a still. The script is a Blender model's one source, so never write its GLB another way.
 

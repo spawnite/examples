@@ -232,7 +232,6 @@ function makeBoards() {
     }
     const map = new CanvasTexture(canvas);
     map.colorSpace = SRGBColorSpace;
-    map.anisotropy = 4;
     return map;
 }
 /** A circuit stands at most three of the course's platforms: its two and

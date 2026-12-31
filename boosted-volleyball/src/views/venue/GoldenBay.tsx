@@ -1,4 +1,8 @@
-import { useImageTexture, WarmCopies } from "@spawnite/engine";
+import {
+    setFixedAnisotropy,
+    useImageTexture,
+    WarmCopies,
+} from "@spawnite/engine";
 import { gameTime } from "@spawnite/engine/nodes";
 import { useLiveReducedMotion } from "@spawnite/ui";
 import { useEffect, useLayoutEffect, useMemo } from "react";
@@ -230,6 +234,10 @@ export function GoldenBay({
     const island = useImageTexture(bayMapPaths[1], {
         colorSpace: SRGBColorSpace,
     });
+    // ponytail: keep the painted sea and headland at 0.2.5's rate
+    // until these planes can declare decoration.
+    setFixedAnisotropy(map, 1);
+    setFixedAnisotropy(island, 1);
     useLayoutEffect(() => {
         if (lowBank || !shown) return;
         showParkedReflections(() => captureBay(map));

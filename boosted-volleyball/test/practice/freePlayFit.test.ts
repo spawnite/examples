@@ -57,16 +57,32 @@ function expectFair({ court, radius, car, ball }: ReturnType<typeof fit>) {
 }
 
 describe("free play's fit", () => {
-    it("holds the ball at the serve's height, off the sand, 7 m straight ahead of the default spawn, as the hold every caller reads", () => {
+    it("holds the ball at the serve's height or clear of the shell, 7 m straight ahead of the default spawn, as the hold every caller reads", () => {
         const fitted = fit({});
         expect(fitted.car).toEqual({ x: -14, z: 0 });
         for (const ball of [fitted.ball, readBallHold(tuningDefaults)]) {
             expect(ball.x).toBe(-7);
             expect(ball.z).toBe(0);
-            expect(ball.y).toBe(tuningDefaults.serveBallHeight);
-            expect(ball.y).toBeGreaterThan(tuningDefaults.ballRadius + 0.2);
+            // The curved court keeps a centimetre clear of the sand.
+            expect(ball.y).toBe(
+                Math.max(
+                    tuningDefaults.serveBallHeight,
+                    tuningDefaults.ballRadius + 0.01,
+                ),
+            );
+            expect(ball.y).toBeGreaterThan(tuningDefaults.ballRadius);
         }
         expectFair(fitted);
+    });
+
+    it("keeps the 1.15 m ball over 20 cm off the sand at the 1.4 m hold", () => {
+        const tuning = {
+            ...tuningDefaults,
+            ballRadius: 1.15,
+            serveBallHeight: 1.4,
+        };
+        for (const ball of [fit(tuning).ball, readBallHold(tuning)])
+            expect(ball.y).toBeGreaterThan(tuning.ballRadius + 0.2);
     });
 
     it.for([

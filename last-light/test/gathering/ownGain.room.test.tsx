@@ -31,6 +31,7 @@ import { NodeKind, nodeGathers, Tool } from "../../src/gathering/resources";
 import { isRichSite, readRichDraw } from "../../src/gathering/rich";
 import type { HandPlacedSite } from "../../src/gathering/scatter";
 import { cycleSeconds } from "../../src/night/clock";
+import { Floor } from "../floor";
 
 //  A player's own page reads each stroke's gain as the room will pay it,
 //  over a real room's link: the tree's first stroke from the page's own
@@ -52,7 +53,12 @@ const tree: HandPlacedSite = {
 const sites = [tree];
 
 function Stand() {
-    return <GatheringNodes sites={sites} />;
+    return (
+        <>
+            <Floor />
+            <GatheringNodes sites={sites} />
+        </>
+    );
 }
 
 let room: TestRoom | undefined;

@@ -27,7 +27,7 @@ import { readActivityStamp } from "../../src/practice/activity";
 import { Vector3 } from "three";
 import { placeCar as placeContactCar } from "../ball/hitRoom";
 import { afterEach, expect, it } from "vitest";
-import { startPracticeRoom } from "./practiceRoom";
+import { setPracticeTuning, startPracticeRoom } from "./practiceRoom";
 import { game } from "../../src/game";
 import { CarTrait, resetCar } from "../../src/car/car";
 import { Onboarding, PracticeProgressTrait } from "../../src/practice/progress";
@@ -1117,8 +1117,10 @@ it.each(["launch", "hold", "two writers", "automatic return"])(
     "does not carry an accepted human hit into a new rep after %s",
     async (replacement) => {
         const observed: unknown[] = [];
+        // Drop clear of the intercepting car. A 0.4 m ball dropped on
+        // its line gives the new rep another hit at 5.68 m/s.
         const incoming = {
-            position: { x: -10, y: 2, z: 0 },
+            position: { x: -10, y: 2, z: 5 },
             velocity: { x: 0, y: -3, z: 0 },
         };
         let acceptedSpeed: number | null = null;
@@ -1184,6 +1186,14 @@ it.each(["launch", "hold", "two writers", "automatic return"])(
             testPlugins: [replacementPlugin()],
         });
         close = () => room.close();
+        // With a 1.5 m ball the car hits the held ball again, so the
+        // next rep has a speed of its own and cannot prove a miss.
+        if (replacement === "hold") {
+            await room.runAuthoritativeSystem((step) =>
+                setPracticeTuning(step, { ballRadius: 1.15 }),
+            );
+            await room.play(0.2);
+        }
         expect(
             (
                 await room.playUntil(

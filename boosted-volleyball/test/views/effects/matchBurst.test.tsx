@@ -38,6 +38,7 @@ import {
 } from "../../../src/lobby/matchRoomRecord";
 import { products } from "../../../src/products";
 import { room } from "../../../src/room";
+import { tuningDefaults } from "../../../src/tuning/defaults";
 import {
     findMatchEntity,
     MatchPhase,
@@ -180,7 +181,7 @@ async function openRally(
             phaseAtSeconds: readGameSeconds(step),
         });
         launchBall(step, {
-            position: { x: 6, y: 3, z: 0 },
+            position: { x: 6, y: tuningDefaults.ballRadius + 1.85, z: 0 },
             velocity: { x: 0, y: 0, z: 0 },
         });
     });

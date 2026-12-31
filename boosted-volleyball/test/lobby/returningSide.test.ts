@@ -9,6 +9,7 @@ import {
     requirePlayerId,
     requireRoomId,
     sendCommand,
+    setTrait,
     type MatchRecord,
 } from "@spawnite/engine/core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- a game's network test plays its room
@@ -19,6 +20,7 @@ import {
     type TestRoom,
 } from "@spawnite/room/testing";
 import { afterEach, expect, it, vi } from "vitest";
+import { findBall, RallyPhase, RallyTrait } from "../../src/ball/ball";
 import { BotTrait } from "../../src/bots/botDrivers";
 import { CarTrait } from "../../src/car/car";
 import { game } from "../../src/game";
@@ -40,6 +42,7 @@ import {
     readRowPlayer,
     readStatsId,
 } from "../../src/rules/stats";
+import { findTuningEntity, TuningTrait } from "../../src/tuning/tuning";
 import { advancePhase } from "./matchPoint";
 
 //  A player who comes back to a match after the room let them go plays for
@@ -368,20 +371,43 @@ it("gives a player whose hold ended their side and their own scoreboard row back
                 reason: PointReason.BallDown,
             });
         });
+    // The match must outlast the 30-second hold, even in a first-to-one copy.
+    await room.runAuthoritativeSystem((step) => {
+        const tuning = findTuningEntity(step.world);
+        if (!tuning) throw new Error("No tuning.");
+        setTrait(step, tuning, TuningTrait, { pointsToWin: 7, pointsCap: 9 });
+    });
     await scorePoint(ada);
     await ada.drop();
     //  Past the room's 30 s hold, then until a bot drives Ada's seat.
     await room.play(30.5);
     expect(ada.player.isAlive()).toBe(false);
+    // A bot takes the vacant seat at the next serve. With a small ball
+    // the bots can keep the rally going long after the hold expires.
+    if (
+        !isBotIn(room) &&
+        findBall(room.world)?.get(RallyTrait)?.phase === RallyPhase.Rally
+    )
+        await advancePhase(room, MatchPhase.Playing);
     await room.playUntil(() => isBotIn(room), { maxSeconds: 60 });
     expect(readSides(room)).toEqual({
         [Orange]: ["Bo", "bot"],
         [Blue]: ["bot", "bot"],
     });
     const back = await room.joinPage({ name: "Ada", link });
-    await room.playUntil(() => readSeat(room, back) !== undefined, {
-        maxSeconds: 60,
-    });
+    // A return during a rally waits for the next serve. End the rally
+    // with a real point so the test doesn't depend on when the bots miss.
+    const isSeated = () => readSeat(room, back) !== undefined;
+    await room.playUntil(
+        () =>
+            isSeated() ||
+            findBall(room.world)?.get(RallyTrait)?.phase === RallyPhase.Rally,
+    );
+    if (!isSeated()) {
+        await advancePhase(room, MatchPhase.Playing);
+        await advancePhase(room, MatchPhase.Point);
+    }
+    await room.playUntil(isSeated);
     expect(readSeat(room, back)?.side).toBe(Orange);
     await room.play(0.2);
     await scorePoint(back);

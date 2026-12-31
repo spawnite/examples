@@ -8,6 +8,7 @@ import {
     requireRoomId,
     sendCommand,
     type Entity,
+    type KickOptions,
 } from "@spawnite/engine/core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- the party's room test uses the room's hosted queue fixture
 import {
@@ -36,16 +37,21 @@ import {
 import { readLobbyParty } from "../../src/lobby/party";
 
 //  Each kick the lobby sent, read as it sent it, since a kicked player is
-//  gone once the step ends: the player, the sentence, and the destination
+//  gone once the step ends: the player, the message, and the destination
 //  and cause where it named them. Each is passed on to the real call.
-const sent = vi.hoisted(() => ({ kicks: [] as string[][] }));
+type SentKick<Message = KickOptions["message"]> = [
+    player: string,
+    message: Message,
+    ...string[],
+];
+const sent = vi.hoisted(() => ({ kicks: [] as SentKick[] }));
 vi.mock("@spawnite/engine/core", async (importOriginal) => {
     const core = await importOriginal<typeof import("@spawnite/engine/core")>();
     return {
         ...core,
         kick: (...args: Parameters<typeof core.kick>) => {
             const [, player, { message, to, cause }] = args;
-            const seen: string[] = [
+            const seen: SentKick = [
                 core.isPlayer(player) ? core.readPlayerId(player) : "",
                 message,
             ];
@@ -115,7 +121,10 @@ function remove(page: TestPage, name: string) {
 /** Each kick Remove sent, as `sent` reads it. A closing match's kicks of
  *  its bots are left out. */
 function readKicks() {
-    return sent.kicks.filter(([, message]) => message.endsWith("the party."));
+    return sent.kicks.filter((kick): kick is SentKick<string> => {
+        const [, message] = kick;
+        return typeof message === "string" && message.endsWith("the party.");
+    });
 }
 
 function readSeatedIds(lobby: TestRoom): string[] {
@@ -158,7 +167,7 @@ it("lets the new leader remove the first leader after they return", async () => 
         status: CommandStatus.Accepted,
     });
     await lobby.playUntil(() => !readSeatedIds(lobby).includes("Ada"));
-    expect(readKicks()).toEqual([
+    expect(sent.kicks).toEqual([
         ["Ada", "Bo removed you from the party.", "cause removed"],
     ]);
 });

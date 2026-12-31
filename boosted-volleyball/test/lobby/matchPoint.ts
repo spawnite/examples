@@ -15,7 +15,11 @@ import {
 } from "../../src/rules/match";
 import { readEndSeconds } from "../../src/rules/celebration";
 import { tuningDefaults } from "../../src/tuning/defaults";
-import { findTuningEntity, TuningTrait } from "../../src/tuning/tuning";
+import {
+    findTuningEntity,
+    readTuning,
+    TuningTrait,
+} from "../../src/tuning/tuning";
 
 export const shortEnd = { celebrationSeconds: 1, resultSeconds: 3 };
 // Allow the final point pause, both result screens and a second for the move.
@@ -27,6 +31,9 @@ export async function setMatchPoint(room: TestRoom) {
     await room.runAuthoritativeSystem((step) => {
         const match = findMatchEntity(step.world);
         if (!match) throw new Error("No match.");
+        const tuning = findTuningEntity(step.world);
+        if (!tuning) throw new Error("No tuning.");
+        setTrait(step, tuning, TuningTrait, { pointsToWin: 7, pointsCap: 9 });
         setTrait(step, match, MatchTrait, { orange: 8, blue: 8 });
     });
 }
@@ -66,7 +73,11 @@ export async function advancePhase(room: TestRoom, phase: MatchPhase) {
     if (phase === MatchPhase.Playing) {
         await room.runAuthoritativeSystem((step) =>
             launchBall(step, {
-                position: { x: 8, y: 1.2, z: 2 },
+                position: {
+                    x: 8,
+                    y: readTuning(step.world).ballRadius + 0.05,
+                    z: 2,
+                },
                 velocity: { x: 0, y: -8, z: 0 },
             }),
         );

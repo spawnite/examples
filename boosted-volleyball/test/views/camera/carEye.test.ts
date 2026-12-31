@@ -349,10 +349,19 @@ function flyBall(from: Vector3, speed: Vector3) {
     return path;
 }
 
+interface BallClearOptions {
+    rows: number;
+    radius?: number;
+}
+
 /** The share of the ball's disc in the frame and clear of the score. */
-function readBallClear(camera: PerspectiveCamera, ball: Vector3, rows: number) {
+function readBallClear(
+    camera: PerspectiveCamera,
+    ball: Vector3,
+    { rows, radius = ballRadius }: BallClearOptions,
+) {
     const view = ball.clone().applyMatrix4(camera.matrixWorldInverse);
-    if (view.z >= -ballRadius) return 0;
+    if (view.z >= -radius) return 0;
     const unit = Math.max(rows / 1080, 0.75);
     let clear = 0;
     let all = 0;
@@ -362,7 +371,7 @@ function readBallClear(camera: PerspectiveCamera, ball: Vector3, rows: number) {
             all += 1;
             const { x, y } = view
                 .clone()
-                .add(new Vector3(across * ballRadius, up * ballRadius, 0))
+                .add(new Vector3(across * radius, up * radius, 0))
                 .applyMatrix4(camera.projectionMatrix);
             if (Math.abs(x) > 1 || Math.abs(y) > 1) continue;
             const down = ((1 - y) * rows) / 2;
@@ -459,7 +468,7 @@ describe("the ball camera after the player's own hit", () => {
                 //  A ball at the eye fills the frame or fades out.
                 const isBlind =
                     ball.distanceTo(eye) > 4.5 &&
-                    readBallClear(camera, ball, rows) < 0.15 &&
+                    readBallClear(camera, ball, { rows }) < 0.15 &&
                     (cue?.opacity ?? 0) < 0.5;
                 blind = isBlind ? blind + 1 : 0;
                 expect(blind, `frame ${frame}`).toBeLessThan(8);
@@ -710,7 +719,8 @@ describe("the ball camera through a close Set", () => {
                     (roof + 1) / (roof - Math.min(...heights)),
                     `frame ${frame}`,
                 ).toBeGreaterThan(0.9);
-                if (readBallClear(camera, ball, 1080) < 0.5) lost += 1 / fps;
+                if (readBallClear(camera, ball, { rows: 1080 }) < 0.5)
+                    lost += 1 / fps;
                 if (aim.angleTo(wanted) > MathUtils.degToRad(15))
                     behind += 1 / fps;
                 camera.getWorldDirection(sight);
@@ -735,7 +745,9 @@ it.each([30, 60, 120])(
     "shows a fast return again within 0.15 s as it flies on past the car at %i fps",
     (fps) => {
         //  The ball passes 2.2 m over the car's centre, the two closing at
-        //  39 m/s, and goes on behind.
+        //  39 m/s, and goes on behind. With a 1.5 m radius it stays
+        //  hidden for the full 0.15 s at 60 fps.
+        const radius = 1.15;
         const aim = new Vector3(0, 0, 1);
         const wanted = aim.clone();
         const ease = { hold: createCarEyeHold(), deltaSeconds: 1 / fps };
@@ -748,7 +760,7 @@ it.each([30, 60, 120])(
                 4 * seconds + (tuningDefaults.ballGravity / 2) * seconds ** 2;
             const ball = new Vector3(
                 0,
-                Math.max(ballRadius, carRideHeight + 2.2 - fall),
+                Math.max(radius, carRideHeight + 2.2 - fall),
                 -24 * seconds,
             );
             const rate = readHeadingRate(
@@ -764,8 +776,12 @@ it.each([30, 60, 120])(
                 isPlaced: false,
                 deltaSeconds: 1 / fps,
             });
-            const { camera } = placeHeld({ at, aim: aim.clone(), ball }, ease);
-            const isHidden = readBallClear(camera, ball, 1080) < 0.5;
+            const { camera } = placeHeld(
+                { at, aim: aim.clone(), ball, ballRadius: radius },
+                ease,
+            );
+            const isHidden =
+                readBallClear(camera, ball, { rows: 1080, radius }) < 0.5;
             hidden = isHidden ? hidden + 1 / fps : 0;
             longest = Math.max(longest, hidden);
         }
@@ -890,10 +906,12 @@ describe("the ball camera with the ball overhead", () => {
     it("keeps the car whole where the whole ball would need it cropped", () => {
         const at = new Vector3(0, carRideHeight, 0);
         const ball = new Vector3(0, 3.7, 2);
-        const { camera } = place(makeInput({ at, ball }));
+        // A 1 m ball fits here without cropping either object.
+        const radius = 1.15;
+        const { camera } = place(makeInput({ at, ball, ballRadius: radius }));
         //  The ball's top passes the foot of the HUD's top band rather than
         //  the car's tires the frame's lower edge.
-        expect(readBallTop(camera, ball, ballRadius)).toBeGreaterThan(bandFoot);
+        expect(readBallTop(camera, ball, radius)).toBeGreaterThan(bandFoot);
         expect(isCarInFrame(camera, at)).toBe(true);
     });
 
@@ -1232,20 +1250,22 @@ describe("the ball camera under a high ball", () => {
     it("tilts only as far as needed to follow a ball above the car", () => {
         const at = new Vector3(0, carRideHeight, 0);
         const ball = new Vector3(0, 5, 3);
-        const whole = place(makeInput({ at, ball }));
-        const past = place(makeInput({ at, ball, tiltPastCarDegrees: 20 }));
-        expect(past.pitchDegrees).toBeGreaterThan(whole.pitchDegrees);
-        expect(readBallTop(past.camera, ball, ballRadius)).toBeLessThan(
-            bandFoot,
+        // A 0.4 m ball fits without using the extra tilt past the car.
+        const radius = 1.15;
+        const whole = place(makeInput({ at, ball, ballRadius: radius }));
+        const past = place(
+            makeInput({ at, ball, ballRadius: radius, tiltPastCarDegrees: 20 }),
         );
+        expect(past.pitchDegrees).toBeGreaterThan(whole.pitchDegrees);
+        expect(readBallTop(past.camera, ball, radius)).toBeLessThan(bandFoot);
         expect(ball.clone().project(past.camera).y).toBeGreaterThan(
             ballCamBallPlace,
         );
         expect(past.pitchDegrees).toBeLessThanOrEqual(
             whole.pitchDegrees + 20 + 1e-6,
         );
-        expect(readBallTop(past.camera, ball, ballRadius)).toBeLessThan(
-            readBallTop(whole.camera, ball, ballRadius),
+        expect(readBallTop(past.camera, ball, radius)).toBeLessThan(
+            readBallTop(whole.camera, ball, radius),
         );
         expect(at.clone().project(past.camera).y).toBeGreaterThanOrEqual(-1);
     });

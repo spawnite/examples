@@ -1,5 +1,9 @@
 // @vitest-environment node
-import { loadImageTexture, readWornMaterials } from "@spawnite/engine";
+import {
+    loadImageTexture,
+    readFixedAnisotropy,
+    readWornMaterials,
+} from "@spawnite/engine";
 import { MeshStandardMaterial, Texture } from "three";
 import { expect, it, vi } from "vitest";
 import {
@@ -13,7 +17,7 @@ vi.mock("@spawnite/engine", async (importOriginal) => ({
     loadImageTexture: vi.fn(() => new Texture()),
 }));
 
-it("filters a gable's paint atlases when it dresses before other props", () => {
+it("leaves the gable and shake paint atlases to the sampler", () => {
     const load = vi.mocked(loadImageTexture);
     load.mockClear();
     readWornMaterials(
@@ -31,10 +35,12 @@ it("filters a gable's paint atlases when it dresses before other props", () => {
         homeProp,
         new MeshStandardMaterial({ name: "home-shake-wood" }),
     );
-    expect(shakes).toBeInstanceOf(MeshStandardMaterial);
-    const anisotropy = (shakes as MeshStandardMaterial).map!.anisotropy;
-    expect(anisotropy).toBeGreaterThan(1);
-    for (const atlas of atlases) expect(atlas.anisotropy).toBe(anisotropy);
+    if (!(shakes instanceof MeshStandardMaterial) || !shakes.map)
+        throw new Error("The shakes need a paint atlas.");
+    for (const atlas of [...atlases, shakes.map]) {
+        expect(readFixedAnisotropy(atlas)).toBeUndefined();
+        expect(atlas.anisotropy).toBe(1);
+    }
 });
 
 it("paints the burnt camp's stores in the home kit's timber", () => {

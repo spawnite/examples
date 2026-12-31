@@ -6,29 +6,40 @@ import {
     readBoundKeys,
     Text,
     useCoarsePointer,
+    useLocale,
     usePreferredInput,
     useWorldRead,
 } from "@spawnite/engine";
+import { stockMessages } from "@spawnite/engine/messages";
 import { HintRow } from "./HintPanel";
+import { hintMessages } from "./messages";
 
 /** The default camera's gestures and lock shortcut. */
 export function CameraHint() {
+    const { formatMessage } = useLocale();
     const isTouch = useCoarsePointer();
     const isGamepad = usePreferredInput() === InputType.Gamepad;
     //  A gamepad has no camera lock, and no zoom until controls({ gamepad })
     //  gives it buttons.
-    if (isGamepad) return <HintRow label="Look">Right stick</HintRow>;
+    if (isGamepad)
+        return (
+            <HintRow label={formatMessage(hintMessages["hint.look"])}>
+                {formatMessage(stockMessages["gamepad.right-stick"])}
+            </HintRow>
+        );
     if (isTouch)
         return (
             <>
-                <Text>Drag to look</Text>
-                <Text>Pinch to zoom</Text>
+                <Text>{formatMessage(hintMessages["hint.drag-to-look"])}</Text>
+                <Text>{formatMessage(hintMessages["hint.pinch-to-zoom"])}</Text>
             </>
         );
     return <MouseCameraHint />;
 }
 
 function MouseCameraHint() {
+    const { formatMessage } = useLocale();
+    const lockLabel = formatMessage(stockMessages["input.action.camera-lock"]);
     const { isLocked, isFirstPerson, isToggleEnabled } = useWorldRead(
         (world) => {
             const camera = world.queryFirst(CameraTrait)?.get(CameraTrait);
@@ -44,8 +55,12 @@ function MouseCameraHint() {
     //  changing the lock the player chose.
     return (
         <>
-            <HintRow label="Look">
-                {isLocked || isFirstPerson ? "Move mouse" : "Drag right button"}
+            <HintRow label={formatMessage(hintMessages["hint.look"])}>
+                {formatMessage(
+                    isLocked || isFirstPerson
+                        ? hintMessages["hint.move-mouse"]
+                        : hintMessages["hint.drag-right-button"],
+                )}
             </HintRow>
             <ZoomHint />
             {isToggleEnabled && (
@@ -53,14 +68,18 @@ function MouseCameraHint() {
                     as="div"
                     className="flex items-center gap-2 border-t border-menu-edge pt-2"
                 >
-                    <Text className="text-menu-ink/75">Camera lock</Text>
+                    <Text className="text-menu-ink/75">{lockLabel}</Text>
                     <Text
                         as="output"
                         size="base"
-                        aria-label="Camera lock"
+                        aria-label={lockLabel}
                         className={`mr-auto font-bold ${isLocked ? "text-(--hud-accent)" : "text-menu-ink"}`}
                     >
-                        {isLocked ? "On" : "Off"}
+                        {formatMessage(
+                            isLocked
+                                ? hintMessages["hint.on"]
+                                : stockMessages["settings.off"],
+                        )}
                     </Text>
                     <InputPrompt input={engineActions.cameraLock} />
                 </Text>
@@ -71,19 +90,30 @@ function MouseCameraHint() {
 
 /** A wheel takes one gesture. Separate keys need their directions. */
 function ZoomHint() {
+    const { formatMessage } = useLocale();
     const zoomIn = readBoundKeys(engineActions.zoomIn);
     const zoomOut = readBoundKeys(engineActions.zoomOut);
     if (zoomIn.includes("WheelUp") && zoomOut.includes("WheelDown"))
-        return <HintRow label="Zoom">Scroll</HintRow>;
+        return (
+            <HintRow label={formatMessage(hintMessages["hint.zoom"])}>
+                {formatMessage(hintMessages["hint.scroll"])}
+            </HintRow>
+        );
     return (
         <>
             {zoomIn.length > 0 && (
-                <HintRow label="Zoom in">
+                <HintRow
+                    label={formatMessage(stockMessages["input.action.zoom-in"])}
+                >
                     <InputPrompt input={engineActions.zoomIn} />
                 </HintRow>
             )}
             {zoomOut.length > 0 && (
-                <HintRow label="Zoom out">
+                <HintRow
+                    label={formatMessage(
+                        stockMessages["input.action.zoom-out"],
+                    )}
+                >
                     <InputPrompt input={engineActions.zoomOut} />
                 </HintRow>
             )}

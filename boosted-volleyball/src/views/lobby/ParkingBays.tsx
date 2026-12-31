@@ -1,5 +1,10 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { PointLight, useQuery, type PointLightObject } from "@spawnite/engine";
+import {
+    PointLight,
+    setFixedAnisotropy,
+    useQuery,
+    type PointLightObject,
+} from "@spawnite/engine";
 import { useEffect, useMemo, useRef } from "react";
 import {
     BufferGeometry,
@@ -70,7 +75,9 @@ function paintBoards() {
         pen.fillRect(joint * 32, 16, 1, 16);
     const tile = new CanvasTexture(canvas);
     tile.colorSpace = SRGBColorSpace;
-    tile.anisotropy = 8;
+    // ponytail: keep the fading deck at 0.2.5's rate until the bays
+    // can mark it as decoration.
+    setFixedAnisotropy(tile, 8);
     return tile;
 }
 

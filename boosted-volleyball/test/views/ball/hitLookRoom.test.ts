@@ -24,6 +24,7 @@ import {
 } from "../../../src/ball/hits";
 import { CarTrait } from "../../../src/car/car";
 import { game } from "../../../src/game";
+import { tuningDefaults } from "../../../src/tuning/defaults";
 import { readTuning } from "../../../src/tuning/tuning";
 import { readLauncher, FlashKind } from "../../../src/views/ball/hitFlashes";
 import {
@@ -232,10 +233,10 @@ describe("a hit's look at 150 ms", () => {
     it(
         "plays the contact once and burns the flame on the corrected flight where the room's launch corrects the guess",
         async () => {
-            //  The room's car meets the ball at 11 m/s where the page's
-            //  guess met it at 8.
+            // Change speed 1.85 m from the near face of the ball. With a
+            // smaller ball a change at x = -9 reaches the page before contact.
             const { watched, hit, world } = await strike({
-                atX: -9,
+                atX: -12 + tuningDefaults.ballRadius + 1.85,
                 speed: 11,
             });
             expect(heard).toHaveLength(1);

@@ -155,13 +155,15 @@ describe("the set's reach rings through a press", () => {
 
 describe("the reach rings around a press out of reach", () => {
     const tuning = tuningDefaults;
+    const edge = tuning.ballRadius + tuning.setReach;
+    const top = tuning.ballRadius + tuning.setReach * tuning.setHeightFactor;
     it.each([
         [1, 0, undefined],
-        [2.65, 0, undefined],
-        [2.66, 0, null],
-        [2.65 + tuning.setRingNear, 0, null],
-        [2.66 + tuning.setRingNear, 0, undefined],
-        [0, 3.33, null],
+        [edge, 0, undefined],
+        [edge + 0.01, 0, null],
+        [edge + tuning.setRingNear, 0, null],
+        [edge + tuning.setRingNear + 0.01, 0, undefined],
+        [0, top + 0.005, null],
         [0, -0.1, undefined],
     ])(
         "checks the near band at %f across and %f above the roof",

@@ -27,7 +27,6 @@ import {
 } from "../../src/rules/celebration";
 import { findMatchEntity, MatchPhase, MatchTrait } from "../../src/rules/match";
 import { Side, SideTrait } from "../../src/rules/sides";
-import { tuningDefaults } from "../../src/tuning/defaults";
 
 //  Where the match's end stands: the verdict, the winners' line-up, then
 //  the scoreboard until the way home.
@@ -268,28 +267,34 @@ it.each([
     expect(shown(frames)).toEqual(expected);
 });
 
+const shortMatchEnd = {
+    betweenPointsSeconds: 3.5,
+    celebrationSeconds: 3,
+    resultSeconds: 30,
+};
+
 it("gives the winning point's effect longer than the wait before the winners, and any other point's the pause", () => {
-    expect(readPointEffectSeconds(Side.Orange, tuningDefaults)).toBe(2);
-    expect(readPointEffectSeconds(null, tuningDefaults)).toBe(3.5);
+    expect(readPointEffectSeconds(Side.Orange, shortMatchEnd)).toBe(2);
+    expect(readPointEffectSeconds(null, shortMatchEnd)).toBe(3.5);
     expect(
         readPointEffectSeconds(Side.Blue, { betweenPointsSeconds: 0.8 }),
     ).toBe(0.8);
 });
 
 it("gives the winners three seconds, then thirty on the board", () => {
-    expect(readPointSeconds(null, tuningDefaults)).toBe(3.5);
-    expect(readPointSeconds(Side.Orange, tuningDefaults)).toBe(1.5);
+    expect(readPointSeconds(null, shortMatchEnd)).toBe(3.5);
+    expect(readPointSeconds(Side.Orange, shortMatchEnd)).toBe(1.5);
     expect(readPointSeconds(Side.Blue, { betweenPointsSeconds: 0.8 })).toBe(
         0.8,
     );
-    expect(readEndBeat(over, 3, tuningDefaults, true)).toEqual({
+    expect(readEndBeat(over, 3, shortMatchEnd, true)).toEqual({
         beat: EndBeat.Board,
         secondsLeft: 30,
     });
 });
 
 it.each([
-    { celebrationSeconds: tuningDefaults.celebrationSeconds, closeUp: 1.5 },
+    { celebrationSeconds: 3, closeUp: 1.5 },
     { celebrationSeconds: 12, closeUp: 10.5 },
     { celebrationSeconds: 1, closeUp: 0 },
     { celebrationSeconds: 0, closeUp: 0 },

@@ -312,7 +312,8 @@ export function flyCourse(
     layout: CourseLayout,
     style: PilotStyle,
     {
-        tuning = tuningDefaults,
+        //  The star times and the styles were found with unlimited bars.
+        tuning = { ...tuningDefaults, courseUnlimitedBars: 1 },
         limitSeconds = 90,
         isSandRestart = true,
     }: { tuning?: Tuning; limitSeconds?: number; isSandRestart?: boolean } = {},

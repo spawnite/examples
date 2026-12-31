@@ -69,6 +69,11 @@ afterEach(async () => {
 async function openHome() {
     const opened = await startTestRoom({ game, scene: () => null });
     room = opened;
+    //  Before the players, who fall where nothing is under them.
+    await opened.runAuthoritativeSystem((step) => {
+        const ground = spawn(step, roomGround, { position: [0, -0.5, 0] });
+        addTrait(step, ground, GroundTrait, { surface: flatSurface });
+    });
     const ada = await opened.joinPage({ name: "Ada" });
     const cy = await opened.joinPage({ name: "Cy" });
     const adaId = readPlayerId(ada.player);
@@ -76,10 +81,6 @@ async function openHome() {
     const feet = character?.get(TransformTrait)?.position;
     if (!feet) throw new Error("Ada's character has no position.");
     const floor = await opened.runAuthoritativeSystem((step) => {
-        const ground = spawn(step, roomGround, {
-            position: [feet.x, feet.y - 0.5, feet.z],
-        });
-        addTrait(step, ground, GroundTrait, { surface: flatSurface });
         spawnTestLantern(readWritableWorld(opened.world), {
             position: [feet.x, feet.y, feet.z],
             level: 2,

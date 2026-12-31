@@ -24,6 +24,7 @@ import {
     type CarMotion,
 } from "../../../src/views/car/carMotion";
 import { carBody, readCarBodyShape } from "../../../src/views/car/carBodies";
+import { referenceJump } from "../../car/simulate";
 import {
     runSprung,
     startSprung,
@@ -394,7 +395,7 @@ describe("a landing", () => {
     /** A full jump's landing: the body's heights over its rest from the
      *  first contact on. */
     function land(tuning: Partial<Tuning>) {
-        const car = startDrawn({ ...still, ...tuning });
+        const car = startDrawn({ ...still, ...referenceJump, ...tuning });
         const before = play(car, 0.5, {}, readHeight);
         const rest = before.at(-1) ?? 0;
         play(car, 0.3, { jump: true }, readHeight);
@@ -478,7 +479,7 @@ describe("a landing", () => {
     });
 
     it("gives its touchdown once, on the first frame a wheel meets the court", () => {
-        const car = startDrawn(still);
+        const car = startDrawn({ ...still, ...referenceJump });
         play(car, 0.5, {}, () => 0);
         play(car, 0.3, { jump: true }, () => 0);
         const reads = play(car, 2, {}, ({ touchdown, isTouching }) => ({
@@ -620,7 +621,7 @@ describe("a landing", () => {
 
 describe("the wheels", () => {
     it("hang to the model's stop over the time given once the car is off the floor, and follow the court up at once", () => {
-        const car = startDrawn(still);
+        const car = startDrawn({ ...still, ...referenceJump });
         play(car, 0.5, {}, () => 0);
         const drops = play(
             car,
@@ -786,7 +787,7 @@ describe("the exhaust and the sand", () => {
 });
 
 it("throws and marks no sand where the floor curves up into a wall", () => {
-    const car = startDrawn({ ...still, curveRadius: 2.56 });
+    const car = startDrawn({ ...still, curveRadius: 2.56, boostSeconds: 5 });
     const rises = play(
         car,
         3,
@@ -1301,7 +1302,7 @@ describe("a jump's burst", () => {
     });
 
     it("fires once as the car leaves the floor, and none as it lands", () => {
-        const car = startDrawn(still);
+        const car = startDrawn({ ...still, ...referenceJump });
         play(car, 0.2, {}, read);
         const reads = [
             ...play(car, 0.2, { jump: true }, read),
@@ -1439,8 +1440,11 @@ describe("the pad's cues", () => {
 
     it("reads one hard strike from a car boosted off a side wall's top that lands on its roof and rebounds", () => {
         //  The roof meets the floor at about 20 m/s and the rebound at
-        //  about 8, 0.2 s on, on this ride.
-        const car = startDrawn(still, new Vector3(-8, 0.17, 0));
+        //  about 8, 0.2 s on, on this ride up a 2.56 m curve.
+        const car = startDrawn(
+            { ...still, boostSeconds: 5, curveRadius: 2.56 },
+            new Vector3(-8, 0.17, 0),
+        );
         const strikes = play(
             car,
             6.6,

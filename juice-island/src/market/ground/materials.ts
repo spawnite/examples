@@ -1,8 +1,10 @@
+import type { WaterOptions } from "@spawnite/engine";
+import { createWaterRipples, stylizedWater } from "@spawnite/engine/nodes";
 import { MeshBasicMaterial, type Texture } from "three";
 import {
     abs,
     attribute,
-    clamp,
+    cameraWorldMatrix,
     color,
     float,
     floor,
@@ -11,7 +13,9 @@ import {
     max,
     min,
     mix,
+    positionViewDirection,
     positionWorld,
+    reflect,
     sin,
     smoothstep,
     step,
@@ -19,8 +23,10 @@ import {
     uniform,
     vec2,
     vec3,
+    vec4,
 } from "three/tsl";
 import type { Node } from "three/webgpu";
+import { ferryHull } from "../layout";
 
 /** A material with a colour node slot, which three copies onto the node
  * material it draws the material with. */
@@ -183,40 +189,62 @@ export function createGroundMaterial(pattern: Texture) {
     return material;
 }
 
-/** The painted sea, with a line of foam that runs up the sand and slides
- * back, and the sun's web over the shallows. `reach` is each vertex's
- * distance out from the shore in metres. */
-export function createSeaMaterial(pattern: Texture) {
+// Start at full strength. Lower either share to soften the paint
+// without slowing the waves or changing the ferry's displacement.
+const bayWater = {
+    causticsIntensity: 1,
+    foamIntensity: 1,
+} satisfies WaterOptions;
+
+/** The bay's rings move with the east shore. Each carries its distance
+ * from the beach in metres and the colour under the pier's shadow. */
+export function createSeaMaterial(coarse: boolean, reduced: boolean) {
+    const ripples =
+        coarse || reduced
+            ? undefined
+            : createWaterRipples({ x: ferryHull[0], z: ferryHull[1] });
     const material: PaintedMaterial = new MeshBasicMaterial();
     const seconds = uniform(0);
     const paint = attribute<"vec3">("color", "vec3");
     const reach = attribute<"float">("reach", "float");
     const flat = positionWorld.xz;
-    const far = texture(pattern, flat.mul(1 / 12));
-    const drift = seconds.mul(0.021);
-    const web = min(
-        texture(pattern, flat.mul(1 / 9.5).add(vec2(drift, drift.mul(0.6)))).w,
-        texture(pattern, flat.mul(1 / 8.1).sub(vec2(drift.mul(0.7), drift))).w,
-    );
-    const shallows = float(1).sub(smoothstep(1.2, 9, reach));
-    const lit = mix(
-        paint,
-        color("#c9fff0"),
-        web.mul(shallows.mul(0.3).add(0.07)),
-    );
-    const beat = sin(seconds.mul(0.8).add(far.x.mul(9)));
-    const wash = float(0.46)
-        .add(beat.mul(0.13))
-        .add(far.x.sub(0.5).mul(0.7))
-        .sub(reach);
-    const line = float(0.055)
-        .add(far.x.mul(0.07))
-        .sub(
-            abs(
-                reach.sub(1.25).sub(beat.mul(0.2)).add(far.x.sub(0.5).mul(1.1)),
-            ),
-        );
-    const foam = clamp(edge(wash).add(edge(line).mul(0.7)), 0, 1);
-    material.colorNode = mix(lit, color("#fbfff6"), foam);
-    return { material, seconds };
+    const depth = reach.mul(0.16).sub(positionWorld.y);
+    const paintAt = (position: Node<"vec2">) =>
+        stylizedWater({
+            position: position.mul(0.33),
+            time: seconds.mul(0.85),
+            ripples,
+            depth,
+        });
+    const water = paintAt(flat);
+    const offshore = smoothstep(1, 13, reach);
+    const strength = mix(0.62, 0.095, offshore).mul(bayWater.causticsIntensity);
+    const lines = water.caustics.mul(strength);
+    const base = paint.mul(mix(vec3(0.8, 1, 1), vec3(0.65, 0.78, 1), offshore));
+    let surface = mix(base, color("#c3fff7"), lines);
+    if (!coarse) {
+        // The market uses an orthographic lens. A perspective shot sees
+        // the same sun reflected in a different part of the bay.
+        const view = cameraWorldMatrix.mul(vec4(positionViewDirection, 0)).xyz;
+        // Trace the same pattern just beneath the surface. As the lens
+        // moves, the bright threads slide across their blue shadows.
+        const offset = view.xz.mul(depth.clamp(0, 0.48)).div(view.y.max(0.3));
+        const under = paintAt(flat.sub(offset));
+        const shadow = base.mul(vec3(0.32, 0.58, 0.87));
+        const bed = mix(base, shadow, under.caustics.mul(strength));
+        surface = mix(bed, color("#e5fffc"), lines);
+        const mirror = reflect(view.negate(), water.normal);
+        const sun = mirror.dot(vec3(-0.13, 0.69, -0.71).normalize()).clamp();
+        const flash = sun.pow(210).mul(0.09).add(sun.pow(2700).mul(1.1));
+        const glint = smoothstep(0.048, 0.08, water.normal.z).mul(0.042);
+        surface = surface.add(color("#fff7cb").mul(flash.add(glint)));
+    }
+
+    // A narrow waterline hugs the hull even between rolls.
+    const hull = flat.sub(vec2(...ferryHull));
+    const distance = vec2(hull.x, abs(hull.y).sub(0.96).max(0)).length();
+    const ring = smoothstep(0.04, 0.09, abs(distance.sub(0.88))).oneMinus();
+    const foam = max(water.foam, ring.mul(0.62)).mul(bayWater.foamIntensity);
+    material.colorNode = mix(surface, color("#fbfff6"), foam);
+    return { material, seconds, ripples };
 }

@@ -22,7 +22,6 @@ function makeTile(data: Uint8Array, across: number) {
     tile.generateMipmaps = true;
     tile.minFilter = LinearMipmapLinearFilter;
     tile.magFilter = LinearFilter;
-    tile.anisotropy = 8;
     tile.needsUpdate = true;
     return tile;
 }

@@ -2410,6 +2410,9 @@ export const farmLand = defineSave({
         [heldVisitsLandVersion]: dropHeldVisits,
     },
     schema: keptLand,
+    //  It lays the land that stands over the land the farm keeps for every
+    //  map, so a map nobody stands on answers from the world.
+    uncheckedEntityReads: true,
     read: ({ world }) => readLand(world),
     restore: ({ world, writer }, saved) => {
         //  The game stood closed from the last mark to this load, and the

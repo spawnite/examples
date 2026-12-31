@@ -14,7 +14,12 @@ import {
     type AuthoritativeStep,
     type Entity,
 } from "@spawnite/engine/core";
-import { addPlayer, it, setCreatorClaim } from "@spawnite/engine/testing";
+import {
+    addPlayer,
+    it,
+    runAuthoritativeSystemForTest,
+    setCreatorClaim,
+} from "@spawnite/engine/testing";
 import { Quaternion, Vector3 } from "three";
 import { describe, expect, vi } from "vitest";
 import { findBall } from "../../src/ball/ball";
@@ -33,6 +38,7 @@ import {
 } from "../../src/practice/litBall";
 import { room } from "../../src/room";
 import { tuningDefaults } from "../../src/tuning/defaults";
+import { drillCourt, standDrillCourt } from "./practiceRoom";
 import { readHitLook, type FlashedHit } from "../../src/views/ball/hitWatch";
 
 //  A lit ball on demand in practice: the room launches the ball past the
@@ -216,6 +222,9 @@ describe("a lit ball's start", () => {
             radius: tuning.ballRadius,
         });
     const towardNet = -Math.PI / 2;
+    // The close starts assume a 5 m net and a 1.15 m ball. A 0.4 m ball
+    // fits at x = -3.65, and the largest ball can clear a 1 m net.
+    const nearNet = { ...tuningDefaults, ...drillCourt };
 
     it("launches from in front of a car in the open court", () => {
         const planned = plan(carAt(-15, 0, towardNet));
@@ -235,19 +244,19 @@ describe("a lit ball's start", () => {
             car: carAt(-33.2, 21.2, (3 * Math.PI) / 4),
         },
     ])("is refused $where", ({ car }) => {
-        expect(plan(car)).toBe(LitBallMiss.NoClearStart);
+        expect(plan(car, nearNet)).toBe(LitBallMiss.NoClearStart);
     });
 
     it("is refused where the largest ball would meet the net", () => {
         const car = carAt(-5.15, 0, towardNet);
-        expect(typeof plan(car)).not.toBe("string");
-        expect(plan(car, { ...tuningDefaults, ballRadius: 1.5 })).toBe(
+        expect(typeof plan(car, nearNet)).not.toBe("string");
+        expect(plan(car, { ...nearNet, ballRadius: 1.5 })).toBe(
             LitBallMiss.NoClearStart,
         );
     });
 
     it("is refused facing the net close on a court with square edges", () => {
-        const flat = { ...tuningDefaults, curveRadius: 0 };
+        const flat = { ...nearNet, curveRadius: 0 };
         expect(plan(carAt(-3.65, 0, towardNet), flat)).toBe(
             LitBallMiss.NoClearStart,
         );
@@ -283,6 +292,7 @@ describe("a lit ball's start", () => {
         const player = addPlayer(made.world, { name: "Ada" });
         setCreatorClaim(made.world, player, true);
         made.step(3);
+        runAuthoritativeSystemForTest(made, standDrillCourt);
         placed.car = readControlled(made.world, player, CarTrait)[0] ?? null;
         made.step(2);
         const ball = findBall(made.world);

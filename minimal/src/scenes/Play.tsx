@@ -5,10 +5,11 @@ import {
     InputPrompt,
     Views,
     Landscape,
+    useMessage,
     type Position,
 } from "@spawnite/engine";
 import { noon } from "@spawnite/engine/looks/noon";
-import { characters } from "@spawnite/engine/characters";
+import { characters, charactersMessages } from "@spawnite/engine/characters";
 import "../models";
 import { CameraHint } from "../hud/CameraHint";
 import { HintPanel, HintRow } from "../hud/HintPanel";
@@ -50,17 +51,25 @@ export function Play() {
             <Views>
                 <Camera />
                 <Hud>
-                    <HintPanel>
-                        <HintRow label="Move">
-                            <InputPrompt input={characters.inputs.move} />
-                        </HintRow>
-                        <HintRow label="Jump">
-                            <InputPrompt input={characters.inputs.jump} />
-                        </HintRow>
-                        <CameraHint />
-                    </HintPanel>
+                    <ControlHints />
                 </Hud>
             </Views>
         </Landscape>
+    );
+}
+
+function ControlHints() {
+    const move = useMessage(charactersMessages["input.move"]);
+    const jump = useMessage(charactersMessages["input.jump"]);
+    return (
+        <HintPanel>
+            <HintRow label={move}>
+                <InputPrompt input={characters.inputs.move} />
+            </HintRow>
+            <HintRow label={jump}>
+                <InputPrompt input={characters.inputs.jump} />
+            </HintRow>
+            <CameraHint />
+        </HintPanel>
     );
 }

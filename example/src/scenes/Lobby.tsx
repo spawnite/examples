@@ -16,6 +16,7 @@ import {
     Text,
     isAuthoritative,
     usePreferredInput,
+    useMessage,
     useScenes,
     useWorld,
     Views,
@@ -29,6 +30,7 @@ import { kicks } from "../behaviours/kicks.plugin";
 import { hideStockTallTree, LobbyTrees } from "../views/LobbyTrees";
 import { Robot } from "../entities/Robot";
 import { StillDay } from "../behaviours/StillDay";
+import { messages } from "../messages";
 
 //  A room and `spawnite simulate` load this file alone, so it exports the
 //  game's plugins and its save.
@@ -67,6 +69,9 @@ function readShortcuts(action: PageActionHandle) {
 
 function LobbyButtons() {
     const scenes = useScenes();
+    const goal = useMessage(messages["lobby.goal"]);
+    const playLabel = useMessage(messages["lobby.play"]);
+    const platformsLabel = useMessage(messages["lobby.platforms"]);
     const isAlone = isAuthoritative(useWorld());
     const play = () => scenes.go("run");
     const climb = () => scenes.go("platforms");
@@ -84,17 +89,15 @@ function LobbyButtons() {
             variant={PanelVariant.Glass}
             className="gap-1 pointer-coarse:landscape:py-1"
         >
-            <Text className="text-center">
-                Send the ball through all three rings.
-            </Text>
+            <Text className="text-center">{goal}</Text>
             <Stack className="grid w-full grid-flow-col auto-cols-fr gap-2">
                 <Button
                     variant={ButtonVariant.Accent}
-                    label="Play"
+                    label={playLabel}
                     keyShortcuts={readShortcuts(runs.actions.play)}
                     onPress={play}
                 >
-                    Play
+                    {playLabel}
                     <InputPrompt
                         input={runs.actions.play}
                         className={promptClass}
@@ -102,11 +105,11 @@ function LobbyButtons() {
                 </Button>
                 {isAlone && (
                     <Button
-                        label="Platforms"
+                        label={platformsLabel}
                         keyShortcuts={readShortcuts(runs.actions.platforms)}
                         onPress={climb}
                     >
-                        Platforms
+                        {platformsLabel}
                         <InputPrompt
                             input={runs.actions.platforms}
                             className={promptClass}

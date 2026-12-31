@@ -29,6 +29,7 @@ import { nodeHealth } from "../../src/gathering/kinds";
 import type { HandPlacedSite } from "../../src/gathering/scatter";
 import { NodeKind } from "../../src/gathering/resources";
 import { interestRadius } from "../../src/room";
+import { Floor } from "../floor";
 
 //  A felled marked tree draws as a stump on every page at every distance,
 //  as the room's solids hold it: on the page beside it, on a page 200 m
@@ -48,7 +49,12 @@ const tree: HandPlacedSite = {
 const sites = [tree];
 
 function FarTree() {
-    return <GatheringNodes sites={sites} />;
+    return (
+        <>
+            <Floor />
+            <GatheringNodes sites={sites} />
+        </>
+    );
 }
 
 let room: TestRoom | undefined;
@@ -182,7 +188,12 @@ const heartwood: HandPlacedSite = {
 const deepSites = [heartwood];
 
 function FarHeartwood() {
-    return <GatheringNodes sites={deepSites} />;
+    return (
+        <>
+            <Floor />
+            <GatheringNodes sites={deepSites} />
+        </>
+    );
 }
 
 it(

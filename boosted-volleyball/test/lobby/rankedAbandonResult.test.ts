@@ -1,8 +1,12 @@
 // @vitest-environment node
 import {
+    emitEvent,
     LeaveReason,
+    MatchResultEvent,
+    MatchResultRefusal,
     readMatch,
     reportMatchResult,
+    requireAuthority,
     requirePlayerId,
     setQueueEligibility,
     type MatchRecord,
@@ -18,7 +22,11 @@ import {
     test as it,
 } from "@spawnite/engine/testing";
 import { expect, vi } from "vitest";
-import { ArrivalTrait, stepMatchRoom } from "../../src/lobby/matchRoom";
+import {
+    ArrivalTrait,
+    readMatchRoomAnswers,
+    stepMatchRoom,
+} from "../../src/lobby/matchRoom";
 import {
     MatchMode,
     MatchRoomPhase,
@@ -28,6 +36,7 @@ import {
 import { rankedAbandons } from "../../src/lobby/rankedAbandon";
 import { rankedQueue } from "../../src/room";
 import { MatchPhase, MatchTrait, RefereeTrait } from "../../src/rules/match";
+import { ReportState } from "../../src/rules/result";
 import { Side } from "../../src/rules/sides";
 
 // The queue stand-in has no eligibility route. Fake the platform's match
@@ -285,3 +294,56 @@ for (const scenario of cases) {
         );
     });
 }
+
+it("retries an unavailable rated result once with the standings at the winning point", ({
+    createTestWorld,
+}) => {
+    const report = vi.mocked(reportMatchResult);
+    report.mockClear().mockReturnValueOnce(2).mockReturnValueOnce(3);
+    vi.mocked(readMatch).mockReturnValue(readPlatformMatch());
+    const made = createTestWorld({ plugins: [rankedAbandons()] });
+    for (const name of otherIds)
+        addTraitForTest(addPlayer(made.world, { name }), ArrivalTrait);
+    const room = made.world.spawn(
+        MatchRoomTrait({
+            ...newMatchRoom(),
+            phase: MatchRoomPhase.Playing,
+            mode: MatchMode.Ranked,
+            startedIds: [adaId, ...otherIds],
+        }),
+    );
+    made.world.spawn(
+        RefereeTrait,
+        MatchTrait({ phase: MatchPhase.Over, winner: Side.Blue }),
+    );
+    runAuthoritativeSystemForTest(made, stepMatchRoom);
+    const standings = [
+        { team: "blue", rank: 1 },
+        { team: "orange", rank: 2, apart: [{ playerIds: [adaId], rank: 3 }] },
+    ];
+    expect(report).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+        standings,
+    });
+
+    // Ada returns after the result. Recomputing the standings would erase her loss.
+    addTraitForTest(addPlayer(made.world, { name: "Ada" }), ArrivalTrait);
+    const refuse = (request: number) => {
+        emitEvent(requireAuthority(made.world), MatchResultEvent, {
+            request,
+            contest: "main",
+            outcome: null,
+            ratings: [],
+            reason: MatchResultRefusal.Unavailable,
+        });
+        runAuthoritativeSystemForTest(made, readMatchRoomAnswers);
+    };
+    refuse(2);
+    expect(report).toHaveBeenNthCalledWith(2, expect.anything(), { standings });
+    expect(room.get(MatchRoomTrait)).toMatchObject({
+        resultRequest: 3,
+        resultState: ReportState.Pending,
+    });
+    refuse(3);
+    expect(report).toHaveBeenCalledTimes(2);
+    expect(room.get(MatchRoomTrait)?.resultState).toBe(ReportState.Failed);
+});

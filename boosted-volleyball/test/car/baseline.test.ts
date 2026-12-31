@@ -13,7 +13,14 @@ import {
     type CarControls,
 } from "../../src/car/inputs";
 import { stepCar } from "../../src/car/step";
-import { run, startDrive, tickSeconds, ticksIn, type Drive } from "./simulate";
+import {
+    referenceJump,
+    run,
+    startDrive,
+    tickSeconds,
+    ticksIn,
+    type Drive,
+} from "./simulate";
 
 //  The car against Rocket League's numbers: each row beside the value
 //  RocketSim's step gives, computed from RocketSim's constants on a level
@@ -22,7 +29,7 @@ import { run, startDrive, tickSeconds, ticksIn, type Drive } from "./simulate";
 
 /** The highest the car's centre rises over its start, and when. */
 function readTop(controls: (tick: number) => Partial<CarControls>) {
-    const drive = startDrive();
+    const drive = startDrive(referenceJump);
     const start = drive.position.y;
     let top = 0;
     let topAt = 0;
@@ -34,6 +41,13 @@ function readTop(controls: (tick: number) => Partial<CarControls>) {
     });
     return { top, topAt };
 }
+
+it("adds the chosen speed along the car's up on the first press", () => {
+    const slow = startDrive({ jumpSpeed: 2 });
+    const fast = startDrive({ jumpSpeed: 3.2 });
+    for (const drive of [slow, fast]) run(drive, 1, { jump: true });
+    expect(fast.car.velocity.y - slow.car.velocity.y).toBeCloseTo(1.2, 6);
+});
 
 it("tops a tapped jump at 0.72 m, 0.475 s up", () => {
     const { top, topAt } = readTop((tick) => ({ jump: tick === 0 }));
@@ -72,7 +86,7 @@ function readPitchDegrees(car: CarState) {
 /** A held jump, then a second press with W at `secondPress`, W let go
  *  after it, stepped to `age` seconds past the press. */
 function flipTo(age: number): Drive {
-    const drive = startDrive();
+    const drive = startDrive(referenceJump);
     run(drive, secondPress + ticksIn(age), (tick) => ({
         jump: tick < ticksIn(0.2) || tick === secondPress,
         throttle: tick === secondPress ? 1 : 0,
@@ -139,12 +153,12 @@ it("kicks a flip by the speed along the nose, even pitched up and climbing", () 
 });
 
 it("refuses the second action 1.25 s after the jump's hold ends", () => {
-    const late = startDrive();
+    const late = startDrive(referenceJump);
     const press = ticksIn(0.2 + 1.3);
     run(late, press + 2, (tick) => ({
         jump: tick < ticksIn(0.2) || tick === press,
     }));
-    const none = startDrive();
+    const none = startDrive(referenceJump);
     run(none, press + 2, (tick) => ({ jump: tick < ticksIn(0.2) }));
     expect(late.car.velocity.y).toBeCloseTo(none.car.velocity.y, 6);
 });

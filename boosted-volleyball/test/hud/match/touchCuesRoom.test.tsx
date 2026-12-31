@@ -373,7 +373,11 @@ describe("the touch cues on a page", () => {
             await started.runAuthoritativeSystem((step) => {
                 const record = findTuningEntity(step.world);
                 if (!record) throw new Error("No tuning record.");
-                setTrait(step, record, TuningTrait, { serveClockSeconds: 0.2 });
+                // A one-touch serve is already final and flashes the cue.
+                setTrait(step, record, TuningTrait, {
+                    serveClockSeconds: 0.2,
+                    touchesPerSide: 3,
+                });
             });
             await play(started, 1);
             expect(seen.heard[0]).toMatchObject({ count: 1, isFinal: false });

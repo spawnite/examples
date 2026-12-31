@@ -18,7 +18,13 @@ import {
 } from "@spawnite/engine";
 import type { BufferGeometry, Mesh } from "three";
 import { woodworkMaterial } from "../../views/woodwork";
-import { marketSites, marketSpots, type MarketSpot } from "../layout";
+import {
+    ferryHull,
+    ferryRollSpeed,
+    marketSites,
+    marketSpots,
+    type MarketSpot,
+} from "../layout";
 import {
     MarketMovedEvent,
     MarketProduct,
@@ -220,11 +226,11 @@ function Waterfront() {
     const reduced = useSettings(isMotionReduced);
     useFrame(({ clock }) => {
         if (!boatRef.current) return;
-        const wave = reduced ? 0 : sine(clock.elapsedTime * 1.75);
+        const wave = reduced ? 0 : sine(clock.elapsedTime * ferryRollSpeed);
         boatRef.current.position.y = 0.025 * wave;
         boatRef.current.rotation.z = 0.026 * wave;
     });
-    const [x, z] = marketSpots.ferry;
+    const [x, z] = ferryHull;
     return (
         <>
             <mesh geometry={pier} material={woodworkMaterial} receiveShadow />
@@ -232,7 +238,7 @@ function Waterfront() {
                 ref={boatRef}
                 geometry={ferry}
                 material={woodworkMaterial}
-                position={[x + 2.46, 0, z + 0.85]}
+                position={[x, 0, z]}
                 receiveShadow
             />
         </>

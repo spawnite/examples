@@ -372,6 +372,9 @@ export const chunkSave = defineSave({
         }),
     },
     schema: z.object({ chunks: z.array(savedChunk) }),
+    //  The game's systems and the restore below spawn every chunk, and the
+    //  scene places none, so the ones that stand are all there are.
+    uncheckedEntityReads: true,
     read: ({ world }) => {
         const saved: z.infer<typeof savedChunk>[] = [];
         readEach(world, chunks, ([chunk, loot, transform]) => {

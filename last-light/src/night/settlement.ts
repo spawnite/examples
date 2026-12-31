@@ -1169,6 +1169,9 @@ export const ledgerSave = defineSave({
         ),
         nights: z.array(nightSchema),
     }),
+    //  The ledger on the world keeps what is owed, and a running night adds
+    //  its record while its siege stands.
+    uncheckedEntityReads: true,
     read: ({ world }) => {
         const ledger = readLedger(world);
         const nights: ReadNight[] = [...ledger.nights];

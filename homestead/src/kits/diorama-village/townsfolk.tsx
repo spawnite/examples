@@ -1922,6 +1922,7 @@ function readLateReason(
         return StopReason.LateBlocked;
     if (
         villager.doorRefusal === ActivationRefusal.Occupied ||
+        villager.doorRefusal === ActivationRefusal.PhysicsLoading ||
         villager.doorRefusal === DoorRefusal.StepBlocked
     )
         return StopReason.LateHeld;

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { expect } from "vitest";
 import {
+    box,
     CommandStatus,
     findCharacter,
     readPlayerId,
@@ -8,6 +9,7 @@ import {
     readUnixSeconds,
     requireAuthority,
     sendCommand,
+    spawn,
 } from "@spawnite/engine/core";
 import {
     addItem,
@@ -321,6 +323,10 @@ function setUp(
 ) {
     const made = createTestWorld({ plugins });
     setUnixSeconds(made.world, start);
+    spawn(requireAuthority(made.world), {
+        position: [0, -0.5, 0],
+        collider: { shape: box({ size: [200, 1, 200] }) },
+    });
     const ada = addPlayer(made.world, {
         name: "Ada",
         controlled: spawnBareCharacter(made.world, {

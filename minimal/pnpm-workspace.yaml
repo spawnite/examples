@@ -1,7 +1,7 @@
 allowBuilds:
     esbuild: false
 overrides:
-    three: npm:@spawnite/three@0.187.0-spawnite.16
+    three: npm:@spawnite/three@0.187.0-spawnite.18
 peerDependencyRules:
     allowedVersions:
-        three: 0.187.0-spawnite.16
+        three: 0.187.0-spawnite.18

@@ -25,7 +25,8 @@ import { tuningDefaults } from "../../src/tuning/defaults";
 
 //  The course's bars and bounds as a player meets them on the car's own
 //  step: the lift held straight up from a start deck, then let go, the
-//  car falling back onto the deck it left. With the lift limited, the bar
+//  car falling back onto the deck it left. The bars are unlimited here,
+//  whatever the default. With the lift limited, the bar
 //  ran dry after 4 s, about 37 m up, and the fall back onto the deck, or
 //  the 25 m ceiling on the way up, started the circuit again.
 
@@ -36,7 +37,7 @@ describe("a climb on the lift and the fall back", () => {
         "keeps the run on %s through an 8 s climb and the fall onto its start deck",
         (id) => {
             const layout = courseLayouts[id];
-            const tuning = tuningDefaults;
+            const tuning = { ...tuningDefaults, courseUnlimitedBars: 1 };
             const ground = readCircuitGround(layout);
             const court = {
                 surface: buildOpenSurface(readArenaNumbers(tuning), ground),

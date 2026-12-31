@@ -23,7 +23,7 @@ import { tuningDefaults } from "../../src/tuning/defaults";
 //  landing, the stall at the net wall's top edge and the side clock, from
 //  the rally's record and one tick's reading of the ball.
 
-const rules = readRefereeRules(tuningDefaults);
+const rules = readRefereeRules({ ...tuningDefaults, touchesPerSide: 3 });
 const { Orange, Blue } = Side;
 
 /** Cars by name: a value that tells two cars apart. */
@@ -206,6 +206,23 @@ describe("the touches", () => {
             touchBy(dee),
         ]);
         expect(call).toEqual({
+            loser: Blue,
+            reason: PointReason.TooManyTouches,
+        });
+    });
+
+    it("allows the fourth touch under a four-touch rule, then faults the fifth", () => {
+        const four = readRefereeRules({ ...tuningDefaults, touchesPerSide: 4 });
+        const touches = [
+            touchBy(cal),
+            touchBy(dee),
+            touchBy(cal),
+            touchBy(dee),
+        ];
+        expect(play(ada, touches, { rules: four }).call).toBeNull();
+        expect(
+            play(ada, [...touches, touchBy(cal)], { rules: four }).call,
+        ).toEqual({
             loser: Blue,
             reason: PointReason.TooManyTouches,
         });
@@ -519,7 +536,7 @@ describe("the stall", () => {
             //  Rolling along a wall's foot.
             { x: -20, y: ballRadius },
             //  Low against the net wall's face.
-            { x: -(rules.netThickness / 2 + ballRadius), y: 1 },
+            { x: -(rules.netThickness / 2 + ballRadius), y: netHeight / 5 },
         ];
         for (const spot of spots) {
             expect(isNearNetTop({ ...spot, z: 0 }, rules)).toBe(false);

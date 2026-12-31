@@ -8,6 +8,7 @@ import {
     defineTrait,
     deliver,
     DeliveryRefusal,
+    DeliveryRefusedError,
     DepositStatus,
     DepositStatusFetchedEvent,
     fetchDepositStatus,
@@ -307,6 +308,13 @@ function holdsLoad(world: World, character: Entity, load: TradeStock) {
     );
 }
 
+/** What the door answers where the platform refused its send. */
+function readSendRefusal(refusal: DeliveryRefusal) {
+    return refusal === DeliveryRefusal.Unsaved
+        ? DoorRefusal.Unsaved
+        : DoorRefusal.RoadClosed;
+}
+
 /** What `packTownLoad` takes: who sends, the entity whose bag the goods
  *  come off, and the pick. */
 export interface PackTownLoadOptions {
@@ -343,10 +351,7 @@ export function packTownLoad(
         townBags.for(playerId),
         { deposit: farmToTown, id, payload: load },
     );
-    if (!queued.isQueued)
-        return queued.refusal === DeliveryRefusal.Unsaved
-            ? DoorRefusal.Unsaved
-            : DoorRefusal.RoadClosed;
+    if (!queued.isQueued) return readSendRefusal(queued.refusal);
     //  A short debit throws, which takes the queued send back with it.
     for (const good of load.goods)
         if (removeItem(writer, character, good) < good.count)
@@ -400,8 +405,13 @@ function takeDoorPresses(step: AuthoritativeStep) {
                 id,
             }),
         );
-        //  A debit that came up short aborted the send with it.
-        const refusal = packed.isApplied ? packed.value : DoorRefusal.GoodsGone;
+        //  A refused send aborts the load with it, and so does a debit that
+        //  came up short.
+        const refusal = packed.isApplied
+            ? packed.value
+            : packed.error instanceof DeliveryRefusedError
+              ? readSendRefusal(packed.error.refusal)
+              : DoorRefusal.GoodsGone;
         if (refusal !== null) {
             command.refuse(refusal);
             continue;

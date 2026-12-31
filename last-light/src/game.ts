@@ -123,6 +123,8 @@ const benchVoice = readBenchVoice(siegeBenchOptions);
  *  there after a restart. */
 export const game = defineGame({
     name: "last-light",
+    // Keep the mountain lake's tuned moon path when this game is copied.
+    stylizedWater: false,
     //  The scene named for the map the rules read, `valley` or
     //  `forest-edge`, so a built page, which reads no `?scene=` without
     //  `?profile`, mounts the ground its room walks its character on: the

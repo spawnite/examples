@@ -24,6 +24,9 @@ import { tuningDefaults, type Tuning } from "../../src/tuning/defaults";
 const forward = new Vector3(1, 0, 0);
 const { hitPeakSeconds: peak, sweetWindowSeconds: sweet } = tuningDefaults;
 
+/** The tuning with the cone the timed rule's table was worked out with. */
+const worked = { ...tuningDefaults, centralityFrom: 0.3, centralityFull: 0.8 };
+
 /** A forward roll `offset` seconds after the peak. */
 function rollAt(offset: number) {
     return { ageSeconds: peak + offset, direction: forward };
@@ -176,7 +179,7 @@ describe("the timed rule", () => {
     it.each(examples)(
         "gives $name",
         ({ input, closing, centrality, timing, speed, elevation, grade }) => {
-            const hit = computeTimedHit(input, tuningDefaults);
+            const hit = computeTimedHit(input, worked);
             expect(hit.closingSpeed).toBeCloseTo(closing, 1);
             expect(hit.centrality).toBeCloseTo(centrality, 1);
             expect(hit.timing).toBeCloseTo(timing, 2);
@@ -276,9 +279,9 @@ describe("readTiming", () => {
 
 describe("readCentrality", () => {
     it("is full inside the cone and none outside it", () => {
-        expect(readCentrality(0.8, tuningDefaults)).toBeCloseTo(1, 9);
-        expect(readCentrality(0.3, tuningDefaults)).toBe(0);
-        expect(readCentrality(0.55, tuningDefaults)).toBeCloseTo(0.5, 9);
+        expect(readCentrality(0.8, worked)).toBeCloseTo(1, 9);
+        expect(readCentrality(0.3, worked)).toBe(0);
+        expect(readCentrality(0.55, worked)).toBeCloseTo(0.5, 9);
     });
 });
 
@@ -474,6 +477,9 @@ function overSprungTick(scenario: Scenario): HitTick {
 /** Rocket League's collision, whole across the sand: the share across has
  *  rows of its own. */
 const rocketLeague = { ...tuningDefaults, hitAcrossShare: 1 };
+// The measured speeds and the smash and graze positions use a 1.15 m
+// ball. At 0.4 m the same swing can miss the ball entirely.
+const measuredHit = { ...rocketLeague, ballRadius: 1.15 };
 const tableTuning = { ...rocketLeague, ballRadius: 0.9, ballGravity: 5 };
 
 describe("the collision", () => {
@@ -548,12 +554,12 @@ describe("the collision", () => {
                     car: new Vector3(0, 1, 0),
                     carVelocity: new Vector3(speed, 0, 0),
                     ball: new Vector3(
-                        0.625 + tuningDefaults.ballRadius + 0.1,
+                        0.625 + measuredHit.ballRadius + 0.1,
                         1,
                         0,
                     ),
                 }),
-                rocketLeague,
+                measuredHit,
             );
             const bounce = 1.6 * speed * (180 / 210);
             const push = speed * (0.65 - (0.1 * (speed - 5)) / 18);
@@ -615,10 +621,10 @@ describe("the collision", () => {
     });
 
     it("hits harder with the spin than without it", () => {
-        const still = computeHit(overTick(smash), rocketLeague);
+        const still = computeHit(overTick(smash), measuredHit);
         const spun = computeHit(
             overTick({ ...smash, pitchRate: -6 }),
-            rocketLeague,
+            measuredHit,
         );
         expect(spun?.spinClosingSpeed).toBeGreaterThan(0);
         expect(spun?.speed).toBeGreaterThan(still?.speed ?? Infinity);
@@ -627,7 +633,7 @@ describe("the collision", () => {
     it("caps the launch at the ball's speed cap", () => {
         const hit = computeHit(
             overTick({ ...smash, ballVelocity: new Vector3(-15, 3, 0) }),
-            { ...rocketLeague, ballSpeedCap: 20 },
+            { ...measuredHit, ballSpeedCap: 20 },
         );
         expect(hit?.speed).toBeCloseTo(20, 9);
     });
@@ -667,7 +673,7 @@ describe("the collision", () => {
     it.each([0, 1])(
         "keeps the cap on a glancing hit where separation fits under it, response %i",
         (hitResponse) => {
-            const tuning = { ...rocketLeague, ballSpeedCap: 10, hitResponse };
+            const tuning = { ...measuredHit, ballSpeedCap: 10, hitResponse };
             const hit = computeHit(
                 overTick({
                     car: new Vector3(0, 1, 0),
@@ -686,9 +692,9 @@ describe("the collision", () => {
     );
 
     it("answers by the timed rule at the same touch with the switch on", () => {
-        const timed = { ...rocketLeague, hitResponse: 1 };
+        const timed = { ...measuredHit, hitResponse: 1 };
         const hit = computeHit(overTick(smash), timed);
-        const touched = computeHit(overTick(smash), rocketLeague);
+        const touched = computeHit(overTick(smash), measuredHit);
         if (!hit || !touched) throw new Error("No hit.");
         expect(hit.fraction).toBe(touched.fraction);
         expect(hit.grade).toBe(HitGrade.Touch);
@@ -698,14 +704,14 @@ describe("the collision", () => {
 
     it("refuses a touch at or after the floor's moment", () => {
         const tickInput = overTick(smash);
-        const touched = computeHit(tickInput, rocketLeague)?.fraction ?? 0;
+        const touched = computeHit(tickInput, measuredHit)?.fraction ?? 0;
         expect(
-            computeHit({ ...tickInput, floorFraction: touched }, rocketLeague),
+            computeHit({ ...tickInput, floorFraction: touched }, measuredHit),
         ).toBeNull();
         expect(
             computeHit(
                 { ...tickInput, floorFraction: touched + 0.01 },
-                rocketLeague,
+                measuredHit,
             ),
         ).not.toBeNull();
     });
@@ -715,7 +721,7 @@ describe("the share of a hit's speed across the sand", () => {
     const across = (share: number, scenario = smash, isPushSpent = false) => {
         const hit = computeHit(
             { ...overTick(scenario), isPushSpent },
-            { ...rocketLeague, hitAcrossShare: share },
+            { ...measuredHit, hitAcrossShare: share },
         );
         if (!hit) throw new Error("No hit.");
         return hit;
@@ -738,7 +744,7 @@ describe("the share of a hit's speed across the sand", () => {
                     roll: { ageAtStartSeconds: 0.2, direction: forward },
                 },
                 {
-                    ...rocketLeague,
+                    ...measuredHit,
                     hitAcrossShare: share,
                     flipHitGain: 1.75,
                     ballSpeedCap: 36,

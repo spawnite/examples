@@ -8,6 +8,7 @@ import {
 } from "@spawnite/engine/core";
 // eslint-disable-next-line @nx/enforce-module-boundaries -- a game's network test runs a room, as the room's testing entry serves it
 import { startTestRoom, type TestRoom } from "@spawnite/room/testing";
+import { rebuildArena } from "../../src/arena/arena";
 import {
     findLobby,
     lobbies,
@@ -15,7 +16,26 @@ import {
     LobbyView,
     MemberTrait,
 } from "../../src/lobby/lobby";
-import type { TuningKey } from "../../src/tuning/defaults";
+import type { Tuning, TuningKey } from "../../src/tuning/defaults";
+import { findTuningEntity, TuningTrait } from "../../src/tuning/tuning";
+
+export function setPracticeTuning(
+    step: AuthoritativeStep,
+    values: Partial<Tuning>,
+) {
+    const record = findTuningEntity(step.world);
+    if (!record) throw new Error("No tuning record.");
+    setTrait(step, record, TuningTrait, values);
+}
+
+/** The court for the measured drills. The net blocks all three Dig
+ *  feeds with a 1.5 m ball or a 5.5 m net. */
+export const drillCourt = { ballRadius: 1.15, netHeight: 5 };
+
+export function standDrillCourt(step: AuthoritativeStep) {
+    setPracticeTuning(step, drillCourt);
+    rebuildArena(step);
+}
 
 //  A test room on the practice court. A test room opens as the game's Play
 //  kind, the lobby, whose menu parks the cars and holds their input; a test

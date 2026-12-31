@@ -14,6 +14,11 @@ import {
 
 //  How hard a hit was, and the tier and the flame's heat its look and sound
 //  share, as tables over the tuning's cut points.
+const referenceTiers = {
+    hitMediumStrength: 7.5,
+    hitHeavyStrength: 11,
+    hitFlameStrength: 20,
+};
 
 describe("measureStrength", () => {
     it("is the geometric mean of the closing and the leave speeds", () => {
@@ -37,9 +42,12 @@ describe("readHitTier", () => {
         { strength: 10.9, tier: HitTier.Medium },
         { strength: 11, tier: HitTier.Heavy },
         { strength: 30, tier: HitTier.Heavy },
-    ])("reads $strength m/s as $tier at the defaults", ({ strength, tier }) => {
-        expect(readHitTier(strength, tuningDefaults)).toBe(tier);
-    });
+    ])(
+        "reads $strength m/s as $tier at the reference cuts",
+        ({ strength, tier }) => {
+            expect(readHitTier(strength, referenceTiers)).toBe(tier);
+        },
+    );
 
     it("moves with the tuning's cut points", () => {
         const tuning = {
@@ -55,6 +63,7 @@ describe("readHitTier", () => {
         expect(
             findTuningRecordProblems({
                 ...tuningDefaults,
+                ...referenceTiers,
                 hitMediumStrength: 16,
             }),
         ).not.toEqual([]);
@@ -94,10 +103,11 @@ describe("readTierShare", () => {
         expect(readTierShare((medium + heavy) / 2, tuningDefaults)).toBeCloseTo(
             0.5,
         );
-        expect(readTierShare(heavy, tuningDefaults)).toBe(0);
-        expect(
-            readTierShare(tuningDefaults.hitFlameStrength, tuningDefaults),
-        ).toBe(1);
+        const flame = tuningDefaults.hitFlameStrength;
+        expect(readTierShare(heavy, tuningDefaults)).toBe(
+            flame <= heavy ? 1 : 0,
+        );
+        expect(readTierShare(Math.max(flame, heavy), tuningDefaults)).toBe(1);
         expect(readTierShare(40, tuningDefaults)).toBe(1);
     });
 
@@ -112,10 +122,10 @@ describe("readTierShare", () => {
             speed: 10,
             timing: 0,
         });
-        expect(readHitTier(glancing, tuningDefaults)).toBe(HitTier.Medium);
-        expect(readHitTier(square, tuningDefaults)).toBe(HitTier.Medium);
-        expect(readTierShare(square, tuningDefaults)).toBeGreaterThan(
-            readTierShare(glancing, tuningDefaults),
+        expect(readHitTier(glancing, referenceTiers)).toBe(HitTier.Medium);
+        expect(readHitTier(square, referenceTiers)).toBe(HitTier.Medium);
+        expect(readTierShare(square, referenceTiers)).toBeGreaterThan(
+            readTierShare(glancing, referenceTiers),
         );
     });
 
@@ -125,12 +135,12 @@ describe("readTierShare", () => {
             speed: 18.5,
             timing: 0.5,
         });
-        expect(readTierShare(timed, tuningDefaults)).toBeCloseTo(0.5);
+        expect(readTierShare(timed, referenceTiers)).toBeCloseTo(0.5);
     });
 
     it("reads a heavy hit whole where the flame is whole at or under the heavy cut", () => {
         const tuning = {
-            ...tuningDefaults,
+            ...referenceTiers,
             hitHeavyStrength: 15,
             hitFlameStrength: 12,
         };

@@ -11,8 +11,12 @@ Boosted Volleyball is also a template: `spawnite create <folder> --template boos
 Run each command in the game's folder. With another package manager, run the same script, such as `pnpm dev`.
 
 - `npm run dev` serves the page and starts the game's room beside it. Open the address it prints.
-- `npm test` runs the tests under `test/`.
+- In a copy, `npm test` skips the slow files listed in `test/slow.json`. To run one of them, name it, as in `npm test test/practice/lessonSteps.test.ts`.
 - `npm run check` runs the type check and the linter.
+
+## How long the tests take
+
+Before you publish, run `npm test test/` to check every file. In one comparison on a busy computer with 24 threads and six test workers, `npm test` took about 4 minutes and the full run took about 8 minutes. Your times depend on how many workers you use and what else is running.
 
 ## The scenes
 

@@ -26,6 +26,7 @@ import {
 } from "../../src/gathering/nodes";
 import type { HandPlacedSite } from "../../src/gathering/scatter";
 import { NodeKind } from "../../src/gathering/resources";
+import { Floor } from "../floor";
 
 //  A mined outcrop's stone draws broken on every page at every distance while
 //  the room holds it mined, and whole once the room renews it, whatever
@@ -47,8 +48,14 @@ const outcrop: HandPlacedSite = {
 };
 const sites = [outcrop];
 
+/** The outcrop on a floor that runs under the spawn too. */
 function FarOutcrop() {
-    return <GatheringNodes sites={sites} />;
+    return (
+        <>
+            <Floor />
+            <GatheringNodes sites={sites} />
+        </>
+    );
 }
 
 let room: TestRoom | undefined;

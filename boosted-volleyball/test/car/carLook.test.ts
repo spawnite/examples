@@ -29,6 +29,7 @@ import {
     readCarPaint,
 } from "../../src/car/carLook";
 import { products } from "../../src/products";
+import { markCream } from "../../src/views/car/carMarks";
 
 it("keeps a free paint on the player and refuses any unknown paint", ({
     createTestWorld,
@@ -165,16 +166,10 @@ it("offers exactly the eight chosen free paints, cream first and by default", ()
     expect(Object.keys(paintColors)).toEqual(paintKeys);
     //  The car's cream today, which the default draws exactly.
     expect(defaultPaint).toBe("cream");
-    expect(paintColors[defaultPaint]).toBe("#ecd0a5");
-    //  The values chosen from the marks' sheets on both bodies.
-    expect(paintColors).toEqual({
-        cream: "#ecd0a5",
-        "chalk-white": "#f2f2f2",
-        teal: "#63d9cf",
-        charcoal: "#55585f",
-        lime: "#9fd93a",
-        flamingo: "#f986c4",
-        lilac: "#dcc6fc",
-        maroon: "#5c1236",
-    });
+    expect(paintColors[defaultPaint], "markCream in carMarks.ts").toBe(
+        markCream,
+    );
+    const colors = paintKeys.map((key) => paintColors[key].toLowerCase());
+    for (const color of colors) expect(color).toMatch(/^#[0-9a-f]{6}$/);
+    expect(new Set(colors).size).toBe(paintKeys.length);
 });

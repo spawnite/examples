@@ -14,6 +14,7 @@ import {
     Text,
     TransformTrait,
     useCharacter,
+    useMessage,
     useWorld,
     findGroundHeight,
     findGroundUnder,
@@ -45,6 +46,8 @@ import {
 import { findGoalRoute } from "./goalRoute";
 import { KitStillContext } from "./kitMesh";
 import { useSayingPlace } from "./sayingPlace";
+
+import { villageGuideMessages } from "./guideMessages";
 
 //  A first session's guide that shows the one next thing in the world and
 //  never takes control, as Hay Day's pointing hand and Stardew Valley's
@@ -841,6 +844,13 @@ export function GoalChapterRow({ title, pips }: GoalChapter) {
         )
         .join("");
     const done = pips.filter(Boolean).length;
+    const progress = useMessage(
+        villageGuideMessages["village.guide.chapterProgress"],
+        {
+            done: String(done),
+            total: String(pips.length),
+        },
+    );
     return (
         <Row
             gap="sm"
@@ -849,7 +859,7 @@ export function GoalChapterRow({ title, pips }: GoalChapter) {
             <Text size="xs" className="text-inherit opacity-80">
                 {title}
             </Text>
-            <Row role="img" aria-label={`${done} of ${pips.length} done`}>
+            <Row role="img" aria-label={progress}>
                 <Text size="sm" className="tracking-[0.2em] text-inherit">
                     {glyphs}
                 </Text>

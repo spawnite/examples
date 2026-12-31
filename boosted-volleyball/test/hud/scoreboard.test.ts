@@ -18,6 +18,15 @@ import { tuningDefaults } from "../../src/tuning/defaults";
 //  The score display's model: each side's points, touches left and serve,
 //  and what the centre tile shows.
 
+const firstToSeven = {
+    ...tuningDefaults,
+    pointsToWin: 7,
+    pointsCap: 9,
+    winBy: 2,
+    serveClockSeconds: 8,
+    sideClockSeconds: 0,
+};
+
 const record = {
     phase: MatchPhase.Playing,
     orange: 3,
@@ -28,18 +37,21 @@ const record = {
 };
 
 describe("readScoreSides", () => {
-    it("counts the touches of the side that holds the count", () => {
-        const sides = readScoreSides(
-            record,
-            { touches: 2, countSide: Side.Blue },
-            tuningDefaults,
-        );
-        expect(sides[Side.Blue].touchesLeft).toBe(1);
-        expect(sides[Side.Orange].touchesLeft).toBe(3);
-        expect(sides[Side.Orange].touchesPerSide).toBe(3);
-        expect(sides[Side.Orange].points).toBe(3);
-        expect(sides[Side.Blue].points).toBe(2);
-    });
+    it.each([3, 4])(
+        "counts two touches against a limit of %i",
+        (touchesPerSide) => {
+            const sides = readScoreSides(
+                record,
+                { touches: 2, countSide: Side.Blue },
+                { ...tuningDefaults, touchLimit: 1, touchesPerSide },
+            );
+            expect(sides[Side.Blue].touchesLeft).toBe(touchesPerSide - 2);
+            expect(sides[Side.Orange].touchesLeft).toBe(touchesPerSide);
+            expect(sides[Side.Orange].touchesPerSide).toBe(touchesPerSide);
+            expect(sides[Side.Orange].points).toBe(3);
+            expect(sides[Side.Blue].points).toBe(2);
+        },
+    );
 
     it("marks the serving side, and none once the match is over", () => {
         const playing = readScoreSides(record, null, tuningDefaults);
@@ -64,8 +76,11 @@ describe("readScoreSides", () => {
     it("never shows fewer than no touches", () => {
         const sides = readScoreSides(
             record,
-            { touches: 5, countSide: Side.Orange },
-            tuningDefaults,
+            {
+                touches: tuningDefaults.touchesPerSide + 2,
+                countSide: Side.Orange,
+            },
+            { ...tuningDefaults, touchLimit: 1 },
         );
         expect(sides[Side.Orange].touchesLeft).toBe(0);
     });
@@ -93,14 +108,26 @@ describe("readCenterClock", () => {
         rallyPhase: RallyPhase.Rally,
         secondsServing: 0,
         secondsOnSide: 0,
-        tuning: tuningDefaults,
+        tuning: firstToSeven,
     };
 
-    it("shows the points a match is played to", () => {
-        expect(readCenterClock(base)).toEqual({
+    it("shows the configured target at the start of a match", () => {
+        expect(
+            readCenterClock({
+                ...base,
+                record: { ...record, orange: 0, blue: 0 },
+                tuning: { ...tuningDefaults, sideClockSeconds: 0 },
+            }),
+        ).toEqual({
             kind: CenterKind.Target,
             label: "TO",
-            value: "7",
+            // Even from 0-0 a win needs the full margin unless the cap comes first.
+            value: String(
+                Math.min(
+                    tuningDefaults.pointsCap,
+                    Math.max(tuningDefaults.pointsToWin, tuningDefaults.winBy),
+                ),
+            ),
             isUrgent: false,
             isMatchPoint: false,
         });
@@ -143,7 +170,7 @@ describe("readCenterClock", () => {
         const clock = readCenterClock({
             ...base,
             record: { ...record, orange: 6, blue: 5 },
-            tuning: { ...tuningDefaults, winBy: 3 },
+            tuning: { ...firstToSeven, winBy: 3 },
         });
         expect(clock).toMatchObject({ label: "TO", value: "8" });
     });
@@ -195,7 +222,7 @@ describe("readCenterClock", () => {
                 blue: 4,
                 winner: Side.Orange,
             },
-            tuning: { ...tuningDefaults, pointsToWin: 9 },
+            tuning: { ...firstToSeven, pointsToWin: 9 },
         });
         expect(clock).toMatchObject({ label: "TO", value: "7" });
     });
@@ -216,13 +243,13 @@ describe("readCenterClock", () => {
         const late = readCenterClock({
             ...base,
             rallyPhase: RallyPhase.Serving,
-            secondsServing: tuningDefaults.serveClockSeconds - 0.8,
+            secondsServing: firstToSeven.serveClockSeconds - 0.8,
         });
         expect(late.isUrgent).toBe(true);
         const gone = readCenterClock({
             ...base,
             rallyPhase: RallyPhase.Serving,
-            secondsServing: tuningDefaults.serveClockSeconds + 4,
+            secondsServing: firstToSeven.serveClockSeconds + 4,
         });
         expect(gone.value).toBe("0s");
     });
@@ -255,7 +282,7 @@ describe("readCenterClock", () => {
                 rallyPhase,
                 secondsServing: gone,
                 secondsOnSide: gone,
-                tuning: { ...tuningDefaults, sideClockSeconds: 10 },
+                tuning: { ...firstToSeven, sideClockSeconds: 10 },
             });
             expect(clock.isUrgent).toBe(isUrgent);
         },
@@ -363,39 +390,34 @@ describe("readServeCall", () => {
         winner: Side | null = null,
     ) => ({ ...record, orange, blue, pointSide: last, winner });
     const { Orange, Blue } = Side;
-    const winBy3 = { ...tuningDefaults, winBy: 3 };
+    const winBy3 = { ...firstToSeven, winBy: 3 };
 
     it.each([
-        ["an early score", at(3, 2, Orange), tuningDefaults, null],
-        ["the tie before the target", at(5, 5, Blue), tuningDefaults, null],
+        ["an early score", at(3, 2, Orange), firstToSeven, null],
+        ["the tie before the target", at(5, 5, Blue), firstToSeven, null],
         [
             "the tie that first raises the target",
             at(6, 6, Blue),
-            tuningDefaults,
+            firstToSeven,
             { words: "WIN BY 2", isGold: false },
         ],
         [
             "a match point",
             at(6, 4, Orange),
-            tuningDefaults,
+            firstToSeven,
             { words: "MATCH POINT", isGold: true },
         ],
         [
             "a match point past the target",
             at(7, 6, Orange),
-            tuningDefaults,
+            firstToSeven,
             { words: "MATCH POINT", isGold: true },
         ],
-        [
-            "the second tie past the target",
-            at(7, 7, Blue),
-            tuningDefaults,
-            null,
-        ],
+        ["the second tie past the target", at(7, 7, Blue), firstToSeven, null],
         [
             "the tie the cap ends",
             at(8, 8, Blue),
-            tuningDefaults,
+            firstToSeven,
             { words: "NEXT POINT WINS", isGold: true },
         ],
         [
@@ -420,22 +442,22 @@ describe("readServeCall", () => {
         [
             "the tie with no margin past one",
             at(6, 6, Blue),
-            { ...tuningDefaults, winBy: 1 },
+            { ...firstToSeven, winBy: 1 },
             { words: "MATCH POINT", isGold: true },
         ],
         [
             "the tie where the cap is the target",
             at(6, 6, Blue),
-            { ...tuningDefaults, pointsCap: 7 },
+            { ...firstToSeven, pointsCap: 7 },
             { words: "NEXT POINT WINS", isGold: true },
         ],
         [
             "a first serve whose target already stands past the points to win",
             at(0, 0, null),
-            { ...tuningDefaults, pointsToWin: 1 },
+            { ...firstToSeven, pointsToWin: 1 },
             { words: "WIN BY 2", isGold: false },
         ],
-        ["a match already won", at(7, 4, Orange, Orange), tuningDefaults, null],
+        ["a match already won", at(7, 4, Orange, Orange), firstToSeven, null],
     ] as const)("calls %s", (_, score, tuning, call) => {
         expect(readServeCall(score, tuning)).toEqual(call);
     });

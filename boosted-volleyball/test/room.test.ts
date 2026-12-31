@@ -42,7 +42,7 @@ import {
     readTuning,
     TuningTrait,
 } from "../src/tuning/tuning";
-import { startPracticeRoom } from "./practice/practiceRoom";
+import { setPracticeTuning, startPracticeRoom } from "./practice/practiceRoom";
 
 //  The scaffold in a real room: a page that joins lands on the court in
 //  free practice, its own car standing at rest on the practice spawn, and
@@ -175,6 +175,11 @@ it(
     async () => {
         room = await startPracticeRoom({ game, seed: 1 });
         const started = room;
+        // The held ball sets the spawn positions. At 1.5 m the streamed
+        // positions round the 4 m separation down by half a micrometre.
+        await started.runAuthoritativeSystem((step) =>
+            setPracticeTuning(step, { ballRadius: 1.15 }),
+        );
         const ada = await started.joinPage({ name: "Ada", link, seed: 1 });
         const bea = await started.joinPage({ name: "Bea", link, seed: 2 });
         await started.play(1);

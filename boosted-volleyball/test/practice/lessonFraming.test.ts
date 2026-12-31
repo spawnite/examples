@@ -6,6 +6,7 @@ import {
     readEvents,
     readGameSeconds,
     readTrait,
+    setTrait,
     TransformTrait,
     type Entity,
 } from "@spawnite/engine/core";
@@ -22,7 +23,11 @@ import {
     RepOutcome,
     RepReason,
 } from "../../src/practice/activity";
-import { readTuning } from "../../src/tuning/tuning";
+import {
+    findTuningEntity,
+    readTuning,
+    TuningTrait,
+} from "../../src/tuning/tuning";
 import { readCarOutline } from "../../src/views/car/drawnCar";
 import { arePointsInFrame, readBallTop } from "../views/carFrame";
 import { createLessonEye, readOnScreen, stepLessonEye } from "./lessonEye";
@@ -80,7 +85,18 @@ async function watch(
     hits.length = 0;
     open = await openLessonRoom({ testPlugins: [hitLog()] });
     const play = open;
+    // At 1.25 m Lift misses the margin and Kai loses the handoff.
+    await play.room.runAuthoritativeSystem((step) => {
+        const record = findTuningEntity(step.world);
+        if (!record) throw new Error("No tuning record.");
+        // Kai needs the five-second boost bar for the approach.
+        setTrait(step, record, TuningTrait, {
+            ballRadius: 1.15,
+            boostSeconds: 5,
+        });
+    });
     await play.start(lessonId);
+    expect(readTuning(play.room.world).ballRadius).toBeCloseTo(1.15, 5);
     const eye = createLessonEye();
     let last = readGameSeconds(play.room.world);
     let isPlaced = true;

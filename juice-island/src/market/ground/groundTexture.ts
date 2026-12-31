@@ -62,12 +62,9 @@ function readBlade(x: number, y: number, lean: number, length: number) {
     return 1.9 * (1 - 0.8 * along) + 0.5 - away;
 }
 
-/** Cloudy patches, grass tufts, pebbles and the bright web that sun makes
- * on shallow water, one to a channel. The ground and the sea share it. */
+/** Cloudy patches, grass tufts and pebbles in the red, green and blue channels. */
 export function createGroundTexture() {
     const pixels = new Uint8Array(4 * size * size);
-    // The nearest and second nearest of one point in each cell of a grid.
-    const cells = 7;
     for (let row = 0; row < size; row++)
         for (let column = 0; column < size; column++) {
             const u = column / size;
@@ -76,28 +73,11 @@ export function createGroundTexture() {
                 0.56 * readNoise(u, v, 4, 11) +
                 0.29 * readNoise(u, v, 9, 23) +
                 0.15 * readNoise(u, v, 21, 37);
-            let first = 9;
-            let second = 9;
-            const cellX = Math.floor(u * cells);
-            const cellY = Math.floor(v * cells);
-            for (let y = cellY - 1; y <= cellY + 1; y++)
-                for (let x = cellX - 1; x <= cellX + 1; x++) {
-                    const wrapX = (x + cells) % cells;
-                    const wrapY = (y + cells) % cells;
-                    const away = Math.hypot(
-                        x + hashPoint(wrapX, wrapY, 3) - u * cells,
-                        y + hashPoint(wrapX, wrapY, 5) - v * cells,
-                    );
-                    if (away < first) [first, second] = [away, first];
-                    else second = Math.min(second, away);
-                }
             const at = 4 * (row * size + column);
             pixels[at] = Math.round(
                 255 * MathUtils.clamp((cloud - 0.22) / 0.56, 0, 1),
             );
-            pixels[at + 3] = Math.round(
-                255 * (1 - MathUtils.smoothstep(second - first, 0.02, 0.22)),
-            );
+            pixels[at + 3] = 255;
         }
     for (let index = 0; index < 46; index++) {
         const length = 7 + 5 * hashPoint(index, 4, 7);
@@ -131,7 +111,6 @@ export function createGroundTexture() {
     texture.minFilter = LinearMipmapLinearFilter;
     texture.magFilter = LinearFilter;
     texture.generateMipmaps = true;
-    texture.anisotropy = 4;
     texture.needsUpdate = true;
     return texture;
 }

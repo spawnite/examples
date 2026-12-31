@@ -231,7 +231,8 @@ describe("a wall in its way", () => {
 
 describe("stopping", () => {
     it("brings a car at full boost to rest within a second", () => {
-        const drive = startDrive();
+        // The braking check needs a full second of boost to reach 15 m/s.
+        const drive = startDrive({ boostSeconds: 5 });
         run(drive, ticksIn(1), { boost: true, throttle: 1 });
         expect(readGroundSpeed(drive.car)).toBeGreaterThan(15);
         steer(drive, ticksIn(1), (each, into) =>

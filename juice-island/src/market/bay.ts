@@ -12,7 +12,7 @@ import { hashPoint, type Scatter } from "../views/scatter";
 import type { Point } from "../views/woodwork";
 import { beachProps } from "./ground/beachProps";
 import { layMarketRim, layOpenRim } from "./grove/rim";
-import { marketSpots } from "./layout";
+import { ferryHull, marketSpots } from "./layout";
 import {
     eastShore,
     homeShore,
@@ -311,16 +311,13 @@ function raiseBeach(geometry: BufferGeometry, ground: IslandGround) {
     });
 }
 
-// The pale lip partly covers the beach. Colour beneath it falls off
-// through the mint shallows into a deep blue beyond the ferry.
+// Let the shader lay the surf across a continuous gradient. The same
+// rings carry the distance to the sand as the east shore moves.
 const bands = [
     [-1.7, "#ffeac3"],
-    [-0.24, "#fbfff0"],
-    [0.28, "#edffff"],
-    [0.4, "#8de6cc"],
-    [0.56, "#5ed4bd"],
-    [0.74, "#9aeddf"],
-    [0.94, "#5ad5c3"],
+    [-0.24, "#a9edcf"],
+    [0.28, "#83e8cb"],
+    [0.94, "#59d9c2"],
     [1.4, "#50d5be"],
     [2, "#3ac9bf"],
     [2.8, "#31c5c1"],
@@ -373,29 +370,21 @@ function* layBay(paint: Paint, { outline, centre }: BayOptions) {
             const from = MathUtils.clamp(x, bayCentre, centre);
             const along = Math.hypot(x - from, z);
             const noise = hashPoint(x, z, row) - 0.5;
-            const foam =
-                0.23 * Math.sin(x * 2.7 + z * 3) +
-                0.1 * Math.cos(x * 4 - z * 2.1);
             const width =
-                distance < 1
-                    ? // Calm the last ring, or a crest passes the one outside.
-                      distance +
-                      foam * (row < 2 ? 0.35 : distance > 0.9 ? 0.6 : 1)
-                    : distance + 0.14 * Math.cos(x + distance) + 0.08 * noise;
+                distance + 0.1 * Math.cos(x + distance) + 0.06 * noise;
             const radius = 1 + width / along;
             const seaX = (x - from) * radius + from;
             const seaZ = z * radius;
             const swell =
                 Math.sin(seaZ * 2.9 + Math.sin(seaX * 0.83)) *
                 Math.cos(seaX * 0.79 + seaZ * 1.6);
-            const light =
-                row === 5 ? 0.9 + 0.25 * Math.sin(x * 3 + z * 1.7) : 1;
-            tint.copy(base).multiplyScalar(
-                light + 0.055 * noise + 0.115 * swell,
-            );
+            tint.copy(base).multiplyScalar(1 + 0.055 * noise + 0.115 * swell);
             const pier = Math.abs(seaX + 14.3) - 1.3;
             const hull =
-                Math.hypot((seaX + 11.8) / 1.4, (seaZ + 12.7) / 2.7) - 1;
+                Math.hypot(
+                    (seaX - ferryHull[0]) / 1.4,
+                    (seaZ - ferryHull[1]) / 2.7,
+                ) - 1;
             const shade = Math.min(Math.max(pier, -seaZ - 13.6), hull);
             if (seaZ < 0)
                 tint.multiplyScalar(

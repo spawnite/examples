@@ -9,6 +9,7 @@ import {
     ProjectileAim,
     readCastProgress,
     startCast,
+    type CastRefusalReason,
 } from "@spawnite/engine/abilities";
 import {
     findCooldown,
@@ -390,7 +391,7 @@ export function tryClaw(
     step: AuthoritativeStep,
     shade: Entity,
     { target, mayStrike }: ClawOptions,
-): ClawAttempt | Refusal {
+): ClawAttempt | CastRefusalReason {
     if (shade.has(CastingTrait)) {
         //  The Pine's boss's slam, once begun, lands round its centre
         //  whoever its target is by then, and the ward's hit rule spares

@@ -47,6 +47,13 @@ export const marketSpots = {
     ferry: [-14.2, -13.5],
 } as const satisfies Record<string, MarketSpot>;
 
+/** The hull sits alongside the ferry landing. */
+export const ferryHull: MarketSpot = [
+    marketSpots.ferry[0] + 2.46,
+    marketSpots.ferry[1] + 0.85,
+];
+export const ferryRollSpeed = 1.75;
+
 /** Whether a player stands near enough to collect the coins on the checkout.
  * The coins lie at the counter's west end, so the whole counter counts, the
  * same from every side. */

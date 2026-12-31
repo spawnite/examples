@@ -49,11 +49,23 @@ function lockedOut(setReadyAtSeconds = 0) {
 
 describe("the local player locked out by their own touch", () => {
     it("draws nothing at the ball, and shows the rule on the set key and the teammate", () => {
+        world.spawn(TuningTrait({ ...tuningDefaults, touchesPerSide: 3 }));
         expect(lockedOut()).toMatchObject({
             isBallMarked: false,
             mate: MateMode.Must,
             setKey: { state: SetKeyState.Locked },
         });
+    });
+
+    it("dims the teammate and fills the only pip when the ball must cross after one touch", () => {
+        world.spawn(TuningTrait({ ...tuningDefaults, touchesPerSide: 1 }));
+        const match = lockedOut();
+        expect(match).toMatchObject({
+            mate: MateMode.Dim,
+            pips: { used: 1, total: 1, isFull: true },
+            setKey: { state: SetKeyState.Locked },
+        });
+        expect(match?.pips?.ownAt).toBeUndefined();
     });
 
     it("draws the crossed ball at the ball only where the look's switch is on", () => {
@@ -124,11 +136,18 @@ describe("the set key at the serve", () => {
 
 describe("the local player's own touch on the pips", () => {
     it("marks the touch that locked the player out", () => {
+        world.spawn(TuningTrait({ ...tuningDefaults, touchesPerSide: 3 }));
         expect(lockedOut()?.pips).toMatchObject({ used: 1, ownAt: 0 });
     });
 
     it("marks nothing where touching twice is no fault", () => {
-        world.spawn(TuningTrait({ ...tuningDefaults, doubleTouchFault: 0 }));
+        world.spawn(
+            TuningTrait({
+                ...tuningDefaults,
+                touchesPerSide: 3,
+                doubleTouchFault: 0,
+            }),
+        );
         expect(lockedOut()?.pips?.ownAt).toBeUndefined();
     });
 });

@@ -224,7 +224,6 @@ function paintFlags() {
     }
     const map = new CanvasTexture(canvas);
     map.colorSpace = SRGBColorSpace;
-    map.anisotropy = 4;
     return map;
 }
 

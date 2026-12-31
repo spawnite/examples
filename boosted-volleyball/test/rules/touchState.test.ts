@@ -22,7 +22,7 @@ import { tuningDefaults } from "../../src/tuning/defaults";
 //  step reads the state each car sees.
 
 const { Orange, Blue } = Side;
-const rules = readRefereeRules(tuningDefaults);
+const rules = readRefereeRules({ ...tuningDefaults, touchesPerSide: 3 });
 
 /** Cars by name: ada and bea play orange, cal and dee blue. */
 const [ada, bea, cal, dee] = ["ada", "bea", "cal", "dee"];

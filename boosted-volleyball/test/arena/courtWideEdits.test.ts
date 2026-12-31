@@ -153,7 +153,7 @@ it("refuses a ball radius, a rebuilding preset, Rebuild arena and that court's c
         await create(
             sendCommand(made.world, tuning.commands.setTuning, {
                 key: "ballRadius",
-                value: before + 0.2,
+                value: before === 1 ? 1.2 : 1,
             }),
         ),
         await create(

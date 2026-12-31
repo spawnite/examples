@@ -38,7 +38,8 @@ import { readBestSeat } from "../../src/rules/stats";
 import { Court } from "../../src/scenes/Court";
 import { readTuning } from "../../src/tuning/tuning";
 import { timeout } from "../ball/hitRoom";
-import { startPracticeRoom } from "../practice/practiceRoom";
+import { referenceJump } from "../car/simulate";
+import { setPracticeTuning, startPracticeRoom } from "../practice/practiceRoom";
 
 //  A winning bot's celebration as a timeline, in seconds since the line-up
 //  placed the cars: nothing at first, then a jump, a double jump or a lift on the spot
@@ -125,6 +126,9 @@ describe("the winning bots in a match's end", () => {
             const started = room;
             await started.play(0.2);
             await started.runAuthoritativeSystem((step) => {
+                // The close-up is timed for this jump. At 8 m/s a winner
+                // is still airborne when the camera moves in.
+                setPracticeTuning(step, referenceJump);
                 for (const sign of [-1, 1] as const)
                     for (const role of [BotRole.Front, BotRole.Back])
                         addBot(step, { role, sign });

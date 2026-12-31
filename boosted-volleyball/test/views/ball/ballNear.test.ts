@@ -13,7 +13,6 @@ import {
 import { describe, expect, it } from "vitest";
 import { carSize } from "../../../src/car/car";
 import models from "../../../src/models.json";
-import { tuningDefaults } from "../../../src/tuning/defaults";
 import {
     outlineLeastPixels,
     outlineMostPixels,
@@ -39,20 +38,21 @@ it("hides the ball while the eye is within its surface and shows it whole furthe
     }
 });
 
-it("is mostly gone by where it spans the frame's height", () => {
+it("is mostly gone at 0.9 and 1.15 m by where it spans the frame's height", () => {
     const halfHeight = MathUtils.degToRad(createLens().fov / 2);
     const { distance } = useCameraSettings.getInitialState();
-    for (const size of [tuningDefaults.ballRadius, radius])
+    for (const size of [0.9, radius])
         expect(
             readBallShown(size / Math.sin(halfHeight), size, distance),
         ).toBeLessThan(0.35);
 });
 
 //  The Camera settings' nearest and furthest distance, and the default.
+// At 1.25 m the ball fades on the roof with the camera 1.5 m back.
 it.for([1.5, 2, 2.85, 5])(
-    "shows a ball at rest on the car's roof whole with the camera %s m behind",
+    "shows a 1.15 m ball at rest on the car's roof whole with the camera %s m behind",
     (distance) => {
-        const size = tuningDefaults.ballRadius;
+        const size = radius;
         for (const height of [0.4, 1.25, 2.5]) {
             const onRoof = Math.hypot(distance, height - carSize[1] / 2 - size);
             expect(readBallShown(onRoof, size, distance)).toBe(1);
@@ -60,8 +60,8 @@ it.for([1.5, 2, 2.85, 5])(
     },
 );
 
-it("keeps a ball whole out to a near camera's own distance, though it fills the frame there", () => {
-    const size = tuningDefaults.ballRadius;
+it("keeps a 1.15 m ball whole out to a near camera's own distance, though it fills the frame there", () => {
+    const size = radius;
     const spansFrame =
         size / Math.sin(MathUtils.degToRad(createLens().fov / 2));
     expect(readBallShown(spansFrame, size, 1.5)).toBe(1);

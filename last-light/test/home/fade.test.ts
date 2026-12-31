@@ -1081,12 +1081,13 @@ it("holds a returning wall gone while its keeper's only ways out lie past the fa
     const now = pass(made, start, homeFadeAfterSeconds + homeFadeSeconds + 0.2);
     const wallAt = home.wall.get(TransformTrait)!.position.clone();
     const wallTurn = home.wall.get(TransformTrait)!.rotation.clone();
-    //  Crates no sweep takes along both faces of the 0.2 m wall, 0.3 m off
-    //  its middle and 1.4 m thick, so the ways out across it lead into or
-    //  past them, 2 m on. What is left is over its 3 m top and past its
-    //  ends, 2 m along: each further than a return moves a keeper.
+    //  Crates no sweep takes along both faces of the 0.2 m wall, 0.37 m off
+    //  its middle, so a keeper 0.7 m wide stands between them, and 1.4 m
+    //  thick, so the ways out across it lead into or past them, 2 m on. What
+    //  is left is over its 3 m top and past its ends, 2 m along: each further
+    //  than a return moves a keeper.
     for (const side of [-1, 1]) {
-        const position = new Vector3(side * 1, 0, 0)
+        const position = new Vector3(side * 1.07, 0, 0)
             .applyQuaternion(wallTurn)
             .add(wallAt);
         spawn(requireAuthority(made.world), {

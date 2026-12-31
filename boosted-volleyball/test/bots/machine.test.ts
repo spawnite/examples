@@ -124,13 +124,20 @@ describe("the set against the court", () => {
     });
 
     it("launches at least a radius under the apex when the roof stands over the launch height", () => {
+        // A small ball clears this roof without lowering the launch.
+        const ballRadius = 1.15;
         const set = readMachineSet(
-            { ...tuningDefaults, machineLaunchHeight: 6, setRise: 3 },
+            {
+                ...tuningDefaults,
+                ballRadius,
+                machineLaunchHeight: 6,
+                setRise: 3,
+            },
             -1,
             { ...court, roofHeight: 8 },
         );
-        const ceiling = 8 - 2 * radius;
-        expect(set.position.y).toBeCloseTo(ceiling - radius, 6);
+        const ceiling = 8 - 2 * ballRadius;
+        expect(set.position.y).toBeCloseTo(ceiling - ballRadius, 6);
         expect(set.apex).toBeCloseTo(ceiling, 2);
         expect(set.velocity.y).toBeGreaterThan(1);
         expect(set.limits).toEqual([

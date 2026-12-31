@@ -8,7 +8,7 @@ A game on Spawnite, written by `spawnite create` from the example template.
 - Read a page from the path in the index; it matches the installed engine.
 - The engine's types are in `.d.ts` files in folders under `node_modules/@spawnite/engine/dist/` and `node_modules/@spawnite/engine/readable/`, where an entry such as `@spawnite/engine/matches` keeps its own, so search both: `grep -rn Name node_modules/@spawnite/engine/dist node_modules/@spawnite/engine/readable --include='*.d.ts'`. Quote the pattern, or zsh expands it. In PowerShell, which has no `grep`: `Get-ChildItem node_modules\@spawnite\engine\dist, node_modules\@spawnite\engine\readable -Recurse -Filter *.d.ts | Select-String -CaseSensitive Name`.
 - With the Spawnite MCP: `list_wiki`, `search_wiki`, `read_wiki`.
-- Run `pnpm run check` before you say a step is done: it runs `tsc` and Oxlint with the engine's rules. A type error fails it; each finding is a warning that names the engine export to use, so use it unless the game needs its own way.
+- Run `pnpm run check` before you say a step is done. It checks types, lint and message catalogs. Fix the errors it reports.
 - [wiki/index.md](wiki/index.md) maps this game's folders: read it before you add a file, and keep it true when you add a folder.
 - While you work, run the test files you changed with `pnpm run test <file>`. Before publishing, run all tests with `pnpm run test`, which can take many minutes for a large game.
 - A `ponytail:` comment marks a deliberate limit and names what would lift it. Write one where you leave a limit on purpose.
@@ -23,7 +23,7 @@ When your session has no Spawnite tools, say so to the creator in one sentence b
 
 1. Say what done looks like before you build.
     - For a rule, write the test first and watch it fail.
-    - For a look, write one sentence and pick the camera you will shoot from. If the game has a shot list and no reference yet, take a baseline before you edit. Start a headless playtest as in step 3 and check the opening view with `screenshot`. Call `compare_shots` with `accept: true` and open the reference images it names. Leave out `session` when the screenshot used `start_playtest`. With no `session` and none running, `compare_shots` starts a session of its own and stops it after, which a room game's shots need, or use a fresh `director` session for each accept or compare.
+    - For a look, write one sentence and pick the camera you will shoot from. If the game has a shot list and no reference yet, take a baseline before you edit. Start a headless playtest as in step 3 and check the opening view with `screenshot`. Call `compare_shots` with `accept: true` and open the reference images it names. Leave out `session` when the screenshot used `start_playtest`. With no `session` and no `director` session running, `compare_shots` starts a session of its own beside the playtest and stops it after, which a room game's shots need, or use a fresh `director` session for each accept or compare.
         - Without the MCP, run `pnpm exec spawnite play start`, then `pnpm exec spawnite play compare --accept`, then `pnpm exec spawnite play stop`, and the same with `compare` in place of `compare --accept` after the edit: a room game's shots compare only after a fresh start.
         - A shot that holds something moving between runs, such as a spinning object, can fail past 1%: frame the shot away from it, or give that shot its own `share` in `test/shots.json`, such as `0.08` for 8%.
 2. Build it, and mount it in a scene.

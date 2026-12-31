@@ -17,6 +17,7 @@ registerMaps(import.meta.glob("./maps/*.json"));
 
 /** The page and the room use the same plugins and player save. */
 export const game = defineGame({
+    stylizedWater: true,
     name: "example",
     start: "lobby",
     plugins: [

@@ -15,6 +15,7 @@ import { markets } from "./market/markets";
 registerMaps(import.meta.glob("./maps/*.json"));
 
 export const game = defineGame({
+    stylizedWater: true,
     name: "juice-island",
     start: "island",
     room: defineRoom({ play: "own", noun: "island" }),

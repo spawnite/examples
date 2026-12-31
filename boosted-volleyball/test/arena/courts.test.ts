@@ -84,7 +84,7 @@ import {
     BotTrait,
     botDrivers,
 } from "../../src/bots/botDrivers";
-import { startPracticeRoom } from "../practice/practiceRoom";
+import { standDrillCourt, startPracticeRoom } from "../practice/practiceRoom";
 
 //  Each player's own practice court in the lobby room: a drill opens a
 //  court of the sender's own at the same place as the shared court, kept
@@ -1402,6 +1402,8 @@ it(
         } = await openLobby(["Ada", "Bo"], { testPlugins: [listen()] });
         close = () => room.close();
         if (!bo) throw new Error("Bo joined.");
+        await room.runAuthoritativeSystem(standDrillCourt);
+        await room.play(0.2);
         const start = sendCourtCommand(bo.world, drills.commands.startDrill, {
             drill: DrillKind.Dig,
         });

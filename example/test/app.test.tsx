@@ -3,6 +3,7 @@ import {
     cleanup,
     fireEvent,
     render,
+    renderHook,
     screen,
     within,
 } from "@testing-library/react";
@@ -23,6 +24,7 @@ import {
     loadRecast,
     RoomPlay,
     Scene,
+    useMessage,
 } from "@spawnite/engine";
 import { app } from "../src/app/app";
 //  Loaded once here, as the file is collected, so the lazy import a case
@@ -31,8 +33,8 @@ import "../src/app/devtools";
 import { openDevServerPage } from "@spawnite/engine/testing";
 import { openAppFrame } from "@spawnite/engine/testing/page";
 import { game } from "../src/game";
+import { messages } from "../src/messages";
 import { Lobby } from "../src/scenes/Lobby";
-import { climbGoal } from "../src/scenes/Platforms";
 import { stubWebSocket } from "@spawnite/testing/web-socket";
 
 //  jsdom has no WebGL, and the views are off below: see
@@ -198,6 +200,16 @@ it.runIf(playsAlone)(
     },
 );
 
+//  The creator can change the hint's wording in the message map.
+function findClimbGoal() {
+    const { result, unmount } = renderHook(() =>
+        useMessage(messages["platforms.goal"]),
+    );
+    const hint = result.current;
+    unmount();
+    return screen.findByText(hint);
+}
+
 it.runIf(playsAlone)(
     "opens Platforms on 2 in a solo lobby",
     async ({ signal }) => {
@@ -206,7 +218,7 @@ it.runIf(playsAlone)(
         const climb = await screen.findByRole("button", { name: "Platforms" });
         expect(climb).toHaveAttribute("aria-keyshortcuts", "2");
         pressNumber(2);
-        expect(await screen.findByText(climbGoal)).toBeInTheDocument();
+        expect(await findClimbGoal()).toBeInTheDocument();
     },
 );
 
@@ -222,7 +234,7 @@ it.runIf(playsAlone).for([
         name: "Platforms",
         button: 5,
         glyph: "Right bumper",
-        findOpened: () => screen.findByText(climbGoal),
+        findOpened: findClimbGoal,
         hint: "A button",
     },
 ])(

@@ -43,7 +43,7 @@ The files at the root of `src/market/` hold the rules, which run in the room. Fr
 | `layout.ts`    | Where each stand, mat, tree and machine is, in meters.                                                                                        |
 | `records.tsx`  | What the island saves, and the check a saved market must pass.                                                                                |
 
-`shore.ts` and `MarketFloor.tsx` shape the ground and the walls. `MarketBay.tsx` and `MarketBoats.tsx` draw the sea and the players' boats. `Wallet.tsx`, `UpgradeBoard.tsx` and `Friends.tsx` draw the HUD.
+`shore.ts` and `MarketFloor.tsx` shape the ground and the walls. `MarketBay.tsx` and `MarketBoats.tsx` draw the sea and the players' boats. In `ground/materials.ts`, `createSeaMaterial` feeds each ring's distance from the beach to `stylizedWater` so the surf follows the expanding shore. The ferry and its ripples share `ferryHull` and `ferryRollSpeed` in `layout.ts`. `Wallet.tsx`, `UpgradeBoard.tsx` and `Friends.tsx` draw the HUD.
 
 The following folders under `src/market/` hold the rest of what a player sees and hears:
 

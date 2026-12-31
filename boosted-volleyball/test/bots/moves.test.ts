@@ -20,6 +20,7 @@ import {
 } from "../../src/bots/moves";
 import { Side } from "../../src/rules/sides";
 import { tuningDefaults, type Tuning } from "../../src/tuning/defaults";
+import { referenceJump } from "../car/simulate";
 
 //  A kept move is the car's own motion wherever it is laid down: each is
 //  stepped again on the court, at headings off the one it was kept at, and
@@ -98,7 +99,8 @@ const presses: {
             holdTicks: 2,
             flip: { tick: 6, steer: 0, throttle: 1 },
         }),
-        part: { rollTorqueSeconds: 2, carGravity: 30 },
+        // At 2.5 m/s under this gravity, tick six misses the flip.
+        part: { ...referenceJump, rollTorqueSeconds: 2, carGravity: 30 },
         isFlip: true,
     },
     {
@@ -218,7 +220,10 @@ describe("a kept move's flip direction", () => {
 
 describe("a kept move", () => {
     it.each(shapes)("is %s wherever it is laid down", (_name, shape) => {
-        const move = recordMove(shape, tuning);
+        // At 0.5 m/s the turning run differs by 0.37 m/s
+        // when rotated. Record and replay the same airborne turn.
+        const playback = { ...tuning, ...referenceJump };
+        const move = recordMove(shape, playback);
         const frame = createMoveFrame();
         for (const yaw of [0, 0.7, 2.4, -1.9, Math.PI]) {
             const stand = {
@@ -228,11 +233,11 @@ describe("a kept move", () => {
                 faceZ: -Math.cos(yaw),
             };
             const car = createCarState(yaw, {
-                bars: tuning,
+                bars: playback,
                 at: new Vector3(stand.x, 0.17, stand.z),
                 isSprung: true,
             });
-            placeAtRest(car, tuning);
+            placeAtRest(car, playback);
             let offCentre = 0;
             let offTurn = 0;
             let offSpeed = 0;
@@ -241,7 +246,7 @@ describe("a kept move", () => {
                     car,
                     writeMoveControls(move, tick, { ...restingControls }),
                     court,
-                    tuning,
+                    playback,
                     tick / 60,
                     1 / 60,
                 );

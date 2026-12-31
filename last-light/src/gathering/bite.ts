@@ -39,6 +39,9 @@ export const toolBites = {
 /** Metres a page slides the drawn body toward or away from a trunk for the
  *  chop: a body detached further reads as sliding over the ground. */
 export const maxWarpSlide = 0.5;
+/** Metres the chop may rise or fall over its slide. A 0.5 m slide on
+ *  the controller's 50-degree walking slope changes height by about 0.6 m. */
+export const maxChopGroundOffset = 0.6;
 /** Radians a page turns the drawn body toward a trunk for the chop. */
 export const maxWarpTurnRadians = Math.PI / 3;
 

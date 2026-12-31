@@ -55,6 +55,7 @@ export function useReleasePointerFocus() {
             pointedRef.current = null;
         };
         window.addEventListener("pointerdown", note, { capture: true });
+        // oxlint-disable-next-line restricted/raw-key-listener -- ponytail: clears the remembered pointer target on any key so keyboard choices keep focus.
         window.addEventListener("keydown", forget, { capture: true });
         return () => {
             window.removeEventListener("pointerdown", note, { capture: true });

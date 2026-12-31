@@ -36,6 +36,7 @@ import { NodeResponses } from "../../src/gathering/NodeResponses";
 import { NodeKind, nodeGathers, Tool } from "../../src/gathering/resources";
 import type { HandPlacedSite } from "../../src/gathering/scatter";
 import { TakeResponses } from "../../src/gathering/TakeResponses";
+import { Floor } from "../floor";
 
 //  The gain line on a player's own page over a real room's link, at 0
 //  and 100 ms there and back: one line on each accepted strike, which the
@@ -115,7 +116,12 @@ const tree: HandPlacedSite = {
 const sites = [tree];
 
 function Stand() {
-    return <GatheringNodes sites={sites} />;
+    return (
+        <>
+            <Floor />
+            <GatheringNodes sites={sites} />
+        </>
+    );
 }
 
 let room: TestRoom | undefined;

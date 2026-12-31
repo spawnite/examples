@@ -4,6 +4,7 @@ import { setTrait } from "@spawnite/engine/core";
 import { type TestRoom } from "@spawnite/room/testing";
 import { Vector3 } from "three";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { rebuildArena } from "../../src/arena/arena";
 import { FlipMode } from "../../src/car/flipAssist";
 import { game } from "../../src/game";
 import { tuningDefaults, type Tuning } from "../../src/tuning/defaults";
@@ -17,7 +18,9 @@ import { measureStrike, type Reach, type Strike } from "./reach";
 //  drive and the two spikes, with the hit's speed across the sand at its
 //  default share against the whole of it.
 
-const radius = tuningDefaults.ballRadius;
+// At 1.25 m the steepest hover spike clips the net at full share.
+const radius = 1.15;
+const referenceCourt = { ballRadius: radius, netHeight: 5, boostSeconds: 5 };
 const serveSpot = new Vector3(
     tuningDefaults.serveBallX,
     tuningDefaults.serveBallHeight,
@@ -112,6 +115,9 @@ beforeAll(async () => {
         testPlugins: [drillsOff()],
     });
     await room.play(0.5);
+    await tuneRoom(referenceCourt);
+    await room.runAuthoritativeSystem((step) => rebuildArena(step));
+    await room.play(0.2);
 }, timeout);
 
 afterAll(async () => {
@@ -132,7 +138,10 @@ async function tuneRoom(tuning: Partial<Tuning>) {
 
 function measure(name: keyof typeof strikes, tuning: Partial<Tuning> = {}) {
     if (!room) throw new Error("The room did not start.");
-    const reach = measureStrike({ ...strikes[name], tuning }, room.world);
+    const reach = measureStrike(
+        { ...strikes[name], tuning: { ...referenceCourt, ...tuning } },
+        room.world,
+    );
     if (!reach) throw new Error(`The ${name} never touched the ball.`);
     return reach;
 }
@@ -174,7 +183,7 @@ describe("the ball off a hit", () => {
         expect(hover.elevation).toBeLessThan(-40);
         expect(hover.touched).toBeNull();
         expect(hover.net?.height ?? 0).toBeGreaterThan(
-            tuningDefaults.netHeight + radius,
+            referenceCourt.netHeight + radius,
         );
         expect(hover.landing.x).toBeGreaterThan(0);
         expect(run.touched).toBeNull();

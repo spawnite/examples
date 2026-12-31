@@ -10,6 +10,7 @@ import {
     teleport,
     Trigger,
     useAuthorityEffect,
+    useMessage,
     useWorld,
     useScenes,
     InputPrompt,
@@ -23,6 +24,7 @@ import {
 import { characters } from "@spawnite/engine/characters";
 import { BackToLobby, LobbyButton, LobbyHint } from "../hud/BackToLobby";
 import { kicks } from "../behaviours/kicks.plugin";
+import { messages } from "../messages";
 import { Platform } from "../entities/Platform";
 import { Robot } from "../entities/Robot";
 import { HintPanel, HintRow } from "../hud/HintPanel";
@@ -57,11 +59,11 @@ const summit: Position = [
     0,
 ];
 const summitRadius = 0.55;
-/** The guide's first line, which tells the player what to do here. */
-export const climbGoal = "Climb to the top";
-
 export function Platforms() {
     const [finished, setFinished] = useState(false);
+    const climbGoal = useMessage(messages["platforms.goal"]);
+    const move = useMessage(messages["controls.move"]);
+    const jump = useMessage(messages["controls.jump"]);
     return (
         <Landscape map="meadow">
             {/*  The day stands still at the hour it opens on. Take StillDay out to
@@ -87,10 +89,10 @@ export function Platforms() {
                 <Hud>
                     <HintPanel>
                         <Text>{climbGoal}</Text>
-                        <HintRow label="Move">
+                        <HintRow label={move}>
                             <InputPrompt input={characters.inputs.move} />
                         </HintRow>
-                        <HintRow label="Jump">
+                        <HintRow label={jump}>
                             <InputPrompt input={characters.inputs.jump} />
                         </HintRow>
                         <LobbyHint />
@@ -123,9 +125,11 @@ function Climber() {
 
 function SummitResult() {
     const scenes = useScenes();
+    const summit = useMessage(messages["platforms.summit"]);
+    const again = useMessage(messages["platforms.again"]);
     return (
         <Modal
-            title="You made it!"
+            title={summit}
             activationDelaySeconds={0.5}
             open
             pause
@@ -135,7 +139,7 @@ function SummitResult() {
                         variant={ButtonVariant.Accent}
                         onPress={scenes.reload}
                     >
-                        Again
+                        {again}
                     </Button>
                     <LobbyButton />
                 </>

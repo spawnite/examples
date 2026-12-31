@@ -73,7 +73,7 @@ import {
     TuningTrait,
 } from "../../src/tuning/tuning";
 import { advancePhase } from "../lobby/matchPoint";
-import { startPracticeRoom } from "../practice/practiceRoom";
+import { setPracticeTuning, startPracticeRoom } from "../practice/practiceRoom";
 /** A match's score before its first point: its countdown is the first
  *  serve's. */
 const noPoints = { orange: 0, blue: 0 };
@@ -282,7 +282,10 @@ it(
         });
         expect(held?.isHeld).toBe(true);
         expect(held?.position.x).toBeCloseTo(tuningDefaults.serveBallX, 3);
-        expect(held?.position.y).toBeCloseTo(tuningDefaults.serveBallHeight, 3);
+        expect(held?.position.y).toBeCloseTo(
+            Math.max(tuningDefaults.serveBallHeight, tuningDefaults.ballRadius),
+            3,
+        );
 
         await started.play(tuningDefaults.countdownSeconds + 0.5);
         expect(readTrait(ball, RallyTrait)?.phase).toBe(RallyPhase.Serving);
@@ -502,7 +505,8 @@ it(
 
 /** Metres across from the held serve's centre to a car's centre beside
  *  it: clear of the car's side, inside the clean reach. */
-const besideHeldBall = 1.85;
+const besideHeldBall = tuningDefaults.ballRadius + 0.7;
+const toss = { setCleanReach: 1, setReach: 1.5 };
 
 /** The room's referee record. */
 function readReferee(started: TestRoom) {
@@ -533,7 +537,8 @@ function pressSetOn(started: TestRoom, page: TestPage) {
 it(
     "lets only the server set the held serve, keeps the serve its own on its clock, and counts its next hit as the serve and the side's first touch",
     async () => {
-        const { started, ball, serverPage, partnerPage } = await openServe();
+        const { started, ball, serverPage, partnerPage } =
+            await openServe(toss);
         const carOf = (page: TestPage) => {
             const [car] = readControlled(started.world, page.player, CarTrait);
             if (!car) throw new Error("No car.");
@@ -682,7 +687,7 @@ it(
 it(
     "holds a dropped toss again at the serve spot at once, on the same serve clock and spend, with no point, and the room's lob still serves on time",
     async () => {
-        const { started, ball, serverPage } = await openServe();
+        const { started, ball, serverPage } = await openServe(toss);
         const [server] = readControlled(
             started.world,
             serverPage.player,
@@ -927,6 +932,8 @@ it(
         //  A serve cap under the car's speed, and no raise: the launch
         //  leaves slower than the car that struck it.
         const { ball, serverPage, jumpIntoBall } = await openServe({
+            // At 1.25 m this slow serve is dead by the end of the drive.
+            ballRadius: 1.15,
             serveSpeedCap: 1,
             serveRaise: 0,
         });
@@ -1037,7 +1044,10 @@ it(
             atSeconds: readGameSeconds(started.world),
         });
         expect(held?.isHeld).toBe(true);
-        expect(held?.position.y).toBeCloseTo(tuningDefaults.serveBallHeight, 3);
+        expect(held?.position.y).toBeCloseTo(
+            Math.max(tuningDefaults.serveBallHeight, tuningDefaults.ballRadius),
+            3,
+        );
     },
     timeout,
 );
@@ -1220,7 +1230,7 @@ describe("the timeout lob on the real flight", () => {
         ["the default court", {}, Side.Orange, true],
         [
             "the tallest, thickest net wall under the lowest roof",
-            { netHeight: 6, netThickness: 1, roofHeight: 10 },
+            { ballRadius: 1.15, netHeight: 6, netThickness: 1, roofHeight: 10 },
             Side.Blue,
             false,
         ],
@@ -1342,10 +1352,11 @@ it(
         await started.joinPage({ name: "Ada", link, seed: 1 });
         await started.play(0.5);
         await started.runAuthoritativeSystem((step) => {
+            setPracticeTuning(step, { countdownSeconds: 1 });
             expect(startMatch(step, { first: Side.Orange })).toBe(true);
         });
         expect(readMatch(started.world)?.isWaitingForPages).toBe(false);
-        expect(tuningDefaults.countdownSeconds).toBeLessThan(3);
+        expect(readTuning(started.world).countdownSeconds).toBeLessThan(3);
         await started.play(2.8);
         expect(readMatch(started.world)?.phase).toBe(MatchPhase.Countdown);
         await started.play(0.4);
@@ -1371,6 +1382,7 @@ describe("the first count's wait for the pages", () => {
         });
         await started.play(0.5);
         await started.runAuthoritativeSystem((step) => {
+            setPracticeTuning(step, { countdownSeconds: 1 });
             expect(startMatch(step, { first: Side.Orange })).toBe(true);
         });
         return { started, ada, kai };

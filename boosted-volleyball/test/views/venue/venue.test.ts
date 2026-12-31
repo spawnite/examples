@@ -37,7 +37,10 @@ function readBounds(piece: string) {
     return new Box3(new Vector3(...bounds.min), new Vector3(...bounds.max));
 }
 
-function readKept(width: number, length = tuningDefaults.arenaLength) {
+// The fair and its walkways were laid out around a 76 by 50 m court.
+const fairCourt = { ...tuningDefaults, arenaLength: 76, arenaWidth: 50 };
+
+function readKept(width: number, length = fairCourt.arenaLength) {
     const numbers = readArenaNumbers({
         ...tuningDefaults,
         arenaWidth: width,
@@ -61,8 +64,8 @@ it("separates the moored mast from the beach deck seen down the pier", () => {
     );
 });
 
-it("keeps every piece of the fair on the default court", () => {
-    const kept = readKept(tuningDefaults.arenaWidth);
+it("keeps every piece of the fair on the 76 by 50 m court", () => {
+    const kept = readKept(fairCourt.arenaWidth);
     expect(
         venueLayout.filter((placement) => !kept.includes(placement)),
     ).toEqual([]);
@@ -115,7 +118,7 @@ it("keeps every piece off the walkways and stands of a short, wide court", () =>
 });
 
 it("leaves out a small piece standing on a walkway between the wall and its stand", () => {
-    const numbers = readArenaNumbers(tuningDefaults);
+    const numbers = readArenaNumbers(fairCourt);
     const { front } = measureEndStands(numbers);
     const middle = (numbers.length / 2 + front) / 2;
     const crate = new Box3(
@@ -262,10 +265,7 @@ it("leaves out a palm's ring with its palm on a wider court", () => {
         );
         return kept.map(({ piece }) => piece).sort();
     };
-    expect(countAt(tuningDefaults.arenaWidth)).toEqual([
-        "palm-ring",
-        "palm-tall",
-    ]);
+    expect(countAt(fairCourt.arenaWidth)).toEqual(["palm-ring", "palm-tall"]);
     //  The palm's crown reaches over the wall, and its ring does not.
     expect(countAt(59)).toEqual([]);
 });
@@ -307,13 +307,13 @@ it("keeps the match quiet: what lights or moves by screen stays off in it", () =
 
 it("keeps the home lookout clear of a wider court", () => {
     const readBeach = (arenaWidth: number) => {
-        const numbers = readArenaNumbers({ ...tuningDefaults, arenaWidth });
+        const numbers = readArenaNumbers({ ...fairCourt, arenaWidth });
         return readLobbyPlacements(readStanding(numbers, true), numbers);
     };
     const hasLookout = (width: number) =>
         readBeach(width).some(
             ({ path }) => path === models["sunset-lookout"].path,
         );
-    expect(hasLookout(tuningDefaults.arenaWidth)).toBe(true);
+    expect(hasLookout(fairCourt.arenaWidth)).toBe(true);
     expect(hasLookout(82)).toBe(false);
 });

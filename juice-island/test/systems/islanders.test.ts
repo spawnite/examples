@@ -18,7 +18,7 @@ import "../../src/models";
 import { limeCutting } from "../../src/trail/trail";
 import { trainedCapacity } from "../../src/workers/helpers";
 import { DockHandRoutine, dockHandName } from "../../src/scenes/Islanders";
-import { join, joinWithWorker, openIsland, step } from "../island";
+import { join, joinWithWorker, openIsland, placeFloor, step } from "../island";
 
 //  The islander model keys two holds: its carry, a basket by the handle,
 //  and its carry-crate, a crate at its sides. A carrier's first container
@@ -83,6 +83,7 @@ it("holds the dock hand's crate at its sides", async () => {
 //  basket.test.ts checks.
 it("holds a player's limes by the basket's handle and hangs a bottle it carried on the back", async () => {
     const { world } = await openIsland();
+    await placeFloor(world);
     const { character } = join(world);
     const authority = requireAuthority(world);
     addCargo(authority, character, [{ cargo: lime }, { cargo: lime }]);

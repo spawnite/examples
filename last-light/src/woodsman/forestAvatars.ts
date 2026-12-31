@@ -4,6 +4,7 @@ import {
     registerAvatar,
     registerClip,
     StrafeClip,
+    type VrmBody,
 } from "@spawnite/engine";
 import {
     downedClip,
@@ -12,6 +13,7 @@ import {
     getUpSeconds,
 } from "../deep/knockout";
 import { HealItem, healClips } from "../deep/heals";
+import { maxChopGroundOffset, maxWarpSlide } from "../gathering/bite";
 import {
     chopClip,
     chopLastClip,
@@ -85,9 +87,20 @@ export const keeperClipSpeeds = {
     ),
 };
 
-registerAvatar(lanternKeeperAvatar, {
+// ponytail: The engine cannot compose a pose writer's bound with its
+// measured clip reach yet. Drop this sum once a pose writer can declare
+// its own bound. Until then, add the chop's maximum diagonal displacement
+// and 0.08 m of reaction kicks to the clips' measured 2.98 m.
+// Round up to the next centimetre because the clip reading is rounded.
+const keeperHitZoneReach =
+    Math.ceil(
+        (2.98 + Math.hypot(maxWarpSlide, maxChopGroundOffset) + 0.08) * 100,
+    ) / 100;
+
+export const keeperAvatarBody = {
     path: "assets/forest/lantern-keeper.vrm",
     scale: 1,
+    hitZoneReach: keeperHitZoneReach,
     //  The sun's cascades draw a simplified copy of his mesh, and every pass
     //  another past about 12 m, as other players see him.
     simplified: { sunShadow: true, far: true },
@@ -107,7 +120,9 @@ registerAvatar(lanternKeeperAvatar, {
         radii: { upperArm: 0.07, lowerArm: 0.06, hand: 0.05 },
         bonePrefix: "Skirt",
     },
-});
+} satisfies VrmBody;
+
+registerAvatar(lanternKeeperAvatar, keeperAvatarBody);
 
 //  His idle, 7.5 s, keyed by scripts/woodsman/clips.py over the library's
 //  Idle_Loop on his rig, slowed to two breaths and turned square: each

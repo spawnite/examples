@@ -60,7 +60,7 @@ function expectFair({
 
 describe("the hanging ball's fit", () => {
     it("flags a ball held inside a wide top edge, so its clearance check can fail", () => {
-        //  A high ball 3 m from a short court's end, under a low roof.
+        //  A ball of radius 1.15 m held 3 m from a short court's end, under a low roof.
         const court = {
             ...readArenaNumbers(tuningDefaults),
             length: 32,
@@ -70,7 +70,7 @@ describe("the hanging ball's fit", () => {
         };
         expect(
             measureClearance(court, new Vector3(-12.9913, 8, 0)),
-        ).toBeLessThan(tuningDefaults.ballRadius);
+        ).toBeLessThan(1.15);
     });
 
     it.for([

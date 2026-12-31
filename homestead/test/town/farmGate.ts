@@ -44,16 +44,10 @@ export const sendFromFarm = (
     opened.runAuthoritativeSystem((step) =>
         transact(step, () => {
             const playerId = readPlayerId(page.player);
-            const queued = deliver(
-                step,
-                farmGates.for(playerId),
-                townBags.for(playerId),
-                {
-                    deposit: farmToTown,
-                    id,
-                    payload: load,
-                },
-            );
-            if (!queued.isQueued) throw new Error(queued.refusal);
+            deliver(step, farmGates.for(playerId), townBags.for(playerId), {
+                deposit: farmToTown,
+                id,
+                payload: load,
+            });
         }),
     );

@@ -32,6 +32,13 @@ import { TuningTrait } from "../../../src/tuning/tuning";
 //  caption names the scorer the room credited, or the fault.
 
 let world: ReturnType<typeof createGameWorld>;
+const firstToSeven = {
+    ...tuningDefaults,
+    pointsToWin: 7,
+    pointsCap: 9,
+    winBy: 2,
+    countdownSeconds: 1,
+};
 beforeEach(() => {
     world = createGameWorld(game);
 });
@@ -129,6 +136,7 @@ function beforeServe(
         blue: 1,
     },
 ) {
+    world.spawn(TuningTrait(firstToSeven));
     const car = world.spawn(CarTrait, SideTrait({ side: Side.Orange }));
     const mate = world.spawn(
         CarTrait,
@@ -233,6 +241,7 @@ describe("the winning point's beat", () => {
 describe("the count before the first serve", () => {
     /** The match's first countdown, `since` seconds in. */
     function firstCount(since: number, isWaitingForPages = false) {
+        world.spawn(TuningTrait(firstToSeven));
         world.spawn(
             MatchTrait({
                 phase: MatchPhase.Countdown,
@@ -267,6 +276,7 @@ describe("the count before the first serve", () => {
     );
 
     it("names the serving side in its colour's word", () => {
+        world.spawn(TuningTrait(firstToSeven));
         world.spawn(
             MatchTrait({
                 phase: MatchPhase.Countdown,
@@ -287,6 +297,7 @@ describe("the count before the first serve", () => {
     /** The first count, 0.5 s in, with the local player beside a
      *  teammate named `mateName` who serves. */
     function mateServes(mateName: string) {
+        world.spawn(TuningTrait(firstToSeven));
         const car = world.spawn(CarTrait, SideTrait({ side: Side.Orange }));
         const mate = world.spawn(
             CarTrait,
@@ -325,6 +336,7 @@ describe("the count before the first serve", () => {
     });
 
     it("tells the local server it is their serve", () => {
+        world.spawn(TuningTrait(firstToSeven));
         const car = world.spawn(CarTrait, SideTrait({ side: Side.Orange }));
         addPlayer(world, { name: "Ada", controlled: car });
         world.spawn(
@@ -357,7 +369,7 @@ describe("the count before the first serve", () => {
             rules = {},
         }: { isStruck?: boolean; rules?: Partial<Tuning> } = {},
     ) {
-        world.spawn(TuningTrait({ ...tuningDefaults, ...rules }));
+        world.spawn(TuningTrait({ ...firstToSeven, ...rules }));
         const car = world.spawn(CarTrait, SideTrait({ side: Side.Orange }));
         const mate = world.spawn(
             CarTrait,
@@ -453,7 +465,7 @@ describe("the count before the first serve", () => {
      *  on the page's clock, which its predicted car lets go on before the
      *  room's Playing reaches it. */
     function pastTheCount(serving: "local" | "mate", past: number) {
-        world.spawn(TuningTrait(tuningDefaults));
+        world.spawn(TuningTrait(firstToSeven));
         const car = world.spawn(CarTrait, SideTrait({ side: Side.Orange }));
         const mate = world.spawn(
             CarTrait,
@@ -469,7 +481,7 @@ describe("the count before the first serve", () => {
         );
         const count = readCountdownSeconds(
             { orange: 0, blue: 0 },
-            tuningDefaults,
+            firstToSeven,
         );
         world.spawn(
             MatchTrait({
@@ -501,7 +513,7 @@ describe("the count before the first serve", () => {
     );
 
     it("drops a later count's number on the page's clock as its car lets go", () => {
-        world.spawn(TuningTrait(tuningDefaults));
+        world.spawn(TuningTrait(firstToSeven));
         const car = world.spawn(CarTrait, SideTrait({ side: Side.Orange }));
         addPlayer(world, { name: "Ada", controlled: car });
         world.spawn(
@@ -511,7 +523,7 @@ describe("the count before the first serve", () => {
         world.spawn(
             MatchTrait({
                 phase: MatchPhase.Countdown,
-                phaseAtSeconds: -(tuningDefaults.countdownSeconds + 0.1),
+                phaseAtSeconds: -(firstToSeven.countdownSeconds + 0.1),
                 orange: 1,
                 blue: 0,
             }),

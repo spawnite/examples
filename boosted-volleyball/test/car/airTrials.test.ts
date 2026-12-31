@@ -11,7 +11,7 @@ import {
     tuningDefaults,
     type Tuning,
 } from "../../src/tuning/defaults";
-import { readKeys } from "./simulate";
+import { readKeys, referenceJump } from "./simulate";
 import {
     runSprung,
     spawnHeight,
@@ -405,7 +405,12 @@ describe("flips in the air", () => {
     });
 
     it("double jumps on a press with no direction, as with one flip", () => {
-        const drive = startSprung({ airFlips: 2, secondActionWindow: 0 });
+        // At 0.5 m/s the car can land before the second press.
+        const drive = startSprung({
+            ...referenceJump,
+            airFlips: 2,
+            secondActionWindow: 0,
+        });
         runSprung(drive, ticksIn(0.5));
         runSprung(drive, ticksIn(0.1), { jump: true });
         runSprung(drive, ticksIn(0.1));

@@ -1,3 +1,4 @@
+import { setFixedAnisotropy } from "@spawnite/engine";
 import { cosine, sine } from "@spawnite/engine/core";
 import { useEffect, useMemo } from "react";
 import {
@@ -74,7 +75,9 @@ function makePadSheet(
     }
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
-    return texture;
+    // ponytail: keep the pad at 0.2.5's rate until the deck can mark
+    // its paint as decoration.
+    return setFixedAnisotropy(texture, 1);
 }
 
 /** Light added over the scene, both faces drawn in one pass: added light
@@ -128,7 +131,9 @@ function makeFinishBand(along: number) {
     texture.colorSpace = SRGBColorSpace;
     texture.wrapS = RepeatWrapping;
     texture.repeat.set(along / (2 * bandCheck), 1);
-    return texture;
+    // ponytail: keep the checks at 0.2.5's rate until the deck can
+    // mark the band as decoration.
+    return setFixedAnisotropy(texture, 1);
 }
 
 /** The finish deck's band: its top edge lit and checks down each side,

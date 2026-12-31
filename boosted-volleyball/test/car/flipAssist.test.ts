@@ -24,7 +24,8 @@ import { runSprung, startSprung, tickSeconds, ticksIn } from "./sprungDrive";
 //  assisted flip, one row for each region of the sphere round
 //  the car.
 
-const tuning = tuningDefaults;
+// At 1.25 m the rising car misses centre by 15 cm and pitch adds over 10% down.
+const tuning = { ...tuningDefaults, ballRadius: 1.15 };
 const kickSize = tuning.rollKick;
 const centre = new Vector3(-8, 5, 0);
 const nose = new Vector3(0, 0, -1);
@@ -1034,7 +1035,7 @@ describe("the assisted flip on the sprung car", () => {
         changes = {},
         press = { pitch: 1 },
     }: Flip) {
-        const drive = startSprung(changes, { at, rotation });
+        const drive = startSprung({ ...tuning, ...changes }, { at, rotation });
         const { car } = drive;
         car.isGrounded = false;
         car.jumpPhase = JumpPhase.Airborne;

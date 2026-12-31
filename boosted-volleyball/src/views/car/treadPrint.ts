@@ -63,7 +63,6 @@ export function readTreadPrint() {
     print.generateMipmaps = true;
     print.minFilter = LinearMipmapLinearFilter;
     print.magFilter = LinearFilter;
-    print.anisotropy = 8;
     print.needsUpdate = true;
     return print;
 }

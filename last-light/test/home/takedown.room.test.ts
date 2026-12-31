@@ -109,6 +109,11 @@ it(
     async () => {
         const opened = await startTestRoom({ game, scene: () => null });
         room = opened;
+        //  Before the players, who fall where nothing is under them.
+        await opened.runAuthoritativeSystem((step) => {
+            const ground = spawn(step, roomGround, { position: [0, -0.5, 0] });
+            addTrait(step, ground, GroundTrait, { surface: flatSurface });
+        });
         const ada = await opened.joinPage({ name: "Ada" });
         const cy = await opened.joinPage({ name: "Cy" });
         const adaId = readPlayerId(ada.player);
@@ -120,12 +125,6 @@ it(
         const cellZ = readCellAt(feet.z);
         const level = readNearestLevel(feet.y);
 
-        await opened.runAuthoritativeSystem((step) => {
-            const ground = spawn(step, roomGround, {
-                position: [feet.x, feet.y - 0.5, feet.z],
-            });
-            addTrait(step, ground, GroundTrait, { surface: flatSurface });
-        });
         await opened.play(0.1);
 
         const { chest, kiln } = await opened.runAuthoritativeSystem((step) => {

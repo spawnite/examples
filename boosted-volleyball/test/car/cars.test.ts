@@ -24,7 +24,8 @@ import { game } from "../../src/game";
 import { Court } from "../../src/scenes/Court";
 import { tuningDefaults } from "../../src/tuning/defaults";
 import { driveTheLoop, holdControls, loopSeconds } from "./driving";
-import { startPracticeRoom } from "../practice/practiceRoom";
+import { referenceJump } from "./simulate";
+import { setPracticeTuning, startPracticeRoom } from "../practice/practiceRoom";
 
 //  The car in a real room: a page that drives every verb through the
 //  scripted loop at 150 ms with jitter, predicted on the page, and the room
@@ -88,13 +89,15 @@ it(
         //  The spawn's mirror on the far half, facing the net, so the loop
         //  keeps its room and the net's barrier keeps the car from Free
         //  play's ball, held 7 m ahead of the spawn.
-        await room.runAuthoritativeSystem((step) =>
+        await room.runAuthoritativeSystem((step) => {
+            // At a jump speed of 2.5 m/s the loop peaks at 2.71 m.
+            setPracticeTuning(step, referenceJump);
             resetCar(step, car, {
                 x: -tuningDefaults.practiceSpawnX,
                 z: tuningDefaults.practiceSpawnZ,
                 yaw: Math.PI / 2,
-            }),
-        );
+            });
+        });
         await room.play(1);
         //  The page keeps the car's pose close from the join.
         expect(readTrait(car, ControlledTrait)?.poseTolerance).toMatchObject({

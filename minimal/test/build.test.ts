@@ -27,19 +27,27 @@ it("ships the devtools behind their lazy import alone", () => {
     const firstLoad = readFirstLoadFiles(bundle);
     expect(
         [...firstLoad].filter((fileName) =>
-            /^assets\/devtools-|\.woff2?$/.test(fileName),
+            /^assets\/devtools-/.test(fileName),
         ),
     ).toEqual([]);
-    //  Nor does a stylesheet it takes declare a face, inline or by file:
-    //  the game's own styles name none, so any is the devtools'.
-    expect(
-        [...firstLoad].filter((fileName) => {
-            const file = bundle[fileName];
-            return (
-                file?.type === "asset" && /@font-face/.test(String(file.source))
-            );
-        }),
-    ).toEqual([]);
+    //  A game can bring its own fonts. Check the devtools' selectors even
+    //  when an import also inlines them in the game's stylesheet.
+    const lazyStyles: string[] = [];
+    for (const file of Object.values(bundle)) {
+        if (file.type !== "asset" || !file.fileName.endsWith(".css")) continue;
+        const styles = String(file.source);
+        if (firstLoad.has(file.fileName))
+            expect(styles, file.fileName).not.toContain("[data-devtools]");
+        else lazyStyles.push(styles);
+    }
+    expect(lazyStyles).toContainEqual(
+        expect.stringContaining("[data-devtools]"),
+    );
+    expect(lazyStyles).toContainEqual(
+        expect.stringMatching(
+            /@font-face\s*\{[^}]*font-family:\s*["']?IBM Plex Sans/,
+        ),
+    );
     const firstModules = Object.values(bundle).flatMap((output) =>
         output.type === "chunk" && firstLoad.has(output.fileName)
             ? output.moduleIds

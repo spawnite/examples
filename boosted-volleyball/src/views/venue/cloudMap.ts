@@ -1,3 +1,4 @@
+import { setFixedAnisotropy } from "@spawnite/engine";
 import {
     ClampToEdgeWrapping,
     DataTexture,
@@ -265,7 +266,9 @@ export function paintClouds() {
     map.magFilter = LinearFilter;
     map.minFilter = LinearMipmapLinearFilter;
     map.generateMipmaps = true;
-    map.anisotropy = 4;
+    // ponytail: keep the blended dome at 0.2.5's rate until the sky
+    // can mark its clouds as decoration.
+    setFixedAnisotropy(map, 4);
     map.needsUpdate = true;
     return map;
 }
